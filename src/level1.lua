@@ -1,11 +1,11 @@
 -- level 1: battery recycling workshop (30 fps)
 -- positions use top-left corners; sizes are full lengths.
-level={seconds=60,target=20,interval=36,battery_g=0.012,player_g=0.36,energy=1.62,
- width=256,left=8,right=248,ceiling=16,floor=108,
- speed=2.4,accel=0.6,jump=4,substeps=4}
-types={{mass=1,value=1,w=4,h=6},{mass=2,value=2,w=6,h=8},
- {mass=4,value=3,w=8,h=10}}
-ports={{x=16,y=26,dir=1},{x=240,y=36,dir=-1}}
+level={seconds=60,target=40,interval=36,battery_g=0.012,player_g=0.36,energy=0.98,
+ width=192,left=8,right=184,ceiling=16,floor=108,
+ speed=3.2,accel=0.8,jump=4,substeps=4}
+types={{mass=1,value=1,w=3,h=4},{mass=2,value=2,w=5,h=6},
+ {mass=4,value=3,w=8,h=8}}
+ports={{x=16,y=26,dir=1},{x=176,y=36,dir=-1}}
 
 function _init()
  poke(0x5f2d,1)
@@ -16,8 +16,8 @@ function _init()
 end
 
 function start_round()
- player={x=110,y=96,w=10,h=12,vx=0,vy=0,grounded=true}
- door={x=228,y=90,w=12,h=18}
+ player={x=82,y=100,w=8,h=8,vx=0,vy=0,grounded=true}
+ door={x=164,y=90,w=12,h=18}
  batteries={} sparks={}
  charge=0 frame=0 next_port=1 cam_x=0
  update_camera()
@@ -151,58 +151,68 @@ function _update()
  if charge>=level.target and touch(player,door) then finish(true) end
 end
 
+function image(name,x,y,w,h,flip)
+ local a=asset[name]
+ sspr((a[1]%16)*8,flr(a[1]/16)*8,a[2]*8,a[3]*8,x,y,w,h,flip)
+end
+
 function robot()
- local p=player local x=flr(p.x) local y=flr(p.y)
- rectfill(x+1,y+2,x+8,y+9,10)
- rectfill(x+2,y+3,x+7,y+6,1)
- pset(x+3,y+4,12) pset(x+6,y+4,12)
- line(x+4,y,x+4,y+1,6)
- rectfill(x,y+10,x+9,y+11,5)
- if p.grounded and (btn(0) or btn(1)) then
-  pset(x+(frame%4)*2,y+11,7)
- end
+ local p=player local name="robot_idle"..flr(frame/15)%2
+ if message>0 then name="robot_collect"..flr(frame/4)%2
+ elseif not p.grounded then name=p.vy<0 and "robot_rise" or "robot_fall"
+ elseif abs(p.vx)>0.1 then name="robot_run"..flr(frame/3)%4 end
+ image(name,flr(p.x),flr(p.y),p.w,p.h,p.vx<0)
 end
 
 function workshop()
  cls(1)
- -- recessed panels and pipework: decorations have no collision.
- for x=16,level.width-24,20 do
-  rect(x,22,x+15,84,2)
-  line(x+2,25,x+12,25,5)
-  line(x+2,28,x+8,28,5)
+ for x=0,level.width-1,8 do
+  for y=20,100,8 do
+   draw_asset((flr(x/8)+flr(y/8))%3==0 and "panel_alt" or "panel",x,y)
+  end
+  draw_asset("ceiling",x,12)
+  draw_asset("floor",x,108)
+  draw_asset("underside",x,116)
  end
- line(20,34,level.width-20,34,5) line(20,35,level.width-20,35,2)
- for x=24,level.width-24,24 do
-  circ(x,77,7,5) line(x-4,73,x+4,81,2)
-  line(x-4,81,x+4,73,2)
+ for y=20,100,8 do
+  draw_asset("wall",0,y)
+  draw_asset("wall",level.right,y)
  end
- print("recycling / 01",32,21,5)
- rectfill(0,14,level.width-1,16,5)
- rectfill(0,17,7,107,5) rectfill(level.right,17,level.width-1,107,5)
- line(7,17,7,107,12) line(level.right,17,level.right,107,12)
- rectfill(0,108,level.width-1,127,5) line(0,108,level.width-1,108,12)
- for x=0,level.width-1,16 do
-  line(x,112,x+8,120,1) line(x+8,112,x+16,120,1)
+ for x=32,level.width-32,40 do
+  draw_asset("pipe_h",x,48)
+  draw_asset("fan",x,65)
+  draw_asset("cabinet",x+16,88)
+  draw_asset("lamp_cyan",x+8,22)
  end
- for p in all(ports) do
-  rectfill(p.x-4,p.y-6,p.x+4,p.y+6,1)
-  rect(p.x-4,p.y-6,p.x+4,p.y+6,12)
-  line(p.x-2,p.y,p.x+2,p.y,7)
-  pset(p.x+p.dir*3,p.y,11)
+ draw_asset("recycle",88,36)
+ for i=1,2 do
+  local p=ports[i]
+  local phase=(frame-1)%level.interval
+  local name=i==3-next_port and phase<6 and "emitter_fire" or "emitter_idle"
+  draw_asset(name,p.x-(i==1 and 13 or 2),p.y-8,i==2)
  end
- local c=charge>=level.target and 11 or 5
- rectfill(door.x,door.y,door.x+11,107,1)
- rect(door.x,door.y,door.x+11,107,c)
- line(door.x+4,door.y+3,door.x+7,door.y+3,10)
- line(door.x+7,door.y+3,door.x+4,door.y+9,10)
- print("exit",door.x-2,84,c)
+ draw_asset(charge>=level.target and "pod_ready" or "pod_locked",door.x-2,door.y-6)
+end
+
+function charge_bars(n)
+ return mid(0,flr(n*5/level.target),5)
+end
+
+function draw_charge()
+ rect(3,2,49,10,7)
+ rectfill(50,4,51,8,7)
+ local full=charge_bars(charge)
+ for i=1,5 do
+  local x=5+(i-1)*9
+  rectfill(x,4,x+6,8,i<=full and 11 or 5)
+ end
 end
 
 function draw_timer()
  -- World overview: endpoints, exit and player stay visible in the HUD.
- line(3,11,80,11,5)
- pset(3+player.x/level.width*77,11,10)
- pset(3+door.x/level.width*77,11,11)
+ line(58,11,80,11,5)
+ pset(58+player.x/level.width*22,11,10)
+ pset(58+door.x/level.width*22,11,11)
  local seconds=max(0,ceil(level.seconds-frame/30))
  if seconds<=10 and state=="play" then
   local c=frame%12<6 and 8 or 2
@@ -214,22 +224,22 @@ function _draw()
  camera(flr(cam_x),0)
  workshop()
  for b in all(batteries) do
-  local x=flr(b.x) local y=flr(b.y)
-  rectfill(x,y,x+b.w-1,y+b.h-1,10)
-  rect(x,y,x+b.w-1,y+b.h-1,9)
-  line(x+1,y+2,x+b.w-2,y+2,7)
-  line(x+1,y+b.h-3,x+b.w-2,y+b.h-3,1)
+  local a=asset["battery_"..b.value]
+  local sw=2+b.value*2 local sh=4+b.value*2
+  sspr((a[1]%16)*8,flr(a[1]/16)*8,sw,sh,flr(b.x),flr(b.y),b.w,b.h)
  end
- for p in all(sparks) do pset(p.x,p.y,p.life>6 and 10 or 8) end
+ for p in all(sparks) do
+  draw_asset("spark"..mid(0,flr((12-p.life)/3),3),p.x-4,p.y-4)
+ end
  robot()
  camera()
  rectfill(0,0,127,13,0)
- print("power "..charge.."/"..level.target,3,4,message>0 and 11 or 10)
+ draw_charge()
  draw_timer()
  -- World overview: endpoints, exit and player stay visible in the HUD.
- line(3,11,80,11,5)
- pset(3+player.x/level.width*77,11,10)
- pset(3+door.x/level.width*77,11,11)
+ line(58,11,80,11,5)
+ pset(58+player.x/level.width*22,11,10)
+ pset(58+door.x/level.width*22,11,11)
  rectfill(0,121,127,127,0)
  print(charge>=level.target and "power ready! go to exit >" or "arrows:move  up/z:jump",3,122,7)
  if state!="play" then
@@ -241,3 +251,4 @@ function _draw()
   if clear_notice>0 then print("history cleared",25,84,11) end
  end
 end
+
