@@ -16,8 +16,8 @@ function _init()
 end
 
 function start_round()
- player={x=82,y=84,w=16,h=24,vx=0,vy=0,grounded=true}
- door={x=164,y=90,w=12,h=18}
+ player={x=72,y=76,w=32,h=32,vx=0,vy=0,grounded=true}
+ door={x=148,y=76,w=32,h=32}
  batteries={} sparks={}
  charge=0 frame=0 next_port=1 cam_x=0 facing_left=false
  update_camera()
@@ -156,56 +156,51 @@ function image(name,x,y,w,h,flip)
  sspr((a[1]%16)*8,flr(a[1]/16)*8,a[2]*8,a[3]*8,x,y,w,h,flip)
 end
 
--- Native 16x24 robot, assembled from pixel rows: no sprite resampling.
--- 0=transparent; each character is a PICO-8 palette index.
-robot_pixels={
- "0000000900000000",
- "0000000a00000000",
- "0000000500000000",
- "0000000500000000",
- "0000999aa9990000",
- "0009aaaaaaaa9000",
- "009aaa777777a900",
- "009aa91111119a90",
- "009aa91711719a90",
- "009aa91711719a90",
- "009aa91111119a90",
- "009aa91111119a90",
- "0009aa777777a900",
- "005599aaaa990000",
- "0565005aa5000000",
- "0555009aa9000000",
- "005009aaaa900000",
- "000009a77a900000",
- "0000059999500000",
- "0055555555555000",
- "0511111111111500",
- "5165511655116150",
- "5167511675116150",
- "0555555555555500"
+-- Native pixels sampled from the user-approved reference.
+robot_reference={
+ "00000000000000000000000000000000",
+ "00000000000000000000000000000000",
+ "00000000000550000000000000000000",
+ "000000000009a9000000000000000000",
+ "00000000000994000000000000000000",
+ "00000000000040000000000000000000",
+ "00000000000099000000000000000000",
+ "00000000000044000000000000000000",
+ "00000000005594555555555555000000",
+ "000000000099999aaaaaaaaaaa000000",
+ "000000009999a9aaa500000000a00000",
+ "0000000aaaf4999a0000000000000000",
+ "0000000999a0999a0005f500f6000000",
+ "0000000999a0999a000df500fd000000",
+ "000000099990999a000df500fd000000",
+ "000000099990999a000df500f6000000",
+ "000000044440999a0000000000000000",
+ "000000000000999a5000000000500000",
+ "0000000000099999a994499999400000",
+ "00000000000005555455555555000000",
+ "00000004995500000000000000000000",
+ "00000009999a00949999999000000000",
+ "0000004445440099999999a000000000",
+ "0005555550000009999999a000000000",
+ "005500005555550999aa999055500000",
+ "00d05505000d5d09999a999000500000",
+ "00d005000d5566609999999005660000",
+ "00d00000d5d0ddd09999990000dd0000",
+ "000d05d0000d55500000000000550000",
+ "0005dd050055550000000000dd500000",
+ "00000000000000000000000000000000",
+ "00000000000000000000000000000000"
 }
-
 function robot()
- local p=player local x=flr(p.x) local y=flr(p.y)
+ local p=player
  if abs(p.vx)>0.1 then facing_left=p.vx<0 end
- for row=1,24 do
-  for col=1,16 do
-   local c=tonum("0x"..sub(robot_pixels[row],col,col))
+ for y=1,32 do
+  for x=1,32 do
+   local c=tonum("0x"..sub(robot_reference[y],x,x))
    if c!=0 then
-    local dx=facing_left and 16-col or col-1
-    pset(x+dx,y+row-1,c)
+    pset(flr(p.x)+(facing_left and 32-x or x-1),flr(p.y)+y-1,c)
    end
   end
- end
- -- Animated tread teeth and eyes retain single-pixel sharpness.
- local phase=abs(p.vx)>0.1 and flr(frame/2)%3 or 0
- for i=0,3 do
-  local dx=2+i*3+phase
-  if dx<14 then pset(x+dx,y+23,6) end
- end
- if message>0 then
-  pset(x+(facing_left and 7 or 8),y+8,11)
-  pset(x+(facing_left and 4 or 11),y+8,11)
  end
 end
 
@@ -236,7 +231,7 @@ function workshop()
   local name=i==3-next_port and phase<6 and "emitter_fire" or "emitter_idle"
   draw_asset(name,p.x-(i==1 and 13 or 2),p.y-8,i==2)
  end
- draw_asset(charge>=level.target and "pod_ready" or "pod_locked",door.x-2,door.y-6)
+ image(charge>=level.target and "pod_ready" or "pod_locked",door.x,door.y,door.w,door.h)
 end
 
 function charge_bars(n)
