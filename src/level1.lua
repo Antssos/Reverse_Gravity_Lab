@@ -1,10 +1,11 @@
 -- level 1: battery recycling workshop (30 fps)
 -- positions use top-left corners; sizes are full lengths.
-level={seconds=60,target=20,interval=24,g=0.12,energy=6.48,
- left=8,right=120,ceiling=16,floor=108}
+level={seconds=60,target=20,interval=36,battery_g=0.012,player_g=0.36,energy=1.62,
+ width=256,left=8,right=248,ceiling=16,floor=108,
+ speed=2.4,accel=0.6,jump=4,substeps=4}
 types={{mass=1,value=1,w=4,h=6},{mass=2,value=2,w=6,h=8},
  {mass=4,value=3,w=8,h=10}}
-ports={{x=12,y=40,dir=1},{x=116,y=56,dir=-1}}
+ports={{x=16,y=26,dir=1},{x=240,y=36,dir=-1}}
 
 function _init()
  poke(0x5f2d,1)
@@ -15,10 +16,11 @@ function _init()
 end
 
 function start_round()
- player={x=36,y=96,w=10,h=12,vy=0,grounded=true}
- door={x=104,y=90,w=12,h=18}
+ player={x=110,y=96,w=10,h=12,vx=0,vy=0,grounded=true}
+ door={x=228,y=90,w=12,h=18}
  batteries={} sparks={}
- charge=0 frame=0 next_port=1
+ charge=0 frame=0 next_port=1 cam_x=0
+ update_camera()
  state="play" message=0 clear_notice=0
  music(0,300,7)
 end
@@ -66,36 +68,56 @@ function finish(won)
  end
 end
 
+-- Exact constant-acceleration integration at fixed 30 Hz.
+-- Four substeps resolve collisions before fast bodies can pass through.
+function integrate(b,ax,ay,dt)
+ b.x+=b.vx*dt+ax*dt*dt/2
+ b.y+=b.vy*dt+ay*dt*dt/2
+ b.vx+=ax*dt b.vy+=ay*dt
+end
+
+function update_camera()
+ cam_x=mid(0,player.x+player.w/2-64,level.width-128)
+end
+
 function move_player()
- local p=player
- if btn(0) then p.x-=2.4 end
- if btn(1) then p.x+=2.4 end
- p.x=mid(level.left,p.x,level.right-p.w)
+ local p=player local dir=0
+ if btn(0) then dir-=1 end
+ if btn(1) then dir+=1 end
+ local goal=dir*level.speed
+ p.vx+=mid(-level.accel,goal-p.vx,level.accel)
  if (btnp(2) or btnp(4)) and p.grounded then
-  p.vy=-3.9 p.grounded=false sfx(17,3)
+  p.vy=-level.jump p.grounded=false sfx(17,3)
  end
- if btn(3) and not p.grounded then p.vy=max(p.vy,2) end
- p.y+=p.vy+level.g/2
- p.vy=min(p.vy+level.g,4)
- if p.y<level.ceiling then p.y=level.ceiling p.vy=0 end
- p.grounded=false
- if p.y+p.h>=level.floor then
-  p.y=level.floor-p.h p.vy=0 p.grounded=true
+ -- Down adds force rather than replacing the existing velocity.
+ local g=level.player_g
+ if btn(3) and not p.grounded then g*=1.8 end
+ local dt=1/level.substeps
+ for i=1,level.substeps do
+  integrate(p,0,g,dt)
+  if p.x<level.left then p.x=level.left p.vx=0 end
+  if p.x+p.w>level.right then p.x=level.right-p.w p.vx=0 end
+  if p.y<level.ceiling then p.y=level.ceiling p.vy=max(0,p.vy) end
+  p.grounded=false
+  if p.y+p.h>=level.floor then
+   p.y=level.floor-p.h p.vy=0 p.grounded=true
+  end
  end
+ update_camera()
 end
 
 function move_batteries()
+ local dt=1/level.substeps
  for b in all(batteries) do
-  b.x+=b.vx
-  b.y+=b.vy+level.g/2
-  b.vy+=level.g
-  -- collection takes priority if both happen in this frame.
-  if touch(player,b) then
-   charge+=b.value message=18
-   sfx(16,3) del(batteries,b)
-  elseif b.y+b.h>=level.floor or b.y<=level.ceiling
-   or b.x<=level.left or b.x+b.w>=level.right then
-   burst(b) del(batteries,b)
+  for i=1,level.substeps do
+   integrate(b,0,level.battery_g,dt)
+   if touch(player,b) then
+    charge+=b.value message=18
+    sfx(16,3) del(batteries,b) break
+   elseif b.y+b.h>=level.floor or b.y<=level.ceiling
+    or b.x<=level.left or b.x+b.w>=level.right then
+    burst(b) del(batteries,b) break
+   end
   end
  end
 end
@@ -144,22 +166,22 @@ end
 function workshop()
  cls(1)
  -- recessed panels and pipework: decorations have no collision.
- for x=16,96,20 do
+ for x=16,level.width-24,20 do
   rect(x,22,x+15,84,2)
   line(x+2,25,x+12,25,5)
   line(x+2,28,x+8,28,5)
  end
- line(20,34,106,34,5) line(20,35,106,35,2)
- for x=24,96,24 do
+ line(20,34,level.width-20,34,5) line(20,35,level.width-20,35,2)
+ for x=24,level.width-24,24 do
   circ(x,77,7,5) line(x-4,73,x+4,81,2)
   line(x-4,81,x+4,73,2)
  end
  print("recycling / 01",32,21,5)
- rectfill(0,14,127,16,5)
- rectfill(0,17,7,107,5) rectfill(120,17,127,107,5)
- line(7,17,7,107,12) line(120,17,120,107,12)
- rectfill(0,108,127,127,5) line(0,108,127,108,12)
- for x=0,127,16 do
+ rectfill(0,14,level.width-1,16,5)
+ rectfill(0,17,7,107,5) rectfill(level.right,17,level.width-1,107,5)
+ line(7,17,7,107,12) line(level.right,17,level.right,107,12)
+ rectfill(0,108,level.width-1,127,5) line(0,108,level.width-1,108,12)
+ for x=0,level.width-1,16 do
   line(x,112,x+8,120,1) line(x+8,112,x+16,120,1)
  end
  for p in all(ports) do
@@ -173,10 +195,14 @@ function workshop()
  rect(door.x,door.y,door.x+11,107,c)
  line(door.x+4,door.y+3,door.x+7,door.y+3,10)
  line(door.x+7,door.y+3,door.x+4,door.y+9,10)
- print("exit",102,84,c)
+ print("exit",door.x-2,84,c)
 end
 
 function draw_timer()
+ -- World overview: endpoints, exit and player stay visible in the HUD.
+ line(3,11,80,11,5)
+ pset(3+player.x/level.width*77,11,10)
+ pset(3+door.x/level.width*77,11,11)
  local seconds=max(0,ceil(level.seconds-frame/30))
  if seconds<=10 and state=="play" then
   local c=frame%12<6 and 8 or 2
@@ -185,6 +211,7 @@ function draw_timer()
 end
 
 function _draw()
+ camera(flr(cam_x),0)
  workshop()
  for b in all(batteries) do
   local x=flr(b.x) local y=flr(b.y)
@@ -195,9 +222,14 @@ function _draw()
  end
  for p in all(sparks) do pset(p.x,p.y,p.life>6 and 10 or 8) end
  robot()
+ camera()
  rectfill(0,0,127,13,0)
  print("power "..charge.."/"..level.target,3,4,message>0 and 11 or 10)
  draw_timer()
+ -- World overview: endpoints, exit and player stay visible in the HUD.
+ line(3,11,80,11,5)
+ pset(3+player.x/level.width*77,11,10)
+ pset(3+door.x/level.width*77,11,11)
  rectfill(0,121,127,127,0)
  print(charge>=level.target and "power ready! go to exit >" or "arrows:move  up/z:jump",3,122,7)
  if state!="play" then
