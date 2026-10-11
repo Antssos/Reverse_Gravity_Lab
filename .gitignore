@@ -1,0 +1,14 @@
+# Temporary files and test captures
+/tmp/
+/.tmp/
+__pycache__/
+*.pyc
+
+# Local PICO-8 runtime
+/pico-8/
+
+# Large lecture recordings
+/teach/10.04
+/teach/9.27
+/teach/codex课程
+.codex
