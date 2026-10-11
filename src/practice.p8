@@ -91,10 +91,10 @@ function _init()
 end
 
 function start_round()
- player={x=82,y=100,w=8,h=8,vx=0,vy=0,grounded=true}
+ player={x=82,y=84,w=16,h=24,vx=0,vy=0,grounded=true}
  door={x=164,y=90,w=12,h=18}
  batteries={} sparks={}
- charge=0 frame=0 next_port=1 cam_x=0
+ charge=0 frame=0 next_port=1 cam_x=0 facing_left=false
  update_camera()
  state="play" message=0 clear_notice=0
  music(0,300,7)
@@ -231,12 +231,57 @@ function image(name,x,y,w,h,flip)
  sspr((a[1]%16)*8,flr(a[1]/16)*8,a[2]*8,a[3]*8,x,y,w,h,flip)
 end
 
+-- Native 16x24 robot, assembled from pixel rows: no sprite resampling.
+-- 0=transparent; each character is a PICO-8 palette index.
+robot_pixels={
+ "0000000900000000",
+ "0000000a00000000",
+ "0000000500000000",
+ "0000000500000000",
+ "0000999aa9990000",
+ "0009aaaaaaaa9000",
+ "009aaa777777a900",
+ "009aa91111119a90",
+ "009aa91711719a90",
+ "009aa91711719a90",
+ "009aa91111119a90",
+ "009aa91111119a90",
+ "0009aa777777a900",
+ "005599aaaa990000",
+ "0565005aa5000000",
+ "0555009aa9000000",
+ "005009aaaa900000",
+ "000009a77a900000",
+ "0000059999500000",
+ "0055555555555000",
+ "0511111111111500",
+ "5165511655116150",
+ "5167511675116150",
+ "0555555555555500"
+}
+
 function robot()
- local p=player local name="robot_idle"..flr(frame/15)%2
- if message>0 then name="robot_collect"..flr(frame/4)%2
- elseif not p.grounded then name=p.vy<0 and "robot_rise" or "robot_fall"
- elseif abs(p.vx)>0.1 then name="robot_run"..flr(frame/3)%4 end
- image(name,flr(p.x),flr(p.y),p.w,p.h,p.vx<0)
+ local p=player local x=flr(p.x) local y=flr(p.y)
+ if abs(p.vx)>0.1 then facing_left=p.vx<0 end
+ for row=1,24 do
+  for col=1,16 do
+   local c=tonum("0x"..sub(robot_pixels[row],col,col))
+   if c!=0 then
+    local dx=facing_left and 16-col or col-1
+    pset(x+dx,y+row-1,c)
+   end
+  end
+ end
+ -- Animated tread teeth and eyes retain single-pixel sharpness.
+ local phase=abs(p.vx)>0.1 and flr(frame/2)%3 or 0
+ for i=0,3 do
+  local dx=2+i*3+phase
+  if dx<14 then pset(x+dx,y+23,6) end
+ end
+ if message>0 then
+  pset(x+(facing_left and 7 or 8),y+8,11)
+  pset(x+(facing_left and 4 or 11),y+8,11)
+ end
 end
 
 function workshop()
@@ -326,7 +371,6 @@ function _draw()
   if clear_notice>0 then print("history cleared",25,84,11) end
  end
 end
-
 
 __gfx__
 00000a000000000000000a000000000000000a000000000000000a000000000000000a000000000000000a000000000000000a000000000000000a0000000000
