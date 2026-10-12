@@ -91,7 +91,7 @@ function _init()
 end
 
 function start_round()
- player={x=72,y=76,w=32,h=32,vx=0,vy=0,grounded=true}
+ player={x=80,y=92,w=16,h=16,vx=0,vy=0,grounded=true}
  door={x=148,y=76,w=32,h=32}
  batteries={} sparks={}
  charge=0 frame=0 next_port=1 cam_x=0 facing_left=false
@@ -270,12 +270,13 @@ robot_reference={
 function robot()
  local p=player
  if abs(p.vx)>0.1 then facing_left=p.vx<0 end
- for y=1,32 do
-  for x=1,32 do
+ for y=1,32,2 do
+  for x=1,32,2 do
    local pixel=sub(robot_reference[y],x,x)
    if pixel!="-" then
     local c=tonum("0x"..pixel)
-    pset(flr(p.x)+(facing_left and 32-x or x-1),flr(p.y)+y-1,c)
+    local dx=flr((x-1)/2)
+    pset(flr(p.x)+(facing_left and 15-dx or dx),flr(p.y)+flr((y-1)/2),c)
    end
   end
  end
