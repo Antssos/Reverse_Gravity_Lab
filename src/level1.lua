@@ -3,21 +3,10 @@
 level={target=100,capacity=20,interval=36,battery_g=0.012,player_g=0.36,energy=0.98,
  width=192,left=8,right=184,ceiling=16,floor=108,
  speed=3.2,accel=0.8,jump=4,substeps=4}
-types={{mass=1,value=1,w=3,h=4},{mass=2,value=2,w=5,h=6},
- {mass=4,value=3,w=8,h=8}}
+types={{mass=1,value=1,w=6,h=9},{mass=2,value=2,w=7,h=11},
+ {mass=4,value=3,w=8,h=13}}
 ports={{x=16,y=26,dir=1},{x=176,y=36,dir=-1}}
 pits={{x=40,w=24},{x=128,w=24}}
--- Pixel glyphs for the character name: 瓦力.
-wali_name={"00000000000000000000000000000111111111111001111111111110001110000000000011111111100000111111111000001101000110000011011001100000110110011000001100110110110011000101101100111111011011011111110111110011000000111000000000000000","00000000000000000000000000000000111000000000001110000000000011100000000111111111111001111111111110000011100001100000110000011000001100000110000111000001100001100000011001111000001110111100011111100100000111110000000000000000"}
-function draw_wali_name(x,y,c)
- for i=1,2 do
-  local g=wali_name[i]
-  for n=1,#g do
-   if sub(g,n,n)=="1" then pset(x+(i-1)*16+(n-1)%14,y+flr((n-1)/14),c) end
-  end
- end
-end
-
 death_lines={"was destroyed.","was chopped up.","was shredded to bits."}
 
 -- Shared by the renderer and collision, so danger follows the visible drums.
@@ -31,7 +20,6 @@ function check_crushers()
  end
  return false
 end
-
 
 -- A track can rest on either rim; fully unsupported bodies fall through.
 function floor_gap(b)
@@ -51,6 +39,7 @@ function _init()
  poke(0x5f2d,1)
  start_round()
  if stat(6)=="cinematic" then
+  tutorial=nil delivery_unlocked=true collection_guidance=true
   deposited=100 milestones=5 finish()
  end
 end
@@ -69,6 +58,8 @@ function start_round()
  dialog_queue={} dialog=nil dialog_age=0 dialog_line=1 milestones=0
  accident_age=0 crack_x=44 roof_blast_width=104 debris={} smoke={} fade=0
  reverse_y=58 reverse_vy=0 reverse_origin_x=nil reverse_origin_y=nil
+ tutorial="intro" tutorial_page=1 delivery_unlocked=false
+ collection_guidance=false f_before=stat(28,9)
  init_reverse()
  cache_titles()
  music(0,300,7)
@@ -197,8 +188,8 @@ function move_batteries()
  for b in all(batteries) do
   for i=1,level.substeps do
    integrate(b,0,level.battery_g,dt)
-   if touch(player,b) and charge+b.value<=level.capacity then
-    charge+=b.value message=18
+   if touch(player,b) and charge<level.capacity then
+    charge=min(level.capacity,charge+b.value) message=18
     sfx(16,3) del(batteries,b) break
    elseif (b.y+b.h>=level.floor and not floor_gap(b)) or b.y>=140 or b.y<=level.ceiling
     or b.x<=level.left or b.x+b.w>=level.right then
@@ -209,6 +200,7 @@ function move_batteries()
 end
 
 function _update()
+ if tutorial then update_tutorial() return end
  if state=="dead" then
   if btnp(5) then start_round() end
   return
@@ -243,6 +235,11 @@ function _update()
   next_port=3-next_port
  end
  move_batteries()
+ if charge>=level.capacity and not collection_guidance then
+  collection_guidance=true tutorial="delivery" tutorial_page=1
+  f_before=stat(28,9) player.vx=0
+  return
+ end
  for p in all(sparks) do
   p.x+=p.vx p.y+=p.vy p.vy+=0.08 p.life-=1
   if p.life<=0 then del(sparks,p) end
@@ -250,7 +247,7 @@ function _update()
  message=max(0,message-1)
  -- Exit contact is disabled for the first level.
  -- if charge>=level.target and touch(player,door) then finish() end
- local e=stat(28,8)
+ local e=stat(28,9)
  if e and not e_before then deposit() end
  e_before=e
  deposit_notice=max(0,deposit_notice-1)
@@ -262,7 +259,7 @@ function near_recycler()
 end
 
 function deposit()
- if state!="play" or not near_recycler() or charge==0 then return end
+ if tutorial or not delivery_unlocked or state!="play" or not near_recycler() or charge<level.capacity then return end
  deposited=min(level.target,deposited+charge)
  charge=0 deposit_notice=30
  sfx(16,3)
@@ -276,25 +273,27 @@ function draw_recycler()
  rectfill(r.x,r.y,r.x+r.w-1,r.y+r.h-1,0)
  spr(192,r.x,r.y,3,3.5)
  local lit=deposit_notice>0
- rectfill(r.x+6,r.y+4,r.x+17,r.y+5,lit and 10 or 4)
- pset(r.x+20,r.y+3,lit and 11 or 9)
+ rectfill(r.x+6,r.y+4,r.x+17,r.y+5,lit and 7 or 11)
+ pset(r.x+20,r.y+3,lit and 7 or 11)
  if lit then
-  line(r.x+6,r.y+8,r.x+17,r.y+8+frame%3,10)
+  line(r.x+6,r.y+8,r.x+17,r.y+8+frame%3,11)
  end
- local text=deposited.."/"..level.target
- print(text,r.x+r.w/2-#text*2,r.y-7,lit and 10 or 6)
- if near_recycler() and state=="play" then
-  print(charge>0 and "e:unload" or "bag empty",r.x-6,r.y-15,charge>0 and 10 or 6)
+ if not tutorial and near_recycler() and state=="play" then
+  if delivery_unlocked and charge>=level.capacity then
+   ui_text("Press F: Deliver",r.x+r.w/2-32,r.y-15,11)
+  end
+  local progress="["..deposited.."/"..level.target.."]"
+  ui_text(progress,r.x+r.w/2-#progress*2,r.y-8,6)
  end
 end
 
 -- Native font uses English equivalents of the planner's three-line groups.
 dialog_groups={
- {"twenty units.","city's unwanted cells.","all yours."},
- {"break those tracks?","repairs go on your bill.","move faster."},
- {"old parts still move.","keep working.","rest request denied."},
- {"ignore the noise above.","looking up won't help.","you don't belong there."},
- {"god, there's a fucking bomb here--","oh no! The Gravity Lab!","reverse!"}
+ {"Twenty units.","City's unwanted cells.","All yours."},
+ {"Break those tracks?","Repairs go on your bill.","Move faster."},
+ {"Old parts still move.","Keep working.","Rest request denied."},
+ {"Ignore the noise above.","Looking up won't help.","You don't belong there."},
+ {"God, there's a fucking bomb here--","Oh no! The Gravity Lab!","reverse!"}
 }
 function update_dialog()
  if dialog then
@@ -364,8 +363,8 @@ function speaker_box(a,b,omit_text)
  -- Red transmitter badge identifies the speaker at the panel edge.
  circfill(x+4,y+4,2,8)
  if not omit_text then
-  print(a,x+4,y+8,8)
-  if b then print(b,x+4,y+15,8) end
+  ui_text(a,x+4,y+8,8)
+  if b then ui_text(b,x+4,y+15,8) end
  end
  return x,y
 end
@@ -646,10 +645,9 @@ function _draw()
  pal(2,133,1) pal(3,134,1)
  if state=="dead" then
   camera() cls(0)
-  draw_wali_name(49,35,8)
-  print(death_line,64-#death_line*2,54,8)
-  print("delivery lost: "..deposited.."/100",22,61,6)
-  print("x: restart",44,77,7)
+  ui_text("WALL-E",52,35,8)
+  ui_text(death_line,64-#death_line*2,54,8)
+  ui_text("X: Restart",44,77,7)
   return
  end
  if state=="title" then camera() reverse_title(555) return end
@@ -657,18 +655,20 @@ function _draw()
   camera() reverse_title(accident_age) return
  end
  if state=="second" then
-  camera() cls(0) print("second",52,61,7)
+  camera() cls(0) ui_text("second",52,61,7)
   return
  end
  local shake=state=="accident" and accident_age>=90 and accident_age<115 and (frame%3-1) or 0
  if state=="accident" then dim_workshop() end
  camera(flr(cam_x)+shake,flr(cam_y))
  workshop()
+ palt(0,false) palt(15,true)
  for b in all(batteries) do
   local a=asset["battery_"..b.value]
-  local sw=2+b.value*2 local sh=4+b.value*2
+  local sw=b.w local sh=b.h
   sspr((a[1]%16)*8,flr(a[1]/16)*8,sw,sh,flr(b.x),flr(b.y),b.w,b.h)
  end
+ palt()
  for p in all(sparks) do
   draw_asset("spark"..mid(0,flr((12-p.life)/3),3),p.x-4,p.y-4)
  end
@@ -683,13 +683,85 @@ function _draw()
  -- World overview: endpoints, exit and player stay visible in the HUD.
  line(58,11,80,11,5)
  pset(58+player.x/level.width*22,11,10)
- rectfill(0,121,127,127,0)
  if state=="play" then
-  print(charge==level.capacity and "bag full! e at recycler" or "collect / e:unload at bin",3,122,7)
-  draw_dialog()
+  if tutorial then draw_tutorial() else draw_dialog() end
  elseif state=="delivery_wait" or state=="approach" then
   draw_dialog()
  elseif state=="accident" then
   accident_dialog()
+ end
+end
+
+
+-- Modal drone briefings: one physical F press advances exactly one page.
+function update_tutorial()
+ local f=stat(28,9)
+ if f and not f_before then
+  tutorial_page+=1
+  local count=tutorial=="intro" and 6 or 3
+  if tutorial_page>count then
+   if tutorial=="delivery" then delivery_unlocked=true end
+   tutorial=nil e_before=stat(28,9) w_before=stat(28,26)
+  end
+ end
+ f_before=f
+end
+
+function tutorial_key(k,x,y)
+ rectfill(x,y,x+9,y+9,5) rect(x,y,x+9,y+9,6)
+ line(x+1,y+8,x+8,y+8,0) ui_text(k,x+3,y+2,7)
+end
+
+function drone_portrait(x,y)
+ palt(0,false) sspr(96,96,32,32,x,y,32,32) palt()
+end
+
+function draw_tutorial()
+ rectfill(0,72,127,127,0) rect(0,72,127,127,8)
+ line(1,74,126,74,5) drone_portrait(4,83)
+ ui_text("Dr.red",41,78,8)
+ local page=tutorial_page
+ if tutorial=="intro" then
+  local lines={
+   {"Hey."},{"WALL-E!"},
+   {"Move it. Or do you","want to end up in","that shredder?"},
+   {"Use"},{"Go collect those","scrap batteries."},
+   {"Move, move!"}}
+  for i=1,#lines[page] do ui_text(lines[page][i],41,89+(i-1)*7,7) end
+  if page==4 then
+   tutorial_key("W",74,88) tutorial_key("A",63,99)
+   tutorial_key("S",74,99) tutorial_key("D",85,99)
+  elseif page==5 then
+   palt(0,false) palt(15,true) sspr(8,56,7,11,111,104,7,11) palt()
+  end
+ else
+  if page==1 then ui_text("Got them all, huh?",41,89,7)
+  elseif page==2 then
+   ui_text("Take them to the",41,89,7)
+   ui_text("charging station.",41,96,7)
+   palt(0,false) sspr(0,96,24,28,97,104,12,14) palt()
+  else
+   ui_text("Press F to deliver",41,89,7)
+   ui_text("at the station.",41,96,7)
+   tutorial_key("F",75,105)
+  end
+ end
+ ui_text("F: Next",96,121,6)
+end
+
+-- Mixed-case 3x5 text at the native four-pixel character advance.
+function ui_text(text,x,y,c)
+ local glyphs={0x077d,0x49ae,0x0723,0x12eb,0x0573,0x35d2,0x0759,0x49ad,0x2092,0x106a,0x4bad,0x6493,0x0ded,0x0d6d,0x056a,0x0d74,0x0759,0x0724,0x078e,0x2e93,0x0b6b,0x0b6a,0x0b7a,0x0a95,0x0b59,0x0e57}
+ text=tostr(text)
+ for i=1,#text do
+  local ch=sub(text,i,i) local code=ord(ch)
+  local px=x+(i-1)*4
+  if code>=97 and code<=122 then
+   local g=glyphs[code-96]
+   for n=0,14 do if band(shr(g,14-n),1)==1 then pset(px+n%3,y+flr(n/3),c) end end
+  else
+   if code>=65 and code<=90 then ch=chr(code+32) end
+   print(ch,px,y,c)
+  end
  end
 end
