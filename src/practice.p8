@@ -556,8 +556,8 @@ function workshop()
    line(16,y+10,24,y+10,10)
    rectfill(165,y+10,173,y+17,9)
   end
-  paint("1,0,-420,7,11,5;1,184,-420,191,11,5;3,7,-420,7,11,6;3,184,-420,184,11,6")
-
+  rectfill(0,-420,7,11,5) rectfill(184,-420,191,11,5)
+  line(7,-420,7,11,6) line(184,-420,184,11,6)
  end
  for x=8,level.width-9,36 do
   rectfill(x,24,x+33,140,1)
@@ -570,8 +570,8 @@ function workshop()
   pset(x+2,27,6) pset(x+31,74,5)
  end
  -- Rear pipes, large fan and maintenance equipment remain decorative.
- paint("1,8,27,183,29,0;3,8,28,183,28,5;1,119,31,123,140,0;3,120,31,120,140,5")
-
+ rectfill(8,27,183,29,0) line(8,28,183,28,5)
+ rectfill(119,31,123,140,0) line(120,31,120,140,5)
  for y=39,95,18 do
   rectfill(117,y-2,125,y+2,9)
   line(117,y-2,125,y-2,10)
@@ -580,8 +580,8 @@ function workshop()
  end
  draw_asset("fan",20,34)
  draw_asset("machine",153,86)
- paint("1,144,43,183,48,0;3,144,43,183,43,5;3,144,47,183,47,5")
-
+ rectfill(144,43,183,48,0)
+ line(144,43,183,43,5) line(144,47,183,47,5)
  for x=151,179,14 do line(x,43,x,48,9) end
  -- Lamps cast restrained amber, dithered cones onto the recessed wall.
  for x=34,160,63 do
@@ -608,8 +608,8 @@ function workshop()
   end
  end
  -- Roof truss and steel floor with two open maintenance shafts.
- paint("1,0,14,191,22,0;3,0,15,191,15,5;3,0,22,191,22,9")
-
+ rectfill(0,14,191,22,0)
+ line(0,15,191,15,5) line(0,22,191,22,9)
  for x=0,191,12 do
   line(x,17,x+5,21,9) line(x+5,21,x+10,17,9)
  end
@@ -651,8 +651,8 @@ function charge_bars(n)
 end
 
 function draw_charge()
- paint("2,3,2,49,10,7;1,50,4,51,8,7")
-
+ rect(3,2,49,10,7)
+ rectfill(50,4,51,8,7)
  local full=charge_bars(charge)
  for i=1,5 do
   local x=5+(i-1)*9
@@ -738,8 +738,8 @@ function drone_portrait(x,y)
 end
 
 function draw_tutorial()
- paint("1,0,72,127,127,0;2,0,72,127,127,8;3,1,74,126,74,5")
- drone_portrait(4,83)
+ rectfill(0,72,127,127,0) rect(0,72,127,127,8)
+ line(1,74,126,74,5) drone_portrait(4,83)
  ui_text("Dr.red",41,78,8)
  local page=tutorial_page
  if tutorial=="intro" then
@@ -935,7 +935,6 @@ function start_lab()
  tread=0,jump_age=0,land_age=0}
  facing_left=false dialog=nil dialog_queue={} drone=nil
  lab_camera()
- brief_page=1 interact_before=stat(28,9) render_lab_briefing()
 end
 
 function lab_camera()
@@ -1038,7 +1037,6 @@ function lab_unload()
 end
 
 function update_lab()
- if brief_page then update_lab_briefing() return end
  if state=="lab_dead" then
   if btnp(5) then start_lab() end return
  elseif state=="lab_clear" then
@@ -1078,8 +1076,7 @@ function draw_lab()
   print("x: continue",42,80,7) return
  end
  camera(flr(cam_x),flr(cam_y)) cls(1)
- paint("1,40,0,183,21,0;3,40,24,183,24,8")
-
+ rectfill(40,0,183,21,0) line(40,24,183,24,8)
  for x=8,183,32 do for y=16,255,32 do
   rect(x+2,y+2,x+29,y+29,5) line(x+5,y+5,x+25,y+25,0)
  end end
@@ -1118,65 +1115,6 @@ function draw_lab()
  if touch(player,lab.pod) and gravity<0 then hint="f:unload at pod" end
  if charge==lab.capacity then hint="bag full / f at pod" end
  print(hint,3,122,7)
- if brief_page then draw_lab_briefing() end
-end
-
-lab_pages={{"WALLE","Alert! Gravity sensor error.\nComponents damaged.",10,0},
-{"WALLE","Wrong location! Where am I?",10,0},
-{"Eva","Silly robot, your gravity\nsensor is fine. That\nexplosion scrambled the\nforce field here.",12,0},
-{"WALLE","What do I do? I need to get\nback to work as soon as\npossible.",10,0},
-{"Eva","Forget those scrap\nbatteries. You are just one\nstep away from escaping this\njunkyard!",12,0},
-{"WALLE","Escaping?",10,0},
-{"Eva","Yes. Go find...",12,0},
-{"Eva","Oh no, he is coming. I have\nto cut the connection.\nListen on port 42. I sent\nyou the key.",12,0},
-{"WALLE","Radio?",10,0},
-{"SIGNAL","[Radio static]",6,3},
-{"Dr.Red","Damn it! The whole gravity\nlab force field is a mess.",8,0},
-{"Dr.Red","First, find the gravity\nsensor.",8,1},
-{"Dr.Red","Then restore the power\nsupply.",8,2},
-{"SIGNAL","[Radio static]",6,3}}
-
--- Speech advances on F; the two radio interruptions last 1.5 seconds.
-function render_lab_briefing()
- brief_age=0
- if lab_pages[brief_page][4]==3 then sfx(4,3) end
-end
-function update_lab_briefing()
- brief_age+=1
- local f=stat(28,9) local radio=lab_pages[brief_page][4]==3
- if (radio and brief_age>=45) or (not radio and f and not interact_before) then
-  brief_page+=1
-  if brief_page>#lab_pages then
-   brief_page=nil jump_before=stat(28,44) reverse_before=stat(28,26)
-  else render_lab_briefing() end
- end
- interact_before=f
-end
-function draw_lab_briefing()
- local p=lab_pages[brief_page]
- rectfill(0,72,127,127,0) rect(0,72,127,127,p[3])
- ui_text(p[1],6,78,p[3])
- local y=89
- for row in all(split(p[2],"\n",false)) do ui_text(row,6,y,7) y+=7 end
- if p[4]==1 then
-  paint("1,108,104,115,115,12;2,109,105,114,114,7")
- print("w",110,108,0)
- elseif p[4]==2 then
-  palt(0,false) sspr(0,96,24,28,102,104,12,14) palt()
- elseif p[4]==3 then
-  for i=1,5 do
-   local y=74+(brief_age*7+i*13)%44
-   line(2,y,125,y,i%2==0 and 5 or 0)
-  end
- end
- if p[4]!=3 then ui_text("F: Next",96,121,6) end
-end
-
-paint_ops={rectfill,rect,line,pset}
-function paint(data)
- for row in all(split(data,";")) do
-  local p=split(row) paint_ops[p[1]](p[2],p[3],p[4],p[5],p[6])
- end
 end
 
 __gfx__
