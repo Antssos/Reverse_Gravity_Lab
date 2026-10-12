@@ -26,7 +26,7 @@ function start_round()
  update_camera()
  state="play" message=0
  dialog_queue={} dialog=nil dialog_age=0 dialog_line=1 milestones=0
- accident_age=0 crack_x=44 roof_blast_width=104 debris={} fade=0
+ accident_age=0 crack_x=44 roof_blast_width=104 debris={} smoke={} fade=0
  reverse_y=58 reverse_vy=0
  init_reverse()
  music(0,300,7)
@@ -61,9 +61,32 @@ end
 
 function finish()
  if state!="play" then return end
+ player.vx=0
+ if not near_recycler() then
+  state="approach"
+ else begin_accident() end
+end
+
+function begin_accident()
  state="accident" accident_age=0
  sparks={} player.vx=0
  music(-1,1200)
+end
+
+function update_approach()
+ frame+=1
+ local goal=recycler.x+recycler.w/2-player.w/2
+ local old_x=player.x
+ player.x+=mid(-2,goal-player.x,2)
+ player.vx=player.x-old_x
+ player.tread=(player.tread+player.vx)%6
+ player.y+=player.vy+level.player_g/2
+ player.vy+=level.player_g
+ if player.y+player.h>=level.floor then
+  player.y=level.floor-player.h player.vy=0 player.grounded=true
+ end
+ update_camera()
+ if abs(player.x-goal)<1 and player.grounded then begin_accident() end
 end
 
 -- Exact constant-acceleration integration at fixed 30 Hz.
@@ -126,6 +149,7 @@ function move_batteries()
 end
 
 function _update()
+ if state=="approach" then update_approach() return end
  -- Test shortcut: prepare the final delivery without skipping its transition.
  local p_down=stat(28,19)
  if state=="play" and p_down and not p_before then
@@ -229,11 +253,19 @@ function update_accident()
  -- Fade from the lone spinning word to the full title/subtitle at t=330.
  if t==235 then music(7,3167,7) end
  if t==60 then
+  for i=1,24 do
+   add(smoke,{x=crack_x+rnd(roof_blast_width),y=18+rnd(8),
+    vx=rnd(0.5)-0.25,vy=-rnd(0.18),age=0,life=160,r=8+rnd(7)})
+  end
   sfx(60,3)
   for i=1,64 do
    add(debris,{x=crack_x+rnd(roof_blast_width),y=18,vx=rnd(5)-2.5,
     vy=rnd(2),life=110,c=i%3==0 and 10 or 5})
   end
+ end
+ for p in all(smoke) do
+  p.x+=p.vx p.y+=p.vy p.age+=1
+  if p.age>=p.life then del(smoke,p) end
  end
  for p in all(debris) do
   p.x+=p.vx p.y+=p.vy p.vy+=0.12 p.life-=1
@@ -241,7 +273,7 @@ function update_accident()
  end
  if t<156 then
   -- Move to directly below the crack while preserving vertical momentum.
-  player.x+=mid(-2,crack_x+8-player.x,2)
+  player.x+=mid(-2,recycler.x+recycler.w/2-player.w/2-player.x,2)
  elseif t<235 then
   integrate(player,0,-level.player_g,1)
   player.grounded=false player.jump_age+=1
@@ -259,7 +291,7 @@ function update_accident()
  end
  fade=mid(0,flr((t-180)/11),5)
  if t>=340 then
-  batteries={} sparks={} debris={} dialog_queue={} dialog=nil charge=0
+  batteries={} sparks={} debris={} smoke={} dialog_queue={} dialog=nil charge=0
   state="title"
  end
 end
@@ -274,14 +306,19 @@ function draw_accident()
    spr(196,x,12,4,2)
   end
   palt()
-  if t<78 then
-   local r=max(1,30-(t-60))
+  for p in all(smoke) do
+   local radius=p.r+p.age*0.035
+   local c=p.age<100 and 5 or 1
+   circfill(p.x,p.y,radius,c)
+  end
+  if t<100 then
+   local r=max(1,42-(t-60)*0.8)
    for x=crack_x+8,crack_x+roof_blast_width-8,20 do
     circfill(x,17,r,9) circfill(x,17,r/2,10)
    end
   end
   for p in all(debris) do
-   rectfill(p.x,p.y,p.x+1,p.y+2,p.c)
+   rectfill(p.x,p.y,p.x+3,p.y+4,p.c)
   end
  end
 end
@@ -439,7 +476,7 @@ function _draw()
  if state=="play" then
   print(charge==level.capacity and "bag full! e at recycler" or "collect / e:unload at bin",3,122,7)
   draw_dialog()
- else
+ elseif state=="accident" then
   accident_dialog()
  end
 end
