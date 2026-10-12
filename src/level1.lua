@@ -126,14 +126,13 @@ function move_batteries()
 end
 
 function _update()
- -- Temporary playtest bypass for the collection and dialogue sequence.
- if state=="play" and stat(28,19) then
-  deposited=level.target charge=0
-  dialog_queue={} dialog=nil
-  state="second"
-  music(-1,400)
-  return
+ -- Test shortcut: prepare the final delivery without skipping its transition.
+ local p_down=stat(28,19)
+ if state=="play" and p_down and not p_before then
+  deposited=level.target-1 charge=0 milestones=4
+  dialog_queue={} dialog=nil dialog_age=0 dialog_line=1
  end
+ p_before=p_down
  if state=="title" then
   frame+=1
   if btnp(5) then state="second" end
