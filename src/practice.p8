@@ -313,7 +313,7 @@ dialog_groups={
 function update_dialog()
  if dialog then
   dialog_age+=1
-  if dialog_age>=60 then
+  if dialog_age>=90 then
    dialog_age=0 dialog_line+=1
    if dialog_line>#dialog_groups[dialog] then dialog=nil end
   end
@@ -349,6 +349,19 @@ function speaker_box(a,b)
  local y=mid(16,drone.y-(b and 30 or 23),90)
  local h=b and 23 or 16
  rectfill(x,y,x+w,y+h,0) rect(x,y,x+w,y+h,8)
+ -- Short red signal faults decorate the frame without displacing text.
+ local glitch=frame%75<5
+ if glitch then
+  local cut=x+8+(frame*7)%max(1,w-16)
+  line(cut,y,cut+5,y,0)
+  line(cut+2,y-1,cut+8,y-1,8)
+  line(x+w,y+3,x+w,y+7,0)
+  line(x+w+1,y+5,x+w+1,y+9,8)
+  pset(x+2,y+h-2,14) pset(x+w-3,y+2,8)
+ end
+ if frame%30<2 then
+  line(x+2,y+h-2,x+w-2,y+h-2,2)
+ end
  local tail=mid(x+5,dx,x+w-5)
  line(tail-2,y+h,dx,drone.y-4,8)
  line(tail+2,y+h,dx,drone.y-4,8)
@@ -368,8 +381,8 @@ function update_accident()
  accident_age+=1 frame+=1
  local t=accident_age
  -- Fade from the lone spinning word to the full title/subtitle at t=330.
- if t==235 then music(7,3167,7) end
- if t==60 then
+ if t==365 then music(7,3167,7) end
+ if t==90 then
   for i=1,24 do
    add(smoke,{x=crack_x+rnd(roof_blast_width),y=18+rnd(8),
     vx=rnd(0.5)-0.25,vy=-rnd(0.18),age=0,life=160,r=8+rnd(7)})
@@ -388,33 +401,33 @@ function update_accident()
   p.x+=p.vx p.y+=p.vy p.vy+=0.12 p.life-=1
   if p.life<=0 then del(debris,p) end
  end
- if t<140 then
+ if t<270 then
   -- Move to directly below the crack while preserving vertical momentum.
   player.x+=mid(-2,recycler.x+recycler.w/2-player.w/2-player.x,2)
- elseif t<235 then
+ elseif t<365 then
   integrate(player,0,-0.018,1)
   player.grounded=false player.jump_age+=1
  end
- if t>=140 and t<235 then
+ if t>=270 and t<365 then
   for b in all(batteries) do
    integrate(b,0,-level.battery_g,1)
    if b.y<-16 then del(batteries,b) end
   end
  end
  update_camera()
- if t>=140 and t<235 then
+ if t>=270 and t<365 then
   reverse_vy-=0.015
   reverse_y=reverse_y+reverse_vy
  end
- fade=mid(0,flr((t-180)/11),5)
- if t>=340 then
+ fade=mid(0,flr((t-310)/11),5)
+ if t>=470 then
   batteries={} sparks={} debris={} smoke={} dialog_queue={} dialog=nil charge=0
   state="title"
  end
 end
 function draw_accident()
  local t=accident_age
- if t<60 then
+ if t<90 then
   if t%6<3 then line(crack_x,15,crack_x+roof_blast_width-1,15,10) end
  else
   rectfill(crack_x,0,crack_x+roof_blast_width-1,20,0)
@@ -428,8 +441,8 @@ function draw_accident()
    local c=p.age<100 and 5 or 1
    circfill(p.x,p.y,radius,c)
   end
-  if t<100 then
-   local r=max(1,42-(t-60)*0.8)
+  if t<130 then
+   local r=max(1,42-(t-90)*0.8)
    for x=crack_x+8,crack_x+roof_blast_width-8,20 do
     circfill(x,17,r,9) circfill(x,17,r/2,10)
    end
@@ -462,8 +475,8 @@ function robot()
  if abs(p.vx)>0.1 then facing_left=p.vx<0 end
  local id=({idle=0,land=8,launch=10,rise=12,fall=14,apex=32})[pose]
  if pose=="run" then id=2+flr(p.tread)%3*2 end
- if state=="accident" and accident_age>=140 then
-  local angle=min(0.5,(accident_age-140)/160)
+ if state=="accident" and accident_age>=270 then
+  local angle=min(0.5,(accident_age-270)/160)
   local ca=cos(angle) local sa=sin(angle)
   for y=-11,11 do for x=-11,11 do
    local sx=flr(x*ca+y*sa+8)
@@ -569,15 +582,15 @@ end
 
 function _draw()
  pal(2,133,1) pal(3,134,1)
- if state=="title" then camera() reverse_title(340) return end
- if state=="accident" and accident_age>=235 then
+ if state=="title" then camera() reverse_title(470) return end
+ if state=="accident" and accident_age>=365 then
   camera() reverse_title(accident_age) return
  end
  if state=="second" then
   camera() cls(0) print("second",52,61,7)
   return
  end
- local shake=state=="accident" and accident_age>=60 and accident_age<85 and (frame%3-1) or 0
+ local shake=state=="accident" and accident_age>=90 and accident_age<115 and (frame%3-1) or 0
  if state=="accident" then dim_workshop() end
  camera(flr(cam_x)+shake,0)
  workshop()
@@ -662,15 +675,15 @@ end
 
 function accident_dialog()
  local t=accident_age
- if t<140 then
+ if t<270 then
   local a,b
-  if t<60 then a="god, there's a fucking" b="bomb here"
-  elseif t<120 then a="oh no!" b="the gravity lab!"
+  if t<90 then a="god, there's a fucking" b="bomb here"
+  elseif t<180 then a="oh no!" b="the gravity lab!"
   else a="reverse!" end
-  if t<60 then b=b.."--" end
+  if t<90 then b=b.."--" end
   speaker_box(a,b)
  else
-  reverse_text(player.x+8-cam_x,player.y-25,1,min(0.5,(t-140)/160),10,true)
+  reverse_text(player.x+8-cam_x,player.y-25,1,min(0.5,(t-270)/160),10,true)
  end
 end
 
@@ -803,18 +816,18 @@ end
 
 function cache_titles()
  title_building=true
- reverse_title(300) memcpy(0x8000,0x6000,0x2000)
- reverse_title(330) memcpy(0xa000,0x6000,0x2000)
+ reverse_title(430) memcpy(0x8000,0x6000,0x2000)
+ reverse_title(460) memcpy(0xa000,0x6000,0x2000)
  title_building=false
 end
 
 function reverse_title(t)
- if t>=300 and not title_building then
-  memcpy(0x6000,t>=330 and 0xa000 or 0x8000,0x2000)
+ if t>=430 and not title_building then
+  memcpy(0x6000,t>=460 and 0xa000 or 0x8000,0x2000)
   return
  end
  cls(0)
- local dt=max(0,t-235)
+ local dt=max(0,t-365)
  local angle=min(1,dt/70)
  local scale=dt<45 and 1+dt*0.08 or max(2.7,4.6-(dt-45)*0.0475)
  local cy=24+min(1,dt/65)*38

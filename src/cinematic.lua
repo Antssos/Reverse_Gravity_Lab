@@ -49,15 +49,15 @@ end
 
 function accident_dialog()
  local t=accident_age
- if t<140 then
+ if t<270 then
   local a,b
-  if t<60 then a="god, there's a fucking" b="bomb here"
-  elseif t<120 then a="oh no!" b="the gravity lab!"
+  if t<90 then a="god, there's a fucking" b="bomb here"
+  elseif t<180 then a="oh no!" b="the gravity lab!"
   else a="reverse!" end
-  if t<60 then b=b.."--" end
+  if t<90 then b=b.."--" end
   speaker_box(a,b)
  else
-  reverse_text(player.x+8-cam_x,player.y-25,1,min(0.5,(t-140)/160),10,true)
+  reverse_text(player.x+8-cam_x,player.y-25,1,min(0.5,(t-270)/160),10,true)
  end
 end
 
@@ -190,18 +190,18 @@ end
 
 function cache_titles()
  title_building=true
- reverse_title(300) memcpy(0x8000,0x6000,0x2000)
- reverse_title(330) memcpy(0xa000,0x6000,0x2000)
+ reverse_title(430) memcpy(0x8000,0x6000,0x2000)
+ reverse_title(460) memcpy(0xa000,0x6000,0x2000)
  title_building=false
 end
 
 function reverse_title(t)
- if t>=300 and not title_building then
-  memcpy(0x6000,t>=330 and 0xa000 or 0x8000,0x2000)
+ if t>=430 and not title_building then
+  memcpy(0x6000,t>=460 and 0xa000 or 0x8000,0x2000)
   return
  end
  cls(0)
- local dt=max(0,t-235)
+ local dt=max(0,t-365)
  local angle=min(1,dt/70)
  local scale=dt<45 and 1+dt*0.08 or max(2.7,4.6-(dt-45)*0.0475)
  local cy=24+min(1,dt/65)*38
