@@ -10,6 +10,9 @@ ports={{x=16,y=26,dir=1},{x=176,y=36,dir=-1}}
 function _init()
  poke(0x5f2d,1)
  start_round()
+ if stat(6)=="cinematic" then
+  deposited=100 milestones=5 finish()
+ end
 end
 
 function start_round()
@@ -17,11 +20,15 @@ function start_round()
  -- First-level exit disabled; retain its placement for later use.
  -- door={x=148,y=76,w=32,h=32}
  batteries={} sparks={}
- charge=0 deposited=0 e_before=false deposit_notice=0
+ charge=0 deposited=0 e_before=false p_before=false deposit_notice=0
  recycler={x=84,y=80,w=24,h=28}
  frame=0 next_port=1 cam_x=0 facing_left=false
  update_camera()
  state="play" message=0
+ dialog_queue={} dialog=nil dialog_age=0 dialog_line=1 milestones=0
+ accident_age=0 crack_x=80 debris={} fade=0
+ reverse_y=58 reverse_vy=0
+ init_reverse()
  music(0,300,7)
 end
 
@@ -54,8 +61,9 @@ end
 
 function finish()
  if state!="play" then return end
- state="second"
- music(-1,400)
+ state="accident" accident_age=0
+ sparks={} player.vx=0
+ music(-1,1200)
 end
 
 -- Exact constant-acceleration integration at fixed 30 Hz.
@@ -118,6 +126,12 @@ function move_batteries()
 end
 
 function _update()
+ if state=="title" then
+  frame+=1
+  if btnp(5) then state="second" end
+  return
+ end
+ if state=="accident" then update_accident() return end
  if state!="play" then return end
  frame+=1
  move_player()
@@ -137,6 +151,7 @@ function _update()
  if e and not e_before then deposit() end
  e_before=e
  deposit_notice=max(0,deposit_notice-1)
+ update_dialog()
 end
 
 function near_recycler()
@@ -148,19 +163,113 @@ function deposit()
  deposited=min(level.target,deposited+charge)
  charge=0 deposit_notice=30
  sfx(16,3)
- if deposited>=level.target then finish() end
+ while milestones<5 and deposited>=(milestones+1)*20 do
+  milestones+=1 add(dialog_queue,milestones)
+ end
 end
 
 function draw_recycler()
  local r=recycler
- rectfill(r.x,r.y,r.x+r.w-1,107,5)
- rect(r.x,r.y,r.x+r.w-1,107,12)
- rectfill(r.x+3,r.y+3,r.x+r.w-4,r.y+6,0)
- draw_asset("recycle",r.x+4,r.y+9)
+ rectfill(r.x,r.y,r.x+r.w-1,r.y+r.h-1,0)
+ spr(192,r.x,r.y,3,3.5)
+ local lit=deposit_notice>0
+ rectfill(r.x+6,r.y+4,r.x+17,r.y+5,lit and 10 or 4)
+ pset(r.x+20,r.y+3,lit and 11 or 9)
+ if lit then
+  line(r.x+6,r.y+8,r.x+17,r.y+8+frame%3,10)
+ end
  local text=deposited.."/"..level.target
- print(text,r.x+r.w/2-#text*2,r.y-8,deposit_notice>0 and 11 or 7)
- if near_recycler() then
-  print(charge>0 and "e:unload" or "bag empty",r.x-6,r.y-16,charge>0 and 11 or 6)
+ print(text,r.x+r.w/2-#text*2,r.y-7,lit and 10 or 6)
+ if near_recycler() and state=="play" then
+  print(charge>0 and "e:unload" or "bag empty",r.x-6,r.y-15,charge>0 and 10 or 6)
+ end
+end
+
+-- Native font uses English equivalents of the planner's three-line groups.
+dialog_groups={
+ {"twenty units.","city's unwanted cells.","all yours."},
+ {"break those tracks?","repairs go on your bill.","move faster."},
+ {"old parts still move.","keep working.","rest request denied."},
+ {"ignore the noise above.","looking up won't help.","you don't belong there."},
+ {"God, there's a fucking bomb here--","Oh no! the Gravity Lab!","Reverse!"}
+}
+function update_dialog()
+ if dialog then
+  dialog_age+=1
+  if dialog_age>=60 then
+   dialog_age=0 dialog_line+=1
+   if dialog_line>#dialog_groups[dialog] then dialog=nil end
+  end
+ end
+ if not dialog and #dialog_queue>0 then
+  dialog=deli(dialog_queue,1) dialog_line=1 dialog_age=0
+  if dialog==5 then finish() end
+ end
+end
+function draw_dialog()
+ if not dialog then return end
+ local text=dialog_groups[dialog][dialog_line]
+ local w=#text*4+8
+ local sx=mid(1,recycler.x+12-cam_x-w/2,127-w)
+ rectfill(sx,49,sx+w,61,0) rect(sx,49,sx+w,61,9)
+ line(sx+8,62,sx+11,65,9)
+ print(text,sx+4,53,10)
+end
+
+function update_accident()
+ accident_age+=1 frame+=1
+ local t=accident_age
+ if t==60 then
+  sfx(21,3)
+  for i=1,18 do
+   add(debris,{x=crack_x+rnd(32),y=18,vx=rnd(3)-1.5,
+    vy=rnd(2),life=80,c=i%3==0 and 10 or 5})
+  end
+ end
+ for p in all(debris) do
+  p.x+=p.vx p.y+=p.vy p.vy+=0.12 p.life-=1
+  if p.life<=0 then del(debris,p) end
+ end
+ if t<156 then
+  -- Move to directly below the crack while preserving vertical momentum.
+  player.x+=mid(-2,crack_x+8-player.x,2)
+ elseif t<235 then
+  integrate(player,0,-level.player_g,1)
+  player.grounded=false player.jump_age+=1
+ end
+ if t>=156 and t<235 then
+  for b in all(batteries) do
+   integrate(b,0,-level.battery_g,1)
+   if b.y<-16 then del(batteries,b) end
+  end
+ end
+ update_camera()
+ if t>=140 and t<235 then
+  reverse_vy-=0.015
+  reverse_y=max(24,reverse_y+reverse_vy)
+ end
+ fade=mid(0,flr((t-180)/11),5)
+ if t>=340 then
+  batteries={} sparks={} debris={} dialog_queue={} dialog=nil charge=0
+  state="title"
+ end
+end
+function draw_accident()
+ local t=accident_age
+ if t<60 then
+  if t%6<3 then line(crack_x,15,crack_x+31,15,10) end
+ else
+  rectfill(crack_x,0,crack_x+31,20,0)
+  palt(0,false) palt(15,true)
+  spr(196,crack_x,12,4,2)
+  palt()
+  if t<78 then
+   local r=max(1,18-(t-60))
+   circfill(crack_x+16,17,r,9) circfill(crack_x+16,17,r/2,10)
+  end
+  for p in all(debris) do
+   rectfill(p.x,p.y,p.x+1,p.y+2,p.c)
+  end
  end
 end
 
@@ -169,42 +278,6 @@ function image(name,x,y,w,h,flip)
  sspr((a[1]%16)*8,flr(a[1]/16)*8,a[2]*8,a[3]*8,x,y,w,h,flip)
 end
 
--- Black display, yellow eyes, box chassis and offset tracks.
--- Transparency uses "-" so black pixels remain opaque.
-robot_reference={
- "--------------------------------",
- "-------------999999999999999----",
- "------------9aaaaaaaaaaaaaaa9---",
- "------5555559a0000000000000a9---",
- "----555555559a0000000000000a9---",
- "---5555555559a00aa00000aa00a9---",
- "---5555555559a00aa00000aa00a9---",
- "---5555555559a00aa00000aa00a9---",
- "---5555555559a00aa00000aa00a9---",
- "---5555555559a0000000000000a9---",
- "----000555559aaaaaaaaaaaaaaa9---",
- "-------000009999999999999999----",
- "----------00044000--------------",
- "-----------004400---------------",
- "-----------004400---------------",
- "----------00000000--------------",
- "----4444444499999999999999------",
- "---444444449aaaaaaaaaaaaa94-----",
- "---440144449a900555500009a94----",
- "---440144449a900555500009a94----",
- "---440044449aaaaaaaaaaaaa94-----",
- "---444444449aaaaaaaaaaaaa94-----",
- "---444444449aaaaaaaaaaaaa94-----",
- "---000000009aa9aaaaaaaaaa94-----",
- "--0005555000999999999999990-----",
- "-005555555000000000000000550----",
- "-0550000555044440000000555550---",
- "00550055055055550000055500550---",
- "00550555055055550000055055050---",
- "-0550000555000000000055000550---",
- "-00555555500---------05555500---",
- "--000000000-----------000000----"
-}
 function robot_pose()
  if player.land_age>0 then return "land" end
  if player.grounded then
@@ -216,60 +289,78 @@ function robot_pose()
  return "apex"
 end
 
+-- Prebaked exact copies of the former per-pixel renderer.
 function robot()
  local p=player local pose=robot_pose()
  if abs(p.vx)>0.1 then facing_left=p.vx<0 end
- local phase=flr(p.tread)%3
- for y=1,32,2 do
-  for x=1,32,2 do
-   local pixel=sub(robot_reference[y],x,x)
-   if pixel!="-" then
-    local c=tonum("0x"..pixel)
-    local dx=flr((x-1)/2) local dy=flr((y-1)/2)
-    -- Moving teeth travel around the belt; hubs rotate with distance.
-    if pose=="run" and dy>=12 then
-     if dy==12 or dy==15 then
-      if c==5 or c==6 then c=(dx+phase)%3==0 and 6 or 5 end
-     elseif c==5 or c==6 then
-      c=(dx+dy+phase)%3==0 and 6 or 5
-     end
-    end
-    -- Art-only suspension and head tilt leave collision bounds intact.
-    if dy<12 then
-     if pose=="land" then dy=min(11,dy+1)
-     elseif pose=="launch" then dy=max(0,dy-1)
-     elseif pose=="rise" and dy<6 then dy=max(0,dy-1)
-     elseif pose=="fall" and dy<6 then dy+=1 end
-    elseif not p.grounded then
-     -- Tuck the offset tracks inward during flight.
-     if dx<6 then dx+=1 elseif dx>10 then dx-=1 end
-    end
-    pset(flr(p.x)+(facing_left and 15-dx or dx),flr(p.y)+dy,c)
-   end
-  end
+ local id=({idle=0,land=8,launch=10,rise=12,fall=14,apex=32})[pose]
+ if pose=="run" then id=2+flr(p.tread)%3*2 end
+ if state=="accident" and accident_age>=140 then
+  id=34+min(3,flr((accident_age-140)/8))*2
  end
+ palt(0,false) palt(15,true)
+ spr(id,flr(p.x),flr(p.y),2,2,facing_left)
+ palt()
 end
 
 function workshop()
- cls(1)
- for x=0,level.width-1,8 do
-  for y=20,100,8 do
-   draw_asset((flr(x/8)+flr(y/8))%3==0 and "panel_alt" or "panel",x,y)
+ -- Large recessed steel panels, not a wallpaper of tiny tiles.
+ cls(0)
+ if fade==0 then pal(1,2) end
+ for x=8,level.width-9,36 do
+  rectfill(x,24,x+33,106,1)
+  rect(x,24,x+33,106,5)
+  line(x+1,25,x+32,25,0)
+  line(x+1,76,x+32,76,0)
+  line(x+1,77,x+32,77,5)
+  line(x+3,81,x+30,103,0)
+  line(x+30,81,x+3,103,0)
+  pset(x+2,27,6) pset(x+31,74,5)
+ end
+ -- Rear pipes, large fan and maintenance equipment remain decorative.
+ rectfill(8,27,183,29,0) line(8,28,183,28,5)
+ rectfill(119,31,123,103,0) line(120,31,120,103,5)
+ for y=39,95,18 do line(118,y,124,y,9) end
+ draw_asset("fan",20,34)
+ draw_asset("machine",153,86)
+ rectfill(144,43,183,48,0)
+ line(144,43,183,43,5) line(144,47,183,47,5)
+ for x=151,179,14 do line(x,43,x,48,9) end
+ -- Lamps cast restrained amber, dithered cones onto the recessed wall.
+ for x=34,160,63 do
+  line(x,25,x,32,5)
+  for y=37,76 do
+   local w=flr((y-37)/3)+2
+   fillp(0x5a5a)
+   line(x-w,y,x+w,y,3)
   end
-  draw_asset("ceiling",x,12)
+  fillp()
+  rectfill(x-3,32,x+3,34,0)
+  line(x-3,34,x+3,34,9) line(x-2,35,x+2,35,10)
+ end
+ -- Cross-braced columns with riveted hazard collars.
+ for x=8,184,44 do
+  rectfill(x,16,x+6,107,0)
+  line(x,16,x,107,5) line(x+6,16,x+6,107,5)
+  for y=26,94,14 do
+   line(x+1,y,x+5,y+10,5) line(x+5,y,x+1,y+10,5)
+  end
+  for y=23,95,36 do
+   rectfill(x,y,x+6,y+2,9)
+   pset(x+1,y+1,10) pset(x+5,y+1,0)
+  end
+ end
+ -- Roof truss and continuous safe floor: no added collision platforms.
+ rectfill(0,14,191,22,0)
+ line(0,15,191,15,5) line(0,22,191,22,9)
+ for x=0,191,12 do
+  line(x,17,x+5,21,9) line(x+5,21,x+10,17,9)
+ end
+ for x=0,191,8 do
   draw_asset("floor",x,108)
   draw_asset("underside",x,116)
  end
- for y=20,100,8 do
-  draw_asset("wall",0,y)
-  draw_asset("wall",level.right,y)
- end
- for x=32,level.width-32,40 do
-  draw_asset("pipe_h",x,48)
-  draw_asset("fan",x,65)
-  draw_asset("cabinet",x+16,88)
-  draw_asset("lamp_cyan",x+8,22)
- end
+ pal(1,fade>0 and 0 or 1)
  draw_recycler()
  for i=1,2 do
   local p=ports[i]
@@ -295,11 +386,18 @@ function draw_charge()
 end
 
 function _draw()
+ pal(2,133,1) pal(3,128,1)
+ if state=="title" then camera() reverse_title(340) return end
+ if state=="accident" and accident_age>=235 then
+  camera() reverse_title(accident_age) return
+ end
  if state=="second" then
   camera() cls(0) print("second",52,61,7)
   return
  end
- camera(flr(cam_x),0)
+ local shake=state=="accident" and accident_age>=60 and accident_age<85 and (frame%3-1) or 0
+ if state=="accident" then dim_workshop() end
+ camera(flr(cam_x)+shake,0)
  workshop()
  for b in all(batteries) do
   local a=asset["battery_"..b.value]
@@ -309,13 +407,21 @@ function _draw()
  for p in all(sparks) do
   draw_asset("spark"..mid(0,flr((12-p.life)/3),3),p.x-4,p.y-4)
  end
+ if state=="accident" then draw_accident() end
  robot()
  camera()
+ pal()
+ pal(2,133,1) pal(3,128,1)
  rectfill(0,0,127,13,0)
  draw_charge()
  -- World overview: endpoints, exit and player stay visible in the HUD.
  line(58,11,80,11,5)
  pset(58+player.x/level.width*22,11,10)
  rectfill(0,121,127,127,0)
- print(charge==level.capacity and "bag full! e at recycler" or "collect / e:unload at bin",3,122,7)
+ if state=="play" then
+  print(charge==level.capacity and "bag full! e at recycler" or "collect / e:unload at bin",3,122,7)
+  draw_dialog()
+ else
+  accident_dialog()
+ end
 end

@@ -1,21 +1,21 @@
 -- Generated assets; color 0 is transparent.
 asset={
  robot_idle0={0,2,2},
- robot_idle1={2,2,2},
- robot_run0={4,2,2},
- robot_run1={6,2,2},
- robot_run2={8,2,2},
- robot_run3={10,2,2},
+ robot_idle1={0,2,2},
+ robot_run0={2,2,2},
+ robot_run1={4,2,2},
+ robot_run2={6,2,2},
+ robot_run3={2,2,2},
  robot_rise={12,2,2},
- robot_apex={14,2,2},
- robot_fall={32,2,2},
- robot_land0={34,2,2},
- robot_land1={36,2,2},
- robot_collect0={38,2,2},
- robot_collect1={40,2,2},
- robot_off0={42,2,2},
- robot_off1={44,2,2},
- robot_off2={46,2,2},
+ robot_apex={32,2,2},
+ robot_fall={14,2,2},
+ robot_land0={8,2,2},
+ robot_land1={8,2,2},
+ robot_launch={10,2,2},
+ robot_invert0={34,2,2},
+ robot_invert1={36,2,2},
+ robot_invert2={38,2,2},
+ robot_invert3={40,2,2},
  floor={64,1,1},
  floor_cap={65,1,1},
  wall={66,1,1},
@@ -62,10 +62,16 @@ asset={
  loss_large0={154,2,2},
  loss_large1={156,2,2},
  loss_large2={158,2,2},
- loss_large3={186,2,2}
+ loss_large3={186,2,2},
+ recycler={192,3,3.5},
+ ceiling_break={196,4,2}
 }
 function draw_asset(name,x,y,flip)
  local a=asset[name]
- if sub(name,1,6)=="robot_" then x-=3 y-=4 end
+ local robot=sub(name,1,6)=="robot_"
+ local opaque=robot or (a[1]>=64 and a[1]<=86)
+ if opaque then palt(0,false) end
+ if robot then palt(0,false) palt(15,true) end
  spr(a[1],x,y,a[2],a[3],flip)
+ if opaque then palt() end
 end

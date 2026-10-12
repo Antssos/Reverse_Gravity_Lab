@@ -1,0 +1,67 @@
+[
+  {
+    "pose": "idle",
+    "phase": 0,
+    "sprite": 0
+  },
+  {
+    "pose": "run",
+    "phase": 0,
+    "sprite": 2
+  },
+  {
+    "pose": "run",
+    "phase": 1,
+    "sprite": 4
+  },
+  {
+    "pose": "run",
+    "phase": 2,
+    "sprite": 6
+  },
+  {
+    "pose": "land",
+    "phase": 0,
+    "sprite": 8
+  },
+  {
+    "pose": "launch",
+    "phase": 0,
+    "sprite": 10
+  },
+  {
+    "pose": "rise",
+    "phase": 0,
+    "sprite": 12
+  },
+  {
+    "pose": "fall",
+    "phase": 0,
+    "sprite": 14
+  },
+  {
+    "pose": "apex",
+    "phase": 0,
+    "sprite": 32
+  },
+  {
+    "pose": "invert",
+    "phase": 0,
+    "sprite": 34
+  },
+  {
+    "pose": "invert",
+    "phase": 1,
+    "sprite": 36
+  },
+  {
+    "pose": "invert",
+    "phase": 2,
+    "sprite": 38
+  },
+  {
+    "pose": "invert",
+    "phase": 3,
+    "sprite": 40
+  }
+]
