@@ -7,6 +7,31 @@ types={{mass=1,value=1,w=3,h=4},{mass=2,value=2,w=5,h=6},
  {mass=4,value=3,w=8,h=8}}
 ports={{x=16,y=26,dir=1},{x=176,y=36,dir=-1}}
 pits={{x=40,w=24},{x=128,w=24}}
+-- Pixel glyphs for the character name: 瓦力.
+wali_name={"00000000000000000000000000000111111111111001111111111110001110000000000011111111100000111111111000001101000110000011011001100000110110011000001100110110110011000101101100111111011011011111110111110011000000111000000000000000","00000000000000000000000000000000111000000000001110000000000011100000000111111111111001111111111110000011100001100000110000011000001100000110000111000001100001100000011001111000001110111100011111100100000111110000000000000000"}
+function draw_wali_name(x,y,c)
+ for i=1,2 do
+  local g=wali_name[i]
+  for n=1,#g do
+   if sub(g,n,n)=="1" then pset(x+(i-1)*16+(n-1)%14,y+flr((n-1)/14),c) end
+  end
+ end
+end
+
+death_lines={"was destroyed.","was chopped up.","was shredded to bits."}
+
+-- Shared by the renderer and collision, so danger follows the visible drums.
+function crusher_box(h)
+ return {x=h.x+1,y=113,w=h.w-2,h=8}
+end
+
+function check_crushers()
+ for h in all(pits) do
+  if touch(player,crusher_box(h)) then die() return true end
+ end
+ return false
+end
+
 
 -- A track can rest on either rim; fully unsupported bodies fall through.
 function floor_gap(b)
@@ -16,6 +41,8 @@ function floor_gap(b)
 end
 
 function die()
+ if state=="dead" then return end
+ death_line=death_lines[flr(rnd(3))+1]
  state="dead" player.grounded=false dialog=nil dialog_queue={}
  music(-1,300)
 end
@@ -38,7 +65,7 @@ function start_round()
  frame=0 next_port=1 cam_x=0 cam_y=0 facing_left=false
  update_camera()
  drone={x=player.x+26,y=player.y-18}
- state="play" message=0
+ state="play" message=0 death_line=nil
  dialog_queue={} dialog=nil dialog_age=0 dialog_line=1 milestones=0
  accident_age=0 crack_x=44 roof_blast_width=104 debris={} smoke={} fade=0
  reverse_y=58 reverse_vy=0 reverse_origin_x=nil reverse_origin_y=nil
@@ -90,7 +117,7 @@ function update_approach()
  if player.falling_pit then
   integrate(player,0,level.player_g,1)
   update_camera()
-  if player.y>=140 then die() end
+  check_crushers()
   return
  end
  local goal=recycler.x+recycler.w/2-player.w/2
@@ -157,12 +184,12 @@ function move_player()
    p.x=mid(h.x,p.x,h.x+h.w-p.w)
    if p.x!=old then p.vx=0 end
   end
+  if check_crushers() then break end
  end
  p.tread=(p.tread+p.x-old_x)%6
  if not p.grounded then p.jump_age+=1 end
  if p.grounded and not was_grounded then p.land_age=5 end
  update_camera()
- if p.y>=140 then die() end
 end
 
 function move_batteries()
@@ -477,7 +504,8 @@ end
 
 -- Horizontal crusher drums: teeth roll around the axle, rather than spin flat.
 function draw_crusher(h)
- local x=h.x+2 local right=h.x+h.w-3 local y=117
+ local b=crusher_box(h)
+ local x=b.x+1 local right=b.x+b.w-2 local y=b.y+4
  rectfill(x-1,y-4,right+1,y+3,0)
  line(x,y-3,right,y-3,5) line(x,y+3,right,y+3,5)
  rectfill(x,y-2,right,y+2,1)
@@ -618,7 +646,8 @@ function _draw()
  pal(2,133,1) pal(3,134,1)
  if state=="dead" then
   camera() cls(0)
-  print("fell into the shaft",26,49,8)
+  draw_wali_name(49,35,8)
+  print(death_line,64-#death_line*2,54,8)
   print("delivery lost: "..deposited.."/100",22,61,6)
   print("x: restart",44,77,7)
   return
