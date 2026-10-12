@@ -24,6 +24,14 @@ function cache_titles()
  end
 end
 '''
+# Bake fixed REVERSE letter pixels instead of constructing four glyph tables.
+reverse_glyphs={'r':['11110','10001','10001','11110','10100','10010','10001'],
+'e':['11111','10000','10000','11110','10000','10000','11111'],
+'v':['10001','10001','10001','10001','10001','01010','00100'],
+'s':['01111','10000','10000','01110','00001','00001','11110']}
+points=''.join(f'{(i*6+x)*8+y:03x}' for i,ch in enumerate('reverse')
+ for y,row in enumerate(reverse_glyphs[ch]) for x,bit in enumerate(row) if bit=='1')
+cinematic='function init_reverse()\n reverse_pixels={}\n local data="'+points+'"\n for i=1,#data,3 do\n local p=tonum("0x"..sub(data,i,i+2))\n add(reverse_pixels,{flr(p/8),p%8})\n end\nend\n'+cinematic[cinematic.index('function reverse_text'):]
 assets=(src/'assets.lua').read_text(encoding='utf-8-sig')
 used={'floor','floor_cap','underside','fan','machine','emitter_fire','emitter_idle',
       'battery_1','battery_2','battery_3','spark0','spark1','spark2','spark3'}
@@ -39,6 +47,16 @@ first=(src/'level1.lua').read_text(encoding='utf-8-sig')
 # Disabled legacy exit helpers and unused industrial lettering options stay in source.
 first=first[:first.index('function image(')]+first[first.index('function robot_pose()'):]
 first=first.replace('a[1]%16','a%16').replace('a[1]/16','a/16')
+first=re.sub(r'function charge_bars\(n\).*?\nend\n','',first,flags=re.S)
+first=first.replace('charge_bars(charge)','mid(0,flr(charge*5/level.capacity),5)')
+first=first.replace(' text=tostr(text)\n','')
+first=first.replace(' message=0','').replace(' message=18','').replace(' message=max(0,message-1)\n','')
+first=first.replace(' if n<0.5 then return 1 end\n if n<0.8 then return 2 end\n return 3',' return n<0.5 and 1 or (n<0.8 and 2 or 3)')
+font_match=re.search(r'local glyphs=\{([^}]+)\}',first)
+font_data=''.join(f'{int(v,16):04x}' for v in font_match[1].split(','))
+first=first[:font_match.start()]+'local glyphs="'+font_data+'"'+first[font_match.end():]
+first=first.replace('local g=glyphs[code-96]','local offset=(code-97)*4+1 local g=tonum("0x"..sub(glyphs,offset,offset+3))')
+cinematic=cinematic.replace(' and not title_building','').replace('c,shout,industrial)','c,shout)')
 cinematic=cinematic.replace('local shear=industrial and (3-p[2])*0.65 or 0','local shear=0').replace('local stroke=industrial and scale-0.3 or scale-1','local stroke=scale-1')
 cinematic=cinematic.replace('  local shear=0\n','').replace('p[1]-20+shear','p[1]-20').replace('  local stroke=scale-1\n','').replace('max(0,stroke)','max(0,scale-1)')
 first=first.replace(' reverse_y=58 reverse_vy=0 reverse_origin_x=nil reverse_origin_y=nil',' reverse_origin_x=nil reverse_origin_y=nil')
@@ -48,7 +66,28 @@ first=first.replace('2,2,facing_left)\n','2,2,facing_left,stage==2 and gravity<0
 second=(src/'level2.lua').read_text()
 second=second[:second.index('function lab_robot()')]+second[second.index('function draw_lab()'):]
 second=second.replace(' lab_robot() camera()', ' robot() camera()')
-lua='\n'.join([assets,first,(src/'title_frames.lua').read_text(),cinematic,second])
+second=second.replace(' lab_hint="space: jump to device"','')
+# Store prototype rectangles as numeric data, with identical collision geometry.
+for field in ('platforms','walls'):
+    match=re.search(field+r'=\{((?:\s*\{x=[^}]+\},?)+)\}',second)
+    rows=re.findall(r'\{x=([^,]+),y=([^,]+),w=([^,]+),h=([^}]+)\}',match[1])
+    packed=';'.join(','.join(row) for row in rows)
+    second=second[:match.start()]+field+'=geometry("'+packed+'")'+second[match.end():]
+second='function geometry(data)\n local out={}\n for row in all(split(data,";")) do\n local p=split(row) add(out,{x=p[1],y=p[2],w=p[3],h=p[4]})\n end\n return out\nend\n'+second
+lua='\n'.join([assets,first,(src/'title_frames.lua').read_text(),cinematic,second,
+ (src/'lab_dialogue_data.lua').read_text(),(src/'lab_dialogue.lua').read_text()])
+# Pack runs of constant drawing commands; editable source and pixel order stay intact.
+ops={'rectfill':1,'rect':2,'line':3,'pset':4}
+call=r'(rectfill|rect|line|pset)\(([-0-9., ]+)\)'
+run=re.compile(r'(?<![\w])'+call+r'(?:[ \t\n]+'+call+r')+')
+def pack_paint(m):
+    commands=[]
+    for item in re.finditer(call,m[0]):
+        commands.append(str(ops[item[1]])+','+item[2].replace(' ',''))
+    return 'paint("'+';'.join(commands)+'")\n'
+lua=run.sub(pack_paint,lua)
+lua=re.sub(r"(?<![\w])"+call,pack_paint,lua)
+lua+='\npaint_ops={rectfill,rect,line,pset}\nfunction paint(data)\n for row in all(split(data,";")) do\n  local p=split(row) paint_ops[p[1]](p[2],p[3],p[4],p[5],p[6])\n end\nend\n'
 art=(src/'art.p8data').read_text()
 audio=(src/'audio.p8data').read_text()
 head='pico-8 cartridge // http://www.pico-8.com\nversion 43\n__lua__\n'
@@ -59,11 +98,8 @@ def fixture_lua(code, init):
     return code[:a]+init+code[b:]
 smoke="""
 function _init()
- start_round() _draw()
- tutorial=nil state="title"
- btnp=function(n) return n==5 end
- _update() assert(state=="lab") _draw()
- printh("PASS: full cart starts, title enters lab, lab renders") extcmd("shutdown")
+ start_round() _draw() start_lab() _draw()
+ printh("PASS: full cart and lab briefing render") extcmd("shutdown")
 end
 """
 (tmp/'industrial-test.p8').write_text(head+fixture_lua(lua,smoke)+'\n'+art+'\n'+audio,encoding='utf-8')

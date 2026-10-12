@@ -22,6 +22,7 @@ function start_lab()
  tread=0,jump_age=0,land_age=0}
  facing_left=false dialog=nil dialog_queue={} drone=nil
  lab_camera()
+ brief_page=1 interact_before=stat(28,9) render_lab_briefing()
 end
 
 function lab_camera()
@@ -124,6 +125,7 @@ function lab_unload()
 end
 
 function update_lab()
+ if brief_page then update_lab_briefing() return end
  if state=="lab_dead" then
   if btnp(5) then start_lab() end return
  elseif state=="lab_clear" then
@@ -210,4 +212,5 @@ function draw_lab()
  if touch(player,lab.pod) and gravity<0 then hint="f:unload at pod" end
  if charge==lab.capacity then hint="bag full / f at pod" end
  print(hint,3,122,7)
+ if brief_page then draw_lab_briefing() end
 end
