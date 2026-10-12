@@ -126,6 +126,14 @@ function move_batteries()
 end
 
 function _update()
+ -- Temporary playtest bypass for the collection and dialogue sequence.
+ if state=="play" and stat(28,19) then
+  deposited=level.target charge=0
+  dialog_queue={} dialog=nil
+  state="second"
+  music(-1,400)
+  return
+ end
  if state=="title" then
   frame+=1
   if btnp(5) then state="second" end
