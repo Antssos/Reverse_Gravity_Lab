@@ -7,14 +7,24 @@ function _init()
  start_lab()
  assert(lab_time==0 and gravity==1 and not has_device and charge==0)
  assert(music_calls==0,"enter lab must not restart music")
+ keys={[26]=true} update_lab()
+ assert(gravity==1 and flips==5 and player.grounded,"W does not jump or reverse before device")
+ keys={[22]=true} player.y=210 player.vy=0 player.grounded=false lab_move()
+ local accelerated=player.vy
+ keys={} player.y=210 player.vy=0 player.grounded=false lab_move()
+ assert(player.vy==accelerated,"S has no effect")
+ start_lab() has_device=true gravity=-1 player.x=24 player.y=24 player.grounded=true charge=20
+ keys={[8]=true} update_lab() assert(deposited==0 and charge==20,"old E no longer interacts")
+ keys={[9]=true} update_lab() assert(deposited==20 and charge==0 and flips==5,"F delivers without reversing")
+ keys={} start_lab()
  -- Native input route: walk to the right edge, then make the two jumps.
  keys={[7]=true} for i=1,12 do update_lab() end
- keys[26]=true update_lab() keys[26]=false
+ keys[44]=true update_lab() keys[44]=false
  for i=1,12 do update_lab() end keys={}
  for i=1,10 do update_lab() end
  assert(player.grounded and player.y==158,"first jump reaches middle platform")
  assert(not has_device and charge==0)
- keys={[4]=true,[26]=true} update_lab() keys[26]=false
+ keys={[4]=true,[44]=true} update_lab() keys[44]=false
  for i=1,12 do update_lab() end keys={}
  for i=1,12 do update_lab() end
  assert(has_device and player.grounded and player.y==140,"second jump gets device")
@@ -24,10 +34,10 @@ function _init()
  assert(player.vx==vx and player.vy==vy and b.vy==0.6)
  assert(not lab_flip() and flips==4,"cooldown must not consume uses")
  local bv=b.vy lab_batteries() assert(b.vy<bv,"existing battery reverses acceleration")
- f_before=true keys={[9]=true}
+ reverse_before=true keys={[26]=true}
  for i=1,35 do update_lab() end
- assert(flips==4,"held F must not retrigger")
- keys={} update_lab() keys={[9]=true} update_lab()
+ assert(flips==4,"held W must not retrigger")
+ keys={} update_lab() keys={[26]=true} update_lab()
  assert(flips==3 and gravity==1)
  keys={}
  start_lab() has_device=true

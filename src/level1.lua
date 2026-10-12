@@ -52,7 +52,7 @@ function start_round()
  -- First-level exit disabled; retain its placement for later use.
  -- door={x=148,y=76,w=32,h=32}
  batteries={} sparks={}
- charge=0 deposited=0 e_before=false p_before=false w_before=false deposit_notice=0
+ charge=0 deposited=0 interact_before=false p_before=false jump_before=false deposit_notice=0
  recycler={x=84,y=80,w=24,h=28}
  frame=0 next_port=1 cam_x=0 cam_y=0 facing_left=false
  update_camera()
@@ -149,14 +149,12 @@ function move_player()
  if stat(28,7) then dir+=1 end -- D
  local goal=dir*level.speed
  p.vx+=mid(-level.accel,goal-p.vx,level.accel)
- local w_down=stat(28,26)
- if ((w_down and not w_before) or btnp(4)) and p.grounded then
+ local jump_down=stat(28,44) -- Space
+ if (jump_down and not jump_before) and p.grounded then
   p.vy=-level.jump p.grounded=false p.jump_age=0 sfx(17,3)
  end
- w_before=w_down
- -- Down adds force rather than replacing the existing velocity.
+ jump_before=jump_down
  local g=level.player_g
- if stat(28,22) and not p.grounded then g*=1.8 end -- S
  local dt=1/level.substeps
  for i=1,level.substeps do
   local old_bottom=p.y+p.h
@@ -252,8 +250,8 @@ function _update()
  -- Exit contact is disabled for the first level.
  -- if charge>=level.target and touch(player,door) then finish() end
  local e=stat(28,9)
- if e and not e_before then deposit() end
- e_before=e
+ if e and not interact_before then deposit() end
+ interact_before=e
  deposit_notice=max(0,deposit_notice-1)
  update_dialog()
 end
@@ -706,7 +704,7 @@ function update_tutorial()
   local count=tutorial=="intro" and 6 or 3
   if tutorial_page>count then
    if tutorial=="delivery" then delivery_unlocked=true end
-   tutorial=nil e_before=stat(28,9) w_before=stat(28,26)
+   tutorial=nil interact_before=stat(28,9) jump_before=stat(28,44)
   end
  end
  f_before=f
@@ -734,8 +732,8 @@ function draw_tutorial()
    {"Move, move!"}}
   for i=1,#lines[page] do ui_text(lines[page][i],41,89+(i-1)*7,7) end
   if page==4 then
-   tutorial_key("W",74,88) tutorial_key("A",63,99)
-   tutorial_key("S",74,99) tutorial_key("D",85,99)
+   tutorial_key("A",63,94) tutorial_key("D",85,94)
+   ui_text("Space: Jump",41,109,7)
   elseif page==5 then
    palt(0,false) palt(15,true) sspr(8,56,7,11,111,104,7,11) palt()
   end

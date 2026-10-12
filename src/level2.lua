@@ -12,9 +12,9 @@ lab={width=192,height=256,target=100,capacity=20,seconds=180,
 function start_lab()
  state="lab" tutorial=nil stage=2 frame=0 lab_time=0 gravity=1
  has_device=false flips=5 flip_cooldown=0
- f_before=false w_before=false e_before=false
+ reverse_before=false jump_before=false interact_before=false
  charge=0 deposited=0 batteries={} sparks={} next_port=1
- death_line=nil lab_hint="w: jump to device"
+ death_line=nil lab_hint="space: jump to device"
  player={x=84,y=176,w=16,h=16,vx=0,vy=0,grounded=true,
  tread=0,jump_age=0,land_age=0}
  facing_left=false dialog=nil dialog_queue={} drone=nil
@@ -52,13 +52,12 @@ function lab_move()
  if stat(28,4) then dir-=1 end
  if stat(28,7) then dir+=1 end
  p.vx+=mid(-level.accel,dir*level.speed-p.vx,level.accel)
- local w=stat(28,26)
- if ((w and not w_before) or btnp(4)) and p.grounded then
+ local jump_down=stat(28,44)
+ if (jump_down and not jump_before) and p.grounded then
   p.vy=-gravity*level.jump p.grounded=false p.jump_age=0 sfx(17,3)
  end
- w_before=w p.land_age=max(0,p.land_age-1)
+ jump_before=jump_down p.land_age=max(0,p.land_age-1)
  local g=lab.player_g*gravity
- if stat(28,22) and not p.grounded then g*=1.8 end
  local solids=lab_solids() local dt=1/level.substeps
  for i=1,level.substeps do
   local ox=p.x local oy=p.y
@@ -127,12 +126,12 @@ function update_lab()
   if btnp(5) then state="third" end return
  end
  lab_time+=1 frame+=1 flip_cooldown=max(0,flip_cooldown-1)
- local f=stat(28,9)
- if f and not f_before then lab_flip() end f_before=f
+ local reverse_down=stat(28,26)
+ if reverse_down and not reverse_before then lab_flip() end reverse_before=reverse_down
  lab_move()
  if state!="lab" then return end
  if not has_device and touch(player,lab.device) then
-  has_device=true lab_hint="f: reverse / 5 uses" sfx(20,3)
+  has_device=true lab_hint="w: reverse / 5 uses" sfx(20,3)
  end
  if frame%lab.interval==1 then
   lab_fire(choose_type(rnd()),next_port) next_port=3-next_port
@@ -142,8 +141,8 @@ function update_lab()
   p.x+=p.vx p.y+=p.vy p.life-=1
   if p.life<=0 then del(sparks,p) end
  end
- local e=stat(28,8)
- if e and not e_before then lab_unload() end e_before=e
+ local interact_down=stat(28,9)
+ if interact_down and not interact_before then lab_unload() end interact_before=interact_down
  if state=="lab" and lab_time>=lab.seconds*30 then lab_fail("time expired") end
 end
 
@@ -180,12 +179,12 @@ function draw_lab()
   local d=lab.device
   rectfill(d.x,d.y,d.x+d.w-1,d.y+d.h-1,12)
   rect(d.x+1,d.y+1,d.x+6,d.y+8,7)
-  print("f",d.x+2,d.y+3,0)
+  print("w",d.x+2,d.y+3,0)
  end
  local pod=lab.pod
  rect(pod.x,pod.y,pod.x+pod.w,pod.y+pod.h,10)
  rectfill(pod.x+3,pod.y+2,pod.x+pod.w-3,pod.y+4,9)
- print("e",pod.x+9,pod.y+12,charge>0 and 11 or 6)
+ print("f",pod.x+9,pod.y+12,charge>0 and 11 or 6)
  local text=deposited.."/"..lab.target
  print(text,pod.x+pod.w/2-#text*2,pod.y+pod.h+4,10)
  for side=1,2 do local port=lab.ports[side]
@@ -199,11 +198,11 @@ function draw_lab()
  lab_robot() camera() rectfill(0,0,127,23,0) draw_charge()
  local seconds=max(0,ceil(lab.seconds-lab_time/30))
  print(seconds.."s",98,3,seconds<=10 and 8 or 7)
- print((gravity<0 and "up" or "down").." f:"..(has_device and flips or "--"),3,16,12)
+ print((gravity<0 and "up" or "down").." w:"..(has_device and flips or "--"),3,16,12)
  if flip_cooldown>0 then print("wait",73,16,8) end
  rectfill(0,119,127,127,0)
- local hint=not has_device and "w: jump to device" or lab_hint
- if touch(player,lab.pod) and gravity<0 then hint="e:unload at pod" end
- if charge==lab.capacity then hint="bag full / e at pod" end
+ local hint=not has_device and "space: jump to device" or lab_hint
+ if touch(player,lab.pod) and gravity<0 then hint="f:unload at pod" end
+ if charge==lab.capacity then hint="bag full / f at pod" end
  print(hint,3,122,7)
 end
