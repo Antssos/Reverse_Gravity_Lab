@@ -323,8 +323,8 @@ function update_accident()
   title_entry_y=player.y-cam_y-25
   robot_entry_x=player.x-cam_x
   robot_entry_y=player.y-cam_y
-  music(7,3167,7)
  end
+ if t==91 then music(13,1200,7) end
  if t==90 then
   for i=1,24 do
    add(smoke,{x=crack_x+rnd(roof_blast_width),y=18+rnd(8),
