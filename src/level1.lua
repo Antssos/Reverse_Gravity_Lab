@@ -475,6 +475,27 @@ function robot()
  palt()
 end
 
+-- Horizontal crusher drums: teeth roll around the axle, rather than spin flat.
+function draw_crusher(h)
+ local x=h.x+2 local right=h.x+h.w-3 local y=117
+ rectfill(x-1,y-4,right+1,y+3,0)
+ line(x,y-3,right,y-3,5) line(x,y+3,right,y+3,5)
+ rectfill(x,y-2,right,y+2,1)
+ for i=0,3 do
+  local angle=frame/18+i/4+h.x/96
+  if cos(angle)>=0 then
+   local row=flr(y+sin(angle)*3)
+   for tooth=x+1+i%2,right-1,4 do
+    line(tooth,row,tooth+2,row,6)
+    pset(tooth,row-1,7)
+    pset(tooth+2,row+1,5)
+   end
+  end
+ end
+ rectfill(x-1,y-2,x,y+2,5) rectfill(right,y-2,right+1,y+2,5)
+ pset(x,y-1,6) pset(right,y-1,6)
+end
+
 function workshop()
  -- Large recessed steel panels, not a wallpaper of tiny tiles.
  cls(0)
@@ -493,8 +514,8 @@ function workshop()
   line(7,-420,7,11,6) line(184,-420,184,11,6)
  end
  for x=8,level.width-9,36 do
-  rectfill(x,24,x+33,106,1)
-  rect(x,24,x+33,106,5)
+  rectfill(x,24,x+33,140,1)
+  rect(x,24,x+33,140,5)
   line(x+1,25,x+32,25,0)
   line(x+1,76,x+32,76,0)
   line(x+1,77,x+32,77,5)
@@ -504,7 +525,7 @@ function workshop()
  end
  -- Rear pipes, large fan and maintenance equipment remain decorative.
  rectfill(8,27,183,29,0) line(8,28,183,28,5)
- rectfill(119,31,123,103,0) line(120,31,120,103,5)
+ rectfill(119,31,123,140,0) line(120,31,120,140,5)
  for y=39,95,18 do
   rectfill(117,y-2,125,y+2,9)
   line(117,y-2,125,y-2,10)
@@ -530,9 +551,9 @@ function workshop()
  end
  -- Cross-braced columns with riveted hazard collars.
  for x=8,184,44 do
-  rectfill(x,16,x+6,107,0)
-  line(x,16,x,107,5) line(x+6,16,x+6,107,5)
-  for y=26,94,14 do
+  rectfill(x,16,x+6,140,0)
+  line(x,16,x,140,5) line(x+6,16,x+6,140,5)
+  for y=26,136,14 do
    line(x+1,y,x+5,y+10,5) line(x+5,y,x+1,y+10,5)
   end
   for y=23,95,36 do
@@ -553,7 +574,10 @@ function workshop()
   end
  end
  for h in all(pits) do
-  rectfill(h.x,108,h.x+h.w-1,127,0)
+  -- Keep the rear wall visible through the opening; shade only its depth.
+  fillp(0x5a5a)
+  rectfill(h.x+1,112,h.x+h.w-2,127,0)
+  fillp()
   line(h.x,112,h.x,127,5)
   line(h.x+h.w-1,112,h.x+h.w-1,127,5)
   draw_asset("floor_cap",h.x-8,108)
@@ -563,6 +587,7 @@ function workshop()
     line(x,108,x+1,109,10)
    end
   end
+  draw_crusher(h)
  end
  pal(1,fade>0 and 0 or 1)
  draw_recycler()
