@@ -29,6 +29,7 @@ function start_round()
  accident_age=0 crack_x=44 roof_blast_width=104 debris={} smoke={} fade=0
  reverse_y=58 reverse_vy=0
  init_reverse()
+ cache_titles()
  music(0,300,7)
 end
 
@@ -61,10 +62,7 @@ end
 
 function finish()
  if state!="play" then return end
- player.vx=0
- if not near_recycler() then
-  state="approach"
- else begin_accident() end
+ state="delivery_wait" delivery_wait=30
 end
 
 function begin_accident()
@@ -149,6 +147,11 @@ function move_batteries()
 end
 
 function _update()
+ if state=="delivery_wait" then
+  frame+=1 move_player() delivery_wait-=1
+  if delivery_wait<=0 then state="approach" end
+  return
+ end
  if state=="approach" then update_approach() return end
  -- Test shortcut: prepare the final delivery without skipping its transition.
  local p_down=stat(28,19)
@@ -222,7 +225,7 @@ dialog_groups={
  {"break those tracks?","repairs go on your bill.","move faster."},
  {"old parts still move.","keep working.","rest request denied."},
  {"ignore the noise above.","looking up won't help.","you don't belong there."},
- {"God, there's a fucking bomb here--","Oh no! the Gravity Lab!","Reverse!"}
+ {"God, there's a fucking bomb here--","Oh no! The Gravity Lab!","REVERSE!"}
 }
 function update_dialog()
  if dialog then
@@ -271,14 +274,14 @@ function update_accident()
   p.x+=p.vx p.y+=p.vy p.vy+=0.12 p.life-=1
   if p.life<=0 then del(debris,p) end
  end
- if t<156 then
+ if t<140 then
   -- Move to directly below the crack while preserving vertical momentum.
   player.x+=mid(-2,recycler.x+recycler.w/2-player.w/2-player.x,2)
  elseif t<235 then
-  integrate(player,0,-level.player_g,1)
+  integrate(player,0,-0.018,1)
   player.grounded=false player.jump_age+=1
  end
- if t>=156 and t<235 then
+ if t>=140 and t<235 then
   for b in all(batteries) do
    integrate(b,0,-level.battery_g,1)
    if b.y<-16 then del(batteries,b) end
@@ -287,7 +290,7 @@ function update_accident()
  update_camera()
  if t>=140 and t<235 then
   reverse_vy-=0.015
-  reverse_y=max(24,reverse_y+reverse_vy)
+  reverse_y=reverse_y+reverse_vy
  end
  fade=mid(0,flr((t-180)/11),5)
  if t>=340 then
@@ -346,7 +349,17 @@ function robot()
  local id=({idle=0,land=8,launch=10,rise=12,fall=14,apex=32})[pose]
  if pose=="run" then id=2+flr(p.tread)%3*2 end
  if state=="accident" and accident_age>=140 then
-  id=34+min(3,flr((accident_age-140)/8))*2
+  local angle=min(0.5,(accident_age-140)/160)
+  local ca=cos(angle) local sa=sin(angle)
+  for y=-11,11 do for x=-11,11 do
+   local sx=flr(x*ca+y*sa+8)
+   local sy=flr(-x*sa+y*ca+8)
+   if sx>=0 and sx<16 and sy>=0 and sy<16 then
+    local c=sget(sx,sy)
+    if c!=15 then pset(flr(p.x)+8+x,flr(p.y)+8+y,c) end
+   end
+  end end
+  return
  end
  palt(0,false) palt(15,true)
  spr(id,flr(p.x),flr(p.y),2,2,facing_left)
