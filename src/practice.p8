@@ -101,7 +101,7 @@ function start_round()
  -- First-level exit disabled; retain its placement for later use.
  -- door={x=148,y=76,w=32,h=32}
  batteries={} sparks={}
- charge=0 deposited=0 e_before=false p_before=false deposit_notice=0
+ charge=0 deposited=0 e_before=false p_before=false w_before=false deposit_notice=0
  recycler={x=84,y=80,w=24,h=28}
  frame=0 next_port=1 cam_x=0 cam_y=0 facing_left=false
  update_camera()
@@ -186,16 +186,18 @@ function move_player()
  local p=player local dir=0
  local was_grounded=p.grounded local old_x=p.x
  p.land_age=max(0,p.land_age-1)
- if btn(0) then dir-=1 end
- if btn(1) then dir+=1 end
+ if stat(28,4) then dir-=1 end -- A
+ if stat(28,7) then dir+=1 end -- D
  local goal=dir*level.speed
  p.vx+=mid(-level.accel,goal-p.vx,level.accel)
- if (btnp(2) or btnp(4)) and p.grounded then
+ local w_down=stat(28,26)
+ if ((w_down and not w_before) or btnp(4)) and p.grounded then
   p.vy=-level.jump p.grounded=false p.jump_age=0 sfx(17,3)
  end
+ w_before=w_down
  -- Down adds force rather than replacing the existing velocity.
  local g=level.player_g
- if btn(3) and not p.grounded then g*=1.8 end
+ if stat(28,22) and not p.grounded then g*=1.8 end -- S
  local dt=1/level.substeps
  for i=1,level.substeps do
   integrate(p,0,g,dt)
