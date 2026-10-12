@@ -51,9 +51,9 @@ function accident_dialog()
  local t=accident_age
  if t<140 then
   local a,b
-  if t<60 then a="God, there's a fucking" b="bomb here"
-  elseif t<120 then a="Oh no!" b="The Gravity Lab!"
-  else a="REVERSE!" end
+  if t<60 then a="god, there's a fucking" b="bomb here"
+  elseif t<120 then a="oh no!" b="the gravity lab!"
+  else a="reverse!" end
   local w=max(#a,b and #b+4 or 0)*4+8
   local x=mid(1,recycler.x+12-cam_x-w/2,126-w)
   local y=b and 44 or 50

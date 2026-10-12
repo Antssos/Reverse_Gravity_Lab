@@ -225,7 +225,7 @@ dialog_groups={
  {"break those tracks?","repairs go on your bill.","move faster."},
  {"old parts still move.","keep working.","rest request denied."},
  {"ignore the noise above.","looking up won't help.","you don't belong there."},
- {"God, there's a fucking bomb here--","Oh no! The Gravity Lab!","REVERSE!"}
+ {"god, there's a fucking bomb here--","oh no! The Gravity Lab!","reverse!"}
 }
 function update_dialog()
  if dialog then
