@@ -1,6 +1,6 @@
 -- level 1: battery recycling workshop (30 fps)
 -- positions use top-left corners; sizes are full lengths.
-level={target=100,interval=36,battery_g=0.012,player_g=0.36,energy=0.98,
+level={target=100,capacity=20,interval=36,battery_g=0.012,player_g=0.36,energy=0.98,
  width=192,left=8,right=184,ceiling=16,floor=108,
  speed=3.2,accel=0.8,jump=4,substeps=4}
 types={{mass=1,value=1,w=3,h=4},{mass=2,value=2,w=5,h=6},
@@ -8,6 +8,7 @@ types={{mass=1,value=1,w=3,h=4},{mass=2,value=2,w=5,h=6},
 ports={{x=16,y=26,dir=1},{x=176,y=36,dir=-1}}
 
 function _init()
+ poke(0x5f2d,1)
  start_round()
 end
 
@@ -16,7 +17,9 @@ function start_round()
  -- First-level exit disabled; retain its placement for later use.
  -- door={x=148,y=76,w=32,h=32}
  batteries={} sparks={}
- charge=0 frame=0 next_port=1 cam_x=0 facing_left=false
+ charge=0 deposited=0 e_before=false deposit_notice=0
+ recycler={x=84,y=80,w=24,h=28}
+ frame=0 next_port=1 cam_x=0 facing_left=false
  update_camera()
  state="play" message=0
  music(0,300,7)
@@ -103,7 +106,7 @@ function move_batteries()
  for b in all(batteries) do
   for i=1,level.substeps do
    integrate(b,0,level.battery_g,dt)
-   if touch(player,b) then
+   if touch(player,b) and charge+b.value<=level.capacity then
     charge+=b.value message=18
     sfx(16,3) del(batteries,b) break
    elseif b.y+b.h>=level.floor or b.y<=level.ceiling
@@ -130,7 +133,35 @@ function _update()
  message=max(0,message-1)
  -- Exit contact is disabled for the first level.
  -- if charge>=level.target and touch(player,door) then finish() end
- if charge>=level.target then finish() end
+ local e=stat(28,8)
+ if e and not e_before then deposit() end
+ e_before=e
+ deposit_notice=max(0,deposit_notice-1)
+end
+
+function near_recycler()
+ return player.grounded and touch(player,recycler)
+end
+
+function deposit()
+ if state!="play" or not near_recycler() or charge==0 then return end
+ deposited=min(level.target,deposited+charge)
+ charge=0 deposit_notice=30
+ sfx(16,3)
+ if deposited>=level.target then finish() end
+end
+
+function draw_recycler()
+ local r=recycler
+ rectfill(r.x,r.y,r.x+r.w-1,107,5)
+ rect(r.x,r.y,r.x+r.w-1,107,12)
+ rectfill(r.x+3,r.y+3,r.x+r.w-4,r.y+6,0)
+ draw_asset("recycle",r.x+4,r.y+9)
+ local text=deposited.."/"..level.target
+ print(text,r.x+r.w/2-#text*2,r.y-8,deposit_notice>0 and 11 or 7)
+ if near_recycler() then
+  print(charge>0 and "e:unload" or "bag empty",r.x-6,r.y-16,charge>0 and 11 or 6)
+ end
 end
 
 function image(name,x,y,w,h,flip)
@@ -239,7 +270,7 @@ function workshop()
   draw_asset("cabinet",x+16,88)
   draw_asset("lamp_cyan",x+8,22)
  end
- draw_asset("recycle",88,36)
+ draw_recycler()
  for i=1,2 do
   local p=ports[i]
   local phase=(frame-1)%level.interval
@@ -250,7 +281,7 @@ function workshop()
 end
 
 function charge_bars(n)
- return mid(0,flr(n*5/level.target),5)
+ return mid(0,flr(n*5/level.capacity),5)
 end
 
 function draw_charge()
@@ -286,5 +317,5 @@ function _draw()
  line(58,11,80,11,5)
  pset(58+player.x/level.width*22,11,10)
  rectfill(0,121,127,127,0)
- print("arrows:move  up/z:jump",3,122,7)
+ print(charge==level.capacity and "bag full! e at recycler" or "collect / e:unload at bin",3,122,7)
 end
