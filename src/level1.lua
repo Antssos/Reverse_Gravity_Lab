@@ -26,7 +26,7 @@ function start_round()
  update_camera()
  state="play" message=0
  dialog_queue={} dialog=nil dialog_age=0 dialog_line=1 milestones=0
- accident_age=0 crack_x=80 debris={} fade=0
+ accident_age=0 crack_x=44 roof_blast_width=104 debris={} fade=0
  reverse_y=58 reverse_vy=0
  init_reverse()
  music(0,300,7)
@@ -227,11 +227,13 @@ end
 function update_accident()
  accident_age+=1 frame+=1
  local t=accident_age
+ -- Fade from the lone spinning word to the full title/subtitle at t=330.
+ if t==235 then music(7,3167,7) end
  if t==60 then
-  sfx(21,3)
-  for i=1,18 do
-   add(debris,{x=crack_x+rnd(32),y=18,vx=rnd(3)-1.5,
-    vy=rnd(2),life=80,c=i%3==0 and 10 or 5})
+  sfx(60,3)
+  for i=1,64 do
+   add(debris,{x=crack_x+rnd(roof_blast_width),y=18,vx=rnd(5)-2.5,
+    vy=rnd(2),life=110,c=i%3==0 and 10 or 5})
   end
  end
  for p in all(debris) do
@@ -265,15 +267,19 @@ end
 function draw_accident()
  local t=accident_age
  if t<60 then
-  if t%6<3 then line(crack_x,15,crack_x+31,15,10) end
+  if t%6<3 then line(crack_x,15,crack_x+roof_blast_width-1,15,10) end
  else
-  rectfill(crack_x,0,crack_x+31,20,0)
+  rectfill(crack_x,0,crack_x+roof_blast_width-1,20,0)
   palt(0,false) palt(15,true)
-  spr(196,crack_x,12,4,2)
+  for x=crack_x,crack_x+roof_blast_width-1,32 do
+   spr(196,x,12,4,2)
+  end
   palt()
   if t<78 then
-   local r=max(1,18-(t-60))
-   circfill(crack_x+16,17,r,9) circfill(crack_x+16,17,r/2,10)
+   local r=max(1,30-(t-60))
+   for x=crack_x+8,crack_x+roof_blast_width-8,20 do
+    circfill(x,17,r,9) circfill(x,17,r/2,10)
+   end
   end
   for p in all(debris) do
    rectfill(p.x,p.y,p.x+1,p.y+2,p.c)
@@ -328,7 +334,12 @@ function workshop()
  -- Rear pipes, large fan and maintenance equipment remain decorative.
  rectfill(8,27,183,29,0) line(8,28,183,28,5)
  rectfill(119,31,123,103,0) line(120,31,120,103,5)
- for y=39,95,18 do line(118,y,124,y,9) end
+ for y=39,95,18 do
+  rectfill(117,y-2,125,y+2,9)
+  line(117,y-2,125,y-2,10)
+  line(119,y+2,123,y+2,4)
+  pset(118,y,6) pset(124,y,6)
+ end
  draw_asset("fan",20,34)
  draw_asset("machine",153,86)
  rectfill(144,43,183,48,0)
@@ -339,7 +350,7 @@ function workshop()
   line(x,25,x,32,5)
   for y=37,76 do
    local w=flr((y-37)/3)+2
-   fillp(0x5a5a)
+   fillp(y<48 and 0 or 0x5a5a)
    line(x-w,y,x+w,y,3)
   end
   fillp()
@@ -394,7 +405,7 @@ function draw_charge()
 end
 
 function _draw()
- pal(2,133,1) pal(3,128,1)
+ pal(2,133,1) pal(3,134,1)
  if state=="title" then camera() reverse_title(340) return end
  if state=="accident" and accident_age>=235 then
   camera() reverse_title(accident_age) return
@@ -419,7 +430,7 @@ function _draw()
  robot()
  camera()
  pal()
- pal(2,133,1) pal(3,128,1)
+ pal(2,133,1) pal(3,134,1)
  rectfill(0,0,127,13,0)
  draw_charge()
  -- World overview: endpoints, exit and player stay visible in the HUD.
