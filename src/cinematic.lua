@@ -54,20 +54,8 @@ function accident_dialog()
   if t<60 then a="god, there's a fucking" b="bomb here"
   elseif t<120 then a="oh no!" b="the gravity lab!"
   else a="reverse!" end
-  local w=max(#a,b and #b+4 or 0)*4+8
-  local x=mid(1,recycler.x+12-cam_x-w/2,126-w)
-  local y=b and 44 or 50
-  rectfill(x,y,x+w,63,0) rect(x,y,x+w,63,9)
-  line(x+8,64,x+11,67,9)
-  print(a,x+4,y+4,10)
-  if b then
-   print(b,x+4,y+11,10)
-   if t<60 then
-    -- Two long dashes, preserving the interrupted em-dash delivery.
-    local ex=x+4+#b*4
-    line(ex,y+13,ex+5,y+13,10) line(ex+7,y+13,ex+12,y+13,10)
-   end
-  end
+  if t<60 then b=b.."--" end
+  speaker_box(a,b)
  else
   reverse_text(player.x+8-cam_x,player.y-25,1,min(0.5,(t-140)/160),10,true)
  end

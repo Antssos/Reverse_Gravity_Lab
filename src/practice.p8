@@ -105,6 +105,7 @@ function start_round()
  recycler={x=84,y=80,w=24,h=28}
  frame=0 next_port=1 cam_x=0 facing_left=false
  update_camera()
+ drone={x=player.x+26,y=player.y-18}
  state="play" message=0
  dialog_queue={} dialog=nil dialog_age=0 dialog_line=1 milestones=0
  accident_age=0 crack_x=44 roof_blast_width=104 debris={} smoke={} fade=0
@@ -228,6 +229,7 @@ function move_batteries()
 end
 
 function _update()
+ if drone then update_drone() end
  if state=="delivery_wait" then
   frame+=1 move_player() delivery_wait-=1
   if delivery_wait<=0 then state="approach" end
@@ -321,14 +323,45 @@ function update_dialog()
   if dialog==5 then finish() end
  end
 end
+function update_drone()
+ local side=facing_left and -10 or player.w+10
+ local tx=mid(12,player.x+side,level.width-12)
+ local ty=mid(26,player.y-15+sin(frame/25)*3,103)
+ drone.x+=(tx-drone.x)*0.16
+ drone.y+=(ty-drone.y)*0.12
+end
+
+function draw_drone()
+ local x=flr(drone.x-cam_x) local y=flr(drone.y)
+ local flap=frame%4<2 and -3 or 2
+ line(x-3,y-1,x-8,y+flap,6)
+ line(x+3,y-1,x+8,y+flap,6)
+ pset(x-8,y+flap-1,7) pset(x+8,y+flap-1,7)
+ circfill(x,y,3,2) circfill(x,y-1,2,8)
+ rectfill(x-1,y-1,x+1,y,0)
+ pset(x,y-1,7) pset(x-2,y-2,14)
+end
+
+function speaker_box(a,b)
+ local w=min(122,max(#a,b and #b or 0)*4+8)
+ local dx=drone.x-cam_x
+ local x=mid(2,dx-w/2,126-w)
+ local y=mid(16,drone.y-(b and 30 or 23),90)
+ local h=b and 23 or 16
+ rectfill(x,y,x+w,y+h,0) rect(x,y,x+w,y+h,8)
+ local tail=mid(x+5,dx,x+w-5)
+ line(tail-2,y+h,dx,drone.y-4,8)
+ line(tail+2,y+h,dx,drone.y-4,8)
+ -- Red transmitter badge identifies the speaker at the panel edge.
+ circfill(x+4,y+4,2,8)
+ print(a,x+4,y+8,8)
+ if b then print(b,x+4,y+15,8) end
+ return x,y
+end
+
 function draw_dialog()
  if not dialog then return end
- local text=dialog_groups[dialog][dialog_line]
- local w=#text*4+8
- local sx=mid(1,recycler.x+12-cam_x-w/2,127-w)
- rectfill(sx,49,sx+w,61,0) rect(sx,49,sx+w,61,9)
- line(sx+8,62,sx+11,65,9)
- print(text,sx+4,53,10)
+ speaker_box(dialog_groups[dialog][dialog_line])
 end
 
 function update_accident()
@@ -561,6 +594,7 @@ function _draw()
  camera()
  pal()
  pal(2,133,1) pal(3,134,1)
+ draw_drone()
  rectfill(0,0,127,13,0)
  draw_charge()
  -- World overview: endpoints, exit and player stay visible in the HUD.
@@ -569,6 +603,8 @@ function _draw()
  rectfill(0,121,127,127,0)
  if state=="play" then
   print(charge==level.capacity and "bag full! e at recycler" or "collect / e:unload at bin",3,122,7)
+  draw_dialog()
+ elseif state=="delivery_wait" or state=="approach" then
   draw_dialog()
  elseif state=="accident" then
   accident_dialog()
@@ -631,20 +667,8 @@ function accident_dialog()
   if t<60 then a="god, there's a fucking" b="bomb here"
   elseif t<120 then a="oh no!" b="the gravity lab!"
   else a="reverse!" end
-  local w=max(#a,b and #b+4 or 0)*4+8
-  local x=mid(1,recycler.x+12-cam_x-w/2,126-w)
-  local y=b and 44 or 50
-  rectfill(x,y,x+w,63,0) rect(x,y,x+w,63,9)
-  line(x+8,64,x+11,67,9)
-  print(a,x+4,y+4,10)
-  if b then
-   print(b,x+4,y+11,10)
-   if t<60 then
-    -- Two long dashes, preserving the interrupted em-dash delivery.
-    local ex=x+4+#b*4
-    line(ex,y+13,ex+5,y+13,10) line(ex+7,y+13,ex+12,y+13,10)
-   end
-  end
+  if t<60 then b=b.."--" end
+  speaker_box(a,b)
  else
   reverse_text(player.x+8-cam_x,player.y-25,1,min(0.5,(t-140)/160),10,true)
  end
