@@ -109,7 +109,7 @@ function start_round()
  state="play" message=0
  dialog_queue={} dialog=nil dialog_age=0 dialog_line=1 milestones=0
  accident_age=0 crack_x=44 roof_blast_width=104 debris={} smoke={} fade=0
- reverse_y=58 reverse_vy=0
+ reverse_y=58 reverse_vy=0 reverse_origin_x=nil reverse_origin_y=nil
  init_reverse()
  cache_titles()
  music(0,300,7)
@@ -327,6 +327,9 @@ end
 function update_drone()
  local side=facing_left and -10 or player.w+10
  local tx=mid(12,player.x+side,level.width-12)
+ if state=="accident" and accident_age>=150 and accident_age<270 then
+  tx=cam_x+64
+ end
  local ty=player.y-15+sin(frame/25)*3
  if state!="accident" then ty=mid(26,ty,103) end
  drone.x+=(tx-drone.x)*0.16
@@ -344,12 +347,18 @@ function draw_drone()
  pset(x,y-1,7) pset(x-2,y-2,14)
 end
 
-function speaker_box(a,b)
+function speaker_layout(a,b)
  local w=min(122,max(#a,b and #b or 0)*4+8)
  local dx=drone.x-cam_x
  local x=mid(2,dx-w/2,126-w)
  local y=mid(16,drone.y-cam_y-(b and 30 or 23),90)
  local h=b and 23 or 16
+ return x,y,w,h
+end
+
+function speaker_box(a,b,omit_text)
+ local x,y,w,h=speaker_layout(a,b)
+ local dx=drone.x-cam_x
  rectfill(x,y,x+w,y+h,0) rect(x,y,x+w,y+h,8)
  -- Short red signal faults decorate the frame without displacing text.
  local glitch=frame%75<5
@@ -369,8 +378,10 @@ function speaker_box(a,b)
  line(tail+2,y+h,dx,drone.y-cam_y-4,8)
  -- Red transmitter badge identifies the speaker at the panel edge.
  circfill(x+4,y+4,2,8)
- print(a,x+4,y+8,8)
- if b then print(b,x+4,y+15,8) end
+ if not omit_text then
+  print(a,x+4,y+8,8)
+  if b then print(b,x+4,y+15,8) end
+ end
  return x,y
 end
 
@@ -382,10 +393,17 @@ end
 function update_accident()
  accident_age+=1 frame+=1
  local t=accident_age
+ if t==270 then
+  local x,y=speaker_layout("reverse!")
+  reverse_origin_x=x+20+cam_x
+  reverse_origin_y=y+11+cam_y
+ end
  -- Fade from the lone spinning word to the full title/subtitle at t=330.
  if t==450 then
   title_entry_x=player.x+8-cam_x
   title_entry_y=player.y-cam_y-25
+  robot_entry_x=player.x-cam_x
+  robot_entry_y=player.y-cam_y
   music(7,3167,7)
  end
  if t==90 then
@@ -707,9 +725,16 @@ function accident_dialog()
   elseif t<180 then a="oh no!" b="the gravity lab!"
   else a="reverse!" end
   if t<90 then b=b.."--" end
-  speaker_box(a,b)
+  if t>=180 then
+   local x,y=speaker_box(a,b,true)
+   reverse_text(x+20,y+11,0.7,0,8,true)
+  else speaker_box(a,b) end
  else
-  reverse_text(player.x+8-cam_x,player.y-cam_y-25,1,reverse_angle(t),10,true)
+  local u=t-270 local blend=min(1,u/30)
+  local wx=(reverse_origin_x or player.x+8)*(1-blend)+(player.x+8)*blend
+  local wy=(reverse_origin_y or player.y-25)*(1-blend)+(player.y-25)*blend
+  local c=u<10 and 8 or (u<20 and 9 or 10)
+  reverse_text(wx-cam_x,wy-cam_y,0.7+0.3*blend,reverse_angle(t),c,true)
  end
 end
 
@@ -811,7 +836,8 @@ function title_lab()
  end
  line(5,69,39,92,0) line(5,68,39,91,5)
  for i=0,5 do line(6+i*6,70+i*4,6+i*6,77+i*4,0) end
- draw_asset("robot_idle0",16,72,false)
+ -- WALL-E rests on the central gravity disk.
+ palt(0,false) palt(15,true) spr(0,56,54,2,2) palt()
  rectfill(30,88,40,94,0) rectfill(31,89,38,92,13)
  line(32,90,36,90,7) line(35,94,35,100,0)
  -- Right manipulator arm and storage crates.
@@ -854,13 +880,17 @@ function reverse_title(t)
  end
  cls(0)
  local dt=max(0,t-450)
- local angle=1
- local scale=dt<45 and 1+dt*0.08 or max(2.7,4.6-(dt-45)*0.0475)
+ local angle=1+min(1,dt/65)
+ local scale=1+min(1,dt/65)*1.65
  local blend=min(1,dt/65)
  local cy=(title_entry_y or 45)*(1-blend)+26*blend
  local cx=(title_entry_x or 64)*(1-blend)+64*blend
  if dt<65 then
   reverse_text(cx,cy,scale,angle,10,false)
+  -- The moving robot settles precisely onto its counterpart in the title.
+  local rx=(robot_entry_x or 56)*(1-blend)+56*blend
+  local ry=(robot_entry_y or 70)*(1-blend)+54*blend
+  palt(0,false) palt(15,true) spr(0,rx,ry,2,2) palt()
  else
   title_lab()
   -- The upper logo lives in its own dark machinery header.

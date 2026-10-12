@@ -62,9 +62,16 @@ function accident_dialog()
   elseif t<180 then a="oh no!" b="the gravity lab!"
   else a="reverse!" end
   if t<90 then b=b.."--" end
-  speaker_box(a,b)
+  if t>=180 then
+   local x,y=speaker_box(a,b,true)
+   reverse_text(x+20,y+11,0.7,0,8,true)
+  else speaker_box(a,b) end
  else
-  reverse_text(player.x+8-cam_x,player.y-cam_y-25,1,reverse_angle(t),10,true)
+  local u=t-270 local blend=min(1,u/30)
+  local wx=(reverse_origin_x or player.x+8)*(1-blend)+(player.x+8)*blend
+  local wy=(reverse_origin_y or player.y-25)*(1-blend)+(player.y-25)*blend
+  local c=u<10 and 8 or (u<20 and 9 or 10)
+  reverse_text(wx-cam_x,wy-cam_y,0.7+0.3*blend,reverse_angle(t),c,true)
  end
 end
 
@@ -166,7 +173,8 @@ function title_lab()
  end
  line(5,69,39,92,0) line(5,68,39,91,5)
  for i=0,5 do line(6+i*6,70+i*4,6+i*6,77+i*4,0) end
- draw_asset("robot_idle0",16,72,false)
+ -- WALL-E rests on the central gravity disk.
+ palt(0,false) palt(15,true) spr(0,56,54,2,2) palt()
  rectfill(30,88,40,94,0) rectfill(31,89,38,92,13)
  line(32,90,36,90,7) line(35,94,35,100,0)
  -- Right manipulator arm and storage crates.
@@ -209,13 +217,17 @@ function reverse_title(t)
  end
  cls(0)
  local dt=max(0,t-450)
- local angle=1
- local scale=dt<45 and 1+dt*0.08 or max(2.7,4.6-(dt-45)*0.0475)
+ local angle=1+min(1,dt/65)
+ local scale=1+min(1,dt/65)*1.65
  local blend=min(1,dt/65)
  local cy=(title_entry_y or 45)*(1-blend)+26*blend
  local cx=(title_entry_x or 64)*(1-blend)+64*blend
  if dt<65 then
   reverse_text(cx,cy,scale,angle,10,false)
+  -- The moving robot settles precisely onto its counterpart in the title.
+  local rx=(robot_entry_x or 56)*(1-blend)+56*blend
+  local ry=(robot_entry_y or 70)*(1-blend)+54*blend
+  palt(0,false) palt(15,true) spr(0,rx,ry,2,2) palt()
  else
   title_lab()
   -- The upper logo lives in its own dark machinery header.
