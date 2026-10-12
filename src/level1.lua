@@ -711,8 +711,9 @@ function update_tutorial()
 end
 
 function tutorial_key(k,x,y)
- rectfill(x,y,x+9,y+9,5) rect(x,y,x+9,y+9,6)
- line(x+1,y+8,x+8,y+8,0) ui_text(k,x+3,y+2,7)
+ local w=#k*4+6
+ rectfill(x,y,x+w-1,y+9,5) rect(x,y,x+w-1,y+9,6)
+ line(x+1,y+8,x+w-2,y+8,0) ui_text(k,x+3,y+2,7)
 end
 
 function drone_portrait(x,y)
@@ -733,7 +734,7 @@ function draw_tutorial()
   for i=1,#lines[page] do ui_text(lines[page][i],41,89+(i-1)*7,7) end
   if page==4 then
    tutorial_key("A",63,94) tutorial_key("D",85,94)
-   ui_text("Space: Jump",41,109,7)
+   tutorial_key("SPACE",63,106) ui_text("Jump",94,109,7)
   elseif page==5 then
    palt(0,false) palt(15,true) sspr(8,56,7,11,111,104,7,11) palt()
   end

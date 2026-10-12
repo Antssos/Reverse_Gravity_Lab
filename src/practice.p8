@@ -556,8 +556,8 @@ function workshop()
    line(16,y+10,24,y+10,10)
    rectfill(165,y+10,173,y+17,9)
   end
-  rectfill(0,-420,7,11,5) rectfill(184,-420,191,11,5)
-  line(7,-420,7,11,6) line(184,-420,184,11,6)
+  paint("1,0,-420,7,11,5;1,184,-420,191,11,5;3,7,-420,7,11,6;3,184,-420,184,11,6")
+
  end
  for x=8,level.width-9,36 do
   rectfill(x,24,x+33,140,1)
@@ -570,8 +570,8 @@ function workshop()
   pset(x+2,27,6) pset(x+31,74,5)
  end
  -- Rear pipes, large fan and maintenance equipment remain decorative.
- rectfill(8,27,183,29,0) line(8,28,183,28,5)
- rectfill(119,31,123,140,0) line(120,31,120,140,5)
+ paint("1,8,27,183,29,0;3,8,28,183,28,5;1,119,31,123,140,0;3,120,31,120,140,5")
+
  for y=39,95,18 do
   rectfill(117,y-2,125,y+2,9)
   line(117,y-2,125,y-2,10)
@@ -580,8 +580,8 @@ function workshop()
  end
  draw_asset("fan",20,34)
  draw_asset("machine",153,86)
- rectfill(144,43,183,48,0)
- line(144,43,183,43,5) line(144,47,183,47,5)
+ paint("1,144,43,183,48,0;3,144,43,183,43,5;3,144,47,183,47,5")
+
  for x=151,179,14 do line(x,43,x,48,9) end
  -- Lamps cast restrained amber, dithered cones onto the recessed wall.
  for x=34,160,63 do
@@ -608,8 +608,8 @@ function workshop()
   end
  end
  -- Roof truss and steel floor with two open maintenance shafts.
- rectfill(0,14,191,22,0)
- line(0,15,191,15,5) line(0,22,191,22,9)
+ paint("1,0,14,191,22,0;3,0,15,191,15,5;3,0,22,191,22,9")
+
  for x=0,191,12 do
   line(x,17,x+5,21,9) line(x+5,21,x+10,17,9)
  end
@@ -651,8 +651,8 @@ function charge_bars(n)
 end
 
 function draw_charge()
- rect(3,2,49,10,7)
- rectfill(50,4,51,8,7)
+ paint("2,3,2,49,10,7;1,50,4,51,8,7")
+
  local full=charge_bars(charge)
  for i=1,5 do
   local x=5+(i-1)*9
@@ -728,8 +728,9 @@ function update_tutorial()
 end
 
 function tutorial_key(k,x,y)
- rectfill(x,y,x+9,y+9,5) rect(x,y,x+9,y+9,6)
- line(x+1,y+8,x+8,y+8,0) ui_text(k,x+3,y+2,7)
+ local w=#k*4+6
+ rectfill(x,y,x+w-1,y+9,5) rect(x,y,x+w-1,y+9,6)
+ line(x+1,y+8,x+w-2,y+8,0) ui_text(k,x+3,y+2,7)
 end
 
 function drone_portrait(x,y)
@@ -737,8 +738,8 @@ function drone_portrait(x,y)
 end
 
 function draw_tutorial()
- rectfill(0,72,127,127,0) rect(0,72,127,127,8)
- line(1,74,126,74,5) drone_portrait(4,83)
+ paint("1,0,72,127,127,0;2,0,72,127,127,8;3,1,74,126,74,5")
+ drone_portrait(4,83)
  ui_text("Dr.red",41,78,8)
  local page=tutorial_page
  if tutorial=="intro" then
@@ -750,7 +751,7 @@ function draw_tutorial()
   for i=1,#lines[page] do ui_text(lines[page][i],41,89+(i-1)*7,7) end
   if page==4 then
    tutorial_key("A",63,94) tutorial_key("D",85,94)
-   ui_text("Space: Jump",41,109,7)
+   tutorial_key("SPACE",63,106) ui_text("Jump",94,109,7)
   elseif page==5 then
    palt(0,false) palt(15,true) sspr(8,56,7,11,111,104,7,11) palt()
   end
@@ -912,14 +913,17 @@ end
 
 -- Prototype geometry; replace the drawing helpers when lab artwork arrives.
 lab={width=192,height=256,target=100,capacity=20,seconds=180,
- player_g=0.36,battery_g=0.08,energy=0.08,interval=36,
- platforms={{x=64,y=192,w=56,h=6},{x=124,y=174,w=24,h=6},
- {x=80,y=156,w=24,h=6},{x=44,y=72,w=104,h=6},{x=164,y=88,w=20,h=6}},
+ player_g=0.36,battery_g=0.08,interval=36,
+ platforms={{x=44,y=192,w=76,h=6},{x=124,y=174,w=24,h=6},
+ {x=84,y=156,w=24,h=6},{x=124,y=138,w=24,h=6},
+ {x=84,y=120,w=24,h=6},{x=124,y=102,w=24,h=6},
+ {x=76,y=96,w=24,h=6},{x=48,y=72,w=32,h=6},{x=128,y=72,w=48,h=6},{x=40,y=38,w=16,h=6},
+ {x=8,y=54,w=16,h=6}},
  walls={{x=6,y=16,w=2,h=240},{x=184,y=16,w=2,h=240},
- {x=8,y=22,w=176,h=2},{x=32,y=160,w=8,h=96},{x=152,y=160,w=8,h=96}},
- guards={{x=8,y=158,w=32,h=2},{x=152,y=158,w=32,h=2}},
+ {x=8,y=22,w=32,h=2}},
  ports={{x=12,y=192,dir=1},{x=180,y=192,dir=-1}},
- device={x=88,y=142,w=8,h=10},pod={x=10,y=26,w=24,h=28}}
+ launch={{{2,4},{1.6,2.8},{1,1.8}},{{1.2,4.5},{0.9,4.8},{0.7,4.2}}},
+ device={x=84,y=82,w=8,h=10},pod={x=10,y=26,w=24,h=28}}
 
 function start_lab()
  state="lab" tutorial=nil stage=2 frame=0 lab_time=0 gravity=1
@@ -931,6 +935,7 @@ function start_lab()
  tread=0,jump_age=0,land_age=0}
  facing_left=false dialog=nil dialog_queue={} drone=nil
  lab_camera()
+ brief_page=1 interact_before=stat(28,9) render_lab_briefing()
 end
 
 function lab_camera()
@@ -942,7 +947,6 @@ function lab_solids()
  local out={}
  for b in all(lab.walls) do add(out,b) end
  for b in all(lab.platforms) do add(out,b) end
- if not has_device then for b in all(lab.guards) do add(out,b) end end
  return out
 end
 
@@ -998,12 +1002,14 @@ function lab_move()
  if p.grounded and not landed then p.land_age=5 end
  lab_camera()
  if p.y+p.h>=lab.height then lab_fail("fell out of the lab") end
+ if p.y<=0 then lab_fail("fell into the upper abyss") end
 end
 
 function lab_fire(kind,side)
  local t=types[kind] local port=lab.ports[side]
+ local launch=lab.launch[side][kind]
  local b={x=port.x-t.w/2,y=port.y-t.h/2,w=t.w,h=t.h,
- vx=port.dir*sqrt(2*lab.energy/t.mass),vy=0,value=t.value,side=side}
+ vx=port.dir*launch[1],vy=gravity*launch[2],value=t.value,side=side}
  add(batteries,b) sfx(side==1 and 19 or 22,3) return b
 end
 
@@ -1014,7 +1020,7 @@ function lab_batteries()
    integrate(b,0,lab.battery_g*gravity,dt)
    local hit=false
    for wall in all(solids) do if touch(b,wall) then hit=true break end end
-   if hit or b.y+b.h>=lab.height or b.x<8 or b.x+b.w>184 then
+   if hit or b.y+b.h>=lab.height or b.y+b.h<=0 or b.x<8 or b.x+b.w>184 then
     burst(b) del(batteries,b) break
    elseif touch(player,b) and charge+b.value<=lab.capacity then
     charge+=b.value sfx(16,3) del(batteries,b) break
@@ -1032,6 +1038,7 @@ function lab_unload()
 end
 
 function update_lab()
+ if brief_page then update_lab_briefing() return end
  if state=="lab_dead" then
   if btnp(5) then start_lab() end return
  elseif state=="lab_clear" then
@@ -1071,6 +1078,8 @@ function draw_lab()
   print("x: continue",42,80,7) return
  end
  camera(flr(cam_x),flr(cam_y)) cls(1)
+ paint("1,40,0,183,21,0;3,40,24,183,24,8")
+
  for x=8,183,32 do for y=16,255,32 do
   rect(x+2,y+2,x+29,y+29,5) line(x+5,y+5,x+25,y+25,0)
  end end
@@ -1109,6 +1118,65 @@ function draw_lab()
  if touch(player,lab.pod) and gravity<0 then hint="f:unload at pod" end
  if charge==lab.capacity then hint="bag full / f at pod" end
  print(hint,3,122,7)
+ if brief_page then draw_lab_briefing() end
+end
+
+lab_pages={{"WALLE","Alert! Gravity sensor error.\nComponents damaged.",10,0},
+{"WALLE","Wrong location! Where am I?",10,0},
+{"Eva","Silly robot, your gravity\nsensor is fine. That\nexplosion scrambled the\nforce field here.",12,0},
+{"WALLE","What do I do? I need to get\nback to work as soon as\npossible.",10,0},
+{"Eva","Forget those scrap\nbatteries. You are just one\nstep away from escaping this\njunkyard!",12,0},
+{"WALLE","Escaping?",10,0},
+{"Eva","Yes. Go find...",12,0},
+{"Eva","Oh no, he is coming. I have\nto cut the connection.\nListen on port 42. I sent\nyou the key.",12,0},
+{"WALLE","Radio?",10,0},
+{"SIGNAL","[Radio static]",6,3},
+{"Dr.Red","Damn it! The whole gravity\nlab force field is a mess.",8,0},
+{"Dr.Red","First, find the gravity\nsensor.",8,1},
+{"Dr.Red","Then restore the power\nsupply.",8,2},
+{"SIGNAL","[Radio static]",6,3}}
+
+-- Speech advances on F; the two radio interruptions last 1.5 seconds.
+function render_lab_briefing()
+ brief_age=0
+ if lab_pages[brief_page][4]==3 then sfx(4,3) end
+end
+function update_lab_briefing()
+ brief_age+=1
+ local f=stat(28,9) local radio=lab_pages[brief_page][4]==3
+ if (radio and brief_age>=45) or (not radio and f and not interact_before) then
+  brief_page+=1
+  if brief_page>#lab_pages then
+   brief_page=nil jump_before=stat(28,44) reverse_before=stat(28,26)
+  else render_lab_briefing() end
+ end
+ interact_before=f
+end
+function draw_lab_briefing()
+ local p=lab_pages[brief_page]
+ rectfill(0,72,127,127,0) rect(0,72,127,127,p[3])
+ ui_text(p[1],6,78,p[3])
+ local y=89
+ for row in all(split(p[2],"\n",false)) do ui_text(row,6,y,7) y+=7 end
+ if p[4]==1 then
+  paint("1,108,104,115,115,12;2,109,105,114,114,7")
+ print("w",110,108,0)
+ elseif p[4]==2 then
+  palt(0,false) sspr(0,96,24,28,102,104,12,14) palt()
+ elseif p[4]==3 then
+  for i=1,5 do
+   local y=74+(brief_age*7+i*13)%44
+   line(2,y,125,y,i%2==0 and 5 or 0)
+  end
+ end
+ if p[4]!=3 then ui_text("F: Next",96,121,6) end
+end
+
+paint_ops={rectfill,rect,line,pset}
+function paint(data)
+ for row in all(split(data,";")) do
+  local p=split(row) paint_ops[p[1]](p[2],p[3],p[4],p[5],p[6])
+ end
 end
 
 __gfx__
@@ -1395,7 +1463,7 @@ __sfx__
 00010c00206601d6601b65018650166401464012630106300e6200c6200a610006000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
 00010500316402e6302a6202861000600000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
 000f00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
-000f00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+00020000096501f6200e6502863007640186200c63024610000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
 000f00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
 000f00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
 000f00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000

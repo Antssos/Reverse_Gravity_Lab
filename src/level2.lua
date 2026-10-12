@@ -1,13 +1,16 @@
 -- Prototype geometry; replace the drawing helpers when lab artwork arrives.
 lab={width=192,height=256,target=100,capacity=20,seconds=180,
- player_g=0.36,battery_g=0.08,energy=0.08,interval=36,
- platforms={{x=64,y=192,w=56,h=6},{x=124,y=174,w=24,h=6},
- {x=80,y=156,w=24,h=6},{x=44,y=72,w=104,h=6},{x=164,y=88,w=20,h=6}},
+ player_g=0.36,battery_g=0.08,interval=36,
+ platforms={{x=44,y=192,w=76,h=6},{x=124,y=174,w=24,h=6},
+ {x=84,y=156,w=24,h=6},{x=124,y=138,w=24,h=6},
+ {x=84,y=120,w=24,h=6},{x=124,y=102,w=24,h=6},
+ {x=76,y=96,w=24,h=6},{x=48,y=72,w=32,h=6},{x=128,y=72,w=48,h=6},{x=40,y=38,w=16,h=6},
+ {x=8,y=54,w=16,h=6}},
  walls={{x=6,y=16,w=2,h=240},{x=184,y=16,w=2,h=240},
- {x=8,y=22,w=176,h=2},{x=32,y=160,w=8,h=96},{x=152,y=160,w=8,h=96}},
- guards={{x=8,y=158,w=32,h=2},{x=152,y=158,w=32,h=2}},
+ {x=8,y=22,w=32,h=2}},
  ports={{x=12,y=192,dir=1},{x=180,y=192,dir=-1}},
- device={x=88,y=142,w=8,h=10},pod={x=10,y=26,w=24,h=28}}
+ launch={{{2,4},{1.6,2.8},{1,1.8}},{{1.2,4.5},{0.9,4.8},{0.7,4.2}}},
+ device={x=84,y=82,w=8,h=10},pod={x=10,y=26,w=24,h=28}}
 
 function start_lab()
  state="lab" tutorial=nil stage=2 frame=0 lab_time=0 gravity=1
@@ -30,7 +33,6 @@ function lab_solids()
  local out={}
  for b in all(lab.walls) do add(out,b) end
  for b in all(lab.platforms) do add(out,b) end
- if not has_device then for b in all(lab.guards) do add(out,b) end end
  return out
 end
 
@@ -86,12 +88,14 @@ function lab_move()
  if p.grounded and not landed then p.land_age=5 end
  lab_camera()
  if p.y+p.h>=lab.height then lab_fail("fell out of the lab") end
+ if p.y<=0 then lab_fail("fell into the upper abyss") end
 end
 
 function lab_fire(kind,side)
  local t=types[kind] local port=lab.ports[side]
+ local launch=lab.launch[side][kind]
  local b={x=port.x-t.w/2,y=port.y-t.h/2,w=t.w,h=t.h,
- vx=port.dir*sqrt(2*lab.energy/t.mass),vy=0,value=t.value,side=side}
+ vx=port.dir*launch[1],vy=gravity*launch[2],value=t.value,side=side}
  add(batteries,b) sfx(side==1 and 19 or 22,3) return b
 end
 
@@ -102,7 +106,7 @@ function lab_batteries()
    integrate(b,0,lab.battery_g*gravity,dt)
    local hit=false
    for wall in all(solids) do if touch(b,wall) then hit=true break end end
-   if hit or b.y+b.h>=lab.height or b.x<8 or b.x+b.w>184 then
+   if hit or b.y+b.h>=lab.height or b.y+b.h<=0 or b.x<8 or b.x+b.w>184 then
     burst(b) del(batteries,b) break
    elseif touch(player,b) and charge+b.value<=lab.capacity then
     charge+=b.value sfx(16,3) del(batteries,b) break
@@ -167,6 +171,7 @@ function draw_lab()
   print("x: continue",42,80,7) return
  end
  camera(flr(cam_x),flr(cam_y)) cls(1)
+ rectfill(40,0,183,21,0) line(40,24,183,24,8)
  for x=8,183,32 do for y=16,255,32 do
   rect(x+2,y+2,x+29,y+29,5) line(x+5,y+5,x+25,y+25,0)
  end end
