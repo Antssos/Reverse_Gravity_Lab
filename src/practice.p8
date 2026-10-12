@@ -91,7 +91,7 @@ function _init()
 end
 
 function start_round()
- player={x=80,y=92,w=16,h=16,vx=0,vy=0,grounded=true}
+ player={x=80,y=92,w=16,h=16,vx=0,vy=0,grounded=true,tread=0,jump_age=0,land_age=0}
  door={x=148,y=76,w=32,h=32}
  batteries={} sparks={}
  charge=0 frame=0 next_port=1 cam_x=0 facing_left=false
@@ -157,12 +157,14 @@ end
 
 function move_player()
  local p=player local dir=0
+ local was_grounded=p.grounded local old_x=p.x
+ p.land_age=max(0,p.land_age-1)
  if btn(0) then dir-=1 end
  if btn(1) then dir+=1 end
  local goal=dir*level.speed
  p.vx+=mid(-level.accel,goal-p.vx,level.accel)
  if (btnp(2) or btnp(4)) and p.grounded then
-  p.vy=-level.jump p.grounded=false sfx(17,3)
+  p.vy=-level.jump p.grounded=false p.jump_age=0 sfx(17,3)
  end
  -- Down adds force rather than replacing the existing velocity.
  local g=level.player_g
@@ -178,6 +180,9 @@ function move_player()
    p.y=level.floor-p.h p.vy=0 p.grounded=true
   end
  end
+ p.tread=(p.tread+p.x-old_x)%6
+ if not p.grounded then p.jump_age+=1 end
+ if p.grounded and not was_grounded then p.land_age=5 end
  update_camera()
 end
 
@@ -267,16 +272,46 @@ robot_reference={
  "-00555555500---------05555500---",
  "--000000000-----------000000----"
 }
+function robot_pose()
+ if player.land_age>0 then return "land" end
+ if player.grounded then
+  return abs(player.vx)>0.1 and "run" or "idle"
+ end
+ if player.jump_age<=3 then return "launch" end
+ if player.vy<-0.5 then return "rise" end
+ if player.vy>0.5 then return "fall" end
+ return "apex"
+end
+
 function robot()
- local p=player
+ local p=player local pose=robot_pose()
  if abs(p.vx)>0.1 then facing_left=p.vx<0 end
+ local phase=flr(p.tread)%3
  for y=1,32,2 do
   for x=1,32,2 do
    local pixel=sub(robot_reference[y],x,x)
    if pixel!="-" then
     local c=tonum("0x"..pixel)
-    local dx=flr((x-1)/2)
-    pset(flr(p.x)+(facing_left and 15-dx or dx),flr(p.y)+flr((y-1)/2),c)
+    local dx=flr((x-1)/2) local dy=flr((y-1)/2)
+    -- Moving teeth travel around the belt; hubs rotate with distance.
+    if pose=="run" and dy>=12 then
+     if dy==12 or dy==15 then
+      if c==5 or c==6 then c=(dx+phase)%3==0 and 6 or 5 end
+     elseif c==5 or c==6 then
+      c=(dx+dy+phase)%3==0 and 6 or 5
+     end
+    end
+    -- Art-only suspension and head tilt leave collision bounds intact.
+    if dy<12 then
+     if pose=="land" then dy=min(11,dy+1)
+     elseif pose=="launch" then dy=max(0,dy-1)
+     elseif pose=="rise" and dy<6 then dy=max(0,dy-1)
+     elseif pose=="fall" and dy<6 then dy+=1 end
+    elseif not p.grounded then
+     -- Tuck the offset tracks inward during flight.
+     if dx<6 then dx+=1 elseif dx>10 then dx-=1 end
+    end
+    pset(flr(p.x)+(facing_left and 15-dx or dx),flr(p.y)+dy,c)
    end
   end
  end
