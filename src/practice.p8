@@ -87,6 +87,19 @@ level={target=100,capacity=20,interval=36,battery_g=0.012,player_g=0.36,energy=0
 types={{mass=1,value=1,w=3,h=4},{mass=2,value=2,w=5,h=6},
  {mass=4,value=3,w=8,h=8}}
 ports={{x=16,y=26,dir=1},{x=176,y=36,dir=-1}}
+pits={{x=40,w=24},{x=128,w=24}}
+
+-- A track can rest on either rim; fully unsupported bodies fall through.
+function floor_gap(b)
+ for h in all(pits) do
+  if b.x>=h.x and b.x+b.w<=h.x+h.w then return h end
+ end
+end
+
+function die()
+ state="dead" player.grounded=false dialog=nil dialog_queue={}
+ music(-1,300)
+end
 
 function _init()
  poke(0x5f2d,1)
@@ -155,6 +168,12 @@ end
 
 function update_approach()
  frame+=1
+ if player.falling_pit then
+  integrate(player,0,level.player_g,1)
+  update_camera()
+  if player.y>=140 then die() end
+  return
+ end
  local goal=recycler.x+recycler.w/2-player.w/2
  local old_x=player.x
  player.x+=mid(-2,goal-player.x,2)
@@ -200,19 +219,31 @@ function move_player()
  if stat(28,22) and not p.grounded then g*=1.8 end -- S
  local dt=1/level.substeps
  for i=1,level.substeps do
+  local old_bottom=p.y+p.h
   integrate(p,0,g,dt)
   if p.x<level.left then p.x=level.left p.vx=0 end
   if p.x+p.w>level.right then p.x=level.right-p.w p.vx=0 end
   if p.y<level.ceiling then p.y=level.ceiling p.vy=max(0,p.vy) end
   p.grounded=false
-  if p.y+p.h>=level.floor then
-   p.y=level.floor-p.h p.vy=0 p.grounded=true
+  if p.y+p.h>=level.floor and p.vy>=0 then
+   local gap=floor_gap(p)
+   if not p.falling_pit and not gap and old_bottom<=level.floor then
+    p.y=level.floor-p.h p.vy=0 p.grounded=true
+   elseif gap then
+    p.falling_pit=gap
+   end
+  end
+  if p.falling_pit then
+   local h=p.falling_pit local old=p.x
+   p.x=mid(h.x,p.x,h.x+h.w-p.w)
+   if p.x!=old then p.vx=0 end
   end
  end
  p.tread=(p.tread+p.x-old_x)%6
  if not p.grounded then p.jump_age+=1 end
  if p.grounded and not was_grounded then p.land_age=5 end
  update_camera()
+ if p.y>=140 then die() end
 end
 
 function move_batteries()
@@ -223,7 +254,7 @@ function move_batteries()
    if touch(player,b) and charge+b.value<=level.capacity then
     charge+=b.value message=18
     sfx(16,3) del(batteries,b) break
-   elseif b.y+b.h>=level.floor or b.y<=level.ceiling
+   elseif (b.y+b.h>=level.floor and not floor_gap(b)) or b.y>=140 or b.y<=level.ceiling
     or b.x<=level.left or b.x+b.w>=level.right then
     burst(b) del(batteries,b) break
    end
@@ -232,9 +263,14 @@ function move_batteries()
 end
 
 function _update()
+ if state=="dead" then
+  if btnp(5) then start_round() end
+  return
+ end
  if drone then update_drone() end
  if state=="delivery_wait" then
   frame+=1 move_player() delivery_wait-=1
+  if state=="dead" then return end
   if delivery_wait<=0 then state="approach" end
   return
  end
@@ -255,6 +291,7 @@ function _update()
  if state!="play" then return end
  frame+=1
  move_player()
+ if state=="dead" then return end
  if frame%level.interval==1 then
   fire(choose_type(rnd()),next_port)
   next_port=3-next_port
@@ -584,15 +621,29 @@ function workshop()
    pset(x+1,y+1,10) pset(x+5,y+1,0)
   end
  end
- -- Roof truss and continuous safe floor: no added collision platforms.
+ -- Roof truss and steel floor with two open maintenance shafts.
  rectfill(0,14,191,22,0)
  line(0,15,191,15,5) line(0,22,191,22,9)
  for x=0,191,12 do
   line(x,17,x+5,21,9) line(x+5,21,x+10,17,9)
  end
  for x=0,191,8 do
-  draw_asset("floor",x,108)
-  draw_asset("underside",x,116)
+  if not floor_gap({x=x,w=8}) then
+   draw_asset("floor",x,108)
+   draw_asset("underside",x,116)
+  end
+ end
+ for h in all(pits) do
+  rectfill(h.x,108,h.x+h.w-1,127,0)
+  line(h.x,112,h.x,127,5)
+  line(h.x+h.w-1,112,h.x+h.w-1,127,5)
+  draw_asset("floor_cap",h.x-8,108)
+  draw_asset("floor_cap",h.x+h.w,108,true)
+  for x=h.x-8,h.x+h.w+7,3 do
+   if x<h.x or x>=h.x+h.w then
+    line(x,108,x+1,109,10)
+   end
+  end
  end
  pal(1,fade>0 and 0 or 1)
  draw_recycler()
@@ -621,6 +672,13 @@ end
 
 function _draw()
  pal(2,133,1) pal(3,134,1)
+ if state=="dead" then
+  camera() cls(0)
+  print("fell into the shaft",26,49,8)
+  print("delivery lost: "..deposited.."/100",22,61,6)
+  print("x: restart",44,77,7)
+  return
+ end
  if state=="title" then camera() reverse_title(555) return end
  if state=="accident" and accident_age>=450 then
   camera() reverse_title(accident_age) return
