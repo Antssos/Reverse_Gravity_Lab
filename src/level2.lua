@@ -1,25 +1,26 @@
 -- Prototype geometry; replace the drawing helpers when lab artwork arrives.
 lab={width=192,height=256,target=100,capacity=20,seconds=180,
- player_g=0.36,battery_g=0.08,interval=36,
- platforms={{x=44,y=192,w=76,h=6},{x=124,y=174,w=24,h=6},
- {x=84,y=156,w=24,h=6},{x=124,y=138,w=24,h=6},
- {x=84,y=120,w=24,h=6},{x=124,y=102,w=24,h=6},
- {x=76,y=96,w=24,h=6},{x=48,y=72,w=32,h=6},{x=128,y=72,w=48,h=6},{x=40,y=38,w=16,h=6},
- {x=8,y=54,w=16,h=6}},
- walls={{x=6,y=16,w=2,h=240},{x=184,y=16,w=2,h=240},
- {x=8,y=22,w=32,h=2}},
- ports={{x=12,y=192,dir=1},{x=180,y=192,dir=-1}},
- launch={{{2,4},{1.6,2.8},{1,1.8}},{{1.2,4.5},{0.9,4.8},{0.7,4.2}}},
- device={x=84,y=82,w=8,h=10},pod={x=10,y=26,w=24,h=28}}
+ player_g=0.36,battery_g=0.08,interval=18,
+ platforms={{x=32,y=236,w=104,h=20},{x=136,y=218,w=32,h=38},
+ {x=56,y=198,w=48,h=6},{x=56,y=86,w=36,h=6},
+ {x=112,y=40,w=40,h=8},{x=8,y=16,w=64,h=4},
+ {x=64,y=32,w=32,h=4}},
+ walls={{x=6,y=16,w=2,h=240},{x=184,y=16,w=2,h=240}},
+ ports={{x=12,y=222,dir=1},{x=180,y=213,dir=-1}},
+ launch={{{3.2,-1.1},{3.2,-1.2},{3.2,-1.3}},{{3.2,-0.8},{3.2,-1},{3.2,-0.9}}},
+ device={x=130,y=28,w=8,h=10},pod={x=10,y=22,w=24,h=28}}
 
 function start_lab()
  state="lab" tutorial=nil stage=2 frame=0 lab_time=0 gravity=1
  has_device=false flips=5 flip_cooldown=0
  reverse_before=false jump_before=false interact_before=false
  charge=0 deposited=0 batteries={} sparks={} next_port=1
- death_line=nil lab_hint="space: jump to device"
- player={x=84,y=176,w=16,h=16,vx=0,vy=0,grounded=true,
+ death_line=nil lab_hint="collect 1 cell / f: lift"
+ player={x=84,y=220,w=16,h=16,vx=0,vy=0,grounded=true,
  tread=0,jump_age=0,land_age=0}
+ lab.lift={x=160,y=172,w=24,h=5}
+ lift_dir=0 lift_wait=0
+ lab.mover={x=50,y=178,w=44,h=5}
  facing_left=false dialog=nil dialog_queue={} drone=nil
  lab_camera()
  brief_page=1 interact_before=stat(28,9) render_lab_briefing()
@@ -34,7 +35,38 @@ function lab_solids()
  local out={}
  for b in all(lab.walls) do add(out,b) end
  for b in all(lab.platforms) do add(out,b) end
+ add(out,lab.lift) add(out,lab.mover)
  return out
+end
+
+function lab_transport()
+ local m=lab.mover local old=m.x
+ m.x=50+flr(36*(1+sin(frame/120))/2)
+ if player.grounded and player.y+player.h==m.y then player.x+=m.x-old end
+ local l=lab.lift
+ if lift_wait>0 then lift_wait-=1
+  if lift_wait==0 then lift_dir=1 end
+ end
+ if lift_dir!=0 then
+  local old_y=l.y
+  l.y=mid(58,l.y+lift_dir*2,172)
+  if player.grounded and touch(player,{x=l.x,y=old_y,w=l.w,h=l.h}) then
+   player.y+=l.y-old_y player.vy=0
+  end
+  if l.y==58 then lift_dir=0 lift_wait=200 end
+  if l.y==172 then lift_dir=0 end
+ end
+end
+
+function lab_use_lift()
+ local l=lab.lift
+ if not player.grounded or not touch(player,l) or lift_dir!=0 then return false end
+ if l.y==172 then
+  if charge==0 and deposited<lab.target then lab_hint="lift needs 1 cell" return true end
+  if deposited<lab.target then charge-=1 end
+  lift_dir=-1
+ end
+ return true
 end
 
 function lab_fail(reason)
@@ -96,7 +128,7 @@ function lab_fire(kind,side)
  local t=types[kind] local port=lab.ports[side]
  local launch=lab.launch[side][kind]
  local b={x=port.x-t.w/2,y=port.y-t.h/2,w=t.w,h=t.h,
- vx=port.dir*launch[1],vy=gravity*launch[2],value=t.value,side=side}
+ vx=port.dir*launch[1],vy=launch[2],value=t.value}
  add(batteries,b) sfx(side==1 and 19 or 22,3) return b
 end
 
@@ -132,6 +164,7 @@ function update_lab()
   if btnp(5) then state="third" end return
  end
  lab_time+=1 frame+=1 flip_cooldown=max(0,flip_cooldown-1)
+ lab_transport()
  local reverse_down=stat(28,26)
  if reverse_down and not reverse_before then lab_flip() end reverse_before=reverse_down
  lab_move()
@@ -148,7 +181,10 @@ function update_lab()
   if p.life<=0 then del(sparks,p) end
  end
  local interact_down=stat(28,9)
- if interact_down and not interact_before then lab_unload() end interact_before=interact_down
+ if interact_down and not interact_before then
+  if not lab_use_lift() then lab_unload() end
+ end
+ interact_before=interact_down
  if state=="lab" and lab_time>=lab.seconds*30 then lab_fail("time expired") end
 end
 
@@ -166,49 +202,42 @@ function draw_lab()
   cls(0) ui_text("WALL-E",52,30,8)
   ui_text(death_line,64-#death_line*2,49,8)
   print(lab_reason,64-#lab_reason*2,63,6)
-  print("x: restart level 2",28,83,7) return
+  print("x: restart",40,83,7) return
  elseif state=="lab_clear" then
   cls(0) print("lab charged",42,45,10)
   print(deposited.."/"..lab.target,50,60,11)
   print("x: continue",42,80,7) return
  end
  camera(flr(cam_x),flr(cam_y)) cls(1)
- rectfill(40,0,183,21,0) line(40,24,183,24,8)
- for x=8,183,32 do for y=16,255,32 do
-  rect(x+2,y+2,x+29,y+29,5) line(x+5,y+5,x+25,y+25,0)
- end end
+ rectfill(72,0,183,15,0)
  for b in all(lab_solids()) do
   rectfill(b.x,b.y,b.x+b.w-1,b.y+b.h-1,5)
   line(b.x,b.y,b.x+b.w-1,b.y,6)
-  for x=b.x,b.x+b.w-2,6 do pset(x,b.y+b.h-1,9) end
  end
+ local l=lab.lift local m=lab.mover
+ rectfill(l.x,l.y,l.x+l.w-1,l.y+l.h-1,13)
+ rectfill(m.x,m.y,m.x+m.w-1,m.y+m.h-1,9)
+ line(172,58,172,172,5)
  if not has_device then
   local d=lab.device
   rectfill(d.x,d.y,d.x+d.w-1,d.y+d.h-1,12)
-  rect(d.x+1,d.y+1,d.x+6,d.y+8,7)
-  print("w",d.x+2,d.y+3,0)
+  print("g",d.x+2,d.y+2,0)
  end
  local pod=lab.pod
  rect(pod.x,pod.y,pod.x+pod.w,pod.y+pod.h,10)
- rectfill(pod.x+3,pod.y+2,pod.x+pod.w-3,pod.y+4,9)
- print("f",pod.x+9,pod.y+12,charge>0 and 11 or 6)
- local text=deposited.."/"..lab.target
- print(text,pod.x+pod.w/2-#text*2,pod.y+pod.h+4,10)
+ print("f",pod.x+9,pod.y+12,11)
+ print(deposited.."/"..lab.target,pod.x,pod.y+pod.h+4,10)
  for side=1,2 do local port=lab.ports[side]
-  rectfill(port.x-3,port.y-4,port.x+3,port.y+4,9) pset(port.x,port.y,10)
+  rectfill(port.x-3,port.y-4,port.x+3,port.y+4,9)
  end
- for b in all(batteries) do
-  rectfill(b.x,b.y,b.x+b.w-1,b.y+b.h-1,9)
-  rect(b.x,b.y,b.x+b.w-1,b.y+b.h-1,10)
- end
+ for b in all(batteries) do rectfill(b.x,b.y,b.x+b.w-1,b.y+b.h-1,9) end
  for p in all(sparks) do pset(p.x,p.y,p.c) end
  lab_robot() camera() rectfill(0,0,127,23,0) draw_charge()
  local seconds=max(0,ceil(lab.seconds-lab_time/30))
  print(seconds.."s",98,3,seconds<=10 and 8 or 7)
  print((gravity<0 and "up" or "down").." w:"..(has_device and flips or "--"),3,16,12)
- if flip_cooldown>0 then print("wait",73,16,8) end
  rectfill(0,119,127,127,0)
- local hint=not has_device and "space: jump to device" or lab_hint
+ local hint=not has_device and "collect cell / f: lift to g" or lab_hint
  if touch(player,lab.pod) and gravity<0 then hint="f:unload at pod" end
  if charge==lab.capacity then hint="bag full / f at pod" end
  print(hint,3,122,7)
