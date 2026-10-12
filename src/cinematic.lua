@@ -173,8 +173,8 @@ function title_lab()
  end
  line(5,69,39,92,0) line(5,68,39,91,5)
  for i=0,5 do line(6+i*6,70+i*4,6+i*6,77+i*4,0) end
- -- WALL-E rests on the central gravity disk.
- palt(0,false) palt(15,true) spr(0,56,54,2,2) palt()
+ -- WALL-E arrives at the left staircase, facing the gravity core.
+ palt(0,false) palt(15,true) spr(0,16,66,2,2) palt()
  rectfill(30,88,40,94,0) rectfill(31,89,38,92,13)
  line(32,90,36,90,7) line(35,94,35,100,0)
  -- Right manipulator arm and storage crates.
@@ -210,6 +210,16 @@ function cache_titles()
  title_building=false
 end
 
+function title_robot_position(t)
+ local dt=max(0,t-450)
+ -- Settle at stair height first, then glide left after the turn is complete.
+ local settle=min(1,dt/20)
+ local left=min(1,max(0,(dt-20)/45))
+ local sx=robot_entry_x or 56
+ local sy=robot_entry_y or 70
+ return sx+(16-sx)*left,sy+(66-sy)*settle,left
+end
+
 function reverse_title(t)
  if t>=515 and not title_building then
   memcpy(0x6000,t>=545 and 0xa000 or 0x8000,0x2000)
@@ -225,8 +235,7 @@ function reverse_title(t)
  if dt<65 then
   reverse_text(cx,cy,scale,angle,10,false)
   -- The moving robot settles precisely onto its counterpart in the title.
-  local rx=(robot_entry_x or 56)*(1-blend)+56*blend
-  local ry=(robot_entry_y or 70)*(1-blend)+54*blend
+  local rx,ry=title_robot_position(t)
   palt(0,false) palt(15,true) spr(0,rx,ry,2,2) palt()
  else
   title_lab()
