@@ -1,6 +1,6 @@
 -- level 1: battery recycling workshop (30 fps)
 -- positions use top-left corners; sizes are full lengths.
-level={seconds=60,target=40,interval=36,battery_g=0.012,player_g=0.36,energy=0.98,
+level={target=100,interval=36,battery_g=0.012,player_g=0.36,energy=0.98,
  width=192,left=8,right=184,ceiling=16,floor=108,
  speed=3.2,accel=0.8,jump=4,substeps=4}
 types={{mass=1,value=1,w=3,h=4},{mass=2,value=2,w=5,h=6},
@@ -13,7 +13,8 @@ end
 
 function start_round()
  player={x=80,y=92,w=16,h=16,vx=0,vy=0,grounded=true,tread=0,jump_age=0,land_age=0}
- door={x=148,y=76,w=32,h=32}
+ -- First-level exit disabled; retain its placement for later use.
+ -- door={x=148,y=76,w=32,h=32}
  batteries={} sparks={}
  charge=0 frame=0 next_port=1 cam_x=0 facing_left=false
  update_camera()
@@ -48,11 +49,10 @@ function burst(b)
  end
 end
 
-function finish(won)
+function finish()
  if state!="play" then return end
- state=won and "second" or "timeout"
+ state="second"
  music(-1,400)
- if not won then sfx(21,3) end
 end
 
 -- Exact constant-acceleration integration at fixed 30 Hz.
@@ -115,13 +115,8 @@ function move_batteries()
 end
 
 function _update()
- if state=="second" then return end
- if state=="timeout" then
-  if btnp(5) then start_round() end
-  return
- end
+ if state!="play" then return end
  frame+=1
- if frame>=level.seconds*30 then finish(false) return end
  move_player()
  if frame%level.interval==1 then
   fire(choose_type(rnd()),next_port)
@@ -133,7 +128,9 @@ function _update()
   if p.life<=0 then del(sparks,p) end
  end
  message=max(0,message-1)
- if charge>=level.target and touch(player,door) then finish(true) end
+ -- Exit contact is disabled for the first level.
+ -- if charge>=level.target and touch(player,door) then finish() end
+ if charge>=level.target then finish() end
 end
 
 function image(name,x,y,w,h,flip)
@@ -249,7 +246,7 @@ function workshop()
   local name=i==3-next_port and phase<6 and "emitter_fire" or "emitter_idle"
   draw_asset(name,p.x-(i==1 and 13 or 2),p.y-8,i==2)
  end
- image(charge>=level.target and "pod_ready" or "pod_locked",door.x,door.y,door.w,door.h)
+ -- image("pod_ready",door.x,door.y,door.w,door.h)
 end
 
 function charge_bars(n)
@@ -264,18 +261,6 @@ function draw_charge()
   local x=5+(i-1)*9
   rectfill(x,4,x+6,8,i<=full and 11 or 5)
  end
-end
-
-function draw_timer()
- -- World overview: endpoints, exit and player stay visible in the HUD.
- line(58,11,80,11,5)
- pset(58+player.x/level.width*22,11,10)
- pset(58+door.x/level.width*22,11,11)
- local seconds=max(0,ceil(level.seconds-frame/30))
- if seconds<=10 and state=="play" then
-  local c=frame%12<6 and 8 or 2
-  print("\^w\^t"..seconds.."s",89,2+sin(frame/15)*2,c)
- else print(seconds.."s",109,4,7) end
 end
 
 function _draw()
@@ -297,16 +282,9 @@ function _draw()
  camera()
  rectfill(0,0,127,13,0)
  draw_charge()
- draw_timer()
  -- World overview: endpoints, exit and player stay visible in the HUD.
  line(58,11,80,11,5)
  pset(58+player.x/level.width*22,11,10)
- pset(58+door.x/level.width*22,11,11)
  rectfill(0,121,127,127,0)
- print(charge>=level.target and "power ready! go to exit >" or "arrows:move  up/z:jump",3,122,7)
- if state=="timeout" then
-  rectfill(24,48,103,77,0)
-  print("time up",50,55,8)
-  print("x:retry",50,67,7)
- end
+ print("arrows:move  up/z:jump",3,122,7)
 end
