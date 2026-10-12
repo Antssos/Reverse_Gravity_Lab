@@ -8,10 +8,6 @@ types={{mass=1,value=1,w=3,h=4},{mass=2,value=2,w=5,h=6},
 ports={{x=16,y=26,dir=1},{x=176,y=36,dir=-1}}
 
 function _init()
- poke(0x5f2d,1)
- cartdata("gamejam_ants_workshop_v1")
- best={dget(0),dget(1),dget(2)}
- r_before=false
  start_round()
 end
 
@@ -21,7 +17,7 @@ function start_round()
  batteries={} sparks={}
  charge=0 frame=0 next_port=1 cam_x=0 facing_left=false
  update_camera()
- state="play" message=0 clear_notice=0
+ state="play" message=0
  music(0,300,7)
 end
 
@@ -54,18 +50,9 @@ end
 
 function finish(won)
  if state!="play" then return end
- state=won and "win" or "timeout"
+ state=won and "second" or "timeout"
  music(-1,400)
- sfx(won and 20 or 21,3)
- if won then
-  for i=1,3 do
-   if charge>=best[i] then
-    add(best,charge,i) deli(best,4)
-    break
-   end
-  end
-  for i=1,3 do dset(i-1,best[i]) end
- end
+ if not won then sfx(21,3) end
 end
 
 -- Exact constant-acceleration integration at fixed 30 Hz.
@@ -128,15 +115,8 @@ function move_batteries()
 end
 
 function _update()
- local r=stat(28,21)
- if state!="play" and r and not r_before then
-  best={0,0,0}
-  for i=0,2 do dset(i,0) end
-  clear_notice=60
- end
- r_before=r
- if state!="play" then
-  clear_notice=max(0,clear_notice-1)
+ if state=="second" then return end
+ if state=="timeout" then
   if btnp(5) then start_round() end
   return
  end
@@ -299,6 +279,10 @@ function draw_timer()
 end
 
 function _draw()
+ if state=="second" then
+  camera() cls(0) print("second",52,61,7)
+  return
+ end
  camera(flr(cam_x),0)
  workshop()
  for b in all(batteries) do
@@ -320,12 +304,9 @@ function _draw()
  pset(58+door.x/level.width*22,11,11)
  rectfill(0,121,127,127,0)
  print(charge>=level.target and "power ready! go to exit >" or "arrows:move  up/z:jump",3,122,7)
- if state!="play" then
-  rectfill(13,32,114,99,0) rect(13,32,114,99,state=="win" and 11 or 8)
-  print(state=="win" and "workshop cleared!" or "time up / invalid",20,39,state=="win" and 11 or 8)
-  print("this run: "..charge.." power",20,51,10)
-  for i=1,3 do print(i..". "..best[i],28,59+i*7,7) end
-  print("x:retry  r:clear",20,91,6)
-  if clear_notice>0 then print("history cleared",25,84,11) end
+ if state=="timeout" then
+  rectfill(24,48,103,77,0)
+  print("time up",50,55,8)
+  print("x:retry",50,67,7)
  end
 end
