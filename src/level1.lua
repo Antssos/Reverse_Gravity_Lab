@@ -41,10 +41,13 @@ function _init()
  if stat(6)=="cinematic" then
   tutorial=nil delivery_unlocked=true collection_guidance=true
   deposited=100 milestones=5 finish()
+ elseif stat(6)=="level2" then
+  start_lab() music(7,0,7)
  end
 end
 
 function start_round()
+ stage=1
  player={x=80,y=92,w=16,h=16,vx=0,vy=0,grounded=true,tread=0,jump_age=0,land_age=0}
  -- First-level exit disabled; retain its placement for later use.
  -- door={x=148,y=76,w=32,h=32}
@@ -200,6 +203,7 @@ function move_batteries()
 end
 
 function _update()
+ if state=="lab" or state=="lab_dead" or state=="lab_clear" then update_lab() return end
  if tutorial then update_tutorial() return end
  if state=="dead" then
   if btnp(5) then start_round() end
@@ -222,7 +226,7 @@ function _update()
  p_before=p_down
  if state=="title" then
   frame+=1
-  if btnp(5) then state="second" end
+  if btnp(5) then start_lab() end
   return
  end
  if state=="accident" then update_accident() return end
@@ -642,6 +646,7 @@ function draw_charge()
 end
 
 function _draw()
+ if state=="lab" or state=="lab_dead" or state=="lab_clear" then draw_lab() return end
  pal(2,133,1) pal(3,134,1)
  if state=="dead" then
   camera() cls(0)
@@ -654,8 +659,8 @@ function _draw()
  if state=="accident" and accident_age>=450 then
   camera() reverse_title(accident_age) return
  end
- if state=="second" then
-  camera() cls(0) ui_text("second",52,61,7)
+ if state=="third" then
+  camera() cls(0) ui_text("third",54,61,7)
   return
  end
  local shake=state=="accident" and accident_age>=90 and accident_age<115 and (frame%3-1) or 0
