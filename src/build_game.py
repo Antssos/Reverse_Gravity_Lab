@@ -59,26 +59,28 @@ function _init()
  assert(deposited==18 and #dialog_queue==0)
  charge=3 deposit() assert(deposited==21 and #dialog_queue==1)
  update_dialog() assert(dialog==1)
- for i=1,59 do update_dialog() end
+ for i=1,89 do update_dialog() end
  assert(dialog_line==1)
  update_dialog() assert(dialog_line==2)
  charge=20 deposit() assert(#dialog_queue==1 and dialog==1)
- for i=1,120 do update_dialog() end
+ for i=1,180 do update_dialog() end
  assert(dialog==2 and dialog_line==1)
  -- Exactly five groups, E cannot bypass any of them.
  start_round() player.x=88
  for i=1,5 do charge=20 deposit() end
  assert(state=="play" and milestones==5 and #dialog_queue==5)
  update_dialog()
- for i=1,719 do update_dialog() end
+ for i=1,1079 do update_dialog() end
  assert(state=="play" and dialog==4 and dialog_line==3)
- update_dialog() assert(state=="accident")
+ update_dialog() assert(state=="delivery_wait")
+ for i=1,31 do _update() end
+ assert(state=="accident")
  player.vy=1
  local b=fire(2,1) b.vy=0.7
- for i=1,155 do update_accident() end
- assert(accident_age==155 and player.vy==1 and b.vy==0.7)
+ for i=1,269 do update_accident() end
+ assert(accident_age==269 and player.vy==1 and b.vy==0.7)
  update_accident() assert(player.vy<1 and b.vy<0.7)
- for i=1,184 do update_accident() end
+ for i=1,285 do update_accident() end
  assert(state=="title" and #batteries==0 and charge==0)
  -- 180-degree sprite is an exact spatial inversion of the upright robot.
  for y=0,15 do for x=0,15 do
@@ -99,9 +101,9 @@ function _init()
   assert(reachable)
  end end
  -- A complete cutscene draws cleanly at every phase and reaches its opening.
- start_round() finish()
+ start_round() begin_accident()
  local crossed=false
- for i=1,340 do
+ for i=1,555 do
   update_accident()
   _draw()
   if player.y+player.h<level.ceiling then crossed=true end
@@ -129,7 +131,7 @@ function _init()
 end
 '''
 (tmp/'industrial-capture.p8').write_text(head+lua+capture+'\n'+art+'\n'+audio)
-for name,age in [('explosion',65),('reverse',164),('fade',220),('spin',275),('title',340)]:
-    shot=capture.replace('start_round() deposited=40 player.x=80','start_round() deposited=100 finish()\n for i=1,'+str(age)+' do update_accident() end').replace('"screen.txt"','"'+name+'.txt"')
+for name,age in [('explosion',100),('reverse',360),('fade',435),('spin',480),('title',555)]:
+    shot=capture.replace('start_round() deposited=40 player.x=80','start_round() deposited=100 begin_accident()\n for i=1,'+str(age)+' do update_accident() end').replace('"screen.txt"','"'+name+'.txt"')
     (tmp/(name+'-capture.p8')).write_text(head+lua+shot+'\n'+art+'\n'+audio)
 print('Built game and native regression/capture carts.')

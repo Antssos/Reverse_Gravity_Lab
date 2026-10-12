@@ -47,6 +47,13 @@ function dim_workshop()
  pal(7,f>=5 and 0 or 6)
 end
 
+function reverse_angle(t)
+ local u=max(0,t-270)
+ if u<60 then return 0.5*(u/60) end
+ if u<120 then return 0.5 end
+ return 0.5+0.5*min(1,(u-120)/60)
+end
+
 function accident_dialog()
  local t=accident_age
  if t<270 then
@@ -57,7 +64,7 @@ function accident_dialog()
   if t<90 then b=b.."--" end
   speaker_box(a,b)
  else
-  reverse_text(player.x+8-cam_x,player.y-25,1,min(0.5,(t-270)/160),10,true)
+  reverse_text(player.x+8-cam_x,player.y-cam_y-25,1,reverse_angle(t),10,true)
  end
 end
 
@@ -190,23 +197,25 @@ end
 
 function cache_titles()
  title_building=true
- reverse_title(430) memcpy(0x8000,0x6000,0x2000)
- reverse_title(460) memcpy(0xa000,0x6000,0x2000)
+ reverse_title(515) memcpy(0x8000,0x6000,0x2000)
+ reverse_title(545) memcpy(0xa000,0x6000,0x2000)
  title_building=false
 end
 
 function reverse_title(t)
- if t>=430 and not title_building then
-  memcpy(0x6000,t>=460 and 0xa000 or 0x8000,0x2000)
+ if t>=515 and not title_building then
+  memcpy(0x6000,t>=545 and 0xa000 or 0x8000,0x2000)
   return
  end
  cls(0)
- local dt=max(0,t-365)
- local angle=min(1,dt/70)
+ local dt=max(0,t-450)
+ local angle=1
  local scale=dt<45 and 1+dt*0.08 or max(2.7,4.6-(dt-45)*0.0475)
- local cy=24+min(1,dt/65)*38
+ local blend=min(1,dt/65)
+ local cy=(title_entry_y or 45)*(1-blend)+26*blend
+ local cx=(title_entry_x or 64)*(1-blend)+64*blend
  if dt<65 then
-  reverse_text(64,cy,scale,angle,10,false)
+  reverse_text(cx,cy,scale,angle,10,false)
  else
   title_lab()
   -- The upper logo lives in its own dark machinery header.

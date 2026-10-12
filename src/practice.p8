@@ -103,7 +103,7 @@ function start_round()
  batteries={} sparks={}
  charge=0 deposited=0 e_before=false p_before=false deposit_notice=0
  recycler={x=84,y=80,w=24,h=28}
- frame=0 next_port=1 cam_x=0 facing_left=false
+ frame=0 next_port=1 cam_x=0 cam_y=0 facing_left=false
  update_camera()
  drone={x=player.x+26,y=player.y-18}
  state="play" message=0
@@ -179,6 +179,7 @@ end
 
 function update_camera()
  cam_x=mid(0,player.x+player.w/2-64,level.width-128)
+ cam_y=state=="accident" and min(0,player.y-70) or 0
 end
 
 function move_player()
@@ -326,13 +327,14 @@ end
 function update_drone()
  local side=facing_left and -10 or player.w+10
  local tx=mid(12,player.x+side,level.width-12)
- local ty=mid(26,player.y-15+sin(frame/25)*3,103)
+ local ty=player.y-15+sin(frame/25)*3
+ if state!="accident" then ty=mid(26,ty,103) end
  drone.x+=(tx-drone.x)*0.16
  drone.y+=(ty-drone.y)*0.12
 end
 
 function draw_drone()
- local x=flr(drone.x-cam_x) local y=flr(drone.y)
+ local x=flr(drone.x-cam_x) local y=flr(drone.y-cam_y)
  local flap=frame%4<2 and -3 or 2
  line(x-3,y-1,x-8,y+flap,6)
  line(x+3,y-1,x+8,y+flap,6)
@@ -346,7 +348,7 @@ function speaker_box(a,b)
  local w=min(122,max(#a,b and #b or 0)*4+8)
  local dx=drone.x-cam_x
  local x=mid(2,dx-w/2,126-w)
- local y=mid(16,drone.y-(b and 30 or 23),90)
+ local y=mid(16,drone.y-cam_y-(b and 30 or 23),90)
  local h=b and 23 or 16
  rectfill(x,y,x+w,y+h,0) rect(x,y,x+w,y+h,8)
  -- Short red signal faults decorate the frame without displacing text.
@@ -363,8 +365,8 @@ function speaker_box(a,b)
   line(x+2,y+h-2,x+w-2,y+h-2,2)
  end
  local tail=mid(x+5,dx,x+w-5)
- line(tail-2,y+h,dx,drone.y-4,8)
- line(tail+2,y+h,dx,drone.y-4,8)
+ line(tail-2,y+h,dx,drone.y-cam_y-4,8)
+ line(tail+2,y+h,dx,drone.y-cam_y-4,8)
  -- Red transmitter badge identifies the speaker at the panel edge.
  circfill(x+4,y+4,2,8)
  print(a,x+4,y+8,8)
@@ -381,7 +383,11 @@ function update_accident()
  accident_age+=1 frame+=1
  local t=accident_age
  -- Fade from the lone spinning word to the full title/subtitle at t=330.
- if t==365 then music(7,3167,7) end
+ if t==450 then
+  title_entry_x=player.x+8-cam_x
+  title_entry_y=player.y-cam_y-25
+  music(7,3167,7)
+ end
  if t==90 then
   for i=1,24 do
    add(smoke,{x=crack_x+rnd(roof_blast_width),y=18+rnd(8),
@@ -404,23 +410,23 @@ function update_accident()
  if t<270 then
   -- Move to directly below the crack while preserving vertical momentum.
   player.x+=mid(-2,recycler.x+recycler.w/2-player.w/2-player.x,2)
- elseif t<365 then
+ elseif t<450 then
   integrate(player,0,-0.018,1)
   player.grounded=false player.jump_age+=1
  end
- if t>=270 and t<365 then
+ if t>=270 and t<450 then
   for b in all(batteries) do
    integrate(b,0,-level.battery_g,1)
    if b.y<-16 then del(batteries,b) end
   end
  end
  update_camera()
- if t>=270 and t<365 then
+ if t>=270 and t<450 then
   reverse_vy-=0.015
   reverse_y=reverse_y+reverse_vy
  end
- fade=mid(0,flr((t-310)/11),5)
- if t>=470 then
+ fade=mid(0,flr((t-420)/6),5)
+ if t>=555 then
   batteries={} sparks={} debris={} smoke={} dialog_queue={} dialog=nil charge=0
   state="title"
  end
@@ -476,7 +482,7 @@ function robot()
  local id=({idle=0,land=8,launch=10,rise=12,fall=14,apex=32})[pose]
  if pose=="run" then id=2+flr(p.tread)%3*2 end
  if state=="accident" and accident_age>=270 then
-  local angle=min(0.5,(accident_age-270)/160)
+  local angle=reverse_angle(accident_age)
   local ca=cos(angle) local sa=sin(angle)
   for y=-11,11 do for x=-11,11 do
    local sx=flr(x*ca+y*sa+8)
@@ -497,6 +503,19 @@ function workshop()
  -- Large recessed steel panels, not a wallpaper of tiny tiles.
  cls(0)
  if fade==0 then pal(1,2) end
+ -- Tall shaft above the original workshop ceiling at y=12.
+ if cam_y<0 then
+  rectfill(8,-420,183,11,1)
+  for y=-400,-20,40 do
+   rect(12,y,179,y+32,5)
+   line(20,y+4,171,y+4,0)
+   rectfill(16,y+10,24,y+17,9)
+   line(16,y+10,24,y+10,10)
+   rectfill(165,y+10,173,y+17,9)
+  end
+  rectfill(0,-420,7,11,5) rectfill(184,-420,191,11,5)
+  line(7,-420,7,11,6) line(184,-420,184,11,6)
+ end
  for x=8,level.width-9,36 do
   rectfill(x,24,x+33,106,1)
   rect(x,24,x+33,106,5)
@@ -582,8 +601,8 @@ end
 
 function _draw()
  pal(2,133,1) pal(3,134,1)
- if state=="title" then camera() reverse_title(470) return end
- if state=="accident" and accident_age>=365 then
+ if state=="title" then camera() reverse_title(555) return end
+ if state=="accident" and accident_age>=450 then
   camera() reverse_title(accident_age) return
  end
  if state=="second" then
@@ -592,7 +611,7 @@ function _draw()
  end
  local shake=state=="accident" and accident_age>=90 and accident_age<115 and (frame%3-1) or 0
  if state=="accident" then dim_workshop() end
- camera(flr(cam_x)+shake,0)
+ camera(flr(cam_x)+shake,flr(cam_y))
  workshop()
  for b in all(batteries) do
   local a=asset["battery_"..b.value]
@@ -673,6 +692,13 @@ function dim_workshop()
  pal(7,f>=5 and 0 or 6)
 end
 
+function reverse_angle(t)
+ local u=max(0,t-270)
+ if u<60 then return 0.5*(u/60) end
+ if u<120 then return 0.5 end
+ return 0.5+0.5*min(1,(u-120)/60)
+end
+
 function accident_dialog()
  local t=accident_age
  if t<270 then
@@ -683,7 +709,7 @@ function accident_dialog()
   if t<90 then b=b.."--" end
   speaker_box(a,b)
  else
-  reverse_text(player.x+8-cam_x,player.y-25,1,min(0.5,(t-270)/160),10,true)
+  reverse_text(player.x+8-cam_x,player.y-cam_y-25,1,reverse_angle(t),10,true)
  end
 end
 
@@ -816,23 +842,25 @@ end
 
 function cache_titles()
  title_building=true
- reverse_title(430) memcpy(0x8000,0x6000,0x2000)
- reverse_title(460) memcpy(0xa000,0x6000,0x2000)
+ reverse_title(515) memcpy(0x8000,0x6000,0x2000)
+ reverse_title(545) memcpy(0xa000,0x6000,0x2000)
  title_building=false
 end
 
 function reverse_title(t)
- if t>=430 and not title_building then
-  memcpy(0x6000,t>=460 and 0xa000 or 0x8000,0x2000)
+ if t>=515 and not title_building then
+  memcpy(0x6000,t>=545 and 0xa000 or 0x8000,0x2000)
   return
  end
  cls(0)
- local dt=max(0,t-365)
- local angle=min(1,dt/70)
+ local dt=max(0,t-450)
+ local angle=1
  local scale=dt<45 and 1+dt*0.08 or max(2.7,4.6-(dt-45)*0.0475)
- local cy=24+min(1,dt/65)*38
+ local blend=min(1,dt/65)
+ local cy=(title_entry_y or 45)*(1-blend)+26*blend
+ local cx=(title_entry_x or 64)*(1-blend)+64*blend
  if dt<65 then
-  reverse_text(64,cy,scale,angle,10,false)
+  reverse_text(cx,cy,scale,angle,10,false)
  else
   title_lab()
   -- The upper logo lives in its own dark machinery header.
