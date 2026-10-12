@@ -19,9 +19,9 @@ script=[
 (src/'第二关开场对白.json').write_text(json.dumps(script,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
 pages=[]
 for speaker,text,color,kind in script:
- lines=textwrap.wrap(text,28)
+ lines=textwrap.wrap(text,20)
  for i in range(0,len(lines),4):
   pages.append([speaker,'\n'.join(lines[i:i+4]),color,kind])
-rows=[ '{'+json.dumps(p[0])+','+json.dumps(p[1])+','+str(p[2])+','+str(p[3])+'}' for p in pages ]
+rows=[ '{'+json.dumps(p[0])+','+json.dumps(p[1])+','+str(p[2])+','+str(p[3])+','+str({'WALLE':0,'Eva':64,'Dr.Red':96,'SIGNAL':64}[p[0]])+'}' for p in pages ]
 (src/'lab_dialogue_data.lua').write_text('lab_pages={'+',\n'.join(rows)+'}\n',encoding='utf-8')
 print(f'English briefing: {len(script)} lines, {len(pages)} pages.')

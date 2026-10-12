@@ -17,9 +17,13 @@ end
 function draw_lab_briefing()
  local p=lab_pages[brief_page]
  rectfill(0,72,127,127,0) rect(0,72,127,127,p[3])
- ui_text(p[1],6,78,p[3])
+ ui_text(p[1],41,78,p[3])
+ if p[4]!=3 then
+  local w=p[5]==0 and 16 or 32
+  palt(0,false) palt(15,true) sspr(p[5],p[5]==0 and 0 or 96,w,w,4,84,32,32) palt()
+ end
  local y=89
- for row in all(split(p[2],"\n",false)) do ui_text(row,6,y,7) y+=7 end
+ for row in all(split(p[2],"\n",false)) do ui_text(row,41,y,7) y+=7 end
  if p[4]==1 then
   rectfill(108,104,115,115,12) rect(109,105,114,114,7) print("w",110,108,0)
  elseif p[4]==2 then

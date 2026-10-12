@@ -9,17 +9,17 @@ cinematic=cinematic[:cinematic.index(' else\n  title_lab()')]+''' else
  end
 end
 function cache_titles()
- for k=1,2 do
-  local dest=0x8000+(k-1)*0x2000 local pos=0
-  memset(dest,0,0x2000)
-  local data=title_frames[k]
-  for i=1,#data,2 do
-   local count=tonum("0x"..sub(data,i,i))+1
-   local c=tonum("0x"..sub(data,i+1,i+1))
-   for j=1,count do
-    local addr=dest+flr(pos/2)
-    poke(addr,bor(peek(addr),shl(c,pos%2*4))) pos+=1
-   end
+ decode_frame(title_frames[1],0x8000,0x2000)
+ decode_frame(title_frames[2],0xa000,0x2000)
+end
+function decode_frame(data,dest,size)
+ local pos=0 memset(dest,0,size)
+ for i=1,#data,2 do
+  local byte=tonum("0x"..sub(data,i,i+1))
+  local count=flr(byte/16)+1 local c=byte%16
+  for j=1,count do
+   local addr=dest+flr(pos/2)
+   poke(addr,bor(peek(addr),shl(c,pos%2*4))) pos+=1
   end
  end
 end
@@ -47,6 +47,13 @@ first=(src/'level1.lua').read_text(encoding='utf-8-sig')
 # Disabled legacy exit helpers and unused industrial lettering options stay in source.
 first=first[:first.index('function image(')]+first[first.index('function robot_pose()'):]
 first=first.replace('a[1]%16','a%16').replace('a[1]/16','a/16')
+first=first[:first.index('function tutorial_key(')]+"""function draw_tutorial()
+ local key=tutorial_page+(tutorial=="delivery" and 6 or 0)
+ if tutorial_cached!=key then decode_frame(tutorial_frames[key],0xc000,3584) tutorial_cached=key end
+ memcpy(0x6000+72*64,0xc000,3584)
+end
+"""+first[first.index('function ui_text('):]
+
 first=re.sub(r'function charge_bars\(n\).*?\nend\n','',first,flags=re.S)
 first=first.replace('charge_bars(charge)','mid(0,flr(charge*5/level.capacity),5)')
 first=first.replace(' text=tostr(text)\n','')
@@ -74,7 +81,7 @@ for field in ('platforms','walls'):
     packed=';'.join(','.join(row) for row in rows)
     second=second[:match.start()]+field+'=geometry("'+packed+'")'+second[match.end():]
 second='function geometry(data)\n local out={}\n for row in all(split(data,";")) do\n local p=split(row) add(out,{x=p[1],y=p[2],w=p[3],h=p[4]})\n end\n return out\nend\n'+second
-lua='\n'.join([assets,first,(src/'title_frames.lua').read_text(),cinematic,second,
+lua='\n'.join([assets,first,(src/'title_frames.lua').read_text(),(src/'tutorial_frames.lua').read_text(),cinematic,second,
  (src/'lab_dialogue_data.lua').read_text(),(src/'lab_dialogue.lua').read_text()])
 # Pack runs of constant drawing commands; editable source and pixel order stay intact.
 ops={'rectfill':1,'rect':2,'line':3,'pset':4}
@@ -88,6 +95,14 @@ def pack_paint(m):
 lua=run.sub(pack_paint,lua)
 lua=re.sub(r"(?<![\w])"+call,pack_paint,lua)
 lua+='\npaint_ops={rectfill,rect,line,pset}\nfunction paint(data)\n for row in all(split(data,";")) do\n  local p=split(row) paint_ops[p[1]](p[2],p[3],p[4],p[5],p[6])\n end\nend\n'
+# Specialize calls that always have zero horizontal acceleration.
+lua=lua.replace('integrate(b,ax,ay,dt)','integrate(b,ay,dt)').replace('+ax*dt*dt/2','').replace(' b.vx+=ax*dt','')
+lua=re.sub(r'integrate\((\w+),0,',r'integrate(\1,',lua)
+lua=lua.replace('state=="lab" or state=="lab_dead" or state=="lab_clear"','sub(state,1,3)=="lab"')
+lua=lua.replace(' stage=1',' stage=1 tutorial_cached=nil')
+lua='\n'.join(line.strip() for line in lua.splitlines() if line.strip() and not line.lstrip().startswith('--'))
+chunks=re.split(r'("(?:\\.|[^"\\])*")',lua)
+lua=''.join(chunk if i%2 else re.sub(r'[ \t]*([=,{}()+*/<>])[ \t]*',r'\1',chunk) for i,chunk in enumerate(chunks))
 art=(src/'art.p8data').read_text()
 audio=(src/'audio.p8data').read_text()
 head='pico-8 cartridge // http://www.pico-8.com\nversion 43\n__lua__\n'

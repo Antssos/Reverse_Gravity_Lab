@@ -1,1176 +1,1078 @@
 pico-8 cartridge // http://www.pico-8.com
 version 43
 __lua__
--- Generated assets; color 0 is transparent.
 asset={
- floor=64,
- floor_cap=65,
- underside=69,
- fan=80,
- machine=84,
- emitter_idle=88,
- emitter_fire=92,
- battery_1=112,
- battery_2=113,
- battery_3=114,
- spark0=119,
- spark1=120,
- spark2=121,
- spark3=122,
+floor=64,
+floor_cap=65,
+underside=69,
+fan=80,
+machine=84,
+emitter_idle=88,
+emitter_fire=92,
+battery_1=112,
+battery_2=113,
+battery_3=114,
+spark0=119,
+spark1=120,
+spark2=121,
+spark3=122,
 }
 function draw_asset(name,x,y,flip)
- local a=asset[name] local size=a>=80 and a<=92 and 2 or 1
- if a<=86 then palt(0,false) end
- spr(a,x,y,size,size,flip) palt()
+local a=asset[name] local size=a>=80 and a<=92 and 2 or 1
+if a<=86 then palt(0,false)end
+spr(a,x,y,size,size,flip)palt()
 end
-
--- level 1: battery recycling workshop (30 fps)
--- positions use top-left corners; sizes are full lengths.
 level={target=100,capacity=20,interval=36,battery_g=0.012,player_g=0.36,energy=0.98,
- width=192,left=8,right=184,ceiling=16,floor=108,
- speed=3.2,accel=0.8,jump=4,substeps=4}
+width=192,left=8,right=184,ceiling=16,floor=108,
+speed=3.2,accel=0.8,jump=4,substeps=4}
 types={{mass=1,value=1,w=6,h=9},{mass=2,value=2,w=7,h=11},
- {mass=4,value=3,w=8,h=13}}
+{mass=4,value=3,w=8,h=13}}
 ports={{x=16,y=26,dir=1},{x=176,y=36,dir=-1}}
 pits={{x=40,w=24},{x=128,w=24}}
 death_lines={"was destroyed.","was chopped up.","was shredded to bits."}
-
--- Shared by the renderer and collision, so danger follows the visible drums.
 function crusher_box(h)
- return {x=h.x+1,y=113,w=h.w-2,h=8}
+return{x=h.x+1,y=113,w=h.w-2,h=8}
 end
-
 function check_crushers()
- for h in all(pits) do
-  if touch(player,crusher_box(h)) then die() return true end
- end
- return false
+for h in all(pits)do
+if touch(player,crusher_box(h))then die()return true end
 end
-
--- A track can rest on either rim; fully unsupported bodies fall through.
+return false
+end
 function floor_gap(b)
- for h in all(pits) do
-  if b.x>=h.x and b.x+b.w<=h.x+h.w then return h end
- end
+for h in all(pits)do
+if b.x>=h.x and b.x+b.w<=h.x+h.w then return h end
 end
-
+end
 function die()
- if state=="dead" then return end
- death_line=death_lines[flr(rnd(3))+1]
- state="dead" player.grounded=false dialog=nil dialog_queue={}
- music(-1,300)
+if state=="dead" then return end
+death_line=death_lines[flr(rnd(3))+1]
+state="dead" player.grounded=false dialog=nil dialog_queue={}
+music(-1,300)
 end
-
 function _init()
- poke(0x5f2d,1)
- start_round()
- if stat(6)=="cinematic" then
-  tutorial=nil delivery_unlocked=true collection_guidance=true
-  deposited=100 milestones=5 finish()
- elseif stat(6)=="level2" then
-  start_lab() music(7,0,7)
- end
+poke(0x5f2d,1)
+start_round()
+if stat(6)=="cinematic" then
+tutorial=nil delivery_unlocked=true collection_guidance=true
+deposited=100 milestones=5 finish()
+elseif stat(6)=="level2" then
+start_lab()music(7,0,7)
 end
-
+end
 function start_round()
- stage=1
- player={x=80,y=92,w=16,h=16,vx=0,vy=0,grounded=true,tread=0,jump_age=0,land_age=0}
- -- First-level exit disabled; retain its placement for later use.
- -- door={x=148,y=76,w=32,h=32}
- batteries={} sparks={}
- charge=0 deposited=0 interact_before=false p_before=false jump_before=false deposit_notice=0
- recycler={x=84,y=80,w=24,h=28}
- frame=0 next_port=1 cam_x=0 cam_y=0 facing_left=false
- update_camera()
- drone={x=player.x+26,y=player.y-18}
- state="play" death_line=nil
- dialog_queue={} dialog=nil dialog_age=0 dialog_line=1 milestones=0
- accident_age=0 crack_x=44 roof_blast_width=104 debris={} smoke={} fade=0
- reverse_origin_x=nil reverse_origin_y=nil
- tutorial="intro" tutorial_page=1 delivery_unlocked=false
- collection_guidance=false f_before=stat(28,9)
- init_reverse()
- cache_titles()
- music(0,300,7)
+stage=1 tutorial_cached=nil
+player={x=80,y=92,w=16,h=16,vx=0,vy=0,grounded=true,tread=0,jump_age=0,land_age=0}
+batteries={}sparks={}
+charge=0 deposited=0 interact_before=false p_before=false jump_before=false deposit_notice=0
+recycler={x=84,y=80,w=24,h=28}
+frame=0 next_port=1 cam_x=0 cam_y=0 facing_left=false
+update_camera()
+drone={x=player.x+26,y=player.y-18}
+state="play" death_line=nil
+dialog_queue={}dialog=nil dialog_age=0 dialog_line=1 milestones=0
+accident_age=0 crack_x=44 roof_blast_width=104 debris={}smoke={}fade=0
+reverse_origin_x=nil reverse_origin_y=nil
+tutorial="intro" tutorial_page=1 delivery_unlocked=false
+collection_guidance=false f_before=stat(28,9)
+init_reverse()
+cache_titles()
+music(0,300,7)
 end
-
 function touch(a,b)
- return a.x<=b.x+b.w and a.x+a.w>=b.x
- and a.y<=b.y+b.h and a.y+a.h>=b.y
+return a.x<=b.x+b.w and a.x+a.w>=b.x
+and a.y<=b.y+b.h and a.y+a.h>=b.y
 end
-
 function choose_type(n)
- return n<0.5 and 1 or (n<0.8 and 2 or 3)
+return n<0.5 and 1 or(n<0.8 and 2 or 3)
 end
-
 function fire(kind,side)
- local t=types[kind]
- local p=ports[side]
- local b={x=p.x-t.w/2,y=p.y-t.h/2,w=t.w,h=t.h,
- vx=p.dir*sqrt(2*level.energy/t.mass),vy=0,value=t.value}
- add(batteries,b)
- return b
+local t=types[kind]
+local p=ports[side]
+local b={x=p.x-t.w/2,y=p.y-t.h/2,w=t.w,h=t.h,
+vx=p.dir*sqrt(2*level.energy/t.mass),vy=0,value=t.value}
+add(batteries,b)
+return b
 end
-
 function burst(b)
- for i=1,6 do
-  add(sparks,{x=b.x+b.w/2,y=b.y+b.h/2,
-   vx=rnd(2)-1,vy=-rnd(2),life=12,c=10})
- end
+for i=1,6 do
+add(sparks,{x=b.x+b.w/2,y=b.y+b.h/2,
+vx=rnd(2)-1,vy=-rnd(2),life=12,c=10})
 end
-
+end
 function finish()
- if state!="play" then return end
- state="delivery_wait" delivery_wait=30
+if state!="play" then return end
+state="delivery_wait" delivery_wait=30
 end
-
 function begin_accident()
- state="accident" accident_age=0
- sparks={} player.vx=0
- music(-1,1200)
+state="accident" accident_age=0
+sparks={}player.vx=0
+music(-1,1200)
 end
-
 function update_approach()
- frame+=1
- if player.falling_pit then
-  integrate(player,0,level.player_g,1)
-  update_camera()
-  check_crushers()
-  return
- end
- local goal=recycler.x+recycler.w/2-player.w/2
- local old_x=player.x
- player.x+=mid(-2,goal-player.x,2)
- player.vx=player.x-old_x
- player.tread=(player.tread+player.vx)%6
- player.y+=player.vy+level.player_g/2
- player.vy+=level.player_g
- if player.y+player.h>=level.floor then
-  player.y=level.floor-player.h player.vy=0 player.grounded=true
- end
- update_camera()
- if abs(player.x-goal)<1 and player.grounded then begin_accident() end
+frame+=1
+if player.falling_pit then
+integrate(player,level.player_g,1)
+update_camera()
+check_crushers()
+return
 end
-
--- Exact constant-acceleration integration at fixed 30 Hz.
--- Four substeps resolve collisions before fast bodies can pass through.
-function integrate(b,ax,ay,dt)
- b.x+=b.vx*dt+ax*dt*dt/2
- b.y+=b.vy*dt+ay*dt*dt/2
- b.vx+=ax*dt b.vy+=ay*dt
+local goal=recycler.x+recycler.w/2-player.w/2
+local old_x=player.x
+player.x+=mid(-2,goal-player.x,2)
+player.vx=player.x-old_x
+player.tread=(player.tread+player.vx)%6
+player.y+=player.vy+level.player_g/2
+player.vy+=level.player_g
+if player.y+player.h>=level.floor then
+player.y=level.floor-player.h player.vy=0 player.grounded=true
 end
-
+update_camera()
+if abs(player.x-goal)<1 and player.grounded then begin_accident()end
+end
+function integrate(b,ay,dt)
+b.x+=b.vx*dt
+b.y+=b.vy*dt+ay*dt*dt/2
+b.vy+=ay*dt
+end
 function update_camera()
- cam_x=mid(0,player.x+player.w/2-64,level.width-128)
- cam_y=state=="accident" and min(0,player.y-70) or 0
+cam_x=mid(0,player.x+player.w/2-64,level.width-128)
+cam_y=state=="accident" and min(0,player.y-70)or 0
 end
-
 function move_player()
- local p=player local dir=0
- local was_grounded=p.grounded local old_x=p.x
- p.land_age=max(0,p.land_age-1)
- if stat(28,4) then dir-=1 end -- A
- if stat(28,7) then dir+=1 end -- D
- local goal=dir*level.speed
- p.vx+=mid(-level.accel,goal-p.vx,level.accel)
- local jump_down=stat(28,44) -- Space
- if (jump_down and not jump_before) and p.grounded then
-  p.vy=-level.jump p.grounded=false p.jump_age=0 sfx(17,3)
- end
- jump_before=jump_down
- local g=level.player_g
- local dt=1/level.substeps
- for i=1,level.substeps do
-  local old_bottom=p.y+p.h
-  integrate(p,0,g,dt)
-  if p.x<level.left then p.x=level.left p.vx=0 end
-  if p.x+p.w>level.right then p.x=level.right-p.w p.vx=0 end
-  if p.y<level.ceiling then p.y=level.ceiling p.vy=max(0,p.vy) end
-  p.grounded=false
-  if p.y+p.h>=level.floor and p.vy>=0 then
-   local gap=floor_gap(p)
-   if not p.falling_pit and not gap and old_bottom<=level.floor then
-    p.y=level.floor-p.h p.vy=0 p.grounded=true
-   elseif gap then
-    p.falling_pit=gap
-   end
-  end
-  if p.falling_pit then
-   local h=p.falling_pit local old=p.x
-   p.x=mid(h.x,p.x,h.x+h.w-p.w)
-   if p.x!=old then p.vx=0 end
-  end
-  if check_crushers() then break end
- end
- p.tread=(p.tread+p.x-old_x)%6
- if not p.grounded then p.jump_age+=1 end
- if p.grounded and not was_grounded then p.land_age=5 end
- update_camera()
+local p=player local dir=0
+local was_grounded=p.grounded local old_x=p.x
+p.land_age=max(0,p.land_age-1)
+if stat(28,4)then dir-=1 end -- A
+if stat(28,7)then dir+=1 end -- D
+local goal=dir*level.speed
+p.vx+=mid(-level.accel,goal-p.vx,level.accel)
+local jump_down=stat(28,44)-- Space
+if(jump_down and not jump_before)and p.grounded then
+p.vy=-level.jump p.grounded=false p.jump_age=0 sfx(17,3)
 end
-
+jump_before=jump_down
+local g=level.player_g
+local dt=1/level.substeps
+for i=1,level.substeps do
+local old_bottom=p.y+p.h
+integrate(p,g,dt)
+if p.x<level.left then p.x=level.left p.vx=0 end
+if p.x+p.w>level.right then p.x=level.right-p.w p.vx=0 end
+if p.y<level.ceiling then p.y=level.ceiling p.vy=max(0,p.vy)end
+p.grounded=false
+if p.y+p.h>=level.floor and p.vy>=0 then
+local gap=floor_gap(p)
+if not p.falling_pit and not gap and old_bottom<=level.floor then
+p.y=level.floor-p.h p.vy=0 p.grounded=true
+elseif gap then
+p.falling_pit=gap
+end
+end
+if p.falling_pit then
+local h=p.falling_pit local old=p.x
+p.x=mid(h.x,p.x,h.x+h.w-p.w)
+if p.x!=old then p.vx=0 end
+end
+if check_crushers()then break end
+end
+p.tread=(p.tread+p.x-old_x)%6
+if not p.grounded then p.jump_age+=1 end
+if p.grounded and not was_grounded then p.land_age=5 end
+update_camera()
+end
 function move_batteries()
- local dt=1/level.substeps
- for b in all(batteries) do
-  for i=1,level.substeps do
-   integrate(b,0,level.battery_g,dt)
-   if touch(player,b) and charge<level.capacity then
-    charge=min(level.capacity,charge+b.value)
-    sfx(16,3) del(batteries,b) break
-   elseif (b.y+b.h>=level.floor and not floor_gap(b)) or b.y>=140 or b.y<=level.ceiling
-    or b.x<=level.left or b.x+b.w>=level.right then
-    burst(b) del(batteries,b) break
-   end
-  end
- end
+local dt=1/level.substeps
+for b in all(batteries)do
+for i=1,level.substeps do
+integrate(b,level.battery_g,dt)
+if touch(player,b)and charge<level.capacity then
+charge=min(level.capacity,charge+b.value)
+sfx(16,3)del(batteries,b)break
+elseif(b.y+b.h>=level.floor and not floor_gap(b))or b.y>=140 or b.y<=level.ceiling
+or b.x<=level.left or b.x+b.w>=level.right then
+burst(b)del(batteries,b)break
 end
-
+end
+end
+end
 function _update()
- if state=="lab" or state=="lab_dead" or state=="lab_clear" then update_lab() return end
- if tutorial then update_tutorial() return end
- if state=="dead" then
-  if btnp(5) then start_round() end
-  return
- end
- if drone then update_drone() end
- if state=="delivery_wait" then
-  frame+=1 move_player() delivery_wait-=1
-  if state=="dead" then return end
-  if delivery_wait<=0 then state="approach" end
-  return
- end
- if state=="approach" then update_approach() return end
- -- Test shortcut: prepare the final delivery without skipping its transition.
- local p_down=stat(28,19)
- if state=="play" and p_down and not p_before then
-  deposited=level.target-1 charge=0 milestones=4
-  dialog_queue={} dialog=nil dialog_age=0 dialog_line=1
- end
- p_before=p_down
- if state=="title" then
-  frame+=1
-  if btnp(5) then start_lab() end
-  return
- end
- if state=="accident" then update_accident() return end
- if state!="play" then return end
- frame+=1
- move_player()
- if state=="dead" then return end
- if frame%level.interval==1 then
-  fire(choose_type(rnd()),next_port)
-  next_port=3-next_port
- end
- move_batteries()
- if charge>=level.capacity and not collection_guidance then
-  collection_guidance=true tutorial="delivery" tutorial_page=1
-  f_before=stat(28,9) player.vx=0
-  return
- end
- for p in all(sparks) do
-  p.x+=p.vx p.y+=p.vy p.vy+=0.08 p.life-=1
-  if p.life<=0 then del(sparks,p) end
- end
- -- Exit contact is disabled for the first level.
- -- if charge>=level.target and touch(player,door) then finish() end
- local e=stat(28,9)
- if e and not interact_before then deposit() end
- interact_before=e
- deposit_notice=max(0,deposit_notice-1)
- update_dialog()
+if sub(state,1,3)=="lab" then update_lab()return end
+if tutorial then update_tutorial()return end
+if state=="dead" then
+if btnp(5)then start_round()end
+return
 end
-
+if drone then update_drone()end
+if state=="delivery_wait" then
+frame+=1 move_player()delivery_wait-=1
+if state=="dead" then return end
+if delivery_wait<=0 then state="approach" end
+return
+end
+if state=="approach" then update_approach()return end
+local p_down=stat(28,19)
+if state=="play" and p_down and not p_before then
+deposited=level.target-1 charge=0 milestones=4
+dialog_queue={}dialog=nil dialog_age=0 dialog_line=1
+end
+p_before=p_down
+if state=="title" then
+frame+=1
+if btnp(5)then start_lab()end
+return
+end
+if state=="accident" then update_accident()return end
+if state!="play" then return end
+frame+=1
+move_player()
+if state=="dead" then return end
+if frame%level.interval==1 then
+fire(choose_type(rnd()),next_port)
+next_port=3-next_port
+end
+move_batteries()
+if charge>=level.capacity and not collection_guidance then
+collection_guidance=true tutorial="delivery" tutorial_page=1
+f_before=stat(28,9)player.vx=0
+return
+end
+for p in all(sparks)do
+p.x+=p.vx p.y+=p.vy p.vy+=0.08 p.life-=1
+if p.life<=0 then del(sparks,p)end
+end
+local e=stat(28,9)
+if e and not interact_before then deposit()end
+interact_before=e
+deposit_notice=max(0,deposit_notice-1)
+update_dialog()
+end
 function near_recycler()
- return player.grounded and touch(player,recycler)
+return player.grounded and touch(player,recycler)
 end
-
 function deposit()
- if tutorial or not delivery_unlocked or state!="play" or not near_recycler() or charge<level.capacity then return end
- deposited=min(level.target,deposited+charge)
- charge=0 deposit_notice=30
- sfx(16,3)
- while milestones<5 and deposited>=(milestones+1)*20 do
-  milestones+=1 add(dialog_queue,milestones)
- end
+if tutorial or not delivery_unlocked or state!="play" or not near_recycler()or charge<level.capacity then return end
+deposited=min(level.target,deposited+charge)
+charge=0 deposit_notice=30
+sfx(16,3)
+while milestones<5 and deposited>=(milestones+1)*20 do
+milestones+=1 add(dialog_queue,milestones)
 end
-
+end
 function draw_recycler()
- local r=recycler
- rectfill(r.x,r.y,r.x+r.w-1,r.y+r.h-1,0)
- spr(192,r.x,r.y,3,3.5)
- local lit=deposit_notice>0
- rectfill(r.x+6,r.y+4,r.x+17,r.y+5,lit and 7 or 11)
- pset(r.x+20,r.y+3,lit and 7 or 11)
- if lit then
-  line(r.x+6,r.y+8,r.x+17,r.y+8+frame%3,11)
- end
- if not tutorial and near_recycler() and state=="play" then
-  if delivery_unlocked and charge>=level.capacity then
-   ui_text("Press F: Deliver",r.x+r.w/2-32,r.y-15,11)
-  end
-  local progress="["..deposited.."/"..level.target.."]"
-  ui_text(progress,r.x+r.w/2-#progress*2,r.y-8,6)
- end
+local r=recycler
+rectfill(r.x,r.y,r.x+r.w-1,r.y+r.h-1,0)
+spr(192,r.x,r.y,3,3.5)
+local lit=deposit_notice>0
+rectfill(r.x+6,r.y+4,r.x+17,r.y+5,lit and 7 or 11)
+pset(r.x+20,r.y+3,lit and 7 or 11)
+if lit then
+line(r.x+6,r.y+8,r.x+17,r.y+8+frame%3,11)
 end
-
--- Native font uses English equivalents of the planner's three-line groups.
+if not tutorial and near_recycler()and state=="play" then
+if delivery_unlocked and charge>=level.capacity then
+ui_text("Press F: Deliver",r.x+r.w/2-32,r.y-15,11)
+end
+local progress="["..deposited.."/"..level.target.."]"
+ui_text(progress,r.x+r.w/2-#progress*2,r.y-8,6)
+end
+end
 dialog_groups={
- {"Twenty units.","City's unwanted cells.","All yours."},
- {"Break those tracks?","Repairs go on your bill.","Move faster."},
- {"Old parts still move.","Keep working.","Rest request denied."},
- {"Ignore the noise above.","Looking up won't help.","You don't belong there."},
- {"God, there's a fucking bomb here--","Oh no! The Gravity Lab!","reverse!"}
+{"Twenty units.","City's unwanted cells.","All yours."},
+{"Break those tracks?","Repairs go on your bill.","Move faster."},
+{"Old parts still move.","Keep working.","Rest request denied."},
+{"Ignore the noise above.","Looking up won't help.","You don't belong there."},
+{"God, there's a fucking bomb here--","Oh no! The Gravity Lab!","reverse!"}
 }
 function update_dialog()
- if dialog then
-  dialog_age+=1
-  if dialog_age>=90 then
-   dialog_age=0 dialog_line+=1
-   if dialog_line>#dialog_groups[dialog] then dialog=nil end
-  end
- end
- if not dialog and #dialog_queue>0 then
-  dialog=deli(dialog_queue,1) dialog_line=1 dialog_age=0
-  if dialog==5 then finish() end
- end
+if dialog then
+dialog_age+=1
+if dialog_age>=90 then
+dialog_age=0 dialog_line+=1
+if dialog_line>#dialog_groups[dialog] then dialog=nil end
+end
+end
+if not dialog and #dialog_queue>0 then
+dialog=deli(dialog_queue,1)dialog_line=1 dialog_age=0
+if dialog==5 then finish()end
+end
 end
 function update_drone()
- local side=facing_left and -10 or player.w+10
- local tx=mid(12,player.x+side,level.width-12)
- if state=="accident" and accident_age>=150 and accident_age<270 then
-  tx=cam_x+64
- end
- local ty=player.y-15+sin(frame/25)*3
- if state!="accident" then ty=mid(26,ty,103) end
- drone.x+=(tx-drone.x)*0.16
- drone.y+=(ty-drone.y)*0.12
+local side=facing_left and -10 or player.w+10
+local tx=mid(12,player.x+side,level.width-12)
+if state=="accident" and accident_age>=150 and accident_age<270 then
+tx=cam_x+64
 end
-
+local ty=player.y-15+sin(frame/25)*3
+if state!="accident" then ty=mid(26,ty,103)end
+drone.x+=(tx-drone.x)*0.16
+drone.y+=(ty-drone.y)*0.12
+end
 function draw_drone()
- local x=flr(drone.x-cam_x) local y=flr(drone.y-cam_y)
- local flap=frame%4<2 and -3 or 2
- line(x-3,y-1,x-8,y+flap,6)
- line(x+3,y-1,x+8,y+flap,6)
- pset(x-8,y+flap-1,7) pset(x+8,y+flap-1,7)
- circfill(x,y,3,2) circfill(x,y-1,2,8)
- rectfill(x-1,y-1,x+1,y,0)
- pset(x,y-1,7) pset(x-2,y-2,14)
+local x=flr(drone.x-cam_x)local y=flr(drone.y-cam_y)
+local flap=frame%4<2 and -3 or 2
+line(x-3,y-1,x-8,y+flap,6)
+line(x+3,y-1,x+8,y+flap,6)
+pset(x-8,y+flap-1,7)pset(x+8,y+flap-1,7)
+circfill(x,y,3,2)circfill(x,y-1,2,8)
+rectfill(x-1,y-1,x+1,y,0)
+pset(x,y-1,7)pset(x-2,y-2,14)
 end
-
 function speaker_layout(a,b)
- local w=min(122,max(#a,b and #b or 0)*4+8)
- local dx=drone.x-cam_x
- local x=mid(2,dx-w/2,126-w)
- local y=mid(16,drone.y-cam_y-(b and 30 or 23),90)
- local h=b and 23 or 16
- return x,y,w,h
+local w=min(122,max(#a,b and #b or 0)*4+8)
+local dx=drone.x-cam_x
+local x=mid(2,dx-w/2,126-w)
+local y=mid(16,drone.y-cam_y-(b and 30 or 23),90)
+local h=b and 23 or 16
+return x,y,w,h
 end
-
 function speaker_box(a,b,omit_text)
- local x,y,w,h=speaker_layout(a,b)
- local dx=drone.x-cam_x
- rectfill(x,y,x+w,y+h,0) rect(x,y,x+w,y+h,8)
- -- Short red signal faults decorate the frame without displacing text.
- local glitch=frame%75<5
- if glitch then
-  local cut=x+8+(frame*7)%max(1,w-16)
-  line(cut,y,cut+5,y,0)
-  line(cut+2,y-1,cut+8,y-1,8)
-  line(x+w,y+3,x+w,y+7,0)
-  line(x+w+1,y+5,x+w+1,y+9,8)
-  pset(x+2,y+h-2,14) pset(x+w-3,y+2,8)
- end
- if frame%30<2 then
-  line(x+2,y+h-2,x+w-2,y+h-2,2)
- end
- local tail=mid(x+5,dx,x+w-5)
- line(tail-2,y+h,dx,drone.y-cam_y-4,8)
- line(tail+2,y+h,dx,drone.y-cam_y-4,8)
- -- Red transmitter badge identifies the speaker at the panel edge.
- circfill(x+4,y+4,2,8)
- if not omit_text then
-  ui_text(a,x+4,y+8,8)
-  if b then ui_text(b,x+4,y+15,8) end
- end
- return x,y
+local x,y,w,h=speaker_layout(a,b)
+local dx=drone.x-cam_x
+rectfill(x,y,x+w,y+h,0)rect(x,y,x+w,y+h,8)
+local glitch=frame%75<5
+if glitch then
+local cut=x+8+(frame*7)%max(1,w-16)
+line(cut,y,cut+5,y,0)
+line(cut+2,y-1,cut+8,y-1,8)
+line(x+w,y+3,x+w,y+7,0)
+line(x+w+1,y+5,x+w+1,y+9,8)
+pset(x+2,y+h-2,14)pset(x+w-3,y+2,8)
 end
-
+if frame%30<2 then
+line(x+2,y+h-2,x+w-2,y+h-2,2)
+end
+local tail=mid(x+5,dx,x+w-5)
+line(tail-2,y+h,dx,drone.y-cam_y-4,8)
+line(tail+2,y+h,dx,drone.y-cam_y-4,8)
+circfill(x+4,y+4,2,8)
+if not omit_text then
+ui_text(a,x+4,y+8,8)
+if b then ui_text(b,x+4,y+15,8)end
+end
+return x,y
+end
 function draw_dialog()
- if not dialog then return end
- speaker_box(dialog_groups[dialog][dialog_line])
+if not dialog then return end
+speaker_box(dialog_groups[dialog][dialog_line])
 end
-
 function update_accident()
- accident_age+=1 frame+=1
- local t=accident_age
- if t==270 then
-  local x,y=speaker_layout("reverse!")
-  reverse_origin_x=x+20+cam_x
-  reverse_origin_y=y+11+cam_y
- end
- -- Fade from the lone spinning word to the full title/subtitle at t=330.
- if t==450 then
-  title_entry_x=player.x+8-cam_x
-  title_entry_y=player.y-cam_y-25
-  robot_entry_x=player.x-cam_x
-  robot_entry_y=player.y-cam_y
- end
- if t==180 then music(7,1200,7) end
- if t==90 then
-  for i=1,24 do
-   add(smoke,{x=crack_x+rnd(roof_blast_width),y=18+rnd(8),
-    vx=rnd(0.5)-0.25,vy=-rnd(0.18),age=0,life=160,r=8+rnd(7)})
-  end
-  sfx(60,3)
-  for i=1,64 do
-   add(debris,{x=crack_x+rnd(roof_blast_width),y=18,vx=rnd(5)-2.5,
-    vy=rnd(2),life=110,c=i%3==0 and 10 or 5})
-  end
- end
- for p in all(smoke) do
-  p.x+=p.vx p.y+=p.vy p.age+=1
-  if p.age>=p.life then del(smoke,p) end
- end
- for p in all(debris) do
-  p.x+=p.vx p.y+=p.vy p.vy+=0.12 p.life-=1
-  if p.life<=0 then del(debris,p) end
- end
- if t<270 then
-  -- Move to directly below the crack while preserving vertical momentum.
-  player.x+=mid(-2,recycler.x+recycler.w/2-player.w/2-player.x,2)
- elseif t<450 then
-  integrate(player,0,-0.018,1)
-  player.grounded=false player.jump_age+=1
- end
- if t>=270 and t<450 then
-  for b in all(batteries) do
-   integrate(b,0,-level.battery_g,1)
-   if b.y<-16 then del(batteries,b) end
-  end
- end
- update_camera()
- fade=mid(0,flr((t-420)/6),5)
- if t>=555 then
-  batteries={} sparks={} debris={} smoke={} dialog_queue={} dialog=nil charge=0
-  state="title"
- end
+accident_age+=1 frame+=1
+local t=accident_age
+if t==270 then
+local x,y=speaker_layout("reverse!")
+reverse_origin_x=x+20+cam_x
+reverse_origin_y=y+11+cam_y
+end
+if t==450 then
+title_entry_x=player.x+8-cam_x
+title_entry_y=player.y-cam_y-25
+robot_entry_x=player.x-cam_x
+robot_entry_y=player.y-cam_y
+end
+if t==180 then music(7,1200,7)end
+if t==90 then
+for i=1,24 do
+add(smoke,{x=crack_x+rnd(roof_blast_width),y=18+rnd(8),
+vx=rnd(0.5)-0.25,vy=-rnd(0.18),age=0,life=160,r=8+rnd(7)})
+end
+sfx(60,3)
+for i=1,64 do
+add(debris,{x=crack_x+rnd(roof_blast_width),y=18,vx=rnd(5)-2.5,
+vy=rnd(2),life=110,c=i%3==0 and 10 or 5})
+end
+end
+for p in all(smoke)do
+p.x+=p.vx p.y+=p.vy p.age+=1
+if p.age>=p.life then del(smoke,p)end
+end
+for p in all(debris)do
+p.x+=p.vx p.y+=p.vy p.vy+=0.12 p.life-=1
+if p.life<=0 then del(debris,p)end
+end
+if t<270 then
+player.x+=mid(-2,recycler.x+recycler.w/2-player.w/2-player.x,2)
+elseif t<450 then
+integrate(player,-0.018,1)
+player.grounded=false player.jump_age+=1
+end
+if t>=270 and t<450 then
+for b in all(batteries)do
+integrate(b,-level.battery_g,1)
+if b.y<-16 then del(batteries,b)end
+end
+end
+update_camera()
+fade=mid(0,flr((t-420)/6),5)
+if t>=555 then
+batteries={}sparks={}debris={}smoke={}dialog_queue={}dialog=nil charge=0
+state="title"
+end
 end
 function draw_accident()
- local t=accident_age
- if t<90 then
-  if t%6<3 then line(crack_x,15,crack_x+roof_blast_width-1,15,10) end
- else
-  rectfill(crack_x,0,crack_x+roof_blast_width-1,20,0)
-  palt(0,false) palt(15,true)
-  for x=crack_x,crack_x+roof_blast_width-1,32 do
-   spr(196,x,12,4,2)
-  end
-  palt()
-  for p in all(smoke) do
-   local radius=p.r+p.age*0.035
-   local c=p.age<100 and 5 or 1
-   circfill(p.x,p.y,radius,c)
-  end
-  if t<130 then
-   local r=max(1,42-(t-90)*0.8)
-   for x=crack_x+8,crack_x+roof_blast_width-8,20 do
-    circfill(x,17,r,9) circfill(x,17,r/2,10)
-   end
-  end
-  for p in all(debris) do
-   rectfill(p.x,p.y,p.x+3,p.y+4,p.c)
-  end
- end
+local t=accident_age
+if t<90 then
+if t%6<3 then line(crack_x,15,crack_x+roof_blast_width-1,15,10)end
+else
+rectfill(crack_x,0,crack_x+roof_blast_width-1,20,0)
+palt(0,false)palt(15,true)
+for x=crack_x,crack_x+roof_blast_width-1,32 do
+spr(196,x,12,4,2)
 end
-
+palt()
+for p in all(smoke)do
+local radius=p.r+p.age*0.035
+local c=p.age<100 and 5 or 1
+circfill(p.x,p.y,radius,c)
+end
+if t<130 then
+local r=max(1,42-(t-90)*0.8)
+for x=crack_x+8,crack_x+roof_blast_width-8,20 do
+circfill(x,17,r,9)circfill(x,17,r/2,10)
+end
+end
+for p in all(debris)do
+rectfill(p.x,p.y,p.x+3,p.y+4,p.c)
+end
+end
+end
 function robot_pose()
- if player.land_age>0 then return "land" end
- if player.grounded then
-  return abs(player.vx)>0.1 and "run" or "idle"
- end
- if player.jump_age<=3 then return "launch" end
- if player.vy<-0.5 then return "rise" end
- if player.vy>0.5 then return "fall" end
- return "apex"
+if player.land_age>0 then return "land" end
+if player.grounded then
+return abs(player.vx)>0.1 and "run" or "idle"
 end
-
--- Prebaked exact copies of the former per-pixel renderer.
+if player.jump_age<=3 then return "launch" end
+if player.vy<-0.5 then return "rise" end
+if player.vy>0.5 then return "fall" end
+return "apex"
+end
 function robot()
- local p=player local pose=robot_pose()
- if abs(p.vx)>0.1 then facing_left=p.vx<0 end
- local id=({idle=0,land=8,launch=10,rise=12,fall=14,apex=32})[pose]
- if pose=="run" then id=2+flr(p.tread)%3*2 end
- if state=="accident" and accident_age>=270 then
-  local angle=reverse_angle(accident_age)
-  local ca=cos(angle) local sa=sin(angle)
-  for y=-11,11 do for x=-11,11 do
-   local sx=flr(x*ca+y*sa+8)
-   local sy=flr(-x*sa+y*ca+8)
-   if sx>=0 and sx<16 and sy>=0 and sy<16 then
-    local c=sget(sx,sy)
-    if c!=15 then pset(flr(p.x)+8+x,flr(p.y)+8+y,c) end
-   end
-  end end
-  return
- end
- palt(0,false) palt(15,true)
- spr(id,flr(p.x),flr(p.y),2,2,facing_left,stage==2 and gravity<0)
- palt()
+local p=player local pose=robot_pose()
+if abs(p.vx)>0.1 then facing_left=p.vx<0 end
+local id=({idle=0,land=8,launch=10,rise=12,fall=14,apex=32})[pose]
+if pose=="run" then id=2+flr(p.tread)%3*2 end
+if state=="accident" and accident_age>=270 then
+local angle=reverse_angle(accident_age)
+local ca=cos(angle)local sa=sin(angle)
+for y=-11,11 do for x=-11,11 do
+local sx=flr(x*ca+y*sa+8)
+local sy=flr(-x*sa+y*ca+8)
+if sx>=0 and sx<16 and sy>=0 and sy<16 then
+local c=sget(sx,sy)
+if c!=15 then pset(flr(p.x)+8+x,flr(p.y)+8+y,c)end
 end
-
--- Horizontal crusher drums: teeth roll around the axle, rather than spin flat.
+end end
+return
+end
+palt(0,false)palt(15,true)
+spr(id,flr(p.x),flr(p.y),2,2,facing_left,stage==2 and gravity<0)
+palt()
+end
 function draw_crusher(h)
- local b=crusher_box(h)
- local x=b.x+1 local right=b.x+b.w-2 local y=b.y+4
- rectfill(x-1,y-4,right+1,y+3,0)
- line(x,y-3,right,y-3,5) line(x,y+3,right,y+3,5)
- rectfill(x,y-2,right,y+2,1)
- for i=0,3 do
-  local angle=frame/18+i/4+h.x/96
-  if cos(angle)>=0 then
-   local row=flr(y+sin(angle)*3)
-   for tooth=x+1+i%2,right-1,4 do
-    line(tooth,row,tooth+2,row,6)
-    pset(tooth,row-1,7)
-    pset(tooth+2,row+1,5)
-   end
-  end
- end
- rectfill(x-1,y-2,x,y+2,5) rectfill(right,y-2,right+1,y+2,5)
- pset(x,y-1,6) pset(right,y-1,6)
+local b=crusher_box(h)
+local x=b.x+1 local right=b.x+b.w-2 local y=b.y+4
+rectfill(x-1,y-4,right+1,y+3,0)
+line(x,y-3,right,y-3,5)line(x,y+3,right,y+3,5)
+rectfill(x,y-2,right,y+2,1)
+for i=0,3 do
+local angle=frame/18+i/4+h.x/96
+if cos(angle)>=0 then
+local row=flr(y+sin(angle)*3)
+for tooth=x+1+i%2,right-1,4 do
+line(tooth,row,tooth+2,row,6)
+pset(tooth,row-1,7)
+pset(tooth+2,row+1,5)
 end
-
+end
+end
+rectfill(x-1,y-2,x,y+2,5)rectfill(right,y-2,right+1,y+2,5)
+pset(x,y-1,6)pset(right,y-1,6)
+end
 function workshop()
- -- Large recessed steel panels, not a wallpaper of tiny tiles.
- cls(0)
- if fade==0 then pal(1,2) end
- -- Tall shaft above the original workshop ceiling at y=12.
- if cam_y<0 then
-  paint("1,8,-420,183,11,1")
-
-  for y=-400,-20,40 do
-   rect(12,y,179,y+32,5)
-   line(20,y+4,171,y+4,0)
-   rectfill(16,y+10,24,y+17,9)
-   line(16,y+10,24,y+10,10)
-   rectfill(165,y+10,173,y+17,9)
-  end
-  paint("1,0,-420,7,11,5;1,184,-420,191,11,5;3,7,-420,7,11,6;3,184,-420,184,11,6")
-
- end
- for x=8,level.width-9,36 do
-  rectfill(x,24,x+33,140,1)
-  rect(x,24,x+33,140,5)
-  line(x+1,25,x+32,25,0)
-  line(x+1,76,x+32,76,0)
-  line(x+1,77,x+32,77,5)
-  line(x+3,81,x+30,103,0)
-  line(x+30,81,x+3,103,0)
-  pset(x+2,27,6) pset(x+31,74,5)
- end
- -- Rear pipes, large fan and maintenance equipment remain decorative.
- paint("1,8,27,183,29,0;3,8,28,183,28,5;1,119,31,123,140,0;3,120,31,120,140,5")
-
- for y=39,95,18 do
-  rectfill(117,y-2,125,y+2,9)
-  line(117,y-2,125,y-2,10)
-  line(119,y+2,123,y+2,4)
-  pset(118,y,6) pset(124,y,6)
- end
- draw_asset("fan",20,34)
- draw_asset("machine",153,86)
- paint("1,144,43,183,48,0;3,144,43,183,43,5;3,144,47,183,47,5")
-
- for x=151,179,14 do line(x,43,x,48,9) end
- -- Lamps cast restrained amber, dithered cones onto the recessed wall.
- for x=34,160,63 do
-  line(x,25,x,32,5)
-  for y=37,76 do
-   local w=flr((y-37)/3)+2
-   fillp(y<48 and 0 or 0x5a5a)
-   line(x-w,y,x+w,y,3)
-  end
-  fillp()
-  rectfill(x-3,32,x+3,34,0)
-  line(x-3,34,x+3,34,9) line(x-2,35,x+2,35,10)
- end
- -- Cross-braced columns with riveted hazard collars.
- for x=8,184,44 do
-  rectfill(x,16,x+6,140,0)
-  line(x,16,x,140,5) line(x+6,16,x+6,140,5)
-  for y=26,136,14 do
-   line(x+1,y,x+5,y+10,5) line(x+5,y,x+1,y+10,5)
-  end
-  for y=23,95,36 do
-   rectfill(x,y,x+6,y+2,9)
-   pset(x+1,y+1,10) pset(x+5,y+1,0)
-  end
- end
- -- Roof truss and steel floor with two open maintenance shafts.
- paint("1,0,14,191,22,0;3,0,15,191,15,5;3,0,22,191,22,9")
-
- for x=0,191,12 do
-  line(x,17,x+5,21,9) line(x+5,21,x+10,17,9)
- end
- for x=0,191,8 do
-  if not floor_gap({x=x,w=8}) then
-   draw_asset("floor",x,108)
-   draw_asset("underside",x,116)
-  end
- end
- for h in all(pits) do
-  -- Keep the rear wall visible through the opening; shade only its depth.
-  fillp(0x5a5a)
-  rectfill(h.x+1,112,h.x+h.w-2,127,0)
-  fillp()
-  line(h.x,112,h.x,127,5)
-  line(h.x+h.w-1,112,h.x+h.w-1,127,5)
-  draw_asset("floor_cap",h.x-8,108)
-  draw_asset("floor_cap",h.x+h.w,108,true)
-  for x=h.x-8,h.x+h.w+7,3 do
-   if x<h.x or x>=h.x+h.w then
-    line(x,108,x+1,109,10)
-   end
-  end
-  draw_crusher(h)
- end
- pal(1,fade>0 and 0 or 1)
- draw_recycler()
- for i=1,2 do
-  local p=ports[i]
-  local phase=(frame-1)%level.interval
-  local name=i==3-next_port and phase<6 and "emitter_fire" or "emitter_idle"
-  draw_asset(name,p.x-(i==1 and 13 or 2),p.y-8,i==2)
- end
- -- image("pod_ready",door.x,door.y,door.w,door.h)
+cls(0)
+if fade==0 then pal(1,2)end
+if cam_y<0 then
+paint("1,8,-420,183,11,1")
+for y=-400,-20,40 do
+rect(12,y,179,y+32,5)
+line(20,y+4,171,y+4,0)
+rectfill(16,y+10,24,y+17,9)
+line(16,y+10,24,y+10,10)
+rectfill(165,y+10,173,y+17,9)
 end
-
-
+paint("1,0,-420,7,11,5;1,184,-420,191,11,5;3,7,-420,7,11,6;3,184,-420,184,11,6")
+end
+for x=8,level.width-9,36 do
+rectfill(x,24,x+33,140,1)
+rect(x,24,x+33,140,5)
+line(x+1,25,x+32,25,0)
+line(x+1,76,x+32,76,0)
+line(x+1,77,x+32,77,5)
+line(x+3,81,x+30,103,0)
+line(x+30,81,x+3,103,0)
+pset(x+2,27,6)pset(x+31,74,5)
+end
+paint("1,8,27,183,29,0;3,8,28,183,28,5;1,119,31,123,140,0;3,120,31,120,140,5")
+for y=39,95,18 do
+rectfill(117,y-2,125,y+2,9)
+line(117,y-2,125,y-2,10)
+line(119,y+2,123,y+2,4)
+pset(118,y,6)pset(124,y,6)
+end
+draw_asset("fan",20,34)
+draw_asset("machine",153,86)
+paint("1,144,43,183,48,0;3,144,43,183,43,5;3,144,47,183,47,5")
+for x=151,179,14 do line(x,43,x,48,9)end
+for x=34,160,63 do
+line(x,25,x,32,5)
+for y=37,76 do
+local w=flr((y-37)/3)+2
+fillp(y<48 and 0 or 0x5a5a)
+line(x-w,y,x+w,y,3)
+end
+fillp()
+rectfill(x-3,32,x+3,34,0)
+line(x-3,34,x+3,34,9)line(x-2,35,x+2,35,10)
+end
+for x=8,184,44 do
+rectfill(x,16,x+6,140,0)
+line(x,16,x,140,5)line(x+6,16,x+6,140,5)
+for y=26,136,14 do
+line(x+1,y,x+5,y+10,5)line(x+5,y,x+1,y+10,5)
+end
+for y=23,95,36 do
+rectfill(x,y,x+6,y+2,9)
+pset(x+1,y+1,10)pset(x+5,y+1,0)
+end
+end
+paint("1,0,14,191,22,0;3,0,15,191,15,5;3,0,22,191,22,9")
+for x=0,191,12 do
+line(x,17,x+5,21,9)line(x+5,21,x+10,17,9)
+end
+for x=0,191,8 do
+if not floor_gap({x=x,w=8})then
+draw_asset("floor",x,108)
+draw_asset("underside",x,116)
+end
+end
+for h in all(pits)do
+fillp(0x5a5a)
+rectfill(h.x+1,112,h.x+h.w-2,127,0)
+fillp()
+line(h.x,112,h.x,127,5)
+line(h.x+h.w-1,112,h.x+h.w-1,127,5)
+draw_asset("floor_cap",h.x-8,108)
+draw_asset("floor_cap",h.x+h.w,108,true)
+for x=h.x-8,h.x+h.w+7,3 do
+if x<h.x or x>=h.x+h.w then
+line(x,108,x+1,109,10)
+end
+end
+draw_crusher(h)
+end
+pal(1,fade>0 and 0 or 1)
+draw_recycler()
+for i=1,2 do
+local p=ports[i]
+local phase=(frame-1)%level.interval
+local name=i==3-next_port and phase<6 and "emitter_fire" or "emitter_idle"
+draw_asset(name,p.x-(i==1 and 13 or 2),p.y-8,i==2)
+end
+end
 function draw_charge()
- paint("2,3,2,49,10,7;1,50,4,51,8,7")
-
- local full=mid(0,flr(charge*5/level.capacity),5)
- for i=1,5 do
-  local x=5+(i-1)*9
-  rectfill(x,4,x+6,8,i<=full and 11 or 5)
- end
+paint("2,3,2,49,10,7;1,50,4,51,8,7")
+local full=mid(0,flr(charge*5/level.capacity),5)
+for i=1,5 do
+local x=5+(i-1)*9
+rectfill(x,4,x+6,8,i<=full and 11 or 5)
 end
-
+end
 function _draw()
- if state=="lab" or state=="lab_dead" or state=="lab_clear" then draw_lab() return end
- pal(2,133,1) pal(3,134,1)
- if state=="dead" then
-  camera() cls(0)
-  ui_text("WALL-E",52,35,8)
-  ui_text(death_line,64-#death_line*2,54,8)
-  ui_text("X: Restart",44,77,7)
-  return
- end
- if state=="title" then camera() reverse_title(555) return end
- if state=="accident" and accident_age>=450 then
-  camera() reverse_title(accident_age) return
- end
- if state=="third" then
-  camera() cls(0) ui_text("third",54,61,7)
-  return
- end
- local shake=state=="accident" and accident_age>=90 and accident_age<115 and (frame%3-1) or 0
- if state=="accident" then dim_workshop() end
- camera(flr(cam_x)+shake,flr(cam_y))
- workshop()
- palt(0,false) palt(15,true)
- for b in all(batteries) do
-  local a=asset["battery_"..b.value]
-  local sw=b.w local sh=b.h
-  sspr((a%16)*8,flr(a/16)*8,sw,sh,flr(b.x),flr(b.y),b.w,b.h)
- end
- palt()
- for p in all(sparks) do
-  draw_asset("spark"..mid(0,flr((12-p.life)/3),3),p.x-4,p.y-4)
- end
- if state=="accident" then draw_accident() end
- robot()
- camera()
- pal()
- pal(2,133,1) pal(3,134,1)
- draw_drone()
- paint("1,0,0,127,13,0")
-
- draw_charge()
- -- World overview: endpoints, exit and player stay visible in the HUD.
- paint("3,58,11,80,11,5")
-
- pset(58+player.x/level.width*22,11,10)
- if state=="play" then
-  if tutorial then draw_tutorial() else draw_dialog() end
- elseif state=="delivery_wait" or state=="approach" then
-  draw_dialog()
- elseif state=="accident" then
-  accident_dialog()
- end
+if sub(state,1,3)=="lab" then draw_lab()return end
+pal(2,133,1)pal(3,134,1)
+if state=="dead" then
+camera()cls(0)
+ui_text("WALL-E",52,35,8)
+ui_text(death_line,64-#death_line*2,54,8)
+ui_text("X: Restart",44,77,7)
+return
 end
-
-
--- Modal drone briefings: one physical F press advances exactly one page.
+if state=="title" then camera()reverse_title(555)return end
+if state=="accident" and accident_age>=450 then
+camera()reverse_title(accident_age)return
+end
+if state=="third" then
+camera()cls(0)ui_text("third",54,61,7)
+return
+end
+local shake=state=="accident" and accident_age>=90 and accident_age<115 and(frame%3-1)or 0
+if state=="accident" then dim_workshop()end
+camera(flr(cam_x)+shake,flr(cam_y))
+workshop()
+palt(0,false)palt(15,true)
+for b in all(batteries)do
+local a=asset["battery_"..b.value]
+local sw=b.w local sh=b.h
+sspr((a%16)*8,flr(a/16)*8,sw,sh,flr(b.x),flr(b.y),b.w,b.h)
+end
+palt()
+for p in all(sparks)do
+draw_asset("spark"..mid(0,flr((12-p.life)/3),3),p.x-4,p.y-4)
+end
+if state=="accident" then draw_accident()end
+robot()
+camera()
+pal()
+pal(2,133,1)pal(3,134,1)
+draw_drone()
+paint("1,0,0,127,13,0")
+draw_charge()
+paint("3,58,11,80,11,5")
+pset(58+player.x/level.width*22,11,10)
+if state=="play" then
+if tutorial then draw_tutorial()else draw_dialog()end
+elseif state=="delivery_wait" or state=="approach" then
+draw_dialog()
+elseif state=="accident" then
+accident_dialog()
+end
+end
 function update_tutorial()
- local f=stat(28,9)
- if f and not f_before then
-  tutorial_page+=1
-  local count=tutorial=="intro" and 6 or 3
-  if tutorial_page>count then
-   if tutorial=="delivery" then delivery_unlocked=true end
-   tutorial=nil interact_before=stat(28,9) jump_before=stat(28,44)
-  end
- end
- f_before=f
+local f=stat(28,9)
+if f and not f_before then
+tutorial_page+=1
+local count=tutorial=="intro" and 6 or 3
+if tutorial_page>count then
+if tutorial=="delivery" then delivery_unlocked=true end
+tutorial=nil interact_before=stat(28,9)jump_before=stat(28,44)
 end
-
-function tutorial_key(k,x,y)
- local w=#k*4+6
- rectfill(x,y,x+w-1,y+9,5) rect(x,y,x+w-1,y+9,6)
- line(x+1,y+8,x+w-2,y+8,0) ui_text(k,x+3,y+2,7)
 end
-
-function drone_portrait(x,y)
- palt(0,false) sspr(96,96,32,32,x,y,32,32) palt()
+f_before=f
 end
-
 function draw_tutorial()
- paint("1,0,72,127,127,0;2,0,72,127,127,8;3,1,74,126,74,5")
- drone_portrait(4,83)
- ui_text("Dr.red",41,78,8)
- local page=tutorial_page
- if tutorial=="intro" then
-  local lines={
-   {"Hey."},{"WALL-E!"},
-   {"Move it. Or do you","want to end up in","that shredder?"},
-   {"Use"},{"Go collect those","scrap batteries."},
-   {"Move, move!"}}
-  for i=1,#lines[page] do ui_text(lines[page][i],41,89+(i-1)*7,7) end
-  if page==4 then
-   tutorial_key("A",63,94) tutorial_key("D",85,94)
-   tutorial_key("SPACE",63,106) ui_text("Jump",94,109,7)
-  elseif page==5 then
-   palt(0,false) palt(15,true) sspr(8,56,7,11,111,104,7,11) palt()
-  end
- else
-  if page==1 then ui_text("Got them all, huh?",41,89,7)
-  elseif page==2 then
-   ui_text("Take them to the",41,89,7)
-   ui_text("charging station.",41,96,7)
-   palt(0,false) sspr(0,96,24,28,97,104,12,14) palt()
-  else
-   ui_text("Press F to deliver",41,89,7)
-   ui_text("at the station.",41,96,7)
-   tutorial_key("F",75,105)
-  end
- end
- ui_text("F: Next",96,121,6)
+local key=tutorial_page+(tutorial=="delivery" and 6 or 0)
+if tutorial_cached!=key then decode_frame(tutorial_frames[key],0xc000,3584)tutorial_cached=key end
+memcpy(0x6000+72*64,0xc000,3584)
 end
-
--- Mixed-case 3x5 text at the native four-pixel character advance.
 function ui_text(text,x,y,c)
- local glyphs="077d49ae072312eb057335d2075949ad2092106a4bad64930ded0d6d056a0d7407590724078e2e930b6b0b6a0b7a0a950b590e57"
- for i=1,#text do
-  local ch=sub(text,i,i) local code=ord(ch)
-  local px=x+(i-1)*4
-  if code>=97 and code<=122 then
-   local offset=(code-97)*4+1 local g=tonum("0x"..sub(glyphs,offset,offset+3))
-   for n=0,14 do if band(shr(g,14-n),1)==1 then pset(px+n%3,y+flr(n/3),c) end end
-  else
-   if code>=65 and code<=90 then ch=chr(code+32) end
-   print(ch,px,y,c)
-  end
- end
+local glyphs="077d49ae072312eb057335d2075949ad2092106a4bad64930ded0d6d056a0d7407590724078e2e930b6b0b6a0b7a0a950b590e57"
+for i=1,#text do
+local ch=sub(text,i,i)local code=ord(ch)
+local px=x+(i-1)*4
+if code>=97 and code<=122 then
+local offset=(code-97)*4+1 local g=tonum("0x"..sub(glyphs,offset,offset+3))
+for n=0,14 do if band(shr(g,14-n),1)==1 then pset(px+n%3,y+flr(n/3),c)end end
+else
+if code>=65 and code<=90 then ch=chr(code+32)end
+print(ch,px,y,c)
 end
-
+end
+end
 title_frames={"f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0e00df0f0f0f0f0f0f0e00df0f0f0f0f0f0f0e00df0f0f0f0f0f0f0e00df0f0f0f0f0f0f0e00df0f0f0f0f0f0f0e00af0f0f0f0f0f0f0e00df0f0f0f0f0f0f0e00df0f0f0f0200af959f0f0400df0f050f9590a600af0f0f0900df0f0f0a00a800af0f0f0800df0f0f0900aa00a30ba30fa3a608a0d8a10ba40ca10eac00a10ca20fa3a609a0d7a10ca30ca10eae00a007a094a107a09aa1d100900aa0d1a094a1d7a094a206a094a1d7a094a1de0ea10ca0d5a0d40aa0d6a1d00da10ca1d00ca1df0fada0d5a0d30ba0d6a1dfa00ca1dda1df05a403a0d5a8d5a0d30ba8d471a403a0d5a8d005a8df0004a404a0d4a9d5a0d205a0d4a5d37002a070a404a0d4a9d004a9df0004a403a1d4a1d705a0d106a0d4a1d1017401a170a403a0d5a1d804a1df070ea0dda105a0d105a0d6a0d173a101a07ba0dca20daf010da1dca205a0d005a1d5a174a200a07ba0dda20caf020da1dca1d005a0d005a1d3a170a0d4a1d0007ca0dea10ca1df000da0d00ba1d105a0d5a1d001a172a0d3a1d17da0dea10ba1df000ca2dca1d10ba2d1a074a0d3a0d0700ca2d00faba1df000aa4d4a8d20ba1d00172a6d1710aa4d00da0d4a8df010aa2d103a9d20aa1d00073a5d171d10aa2d306d5a0d3a9df000ca204a1da09a2d074a1d101740ca505d5a0d4a1df080ca204a0db09a0d17004a0d00170d50cab05a0d4a0df0905a006a105a007a203a003a1d07102a371a0d4a005a006a204a007a0d5a007af0003a100d6a103a107a301a103a2d570a102a0d3a103a100d6a103a107a1d3a107af0003a000a1d00aa009a1d100a005a1d203a004a0d3a0d3a000a1d006a002a009a0d3a009a1de04a1d00fa5a1d206a1d309a0d2a1d4a1d10fa4a1dda1df04a1d0a10fa3a1d205a2d309a0d2a1d4a1d20fa3a1dda1df0004d0a20fd4d406d50dd104d30fd4d10dd000df03d0a40fd3d405d60dd104d40fd3d10dd100df0001af0f0f0400df0f0f0601dd00af0f0f0600af0f0f0800db00af0f0f0700df0f0f0900d900af0f0f0800df0f0f0a00df0f0f0f0200df0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f5f5f5f5f5f5f5f5f0f0f0f0f0f0f0f039303930393039303930393039303930393039303930393039303930393039f0f0f0f0f0f0f0f04005f020050022f0100510020002f040020002900590220005f02022300510053005d0050022f0100510020002f040020002900510056022000500fd7d000510053005d0050022f0100510020002f040020002900510056022000500fd7d0005005905f9091211f929020002113900b9110200021139005905491112490df141390a4905c90a291211e90a2902000211f959113900190a2905491112090a290d1106f111090a79051a078a491211291a077a49020059f02059000749052a191112490d2106f101390005000119051a078a090005002211291a078a0005002930fa6a30290005000a052a1911220005001d3106f10d00051005000119051a078a090005002211291a078a000509104af0604a100905000a052a1911220005001d4106e10d00051005000119051a078a090005002211291a078a0009100af0f0000a1009400a1911220005001d11052106d10d00051005000119051a078a090005096a091a078a000509104af0604a100905490a1911220005001d2105f1010d00051005000109151a077a350960091a078a00050029109750a710290005400a1911220005001d3105f10d0005100500010900150a077a3509000a200a00091a078a000500011259f020590a070a0005400a1911220005001d4105e10d000510050001191005077a3509000a200a00091a078a000500012211891526155911291a070a0005000a052a1911220005001df1410d00051005000119000a00156a1015096a091a078a000500012211291a070a1510261015012211291a070a0005000a052a1911220005001df1410d00051005000119001a10056a092004000211291a078a000500012211291a151019261910151211291a070a0005000a052a1911220005001d41260126810d00050059001a070a00154a290004000211291a077a49221129260019200a2019260211291a0749052a191112490d41060106210681390a49001a071a10052a34891a077a090a29221129260920150a1520260511291a07090a29052a191112090a290d41060106012681090a79001a071a000a00150a0401140a001510291a077a4922111905261015120a121500260005011940193075490d410601060106a13900050001191035001a10050400146a04091a078a000500012211190500091005320a3205100900050119701a201911220005001d41260126810d00051005000119603a00346a04091a078a000500012211090500091005420a420510090005195005002a200925120005001df1410d000510050001190530050015000a1015006900091a078a000500012211090500090005520a520500090005195005004a2025020005001df1410d0005100500011905800a051015143015001a078a0005000122110500091005520a520510090005095005004a0520250005001d110dd10d210d000510050001190560150005000500252015101a078a00050001221105000900054240420500090005095005004a2500250005001d1105d105210d000510050001193570252005020125001a078a000500012211260005424042050026191a070a0005004a650005001d01020512a1020512010d000510050001291a07600500151002001501291a078a00050001221126691007106926191a070a0005004a0045020005001d01020512a1020512010d000510050001291a072a90022005291a078a000500012211260005424042050026191a070a0005004a102500020005001d01020512110d71020512010d000510050001291a072a60350002010015091a078a00050001221105000900054240420500090005191a070a0005004a50020005001d01020512110571020512010d000500691a075a80021110051a077a4922110500091005520a520510090005191a07493a50490d01020512010205125102051201390a591a075a6005001500190015077a090a292211090500090005520a520500090005291a07090a293a50090a290d01020512010205125102051201090a891a078a801920057a492211090500091005420a420510090005291a07493a50490d0102051201020512110d21020512013900050001291a078a6035a01a0005000122111905260005320a320526000501291a070a0005004a50020005001d0102051201020512110521020512010d000510050001291a078a090005807d101a0005000122111905261015120a12150026000501291a070a0005004a50020005001d01020512010205120102051201020512010d000510050001291a078a0900056005000d471d101a00050001221129260920150a1520260511291a070a0005004a50020005001d01020512010205120102051201020512010d000510050001291a078a0900050012507d101a000500012211290a051019200a201910050211291a070a0005004a50020005001d01020512010205120102051201020512010d000510050001291a078a0900050012507d101a000500012211291a151019261910151211291a070a0005004a50020005001d01020512010205120102051201020512010d000510050001291a078a090005002211c01a000500012211291a070a1510261015012211291a070a0005004a50020005001d01020512010205120102051201020512010d000510050001291a078a090005002211c01a000500012211291a070a008a00012211291a070af005001d01020512010205e00510050001f9000500221129802900050001221169a0012211691009351009351005001d010205120102050009351009351005f0f0f0f0f0f0f0f00005005500550055005500550055005500550055005500550055005500550055005500550055000a00193100510021090a090009122100319029220021100900590059000910210021090a10050009052005000905000a00193d003d00051009051005100905000a09000900193500550025290009122500458029220025f04025002519102509202509000900193d003d000500150910050015090019f0f0f0f0f0f0f0f03042005200320005005200520052000500320022f040220032000500520042204200520052003200050002005200520052005200520052005200520052005200520052005200520052005200520052f0f0f0f0f0f0f0f0003a103a103a103a103a103a103a103a103a103a103a103a103a103a103a103a103a103a103a103a103a101a29103910391039103910391039103910391039103910391039103910391039103910391039103910391029f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f23205f24205f24205f24205f24205f2f26205f24205f24205f24205f24205f232f0200512f0200512f0200512f0200512f0200512f0000200f50500051200f50500051200f50500051200f50500051200f50500051200f5020005d001050005120005d001050005120005d001050005120005d001050005120005d001050005120005d001020005c00100050005120005c00100050005120005c00100050005120005c00100050005120005c00100050005120005c0010002000520096a09011005000512000520096a09011005000512000520096a09011005000512000520096a09011005000512000520096a09011005000512000520096a090110020005208920050005120005208920050005120005208920050005120005208920050005120005208920050005120005208920020005208920050005120005208920050005120005208920050005120005208920050005120005208920050005120005208920020005208920050005120005208910fdfdfd4d1089200500051200052089200200055001700500051200055001600df0f0f0200d4001700500051200055001700200054001800500051200054001700df0f0f0200d3001800500051200054001800200053001900500051200053001800d30070007901710170017102700270017100700070027300d2001900500051200053001900200051011a00500051200051011900d300700071007500720070007000700071007200710070007000700070007500d0011a00500051200051011a00200050001c00500051200050001b00d4007900720070007000700071007200710070007000700070017400d01c00500051200050001c002000501d005000512000501c00d300700071007500720070007000700071007200710070007000700070007500dd005000512000501d00200f50500051200e50d300700079017001710070007100710270007000710170027300de500051200f5f23205f2120df0f0f0200df205f2f26205f212fdfdfd4df205f2f26205f24205f24205f24205f24205f222","f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0e00df0f0f0f0f0f0f0e00df0f0f0f0f0f0f0e00df0f0f0f0f0f0f0e00df0f0f0f0f0f0f0e00df0f0f0f0f0f0f0e00af0f0f0f0f0f0f0e00df0f0f0f0f0f0f0e00df0f0f0f0200af959f0f0400df0f050f9590a600af0f0f0900df0f0f0a00a800af0f0f0800df0f0f0900aa00a30ba30fa3a608a0d8a10ba40ca10eac00a10ca20fa3a609a0d7a10ca30ca10eae00a007a094a107a09aa1d100900aa0d1a094a1d7a094a206a094a1d7a094a1de0ea10ca0d5a0d40aa0d6a1d00da10ca1d00ca1df0fada0d5a0d30ba0d6a1dfa00ca1dda1df05a403a0d5a8d5a0d30ba8d471a403a0d5a8d005a8df0004a404a0d4a9d5a0d205a0d4a5d37002a070a404a0d4a9d004a9df0004a403a1d4a1d705a0d106a0d4a1d1017401a170a403a0d5a1d804a1df070ea0dda105a0d105a0d6a0d173a101a07ba0dca20daf010da1dca205a0d005a1d5a174a200a07ba0dda20caf020da1dca1d005a0d005a1d3a170a0d4a1d0007ca0dea10ca1df000da0d00ba1d105a0d5a1d001a172a0d3a1d17da0dea10ba1df000ca2dca1d10ba2d1a074a0d3a0d0700ca2d00faba1df000aa4d4a8d20ba1d00172a6d1710aa4d00da0d4a8df010aa2d103a9d20aa1d00073a5d171d10aa2d306d5a0d3a9df000ca204a1da09a2d074a1d101740ca505d5a0d4a1df080ca204a0db09a0d17004a0d00170d50cab05a0d4a0df0905a006a105a007a203a003a1d07102a371a0d4a005a006a204a007a0d5a007af0003a100d6a103a107a301a103a2d570a102a0d3a103a100d6a103a107a1d3a107af0003a000a1d00aa009a1d100a005a1d203a004a0d3a0d3a000a1d006a002a009a0d3a009a1de04a1d00fa5a1d206a1d309a0d2a1d4a1d10fa4a1dda1df04a1d0a10fa3a1d205a2d309a0d2a1d4a1d20fa3a1dda1df0004d0a20fd4d406d50dd104d30fd4d10dd000df03d0a40fd3d405d60dd104d40fd3d10dd100df0001af0f0f0400df0f0f0601dd00af0f0f0600af0f0f0800db00af0f0f0700df0f0f0900d900af0f0f0800df0f0f0a00df0f0f0f0200df0f0f0f0f0f0f0f0f0f0f0f0c00af0f0f0f0f0f0300df0900ac01740274027400700074027402740070007800760274027800df0900ab007600700074007000740070007500760075007000780076007000740070007800df000850a753007601750274007000750076007502780076027401710750d85f0000ab00700074007000740070007402750076007700780076007000740070007800df0900ab027400700074007000750075027500750278027400700074027800df0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0c0f5f5f5f5f5f5f5f5f0f0f0f0f0f0f0f039303930393039303930393039303930393039303930393039303930393039f0f0f0f0f0f0f0f04005f020050022f0100510020002f040020002900590220005f02022300510053005d0050022f0100510020002f040020002900510056022000500fd7d000510053005d0050022f0100510020002f040020002900510056022000500fd7d0005005905f9091211f929020002113900b9110200021139005905491112490df141390a4905c90a291211e90a2902000211f959113900190a2905491112090a290d1106f111090a79051a078a491211291a077a49020059f02059000749052a191112490d2106f101390005000119051a078a090005002211291a078a0005002930fa6a30290005000a052a1911220005001d3106f10d00051005000119051a078a090005002211291a078a000509104af0604a100905000a052a1911220005001d4106e10d00051005000119051a078a090005002211291a078a0009100af0f0000a1009400a1911220005001d11052106d10d00051005000119051a078a090005096a091a078a000509104af0604a100905490a1911220005001d2105f1010d00051005000109151a077a350960091a078a00050029109750a710290005400a1911220005001d3105f10d0005100500010900150a077a3509000a200a00091a078a000500011259f020590a070a0005400a1911220005001d4105e10d000510050001191005077a3509000a200a00091a078a000500012211891526155911291a070a0005000a052a1911220005001df1410d00051005000119000a00156a1015096a091a078a000500012211291a070a1510261015012211291a070a0005000a052a1911220005001df1410d00051005000119001a10056a092004000211291a078a000500012211291a151019261910151211291a070a0005000a052a1911220005001d41260126810d00050059001a070a00154a290004000211291a077a49221129260019200a2019260211291a0749052a191112490d41060106210681390a49001a071a10052a34891a077a090a29221129260920150a1520260511291a07090a29052a191112090a290d41060106012681090a79001a071a000a00150a0401140a001510291a077a4922111905261015120a121500260005011940193075490d410601060106a13900050001191035001a10050400146a04091a078a000500012211190500091005320a3205100900050119701a201911220005001d41260126810d00051005000119603a00346a04091a078a000500012211090500091005420a420510090005195005002a200925120005001df1410d000510050001190530050015000a1015006900091a078a000500012211090500090005520a520500090005195005004a2025020005001df1410d0005100500011905800a051015143015001a078a0005000122110500091005520a520510090005095005004a0520250005001d110dd10d210d000510050001190560150005000500252015101a078a00050001221105000900054240420500090005095005004a2500250005001d1105d105210d000510050001193570252005020125001a078a000500012211260005424042050026191a070a0005004a650005001d01020512a1020512010d000510050001291a07600500151002001501291a078a00050001221126691007106926191a070a0005004a0045020005001d01020512a1020512010d000510050001291a072a90022005291a078a000500012211260005424042050026191a070a0005004a102500020005001d01020512110d71020512010d000510050001291a072a60350002010015091a078a00050001221105000900054240420500090005191a070a0005004a50020005001d01020512110571020512010d000500691a075a80021110051a077a4922110500091005520a520510090005191a07493a50490d01020512010205125102051201390a591a075a6005001500190015077a090a292211090500090005520a520500090005291a07090a293a50090a290d01020512010205125102051201090a891a078a801920057a492211090500091005420a420510090005291a07493a50490d0102051201020512110d21020512013900050001291a078a6035a01a0005000122111905260005320a320526000501291a070a0005004a50020005001d0102051201020512110521020512010d000510050001291a078a090005807d101a0005000122111905261015120a12150026000501291a070a0005004a50020005001d01020512010205120102051201020512010d000510050001291a078a0900056005000d471d101a00050001221129260920150a1520260511291a070a0005004a50020005001d01020512010205120102051201020512010d000510050001291a078a0900050012507d101a000500012211290a051019200a201910050211291a070a0005004a50020005001d01020512010205120102051201020512010d000510050001291a078a0900050012507d101a000500012211291a151019261910151211291a070a0005004a50020005001d01020512010205120102051201020512010d000510050001291a078a090005002211c01a000500012211291a070a1510261015012211291a070a0005004a50020005001d01020512010205120102051201020512010d000510050001291a078a090005002211c01a000500012211291a070a008a00012211291a070af005001d01020512010205e00510050001f9000500221129802900050001221169a0012211691009351009351005001d010205120102050009351009351005f0f0f0f0f0f0f0f00005005500550055005500550055005500550055005500550055005500550055005500550055000a00193100510021090a090009122100319029220021100900590059000910210021090a10050009052005000905000a00193d003d00051009051005100905000a09000900193500550025290009122500458029220025f04025002519102509202509000900193d003d000500150910050015090019f0f0f0f0f0f0f0f03042005200320005005200520052000500320022f040220032000500520042204200520052003200050002005200520052005200520052005200520052005200520052005200520052005200520052f0f0f0f0f0f0f0f0003a103a103a103a103a103a103a103a103a103a103a103a103a103a103a103a103a103a103a103a103a101a29103910391039103910391039103910391039103910391039103910391039103910391039103910391029f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f23205f24205f24205f24205f24205f2f26205f24205f24205f24205f24205f232f0200512f0200512f0200512f0200512f0200512f0000200f50500051200f50500051200f50500051200f50500051200f50500051200f5020005d001050005120005d001050005120005d001050005120005d001050005120005d001050005120005d001020005c00100050005120005c00100050005120005c00100050005120005c00100050005120005c00100050005120005c0010002000520096a09011005000512000520096a09011005000512000520096a09011005000512000520096a09011005000512000520096a09011005000512000520096a090110020005208920050005120005208920050005120005208920050005120005208920050005120005208920050005120005208920020005208920050005120005208920050005120005208920050005120005208920050005120005208920050005120005208920020005208920050005120005208910fdfdfd4d1089200500051200052089200200055001700500051200055001600df0f0f0200d4001700500051200055001700200054001800500051200054001700df0f0f0200d3001800500051200054001800200053001900500051200053001800d30070007901710170017102700270017100700070027300d2001900500051200053001900200051011a00500051200051011900d300700071007500720070007000700071007200710070007000700070007500d0011a00500051200051011a00200050001c00500051200050001b00d4007900720070007000700071007200710070007000700070017400d01c00500051200050001c002000501d005000512000501c00d300700071007500720070007000700071007200710070007000700070007500dd005000512000501d00200f50500051200e50d300700079017001710070007100710270007000710170027300de500051200f5f23205f2120df0f0f0200df205f2f26205f212fdfdfd4df205f2f26205f24205f24205f24205f24205f222"}
-
+tutorial_frames={"f8f8f8f8f8f8f8f808f0f0f0f0f0f0f0d018f5f5f5f5f5f5f5d518f0f0f0f0f0f0f0d018f0f0f0f0f0f0f0d018f0f0f0f0f0f0f0d018f0f07018f03008f0f0f0e018f0f0700800081018501810083008f0f0f0e018f0f07008000800086008200800081018f0f0f0e018f0f07008000800086008201810080008f0f0f0e018f0f0702800083008100830181018f0f0f0e01820f5f5f0f0f0f0f0a0182005f0d005f0f0f0f0f0a01820050068f05005f0f0f0f0f0a0182005f0d005f0f0f0f0f0a0182005f0d005f0f0f0f0f0a0182005f0d005f0f0f0f0f0a0182005f0d00540070007f0f0f0f0f020182005f0d00540070007100710070007f0f0f0f0a0182005f0d00540270007000700070007f0f0f0f0a01820050097709700054007000700172017f0f0f0f0a0182005107520481075100540070007101720071007f0f0f0f07018200510750088751005f0f0f0f0f0a0182005400630087e1830063005f0f0f0f0f0a0182005500610c810064005f0f0f0f0f0a0182005600600c800065005f0f0f0f0f0a018200570e86005f0f0f0f0f0a01820057018302630186005f0f0f0f0f0a018200570182016071620186005f0f0f0f0f0a01820057018204620186005f0f0f0f0f0a01820057018204620186005f0f0f0f0f0a01820058008302630087005f0f0f0f0f0a018200580c87005f0f0f0f0f0a018200590a88005f0f0f0f0f0a0182005a0889005f0f0f0f0f0a0182005a0859005f0f0f0f0f0a0182005a01508559005f0f0f0f0f0a0182005f0d005f0f0f0f0f0a0182005f0d005f0f0f0f0f0a0182005f0d005f0f0f0f0f0a0182005f050680005f0f0f0f0f0a0182005f0d005f0f0f0f0f0a01820f5f5f0f0f0f0f0a018f0f0f0f0f0f0f0d018f0f0f0f0f0f0f0d018f0f0f0f0f0f0f0d018f0f0f0f0f0f0f0d018f0f0f0f0f0f0f0d018f0f0f0f0f0f0f0d018f0f0f0f0f0e0268016a0064018f0f0f0f0f0e00630065006000610061006000600263018f0f0f0f0f0e0169006000600060006100620064018f0f0f0f0f0e0063006500600060016200620064018f0f0f0f0f0e006a006000610160006000610163018f0f0f0f0f0f0f0d0f8f8f8f8f8f8f8f808",
+"f8f8f8f8f8f8f8f808f0f0f0f0f0f0f0d018f5f5f5f5f5f5f5d518f0f0f0f0f0f0f0d018f0f0f0f0f0f0f0d018f0f0f0f0f0f0f0d018f0f07018f03008f0f0f0e018f0f0700800081018501810083008f0f0f0e018f0f07008000800086008200800081018f0f0f0e018f0f07008000800086008201810080008f0f0f0e018f0f0702800083008100830181018f0f0f0e01820f5f5f0f0f0f0f0a0182005f0d005f0f0f0f0f0a01820050068f05005f0f0f0f0f0a0182005f0d005f0f0f0f0f0a0182005f0d005f0f0f0f0f0a0182005f0d005f0f0f0f0f0a0182005f0d0054007000700270007200760271007f0f0f0b0182005f0d00540070007000700070007200760073007f0f0f0b0182005f0d00540070007002700072007202700172007f0f0f0b0182005009770970005402700070007000720076007f0f0f0f00018200510752048107510054027000700070027002740271007f0f0f0b018200510750088751005f0f0f0f0f0a0182005400630087e1830063005f0f0f0f0f0a0182005500610c810064005f0f0f0f0f0a0182005600600c800065005f0f0f0f0f0a018200570e86005f0f0f0f0f0a01820057018302630186005f0f0f0f0f0a018200570182016071620186005f0f0f0f0f0a01820057018204620186005f0f0f0f0f0a01820057018204620186005f0f0f0f0f0a01820058008302630087005f0f0f0f0f0a018200580c87005f0f0f0f0f0a018200590a88005f0f0f0f0f0a0182005a0889005f0f0f0f0f0a0182005a0859005f0f0f0f0f0a0182005a01508559005f0f0f0f0f0a0182005f0d005f0f0f0f0f0a0182005f0d005f0f0f0f0f0a0182005f0d005f0f0f0f0f0a0182005f050680005f0f0f0f0f0a0182005f0d005f0f0f0f0f0a01820f5f5f0f0f0f0f0a018f0f0f0f0f0f0f0d018f0f0f0f0f0f0f0d018f0f0f0f0f0f0f0d018f0f0f0f0f0f0f0d018f0f0f0f0f0f0f0d018f0f0f0f0f0f0f0d018f0f0f0f0f0e0268016a0064018f0f0f0f0f0e00630065006000610061006000600263018f0f0f0f0f0e0169006000600060006100620064018f0f0f0f0f0e0063006500600060016200620064018f0f0f0f0f0e006a006000610160006000610163018f0f0f0f0f0f0f0d0f8f8f8f8f8f8f8f808",
+"f8f8f8f8f8f8f8f808f0f0f0f0f0f0f0d018f5f5f5f5f5f5f5d518f0f0f0f0f0f0f0d018f0f0f0f0f0f0f0d018f0f0f0f0f0f0f0d018f0f07018f03008f0f0f0e018f0f0700800081018501810083008f0f0f0e018f0f07008000800086008200800081018f0f0f0e018f0f07008000800086008201810080008f0f0f0e018f0f0702800083008100830181018f0f0f0e01820f5f5f0f0f0f0f0a0182005f0d005f0f0f0f0f0a01820050068f05005f0f0f0f0f0a0182005f0d005f0f0f0f0f0a0182005f0d005f0f0f0f0f0a0182005f0d005f0f0f0f0f0a0182005f0d0054027f010072007a017a007f0f020182005f0d0054027100710070007100790278007000710176007100750070007100710070007e0182005f0d0054007000700070007000700070007000750072007900700070007701700070007400700070007000700070007e0182005009770970005400700070007000700070007001760072007900700070007600700070007000750170007000700070007e01820051075204810751005400700071007200720175007201710075017100770171007700710072017e018200510750088751005f0f0f0f0f0a0182005400630087e1830063005f0f0f0f0f0a0182005500610c810064005f010076007f03007f01007f070182005600600c80006500540070007101700171027402710076007101730074007000700179017f03018200570e860054007000700070007000700071007600710070007400700070007000710174007000700070007500710070007f02018200570183026301860054027002700070007100760071007000740171007000700070007400700070017600710070007f0201820057018201607162018600550071007000700070007101750171007601700070007101750170007700710070007f0201820057018204620186005f0f0f0f0f0a01820057018204620186005f0f0f0f0f0a018200580083026300870055007100770079007c00720078027f0e018200580c870054027000730170027501700073017100730072007100720172007f0e018200590a880055007101710070007100750171017100720070007101710170007000700073017f0e0182005a08890055007100700070027100770070007000700072017100700070007000700171007f0f040182005a08590055017000700070007000710174017100700070007301710171017101700073007f0f0182005a01508559005f0f0f0f0f0a0182005f0d005f0f0f0f0f0a0182005f0d005f0f0f0f0f0a0182005f0d005f0f0f0f0f0a0182005f050680005f0f0f0f0f0a0182005f0d005f0f0f0f0f0a01820f5f5f0f0f0f0f0a018f0f0f0f0f0f0f0d018f0f0f0f0f0f0f0d018f0f0f0f0f0f0f0d018f0f0f0f0f0f0f0d018f0f0f0f0f0f0f0d018f0f0f0f0f0f0f0d018f0f0f0f0f0e0268016a0064018f0f0f0f0f0e00630065006000610061006000600263018f0f0f0f0f0e0169006000600060006100620064018f0f0f0f0f0e0063006500600060016200620064018f0f0f0f0f0e006a006000610160006000610163018f0f0f0f0f0f0f0d0f8f8f8f8f8f8f8f808",
+"f8f8f8f8f8f8f8f808f0f0f0f0f0f0f0d018f5f5f5f5f5f5f5d518f0f0f0f0f0f0f0d018f0f0f0f0f0f0f0d018f0f0f0f0f0f0f0d018f0f07018f03008f0f0f0e018f0f0700800081018501810083008f0f0f0e018f0f07008000800086008200800081018f0f0f0e018f0f07008000800086008201810080008f0f0f0e018f0f0702800083008100830181018f0f0f0e01820f5f5f0f0f0f0f0a0182005f0d005f0f0f0f0f0a01820050068f05005f0f0f0f0f0a0182005f0d005f0f0f0f0f0a0182005f0d005f0f0f0f0f0a0182005f0d005f0f0f0f0f0a0182005f0d00540070007f0f0f0f0f020182005f0d0054007000710171007f0f0f0f0b0182005f0d00540070007001710070007f0f0f0f0a01820050097709700054007000720070017f0f0f0f0b01820051075204810751005501700172017f0f0f0f0a018200510750088751005f0a096b096f0f0182005400630087e1830063005f0a0067506b0067506f0f0182005500610c810064005f0a00615272506b00615173506f0f0182005600600c800065005f0a006150705072506b006150705072506f0f018200570e86005f0a00615272506b006150705072506f0f01820057018302630186005f0a006150705072506b006150705072506f0f018200570182016071620186005f0a006150705072506b00615272506f0f01820057018204620186005f0a0067506b0067506f0f01820057018204620186005f0a0067006b0067006f0f01820058008302630087005f0a096b096f0f018200580c87005f0f0f0f0f0a018200590a88005f0f0f0f0f0a0182005a0889005f0a0f696f0f050182005a0859005f0a006f57506f0f050182005a01508559005f0a006251705270527151705272506f0f050182005f0d005f0a006150725070507050705070507250745064027f0d0182005f0d005f0a00615270527052705072517350650071007000700171017f020182005f0d005f0a0063507050725070507050725074506500710070007002700070007f010182005f050680005f0a0061517150725070507151705272506500710070007000700070017f020182005f0d005f0a006f5750640172017000700070007f0301820f5f5f0a006f07006f0f05018f0f0f0d0f696f0f05018f0f0f0f0f0f0f0d018f0f0f0f0f0f0f0d018f0f0f0f0f0f0f0d018f0f0f0f0f0f0f0d018f0f0f0f0f0f0f0d018f0f0f0f0f0e0268016a0064018f0f0f0f0f0e00630065006000610061006000600263018f0f0f0f0f0e0169006000600060006100620064018f0f0f0f0f0e0063006500600060016200620064018f0f0f0f0f0e006a006000610160006000610163018f0f0f0f0f0f0f0d0f8f8f8f8f8f8f8f808",
+"f8f8f8f8f8f8f8f808f0f0f0f0f0f0f0d018f5f5f5f5f5f5f5d518f0f0f0f0f0f0f0d018f0f0f0f0f0f0f0d018f0f0f0f0f0f0f0d018f0f07018f03008f0f0f0e018f0f0700800081018501810083008f0f0f0e018f0f07008000800086008200800081018f0f0f0e018f0f07008000800086008201810080008f0f0f0e018f0f0702800083008100830181018f0f0f0e01820f5f5f0f0f0f0f0a0182005f0d005f0f0f0f0f0a01820050068f05005f0f0f0f0f0a0182005f0d005f0f0f0f0f0a0182005f0d005f0f0f0f0f0a0182005f0d005f0f0f0f0f0a0182005f0d0055017f000171017a00760071007f0f040182005f0d00540073007601710072007200720072017002740270007300720171007f070182005f0d0054007200700074007200700071007200710070007000730076007101710070007001710070007f0601820050097709700054007000700070007400720070007100720071017100730076007100700070007000720070017f0701820051075204810751005402710076017100720171017101710171017501700070007100710172017f06018200510750088751005f0f0f0f0f0a0182005400630087e1830063005f0f0f0f0f0a0182005500610c810064005f0c00770072007a007f0f030182005600600c8000650055017101710171017001750073017002700271007201750072017f0a018200570e860054017100720072007000700070007401710070007100720071007000700073007100700070017f0b01820057018302630186005600700072007202700175007000700271007200710171007300710173007f0a01820057018201607162018600540172017000720070007000760171007000710171017101700073007201700172007f0701820057018204620186005f0f0f0f0f0a01820057018204620186005f0f0f0f0f0a01820058008302630087005f0f0f0f0f0a018200580c87005f0f0f0f0d016a018200590a88005f0f0f0f0d00506a0182005a0889005f0f0f0f0c00516a0182005a0859005f0f0f0f0b005290590182005a01508559005f0f0f0f0b0092a0990182005f0d005f0f0f0f0b0090a070a0990182005f0d005f0f0f0f0b0090a070a0990182005f0d005f0f0f0f0b0092a0990182005f050680005f0f0f0f0b005290590182005f0d005f0f0f0f0c00516a01820f5f5f0f0f0f0c019b018f0f0f0f0f0f0f0d018f0f0f0f0f0f0f0d018f0f0f0f0f0f0f0d018f0f0f0f0f0f0f0d018f0f0f0f0f0f0f0d018f0f0f0f0f0f0f0d018f0f0f0f0f0e0268016a0064018f0f0f0f0f0e00630065006000610061006000600263018f0f0f0f0f0e0169006000600060006100620064018f0f0f0f0f0e0063006500600060016200620064018f0f0f0f0f0e006a006000610160006000610163018f0f0f0f0f0f0f0d0f8f8f8f8f8f8f8f808",
+"f8f8f8f8f8f8f8f808f0f0f0f0f0f0f0d018f5f5f5f5f5f5f5d518f0f0f0f0f0f0f0d018f0f0f0f0f0f0f0d018f0f0f0f0f0f0f0d018f0f07018f03008f0f0f0e018f0f0700800081018501810083008f0f0f0e018f0f07008000800086008200800081018f0f0f0e018f0f07008000800086008201810080008f0f0f0e018f0f0702800083008100830181018f0f0f0e01820f5f5f0f0f0f0f0a0182005f0d005f0f0f0f0f0a01820050068f05005f0f0f0f0f0a0182005f0d005f0f0f0f0f0a0182005f0d005f0f0f0f0f0a0182005f0d005f0f0f0f0f0a0182005f0d0054027f0f05007f0f0b0182005f0d00540271007100700071007901720071007000710072007f0f0b0182005f0d0054007000700070007000700070007000780270007000700070007000700071007f0f0b0182005009770970005400700070007000700070007001720075007000700070007000700070017f0f0f01820051075204810751005400700071007200720170007600700071007200720171007f0f0b018200510750088751005f0f0f0f0f0a0182005400630087e1830063005f0f0f0f0f0a0182005500610c810064005f0f0f0f0f0a0182005600600c800065005f0f0f0f0f0a018200570e86005f0f0f0f0f0a01820057018302630186005f0f0f0f0f0a018200570182016071620186005f0f0f0f0f0a01820057018204620186005f0f0f0f0f0a01820057018204620186005f0f0f0f0f0a01820058008302630087005f0f0f0f0f0a018200580c87005f0f0f0f0f0a018200590a88005f0f0f0f0f0a0182005a0889005f0f0f0f0f0a0182005a0859005f0f0f0f0f0a0182005a01508559005f0f0f0f0f0a0182005f0d005f0f0f0f0f0a0182005f0d005f0f0f0f0f0a0182005f0d005f0f0f0f0f0a0182005f050680005f0f0f0f0f0a0182005f0d005f0f0f0f0f0a01820f5f5f0f0f0f0f0a018f0f0f0f0f0f0f0d018f0f0f0f0f0f0f0d018f0f0f0f0f0f0f0d018f0f0f0f0f0f0f0d018f0f0f0f0f0f0f0d018f0f0f0f0f0f0f0d018f0f0f0f0f0e0268016a0064018f0f0f0f0f0e00630065006000610061006000600263018f0f0f0f0f0e0169006000600060006100620064018f0f0f0f0f0e0063006500600060016200620064018f0f0f0f0f0e006a006000610160006000610163018f0f0f0f0f0f0f0d0f8f8f8f8f8f8f8f808",
+"f8f8f8f8f8f8f8f808f0f0f0f0f0f0f0d018f5f5f5f5f5f5f5d518f0f0f0f0f0f0f0d018f0f0f0f0f0f0f0d018f0f0f0f0f0f0f0d018f0f07018f03008f0f0f0e018f0f0700800081018501810083008f0f0f0e018f0f07008000800086008200800081018f0f0f0e018f0f07008000800086008201810080008f0f0f0e018f0f0702800083008100830181018f0f0f0e01820f5f5f0f0f0f0f0a0182005f0d005f0f0f0f0f0a01820050068f05005f0f0f0f0f0a0182005f0d005f0f0f0f0f0a0182005f0d005f0f0f0f0f0a0182005f0d005f0f0f0f0f0a0182005f0d0055017500760071007f020171017900760072027e0182005f0d005400730071027402700073007101760171007200790072007000700074007e0182005f0d005400720070007100760071017100700070027400700071007200790171007000700172017e0182005009770970005400700070007000710076007100700070017100700074027100720072007500700070007000700070007f020182005107520481075100540271007201750170007000710170007000740070007101710170007600700071017000700071007f018200510750088751005f0f0f0f0f0a0182005400630087e1830063005f0f0f0f0f0a0182005500610c810064005f0f0f0f0f0a0182005600600c800065005f0f0f0f0f0a018200570e86005f0f0f0f0f0a01820057018302630186005f0f0f0f0f0a018200570182016071620186005f0f0f0f0f0a01820057018204620186005f0f0f0f0f0a01820057018204620186005f0f0f0f0f0a01820058008302630087005f0f0f0f0f0a018200580c87005f0f0f0f0f0a018200590a88005f0f0f0f0f0a0182005a0889005f0f0f0f0f0a0182005a0859005f0f0f0f0f0a0182005a01508559005f0f0f0f0f0a0182005f0d005f0f0f0f0f0a0182005f0d005f0f0f0f0f0a0182005f0d005f0f0f0f0f0a0182005f050680005f0f0f0f0f0a0182005f0d005f0f0f0f0f0a01820f5f5f0f0f0f0f0a018f0f0f0f0f0f0f0d018f0f0f0f0f0f0f0d018f0f0f0f0f0f0f0d018f0f0f0f0f0f0f0d018f0f0f0f0f0f0f0d018f0f0f0f0f0f0f0d018f0f0f0f0f0e0268016a0064018f0f0f0f0f0e00630065006000610061006000600263018f0f0f0f0f0e0169006000600060006100620064018f0f0f0f0f0e0063006500600060016200620064018f0f0f0f0f0e006a006000610160006000610163018f0f0f0f0f0f0f0d0f8f8f8f8f8f8f8f808",
+"f8f8f8f8f8f8f8f808f0f0f0f0f0f0f0d018f5f5f5f5f5f5f5d518f0f0f0f0f0f0f0d018f0f0f0f0f0f0f0d018f0f0f0f0f0f0f0d018f0f07018f03008f0f0f0e018f0f0700800081018501810083008f0f0f0e018f0f07008000800086008200800081018f0f0f0e018f0f07008000800086008201810080008f0f0f0e018f0f0702800083008100830181018f0f0f0e01820f5f5f0f0f0f0f0a0182005f0d005f0f0f0f0f0a01820050068f05005f0f0f0f0f0a0182005f0d005f0f0f0f0f0a0182005f0d005f0f0f0f0f0a0182005f0d005f0f0f0f0f0a0182005f0d00540274007b0071007f007a0071007f0c0182005f0d00550072017000700071007502700073007101750271007502700073007f070182005f0d005500710070007001710070007500710171007000700275007100700075007101710070007f060182005009770970005500710270007000700176007100700070017100700075007100700075007100700070017f0701820051075204810751005500710070007000700071017501700070007101700070007501710076017000700071017f06018200510750088751005f0f0f0f0f0a0182005400630087e1830063005f0f0f0f0f0a0182005500610c8100640058007f007f0200760072007f0f0182005600600c8000650055017000730171017101740172017501700271017002750071017f07018200570e860054007201710070007000720070007100710070007000700074017200710070007100720071007000700070007f06018200570183026301860054007200700070027000730171007100700071017600710071027100720071007000700070007f06018200570182016071620186005501700070007000700070007400710071007000720074017201700070007101710072007100700071007f0301820057018204620186005f0f0f0f0f0a01820057018204620186005f0f0f0f0f0a01820058008302630087005f0f0f0f0f0a018200580c87005f0f0f0f0f0a018200590a88005f0f0f0c005f0c0182005a0889005f0f0f0c0050b600bf030182005a0859005f0f0f0c0058bf030182005a01508559005f0f0f0c0058bf030182005f0d005f0f0f0c0050b200bf070182005f0d005f0f0f0c0050b112b21f030182005f0d005f0f0f0c0050b111b31f030182005f050680005f0f0f0c0050b410b11f030182005f0d005f0f0f0c0050b410b11f0301820f5f5f0f0f0c0050b7106f02018f0f0f0f0f0f0050bf0b018f0f0f0f0f0f005001b001b001bf03018f0f0f0f0f0f0b6f01018f0f0f0f0f0f0f0d018f0f0f0f0f0f0f0d018f0f0f0f0f0f0f0d018f0f0f0f0f0e0268016a0064018f0f0f0f0f0e00630065006000610061006000600263018f0f0f0f0f0e0169006000600060006100620064018f0f0f0f0f0e0063006500600060016200620064018f0f0f0f0f0e006a006000610160006000610163018f0f0f0f0f0f0f0d0f8f8f8f8f8f8f8f808",
+"f8f8f8f8f8f8f8f808f0f0f0f0f0f0f0d018f5f5f5f5f5f5f5d518f0f0f0f0f0f0f0d018f0f0f0f0f0f0f0d018f0f0f0f0f0f0f0d018f0f07018f03008f0f0f0e018f0f0700800081018501810083008f0f0f0e018f0f07008000800086008200800081018f0f0f0e018f0f07008000800086008201810080008f0f0f0e018f0f0702800083008100830181018f0f0f0e01820f5f5f0f0f0f0f0a0182005f0d005f0f0f0f0f0a01820050068f05005f0f0f0f0f0a0182005f0d005f0f0f0f0f0a0182005f0d005f0f0f0f0f0a0182005f0d005f0f0f0f0f0a0182005f0d0054027f040275007b00740172007f0b0182005f0d0054007000710171007201710174007602710077007100720075007000710072017e0182005f0d00540270007200700070017101750176007100700075017000700071007200710070007000700070007f000182005009770970005400720072017300720074007700710070007400700070017200720071007000700171007f0001820051075204810751005400720073017001710175007701710076017101710171007200720170007f00018200510750088751005f0f0f0f0f0a0182005400630087e1830063005f0f0f0f0f0a0182005500610c810064005900760071007f00760072007f0f070182005600600c80006500550170027402700073007601700271017002750071017f0f018200570e8600540070007100760071017100700074017200710070007100720071007000700070007f0e01820057018302630186005402710076007100700070017700710071027100720071007000700070007f0e01820057018201607162018600540070007101750170007000710174017201700070007101710072007100700071007f0b01820057018204620186005f0f0f0f0f0a01820057018204620186005f0f0f0f0f0a01820058008302630087005f0f0f0f0f0a018200580c87005f0f0f0f0f0a018200590a88005f0f06096f0f090182005a0889005f0f060067506f0f090182005a0859005f0f0600615272506f0f090182005a01508559005f0f0600615074506f0f090182005f0d005f0f0600615173506f0f090182005f0d005f0f0600615074506f0f090182005f0d005f0f0600615074506f0f090182005f050680005f0f060067506f0f090182005f0d005f0f060067006f0f0901820f5f5f0f06096f0f09018f0f0f0f0f0f0f0d018f0f0f0f0f0f0f0d018f0f0f0f0f0f0f0d018f0f0f0f0f0f0f0d018f0f0f0f0f0f0f0d018f0f0f0f0f0f0f0d018f0f0f0f0f0e0268016a0064018f0f0f0f0f0e00630065006000610061006000600263018f0f0f0f0f0e0169006000600060006100620064018f0f0f0f0f0e0063006500600060016200620064018f0f0f0f0f0e006a006000610160006000610163018f0f0f0f0f0f0f0d0f8f8f8f8f8f8f8f808"}
 function init_reverse()
- reverse_pixels={}
- local data="00000801001800102100202200300b01301b00401400501d00602603003804004805003103203303b04304b03403503603e04604e05606008006108106208206308306408406d07d0760900980a00a80b009109209309b0a30ab09409509609e0a60ae0b60c00c80d00d80c10e10c20e20c30cb0d30db0c40d40c50dd0c60e60f81001081100f10f20fb10310b1141150f60fe10610e12012813013814012112212312b13313b12412512612e13613e146"
- for i=1,#data,3 do
- local p=tonum("0x"..sub(data,i,i+2))
- add(reverse_pixels,{flr(p/8),p%8})
- end
+reverse_pixels={}
+local data="00000801001800102100202200300b01301b00401400501d00602603003804004805003103203303b04304b03403503603e04604e05606008006108106208206308306408406d07d0760900980a00a80b009109209309b0a30ab09409509609e0a60ae0b60c00c80d00d80c10e10c20e20c30cb0d30db0c40d40c50dd0c60e60f81001081100f10f20fb10310b1141150f60fe10610e12012813013814012112212312b13313b12412512612e13613e146"
+for i=1,#data,3 do
+local p=tonum("0x"..sub(data,i,i+2))
+add(reverse_pixels,{flr(p/8),p%8})
+end
 end
 function reverse_text(cx,cy,scale,angle,c,shout)
- local ca=cos(angle) local sa=sin(angle)
- for p in all(reverse_pixels) do
-  local dx=(p[1]-20)*scale local dy=(p[2]-3)*scale
-  local x=cx+dx*ca-dy*sa local y=cy+dx*sa+dy*ca
-  rectfill(x,y,x+max(0,scale-1),y+max(0,scale-1),c)
- end
- if shout then
-  local dx=23*scale
-  for y=-3,3 do
-   if y!=1 then
-    local px=cx+dx*ca-y*scale*sa
-    local py=cy+dx*sa+y*scale*ca
-    rectfill(px,py,px+max(0,scale-1),py+max(0,scale-1),c)
-   end
-  end
- end
+local ca=cos(angle)local sa=sin(angle)
+for p in all(reverse_pixels)do
+local dx=(p[1]-20)*scale local dy=(p[2]-3)*scale
+local x=cx+dx*ca-dy*sa local y=cy+dx*sa+dy*ca
+rectfill(x,y,x+max(0,scale-1),y+max(0,scale-1),c)
 end
-
+if shout then
+local dx=23*scale
+for y=-3,3 do
+if y!=1 then
+local px=cx+dx*ca-y*scale*sa
+local py=cy+dx*sa+y*scale*ca
+rectfill(px,py,px+max(0,scale-1),py+max(0,scale-1),c)
+end
+end
+end
+end
 function dim_workshop()
- local f=fade
- if f<=0 then return end
- pal(5,f>=2 and 0 or 1)
- pal(13,f>=2 and 0 or 5) pal(6,f>=3 and 0 or 5)
- pal(1,0) pal(2,0) pal(4,f>=4 and 0 or 1)
- pal(3,0)
- pal(9,f>=4 and 0 or 4) pal(10,f>=5 and 0 or 9)
- pal(7,f>=5 and 0 or 6)
+local f=fade
+if f<=0 then return end
+pal(5,f>=2 and 0 or 1)
+pal(13,f>=2 and 0 or 5)pal(6,f>=3 and 0 or 5)
+pal(1,0)pal(2,0)pal(4,f>=4 and 0 or 1)
+pal(3,0)
+pal(9,f>=4 and 0 or 4)pal(10,f>=5 and 0 or 9)
+pal(7,f>=5 and 0 or 6)
 end
-
 function reverse_angle(t)
- local u=max(0,t-270)
- if u<60 then return 0.5*(u/60) end
- if u<120 then return 0.5 end
- return 0.5+0.5*min(1,(u-120)/60)
+local u=max(0,t-270)
+if u<60 then return 0.5*(u/60)end
+if u<120 then return 0.5 end
+return 0.5+0.5*min(1,(u-120)/60)
 end
-
 function accident_dialog()
- local t=accident_age
- if t<270 then
-  local a,b
-  if t<90 then a="god, there's a fucking" b="bomb here"
-  elseif t<180 then a="oh no!" b="the gravity lab!"
-  else a="reverse!" end
-  if t<90 then b=b.."--" end
-  if t>=180 then
-   local x,y=speaker_box(a,b,true)
-   reverse_text(x+20,y+11,0.7,0,8,true)
-  else speaker_box(a,b) end
- else
-  local u=t-270 local blend=min(1,u/30)
-  local wx=(reverse_origin_x or player.x+8)*(1-blend)+(player.x+8)*blend
-  local wy=(reverse_origin_y or player.y-25)*(1-blend)+(player.y-25)*blend
-  local c=u<10 and 8 or (u<20 and 9 or 10)
-  reverse_text(wx-cam_x,wy-cam_y,0.7+0.3*blend,reverse_angle(t),c,true)
- end
+local t=accident_age
+if t<270 then
+local a,b
+if t<90 then a="god, there's a fucking" b="bomb here"
+elseif t<180 then a="oh no!" b="the gravity lab!"
+else a="reverse!" end
+if t<90 then b=b.."--" end
+if t>=180 then
+local x,y=speaker_box(a,b,true)
+reverse_text(x+20,y+11,0.7,0,8,true)
+else speaker_box(a,b)end
+else
+local u=t-270 local blend=min(1,u/30)
+local wx=(reverse_origin_x or player.x+8)*(1-blend)+(player.x+8)*blend
+local wy=(reverse_origin_y or player.y-25)*(1-blend)+(player.y-25)*blend
+local c=u<10 and 8 or(u<20 and 9 or 10)
+reverse_text(wx-cam_x,wy-cam_y,0.7+0.3*blend,reverse_angle(t),c,true)
 end
-
+end
 function title_robot_position(t)
- local dt=max(0,t-450)
- -- Settle at stair height first, then glide left after the turn is complete.
- local settle=min(1,dt/20)
- local left=min(1,max(0,(dt-20)/45))
- local sx=robot_entry_x or 56
- local sy=robot_entry_y or 70
- return sx+(16-sx)*left,sy+(66-sy)*settle,left
+local dt=max(0,t-450)
+local settle=min(1,dt/20)
+local left=min(1,max(0,(dt-20)/45))
+local sx=robot_entry_x or 56
+local sy=robot_entry_y or 70
+return sx+(16-sx)*left,sy+(66-sy)*settle,left
 end
-
 function reverse_title(t)
- if t>=515 then
-  memcpy(0x6000,t>=545 and 0xa000 or 0x8000,0x2000)
-  return
- end
- cls(0)
- local dt=max(0,t-450)
- local angle=1+min(1,dt/65)
- local scale=1+min(1,dt/65)*1.65
- local blend=min(1,dt/65)
- local cy=(title_entry_y or 45)*(1-blend)+26*blend
- local cx=(title_entry_x or 64)*(1-blend)+64*blend
- if dt<65 then
-  reverse_text(cx,cy,scale,angle,10,false)
-  -- The moving robot settles precisely onto its counterpart in the title.
-  local rx,ry=title_robot_position(t)
-  palt(0,false) palt(15,true) spr(0,rx,ry,2,2) palt()
- else
-  memcpy(0x6000,t>=545 and 0xa000 or 0x8000,0x2000)
- end
+if t>=515 then
+memcpy(0x6000,t>=545 and 0xa000 or 0x8000,0x2000)
+return
+end
+cls(0)
+local dt=max(0,t-450)
+local angle=1+min(1,dt/65)
+local scale=1+min(1,dt/65)*1.65
+local blend=min(1,dt/65)
+local cy=(title_entry_y or 45)*(1-blend)+26*blend
+local cx=(title_entry_x or 64)*(1-blend)+64*blend
+if dt<65 then
+reverse_text(cx,cy,scale,angle,10,false)
+local rx,ry=title_robot_position(t)
+palt(0,false)palt(15,true)spr(0,rx,ry,2,2)palt()
+else
+memcpy(0x6000,t>=545 and 0xa000 or 0x8000,0x2000)
+end
 end
 function cache_titles()
- for k=1,2 do
-  local dest=0x8000+(k-1)*0x2000 local pos=0
-  memset(dest,0,0x2000)
-  local data=title_frames[k]
-  for i=1,#data,2 do
-   local count=tonum("0x"..sub(data,i,i))+1
-   local c=tonum("0x"..sub(data,i+1,i+1))
-   for j=1,count do
-    local addr=dest+flr(pos/2)
-    poke(addr,bor(peek(addr),shl(c,pos%2*4))) pos+=1
-   end
-  end
- end
+decode_frame(title_frames[1],0x8000,0x2000)
+decode_frame(title_frames[2],0xa000,0x2000)
 end
-
+function decode_frame(data,dest,size)
+local pos=0 memset(dest,0,size)
+for i=1,#data,2 do
+local byte=tonum("0x"..sub(data,i,i+1))
+local count=flr(byte/16)+1 local c=byte%16
+for j=1,count do
+local addr=dest+flr(pos/2)
+poke(addr,bor(peek(addr),shl(c,pos%2*4)))pos+=1
+end
+end
+end
 function geometry(data)
- local out={}
- for row in all(split(data,";")) do
- local p=split(row) add(out,{x=p[1],y=p[2],w=p[3],h=p[4]})
- end
- return out
+local out={}
+for row in all(split(data,";"))do
+local p=split(row)add(out,{x=p[1],y=p[2],w=p[3],h=p[4]})
 end
--- Prototype geometry; replace the drawing helpers when lab artwork arrives.
+return out
+end
 lab={width=192,height=256,target=100,capacity=20,seconds=180,
- player_g=0.36,battery_g=0.08,interval=36,
- platforms=geometry("44,192,76,6;124,174,24,6;84,156,24,6;124,138,24,6;84,120,24,6;124,102,24,6;76,96,24,6;48,72,32,6;128,72,48,6;40,38,16,6;8,54,16,6"),
- walls=geometry("6,16,2,240;184,16,2,240;8,22,32,2"),
- ports={{x=12,y=192,dir=1},{x=180,y=192,dir=-1}},
- launch={{{2,4},{1.6,2.8},{1,1.8}},{{1.2,4.5},{0.9,4.8},{0.7,4.2}}},
- device={x=84,y=82,w=8,h=10},pod={x=10,y=26,w=24,h=28}}
-
+player_g=0.36,battery_g=0.08,interval=18,
+platforms=geometry("32,236,104,20;136,218,32,38;56,198,48,6;56,86,36,6;112,40,40,8;8,16,64,4;64,32,32,4"),
+walls=geometry("6,16,2,240;184,16,2,240"),
+ports={{x=12,y=222,dir=1},{x=180,y=213,dir=-1}},
+launch={{{3.2,-1.1},{3.2,-1.2},{3.2,-1.3}},{{3.2,-0.8},{3.2,-1},{3.2,-0.9}}},
+device={x=130,y=28,w=8,h=10},pod={x=10,y=22,w=24,h=28}}
 function start_lab()
- state="lab" tutorial=nil stage=2 frame=0 lab_time=0 gravity=1
- has_device=false flips=5 flip_cooldown=0
- reverse_before=false jump_before=false interact_before=false
- charge=0 deposited=0 batteries={} sparks={} next_port=1
- death_line=nil
- player={x=84,y=176,w=16,h=16,vx=0,vy=0,grounded=true,
- tread=0,jump_age=0,land_age=0}
- facing_left=false dialog=nil dialog_queue={} drone=nil
- lab_camera()
- brief_page=1 interact_before=stat(28,9) render_lab_briefing()
+state="lab" tutorial=nil stage=2 frame=0 lab_time=0 gravity=1
+has_device=false flips=5 flip_cooldown=0
+reverse_before=false jump_before=false interact_before=false
+charge=0 deposited=0 batteries={}sparks={}next_port=1
+death_line=nil lab_hint="collect 1 cell / f: lift"
+player={x=84,y=220,w=16,h=16,vx=0,vy=0,grounded=true,
+tread=0,jump_age=0,land_age=0}
+lab.lift={x=160,y=172,w=24,h=5}
+lift_dir=0 lift_wait=0
+lab.mover={x=50,y=178,w=44,h=5}
+facing_left=false dialog=nil dialog_queue={}drone=nil
+lab_camera()
+brief_page=1 interact_before=stat(28,9)render_lab_briefing()
 end
-
 function lab_camera()
- cam_x=mid(0,player.x+8-64,lab.width-128)
- cam_y=mid(0,player.y+8-72,lab.height-128)
+cam_x=mid(0,player.x+8-64,lab.width-128)
+cam_y=mid(0,player.y+8-72,lab.height-128)
 end
-
 function lab_solids()
- local out={}
- for b in all(lab.walls) do add(out,b) end
- for b in all(lab.platforms) do add(out,b) end
- return out
+local out={}
+for b in all(lab.walls)do add(out,b)end
+for b in all(lab.platforms)do add(out,b)end
+add(out,lab.lift)add(out,lab.mover)
+return out
 end
-
+function lab_transport()
+local m=lab.mover local old=m.x
+m.x=50+flr(36*(1+sin(frame/120))/2)
+if player.grounded and player.y+player.h==m.y then player.x+=m.x-old end
+local l=lab.lift
+if lift_wait>0 then lift_wait-=1
+if lift_wait==0 then lift_dir=1 end
+end
+if lift_dir!=0 then
+local old_y=l.y
+l.y=mid(58,l.y+lift_dir*2,172)
+if player.grounded and touch(player,{x=l.x,y=old_y,w=l.w,h=l.h})then
+player.y+=l.y-old_y player.vy=0
+end
+if l.y==58 then lift_dir=0 lift_wait=200 end
+if l.y==172 then lift_dir=0 end
+end
+end
+function lab_use_lift()
+local l=lab.lift
+if not player.grounded or not touch(player,l)or lift_dir!=0 then return false end
+if l.y==172 then
+if charge==0 and deposited<lab.target then lab_hint="lift needs 1 cell" return true end
+if deposited<lab.target then charge-=1 end
+lift_dir=-1
+end
+return true
+end
 function lab_fail(reason)
- state="lab_dead" lab_reason=reason
- death_line=death_lines[flr(rnd(3))+1] sfx(21,3)
+state="lab_dead" lab_reason=reason
+death_line=death_lines[flr(rnd(3))+1] sfx(21,3)
 end
-
 function lab_flip()
- if not has_device then lab_hint="get the device first" return false end
- if flip_cooldown>0 or flips<=0 then return false end
- gravity=-gravity flips-=1 flip_cooldown=30 player.grounded=false
- lab_hint=gravity<0 and "gravity up / reach pod" or "gravity down"
- sfx(18,3) return true
+if not has_device then lab_hint="get the device first" return false end
+if flip_cooldown>0 or flips<=0 then return false end
+gravity=-gravity flips-=1 flip_cooldown=30 player.grounded=false
+lab_hint=gravity<0 and "gravity up / reach pod" or "gravity down"
+sfx(18,3)return true
 end
-
 function lab_move()
- local p=player local dir=0 local old_x=p.x local landed=p.grounded
- if stat(28,4) then dir-=1 end
- if stat(28,7) then dir+=1 end
- p.vx+=mid(-level.accel,dir*level.speed-p.vx,level.accel)
- local jump_down=stat(28,44)
- if (jump_down and not jump_before) and p.grounded then
-  p.vy=-gravity*level.jump p.grounded=false p.jump_age=0 sfx(17,3)
- end
- jump_before=jump_down p.land_age=max(0,p.land_age-1)
- local g=lab.player_g*gravity
- local solids=lab_solids() local dt=1/level.substeps
- for i=1,level.substeps do
-  local ox=p.x local oy=p.y
-  p.x+=p.vx*dt
-  for b in all(solids) do
-   if p.y<b.y+b.h and p.y+p.h>b.y and p.x<b.x+b.w and p.x+p.w>b.x then
-    if ox+p.w<=b.x then p.x=b.x-p.w
-    elseif ox>=b.x+b.w then p.x=b.x+b.w end
-    p.vx=0
-   end
-  end
-  p.y+=p.vy*dt+g*dt*dt/2 p.vy=mid(-8,p.vy+g*dt,8) p.grounded=false
-  for b in all(solids) do
-   if p.x<b.x+b.w and p.x+p.w>b.x then
-    if p.vy>=0 and oy+p.h<=b.y and p.y+p.h>=b.y then
-     p.y=b.y-p.h p.vy=0 p.grounded=gravity>0
-    elseif p.vy<=0 and oy>=b.y+b.h and p.y<=b.y+b.h then
-     p.y=b.y+b.h p.vy=0 p.grounded=gravity<0
-    end
-   end
-  end
- end
- p.tread=(p.tread+p.x-old_x)%6
- if abs(p.vx)>0.1 then facing_left=p.vx<0 end
- if not p.grounded then p.jump_age+=1 end
- if p.grounded and not landed then p.land_age=5 end
- lab_camera()
- if p.y+p.h>=lab.height then lab_fail("fell out of the lab") end
- if p.y<=0 then lab_fail("fell into the upper abyss") end
+local p=player local dir=0 local old_x=p.x local landed=p.grounded
+if stat(28,4)then dir-=1 end
+if stat(28,7)then dir+=1 end
+p.vx+=mid(-level.accel,dir*level.speed-p.vx,level.accel)
+local jump_down=stat(28,44)
+if(jump_down and not jump_before)and p.grounded then
+p.vy=-gravity*level.jump p.grounded=false p.jump_age=0 sfx(17,3)
 end
-
+jump_before=jump_down p.land_age=max(0,p.land_age-1)
+local g=lab.player_g*gravity
+local solids=lab_solids()local dt=1/level.substeps
+for i=1,level.substeps do
+local ox=p.x local oy=p.y
+p.x+=p.vx*dt
+for b in all(solids)do
+if p.y<b.y+b.h and p.y+p.h>b.y and p.x<b.x+b.w and p.x+p.w>b.x then
+if ox+p.w<=b.x then p.x=b.x-p.w
+elseif ox>=b.x+b.w then p.x=b.x+b.w end
+p.vx=0
+end
+end
+p.y+=p.vy*dt+g*dt*dt/2 p.vy=mid(-8,p.vy+g*dt,8)p.grounded=false
+for b in all(solids)do
+if p.x<b.x+b.w and p.x+p.w>b.x then
+if p.vy>=0 and oy+p.h<=b.y and p.y+p.h>=b.y then
+p.y=b.y-p.h p.vy=0 p.grounded=gravity>0
+elseif p.vy<=0 and oy>=b.y+b.h and p.y<=b.y+b.h then
+p.y=b.y+b.h p.vy=0 p.grounded=gravity<0
+end
+end
+end
+end
+p.tread=(p.tread+p.x-old_x)%6
+if abs(p.vx)>0.1 then facing_left=p.vx<0 end
+if not p.grounded then p.jump_age+=1 end
+if p.grounded and not landed then p.land_age=5 end
+lab_camera()
+if p.y+p.h>=lab.height then lab_fail("fell out of the lab")end
+if p.y<=0 then lab_fail("fell into the upper abyss")end
+end
 function lab_fire(kind,side)
- local t=types[kind] local port=lab.ports[side]
- local launch=lab.launch[side][kind]
- local b={x=port.x-t.w/2,y=port.y-t.h/2,w=t.w,h=t.h,
- vx=port.dir*launch[1],vy=gravity*launch[2],value=t.value,side=side}
- add(batteries,b) sfx(side==1 and 19 or 22,3) return b
+local t=types[kind] local port=lab.ports[side]
+local launch=lab.launch[side][kind]
+local b={x=port.x-t.w/2,y=port.y-t.h/2,w=t.w,h=t.h,
+vx=port.dir*launch[1],vy=launch[2],value=t.value}
+add(batteries,b)sfx(side==1 and 19 or 22,3)return b
 end
-
 function lab_batteries()
- local solids=lab_solids() local dt=1/level.substeps
- for b in all(batteries) do
-  for i=1,level.substeps do
-   integrate(b,0,lab.battery_g*gravity,dt)
-   local hit=false
-   for wall in all(solids) do if touch(b,wall) then hit=true break end end
-   if hit or b.y+b.h>=lab.height or b.y+b.h<=0 or b.x<8 or b.x+b.w>184 then
-    burst(b) del(batteries,b) break
-   elseif touch(player,b) and charge+b.value<=lab.capacity then
-    charge+=b.value sfx(16,3) del(batteries,b) break
-   end
-  end
- end
+local solids=lab_solids()local dt=1/level.substeps
+for b in all(batteries)do
+for i=1,level.substeps do
+integrate(b,lab.battery_g*gravity,dt)
+local hit=false
+for wall in all(solids)do if touch(b,wall)then hit=true break end end
+if hit or b.y+b.h>=lab.height or b.y+b.h<=0 or b.x<8 or b.x+b.w>184 then
+burst(b)del(batteries,b)break
+elseif touch(player,b)and charge+b.value<=lab.capacity then
+charge+=b.value sfx(16,3)del(batteries,b)break
 end
-
+end
+end
+end
 function lab_unload()
- if gravity>=0 or not player.grounded or not touch(player,lab.pod) then return end
- if charge==0 then lab_hint="collect batteries first" return end
- deposited=min(lab.target,deposited+charge) charge=0
- lab_hint="charge delivered" sfx(23,3)
- if deposited>=lab.target then state="lab_clear" end
+if gravity>=0 or not player.grounded or not touch(player,lab.pod)then return end
+if charge==0 then lab_hint="collect batteries first" return end
+deposited=min(lab.target,deposited+charge)charge=0
+lab_hint="charge delivered" sfx(23,3)
+if deposited>=lab.target then state="lab_clear" end
 end
-
 function update_lab()
- if brief_page then update_lab_briefing() return end
- if state=="lab_dead" then
-  if btnp(5) then start_lab() end return
- elseif state=="lab_clear" then
-  if btnp(5) then state="third" end return
- end
- lab_time+=1 frame+=1 flip_cooldown=max(0,flip_cooldown-1)
- local reverse_down=stat(28,26)
- if reverse_down and not reverse_before then lab_flip() end reverse_before=reverse_down
- lab_move()
- if state!="lab" then return end
- if not has_device and touch(player,lab.device) then
-  has_device=true lab_hint="w: reverse / 5 uses" sfx(20,3)
- end
- if frame%lab.interval==1 then
-  lab_fire(choose_type(rnd()),next_port) next_port=3-next_port
- end
- lab_batteries()
- for p in all(sparks) do
-  p.x+=p.vx p.y+=p.vy p.life-=1
-  if p.life<=0 then del(sparks,p) end
- end
- local interact_down=stat(28,9)
- if interact_down and not interact_before then lab_unload() end interact_before=interact_down
- if state=="lab" and lab_time>=lab.seconds*30 then lab_fail("time expired") end
+if brief_page then update_lab_briefing()return end
+if state=="lab_dead" then
+if btnp(5)then start_lab()end return
+elseif state=="lab_clear" then
+if btnp(5)then state="third" end return
 end
-
+lab_time+=1 frame+=1 flip_cooldown=max(0,flip_cooldown-1)
+lab_transport()
+local reverse_down=stat(28,26)
+if reverse_down and not reverse_before then lab_flip()end reverse_before=reverse_down
+lab_move()
+if state!="lab" then return end
+if not has_device and touch(player,lab.device)then
+has_device=true lab_hint="w: reverse / 5 uses" sfx(20,3)
+end
+if frame%lab.interval==1 then
+lab_fire(choose_type(rnd()),next_port)next_port=3-next_port
+end
+lab_batteries()
+for p in all(sparks)do
+p.x+=p.vx p.y+=p.vy p.life-=1
+if p.life<=0 then del(sparks,p)end
+end
+local interact_down=stat(28,9)
+if interact_down and not interact_before then
+if not lab_use_lift()then lab_unload()end
+end
+interact_before=interact_down
+if state=="lab" and lab_time>=lab.seconds*30 then lab_fail("time expired")end
+end
 function draw_lab()
- camera() pal()
- if state=="lab_dead" then
-  cls(0) ui_text("WALL-E",52,30,8)
-  ui_text(death_line,64-#death_line*2,49,8)
-  print(lab_reason,64-#lab_reason*2,63,6)
-  print("x: restart level 2",28,83,7) return
- elseif state=="lab_clear" then
-  cls(0) print("lab charged",42,45,10)
-  print(deposited.."/"..lab.target,50,60,11)
-  print("x: continue",42,80,7) return
- end
- camera(flr(cam_x),flr(cam_y)) cls(1)
- paint("1,40,0,183,21,0;3,40,24,183,24,8")
-
- for x=8,183,32 do for y=16,255,32 do
-  rect(x+2,y+2,x+29,y+29,5) line(x+5,y+5,x+25,y+25,0)
- end end
- for b in all(lab_solids()) do
-  rectfill(b.x,b.y,b.x+b.w-1,b.y+b.h-1,5)
-  line(b.x,b.y,b.x+b.w-1,b.y,6)
-  for x=b.x,b.x+b.w-2,6 do pset(x,b.y+b.h-1,9) end
- end
- if not has_device then
-  local d=lab.device
-  rectfill(d.x,d.y,d.x+d.w-1,d.y+d.h-1,12)
-  rect(d.x+1,d.y+1,d.x+6,d.y+8,7)
-  print("w",d.x+2,d.y+3,0)
- end
- local pod=lab.pod
- rect(pod.x,pod.y,pod.x+pod.w,pod.y+pod.h,10)
- rectfill(pod.x+3,pod.y+2,pod.x+pod.w-3,pod.y+4,9)
- print("f",pod.x+9,pod.y+12,charge>0 and 11 or 6)
- local text=deposited.."/"..lab.target
- print(text,pod.x+pod.w/2-#text*2,pod.y+pod.h+4,10)
- for side=1,2 do local port=lab.ports[side]
-  rectfill(port.x-3,port.y-4,port.x+3,port.y+4,9) pset(port.x,port.y,10)
- end
- for b in all(batteries) do
-  rectfill(b.x,b.y,b.x+b.w-1,b.y+b.h-1,9)
-  rect(b.x,b.y,b.x+b.w-1,b.y+b.h-1,10)
- end
- for p in all(sparks) do pset(p.x,p.y,p.c) end
- robot() camera() paint("1,0,0,127,23,0")
- draw_charge()
- local seconds=max(0,ceil(lab.seconds-lab_time/30))
- print(seconds.."s",98,3,seconds<=10 and 8 or 7)
- print((gravity<0 and "up" or "down").." w:"..(has_device and flips or "--"),3,16,12)
- if flip_cooldown>0 then print("wait",73,16,8) end
- paint("1,0,119,127,127,0")
-
- local hint=not has_device and "space: jump to device" or lab_hint
- if touch(player,lab.pod) and gravity<0 then hint="f:unload at pod" end
- if charge==lab.capacity then hint="bag full / f at pod" end
- print(hint,3,122,7)
- if brief_page then draw_lab_briefing() end
+camera()pal()
+if state=="lab_dead" then
+cls(0)ui_text("WALL-E",52,30,8)
+ui_text(death_line,64-#death_line*2,49,8)
+print(lab_reason,64-#lab_reason*2,63,6)
+print("x: restart",40,83,7)return
+elseif state=="lab_clear" then
+cls(0)print("lab charged",42,45,10)
+print(deposited.."/"..lab.target,50,60,11)
+print("x: continue",42,80,7)return
 end
-
-lab_pages={{"WALLE","Alert! Gravity sensor error.\nComponents damaged.",10,0},
-{"WALLE","Wrong location! Where am I?",10,0},
-{"Eva","Silly robot, your gravity\nsensor is fine. That\nexplosion scrambled the\nforce field here.",12,0},
-{"WALLE","What do I do? I need to get\nback to work as soon as\npossible.",10,0},
-{"Eva","Forget those scrap\nbatteries. You are just one\nstep away from escaping this\njunkyard!",12,0},
-{"WALLE","Escaping?",10,0},
-{"Eva","Yes. Go find...",12,0},
-{"Eva","Oh no, he is coming. I have\nto cut the connection.\nListen on port 42. I sent\nyou the key.",12,0},
-{"WALLE","Radio?",10,0},
-{"SIGNAL","[Radio static]",6,3},
-{"Dr.Red","Damn it! The whole gravity\nlab force field is a mess.",8,0},
-{"Dr.Red","First, find the gravity\nsensor.",8,1},
-{"Dr.Red","Then restore the power\nsupply.",8,2},
-{"SIGNAL","[Radio static]",6,3}}
-
--- Speech advances on F; the two radio interruptions last 1.5 seconds.
+camera(flr(cam_x),flr(cam_y))cls(1)
+paint("1,72,0,183,15,0")
+for b in all(lab_solids())do
+rectfill(b.x,b.y,b.x+b.w-1,b.y+b.h-1,5)
+line(b.x,b.y,b.x+b.w-1,b.y,6)
+end
+local l=lab.lift local m=lab.mover
+rectfill(l.x,l.y,l.x+l.w-1,l.y+l.h-1,13)
+rectfill(m.x,m.y,m.x+m.w-1,m.y+m.h-1,9)
+paint("3,172,58,172,172,5")
+if not has_device then
+local d=lab.device
+rectfill(d.x,d.y,d.x+d.w-1,d.y+d.h-1,12)
+print("g",d.x+2,d.y+2,0)
+end
+local pod=lab.pod
+rect(pod.x,pod.y,pod.x+pod.w,pod.y+pod.h,10)
+print("f",pod.x+9,pod.y+12,11)
+print(deposited.."/"..lab.target,pod.x,pod.y+pod.h+4,10)
+for side=1,2 do local port=lab.ports[side]
+rectfill(port.x-3,port.y-4,port.x+3,port.y+4,9)
+end
+for b in all(batteries)do rectfill(b.x,b.y,b.x+b.w-1,b.y+b.h-1,9)end
+for p in all(sparks)do pset(p.x,p.y,p.c)end
+robot()camera()paint("1,0,0,127,23,0")
+draw_charge()
+local seconds=max(0,ceil(lab.seconds-lab_time/30))
+print(seconds.."s",98,3,seconds<=10 and 8 or 7)
+print((gravity<0 and "up" or "down").." w:"..(has_device and flips or "--"),3,16,12)
+paint("1,0,119,127,127,0")
+local hint=not has_device and "collect cell / f: lift to g" or lab_hint
+if touch(player,lab.pod)and gravity<0 then hint="f:unload at pod" end
+if charge==lab.capacity then hint="bag full / f at pod" end
+print(hint,3,122,7)
+if brief_page then draw_lab_briefing()end
+end
+lab_pages={{"WALLE","Alert! Gravity\nsensor error.\nComponents damaged.",10,0,0},
+{"WALLE","Wrong location!\nWhere am I?",10,0,0},
+{"Eva","Silly robot, your\ngravity sensor is\nfine. That explosion\nscrambled the force",12,0,64},
+{"Eva","field here.",12,0,64},
+{"WALLE","What do I do? I need\nto get back to work\nas soon as possible.",10,0,0},
+{"Eva","Forget those scrap\nbatteries. You are\njust one step away\nfrom escaping this",12,0,64},
+{"Eva","junkyard!",12,0,64},
+{"WALLE","Escaping?",10,0,0},
+{"Eva","Yes. Go find...",12,0,64},
+{"Eva","Oh no, he is coming.\nI have to cut the\nconnection. Listen\non port 42. I sent",12,0,64},
+{"Eva","you the key.",12,0,64},
+{"WALLE","Radio?",10,0,0},
+{"SIGNAL","[Radio static]",6,3,64},
+{"Dr.Red","Damn it! The whole\ngravity lab force\nfield is a mess.",8,0,96},
+{"Dr.Red","First, find the\ngravity sensor.",8,1,96},
+{"Dr.Red","Then restore the\npower supply.",8,2,96},
+{"SIGNAL","[Radio static]",6,3,64}}
 function render_lab_briefing()
- brief_age=0
- if lab_pages[brief_page][4]==3 then sfx(4,3) end
+brief_age=0
+if lab_pages[brief_page][4]==3 then sfx(4,3)end
 end
 function update_lab_briefing()
- brief_age+=1
- local f=stat(28,9) local radio=lab_pages[brief_page][4]==3
- if (radio and brief_age>=45) or (not radio and f and not interact_before) then
-  brief_page+=1
-  if brief_page>#lab_pages then
-   brief_page=nil jump_before=stat(28,44) reverse_before=stat(28,26)
-  else render_lab_briefing() end
- end
- interact_before=f
+brief_age+=1
+local f=stat(28,9)local radio=lab_pages[brief_page][4]==3
+if(radio and brief_age>=45)or(not radio and f and not interact_before)then
+brief_page+=1
+if brief_page>#lab_pages then
+brief_page=nil jump_before=stat(28,44)reverse_before=stat(28,26)
+else render_lab_briefing()end
+end
+interact_before=f
 end
 function draw_lab_briefing()
- local p=lab_pages[brief_page]
- paint("1,0,72,127,127,0")
- rect(0,72,127,127,p[3])
- ui_text(p[1],6,78,p[3])
- local y=89
- for row in all(split(p[2],"\n",false)) do ui_text(row,6,y,7) y+=7 end
- if p[4]==1 then
-  paint("1,108,104,115,115,12;2,109,105,114,114,7")
- print("w",110,108,0)
- elseif p[4]==2 then
-  palt(0,false) sspr(0,96,24,28,102,104,12,14) palt()
- elseif p[4]==3 then
-  for i=1,5 do
-   local y=74+(brief_age*7+i*13)%44
-   line(2,y,125,y,i%2==0 and 5 or 0)
-  end
- end
- if p[4]!=3 then ui_text("F: Next",96,121,6) end
+local p=lab_pages[brief_page]
+paint("1,0,72,127,127,0")
+rect(0,72,127,127,p[3])
+ui_text(p[1],41,78,p[3])
+if p[4]!=3 then
+local w=p[5]==0 and 16 or 32
+palt(0,false)palt(15,true)sspr(p[5],p[5]==0 and 0 or 96,w,w,4,84,32,32)palt()
 end
-
+local y=89
+for row in all(split(p[2],"\n",false))do ui_text(row,41,y,7)y+=7 end
+if p[4]==1 then
+paint("1,108,104,115,115,12;2,109,105,114,114,7")
+print("w",110,108,0)
+elseif p[4]==2 then
+palt(0,false)sspr(0,96,24,28,102,104,12,14)palt()
+elseif p[4]==3 then
+for i=1,5 do
+local y=74+(brief_age*7+i*13)%44
+line(2,y,125,y,i%2==0 and 5 or 0)
+end
+end
+if p[4]!=3 then ui_text("F: Next",96,121,6)end
+end
 paint_ops={rectfill,rect,line,pset}
 function paint(data)
- for row in all(split(data,";")) do
-  local p=split(row) paint_ops[p[1]](p[2],p[3],p[4],p[5],p[6])
- end
+for row in all(split(data,";"))do
+local p=split(row)paint_ops[p[1]](p[2],p[3],p[4],p[5],p[6])
 end
-
+end
 __gfx__
 ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff9aaaaaaa9fffffff9aaaaaaa9fffffffffffffffff
 ffffff9aaaaaaa9fffffff9aaaaaaa9fffffff9aaaaaaa9fffffff9aaaaaaa9fffffffffffffffffff5555900000009fff5555900000009fffffffffffffffff
@@ -1269,34 +1171,34 @@ ffffffffffffffffffffffff00000000000000000000000000000000000000000000000000000000
 55555555555555555555555555555555555555555555555555555555555555555555555555555555000000000000000000000000000000000000000000000000
 55555555555555555555555555555555555555555555555555555555555555555555555555555555000000000000000000000000000000000000000000000000
 00000000000000000000000000000000666666666666666666666666666666660000000000000000000000000000000055555555555555555555555555555555
-00000000000000000000000000000000a505a505ffffffffffffffffa505a5050000000000000000000000000000000050000000000000000000000000000005
-056555555555555555555650000000005a505a50ffffffffffffffff5a505a500000000000000000000000000000000050888888800000000000000000000005
-050000000000000000000050000000005555555fffffffffffffffff5555555f0000000000000000000000000000000050000000000000000000000000000005
-050bbbbbbbbbbbbbbbbbb05000000000555f555fffffffffffffffff555f555f0000000000000000000000000000000050000000000000000000000000000005
-050bb00000000000000bb05000000000555f5f5fffffffffffffffff555f5f5f0000000000000000000000000000000050000000000000000000000000000005
-050bb00000000000000bb050000000005f5f5f5fffffffffffffffff5f5f5f5f0000000000000000000000000000000050000000000000000000000000000005
-050bbbbbbbbbbbbbbbbbb050000000005f5fff5fffffffffffffffff5f5fff5f0000000000000000000000000000000050000000000000000000000000000005
-050bbbbbbbbbbbbbbbbbb050000000005f5fff5fffffffffffffffff5f5fff5f0000000000000000000000000000000050000000000000000000000000000005
-050bbbbbbbbbbbbbbbbbb05000000000ff5fff5fffffffffffffffffff5fff5f0000000000000000000000000000000050777777777700000000777777777705
-05000000000000000000005000000000ff5fffffffffffffffffffffff5fffff0000000000000000000000000000000050055555555000888880055555555005
-050b0000000bb0000000b05000000000ffffffffffffffffffffffffffffffff0000000000000000000000000000000050055555555088888888855555555005
-050b111111bb11111111b05000000000ffffffffffffffffffffffffffffffff00000000000000000000000000000000500000600008eeeeeeee880000600005
-050b11111bbbbbb11111b05000000000ffffffffffffffffffffffffffffffff0000000000000000000000000000000050000006008888888888888006000005
-050b155555bbb55b5551b05000000000ffffffffffffffffffffffffffffffff0000000000000000000000000000000050000000608888888888888060000005
-050b11111bbb1111b111b05000000000ffffffffffffffffffffffffffffffff0000000000000000000000000000000050000000088888888888888800000005
-050b11111b111111b111b05000000000000000000000000000000000000000000000000000000000000000000000000050000000088000066600008800000005
-050b1111b111111b1111b05000000000000000000000000000000000000000000000000000000000000000000000000050000000088000667660008800000005
-050b15555b55555b5551b05000000000000000000000000000000000000000000000000000000000000000000000000050000000088000666660008800000005
-050b111111b111bb1111b05000000000000000000000000000000000000000000000000000000000000000000000000050000000088000666660008800000005
-050b1111111bbb111111b05000000000000000000000000000000000000000000000000000000000000000000000000050000000008000066600008000000005
-056b1111111111111111b65000000000000000000000000000000000000000000000000000000000000000000000000050000000008888888888888000000005
-050b1555555555555551b05000000000000000000000000000000000000000000000000000000000000000000000000050000000000888888888880000000005
-050b0000000000000000b05000000000000000000000000000000000000000000000000000000000000000000000000050000000000088888888800000000005
-05b000bbb000bbb000bbb05000000000000000000000000000000000000000000000000000000000000000000000000050000000000055555555500000000005
-05000bbb000bbb000bbb005000000000000000000000000000000000000000000000000000000000000000000000000050000000000055855555500000000005
-05555555555555555555555000000000000000000000000000000000000000000000000000000000000000000000000050000000000000000000000000000005
-66666666666666666666666600000000000000000000000000000000000000000000000000000000000000000000000050000000000000000000000000000005
-00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000050000000000000000000000000000005
+00000000000000000000000000000000a505a505ffffffffffffffffa505a5050000000000006777777600000000000050000000000000000000000000000005
+056555555555555555555650000000005a505a50ffffffffffffffff5a505a500000000006777777777777600000000050888888800000000000000000000005
+050000000000000000000050000000005555555fffffffffffffffff5555555f0000000677777777777777776000000050000000000000000000000000000005
+050bbbbbbbbbbbbbbbbbb05000000000555f555fffffffffffffffff555f555f0000006777777777777777777600000050000000000000000000000000000005
+050bb00000000000000bb05000000000555f5f5fffffffffffffffff555f5f5f0000067777777777777777777760000050000000000000000000000000000005
+050bb00000000000000bb050000000005f5f5f5fffffffffffffffff5f5f5f5f0000677777700000000007777776000050000000000000000000000000000005
+050bbbbbbbbbbbbbbbbbb050000000005f5fff5fffffffffffffffff5f5fff5f0006777700000000000000007777600050000000000000000000000000000005
+050bbbbbbbbbbbbbbbbbb050000000005f5fff5fffffffffffffffff5f5fff5f0006770000000000000000660077600050000000000000000000000000000005
+050bbbbbbbbbbbbbbbbbb05000000000ff5fff5fffffffffffffffffff5fff5f0067700000000000000000005507760050777777777700000000777777777705
+05000000000000000000005000000000ff5fffffffffffffffffffffff5fffff006700000ccc00000000ccc00000760050055555555000888880055555555005
+050b0000000bb0000000b05000000000ffffffffffffffffffffffffffffffff00670000c777c000000c777c0000760050055555555088888888855555555005
+050b111111bb11111111b05000000000ffffffffffffffffffffffffffffffff00670000ccccc000000ccccc00007600500000600008eeeeeeee880000600005
+050b11111bbbbbb11111b05000000000ffffffffffffffffffffffffffffffff00670000c777c000000c777c0000760050000006008888888888888006000005
+050b155555bbb55b5551b05000000000ffffffffffffffffffffffffffffffff006770000ccc00000000ccc00007760050000000608888888888888060000005
+050b11111bbb1111b111b05000000000ffffffffffffffffffffffffffffffff0006770000000000000000000077600050000000088888888888888800000005
+050b11111b111111b111b05000000000000000000000000000000000000000000006777700000000000000007777600050000000088000066600008800000005
+050b1111b111111b1111b05000000000000000000000000000000000000000000000677777700000000007777776000050000000088000667660008800000005
+050b15555b55555b5551b05000000000000000000000000000000000000000000000067777777777777777777760000050000000088000666660008800000005
+050b111111b111bb1111b05000000000000000000000000000000000000000000000000677777777777777776000000050000000088000666660008800000005
+050b1111111bbb111111b05000000000000000000000000000000000000000000000000000677777777776000000000050000000008000066600008000000005
+056b1111111111111111b65000000000000000000000000000000000000000000000007660677777777776066700000050000000008888888888888000000005
+050b1555555555555551b05000000000000000000000000000000000000000000000007660677777777776066700000050000000000888888888880000000005
+050b0000000000000000b05000000000000000000000000000000000000000000000007660067777777760066700000050000000000088888888800000000005
+05b000bbb000bbb000bbb05000000000000000000000000000000000000000000000007660067777777760066700000050000000000055555555500000000005
+05000bbb000bbb000bbb005000000000000000000000000000000000000000000000007660006777777600066700000050000000000055855555500000000005
+05555555555555555555555000000000000000000000000000000000000000000000007660006777777600066700000050000000000000000000000000000005
+66666666666666666666666600000000000000000000000000000000000000000000000000000677776000000000000050000000000000000000000000000005
+00000000000000000000000000000000000000000000000000000000000000000000000000000067760000000000000050000000000000000000000000000005
 00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000050000000000000000000000888888805
 00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000050000000000000000000000000000005
 00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000055555555555555555555555555555555

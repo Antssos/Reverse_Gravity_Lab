@@ -4,7 +4,7 @@ root=Path(__file__).resolve().parents[1]; src=root/'src';tmp=root/'tmp'
 first=(src/'level1.lua').read_text(encoding='utf-8-sig')
 ui=first[first.index('function ui_text'):]
 lab=(src/'level2.lua').read_text(encoding='utf-8-sig')
-code='function lab_camera() end\n'+lab[lab.index('function start_lab()'):lab.index('function lab_camera()')]+lab[lab.index('function update_lab()'):lab.index('function lab_robot()')]+ui+(src/'lab_dialogue_data.lua').read_text()+(src/'lab_dialogue.lua').read_text()
+code='lab={} function lab_camera() end\n'+lab[lab.index('function start_lab()'):lab.index('function lab_camera()')]+lab[lab.index('function update_lab()'):lab.index('function lab_robot()')]+ui+(src/'lab_dialogue_data.lua').read_text()+(src/'lab_dialogue.lua').read_text()
 checks=(src/'tests/briefing_checks.lua').read_text()
 # Avoid one extra update after the final radio page; speech always has a successor.
 cart=tmp/'briefing-check.p8'

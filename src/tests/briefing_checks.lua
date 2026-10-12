@@ -13,7 +13,7 @@ function _init()
  for page=2,#lab_pages do
   assert(brief_page==page)
   cls(1) draw_lab_briefing()
-  if page==3 or page==12 or page==13 then
+  if page==2 or page==3 or page==14 then
    for y=0,127 do
     local row=""
     for x=0,127 do local c=pget(x,y)+1 row=row..sub("0123456789abcdef",c,c) end
@@ -28,6 +28,6 @@ function _init()
   end
  end
  assert(brief_page==nil and lab_time==0 and frame==0 and effects==2)
- printh("PASS: all 14 English pages, F edge, timer pause, two radio sounds, no BGM restart")
+ printh("PASS: all English portrait pages, F edge, timer pause, two radio sounds, no BGM restart")
  extcmd("shutdown")
 end
