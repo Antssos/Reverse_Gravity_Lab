@@ -307,14 +307,15 @@ function _init()
  local m=movers[1] local lower=movers[2] local lift=movers[3]
  check(m.w==32 and m.h==4 and m.y==0 and m.ceiling_only and m.speed==1,"upper mover is synchronized and underside-only")
  check(lower.w==32 and lower.h==4 and lower.y==122 and 146-lower.y==24,"birth roof to lower mover is 24px")
- check(m.lo==80 and m.hi==172 and m.hi+32==slots[2].craft.x,"upper mover ends clear of drone lane")
+ check(m.lo==80 and m.hi==132 and m.hi+32==slots[2].craft.x,"upper mover ends clear of drone lane")
  check(platforms[5].x==176 and platforms[5].y==48 and platforms[5].w==40,"red-line ledge joins exit roof")
- check(lower.x==112 and lower.lo==112 and lower.hi==172,"lower track starts at vertical track right edge")
+ check(platforms[6].x==platforms[3].x and platforms[6].w==platforms[3].w and platforms[6].y==0 and platforms[6].h==4,"exit ceiling matches roof width at map boundary")
+ check(lower.x==112 and lower.lo==112 and lower.hi==132,"lower track starts at vertical track right edge")
  check(lower.lo==lift.x+lift.w and lower.hi+lower.w==slots[2].craft.x,"lower track touches vertical mover and leaves the vertical drone lane")
  check(lift.x==80 and lift.y==168 and lift.w==32 and lift.axis=="y" and lift.lo==20 and lift.hi==168 and lift.speed==1,"vertical mover aligns with upper start and keeps boundary clearance")
  local sync_ticks=0
  while lift.dir==-1 and sync_ticks<310 do third_transport() sync_ticks+=1 end
- check(sync_ticks==184 and lift.y==20 and m.x==80,"extended upper track stays synchronized with vertical endpoint")
+ check(sync_ticks==208 and lift.y==20 and m.x==80,"extended upper track stays synchronized with vertical endpoint")
  check(lift.y-player.h==4 and m.y+m.h==4,"synchronized platforms leave exactly one robot height")
  for i=1,800 do
   local direction=lift.dir third_transport()
@@ -331,11 +332,11 @@ function _init()
  start_third() m=movers[1] lower=movers[2] lift=movers[3]
  local travel=0
  while m.dir==1 and travel<160 do third_transport() travel+=1 end
- check(m.x==172 and m.dir==-1,"moving platform reaches right endpoint")
+ check(m.x==132 and m.dir==-1,"moving platform reaches right endpoint")
  local lift_travel=0
  while lift.dir==-1 and lift_travel<320 do third_transport() lift_travel+=1 end
  check(lift.y==20 and lift.dir==1,"vertical platform reaches safe top endpoint")
- check(third.right_x-(m.hi+m.w)==12,"upper track reserves twelve-pixel drone lane")
+ check(m.hi+m.w==164 and slots[2].craft.x+slots[2].craft.w==176,"upper track and exit ledge leave full twelve-pixel drone lane")
  check(structures[1].x==24 and structures[1].w==4 and structures[1].y==4,"left building structure remains in place")
  check(structures[2].x==76 and structures[2].w==4 and structures[2].y==146 and structures[2].h==42,"short building wall moves right by 4px")
  check(structures[2].x+structures[2].w==lift.x,"short wall right edge meets vertical mover")
@@ -344,10 +345,22 @@ function _init()
  check(structures[4].x==216 and structures[4].w==4 and structures[4].y==48 and structures[4].h==120,"right wall includes missing corner")
  check(shredder.x==168 and shredder.y==160 and shredder.w==48 and shredder.x+shredder.w==216,"48px shredder touches right wall")
  check(slots[1].craft.axis=="x" and slots[1].craft.x==28 and slots[1].craft.lo==28 and slots[1].craft.hi==204,"left drone remains on original route")
- check(slots[2].craft.axis=="y" and slots[2].craft.x==204 and slots[2].craft.x+slots[2].craft.w==216,"right drone right edge follows wall left edge")
+ check(slots[2].craft.axis=="y" and slots[2].craft.x==164 and slots[2].craft.x+slots[2].craft.w==176,"right drone right edge follows wall left edge")
+ local lane={x=164,y=0,w=12,h=160}
+ for s in all(platforms) do check(not overlap(lane,s),"drone lane clears every fixed platform") end
+ for moving in all(movers) do
+  if moving.axis=="x" then
+   local sweep={x=moving.lo,y=moving.y,w=moving.hi-moving.lo+moving.w,h=moving.h}
+   check(not overlap(lane,sweep),"drone lane clears full moving-platform sweep")
+  end
+ end
+ check(slots[2].craft.hi+slots[2].craft.h==shredder.y,"drone lower endpoint stops above shredder")
  cam_x=128 cam_y=0 draw_third()
  check(pget(gate.x-cam_x,gate.y-cam_y)==11,"exit placeholder is green")
  check(charger==nil,"charger is merged into green exit")
+ start_third() gravity=-1 player.x=228 player.y=20 player.vx=0 player.vy=0
+ for i=1,40 do third_move() end
+ check(state=="play" and player.grounded and player.y==4,"inverted player lands safely under exit ceiling")
  start_third() player.x=173 player.y=145 player.grounded=false third_move()
  check(state=="dead" and fail_reason=="shredded","shredder is lethal")
  start_third() player.x=90 player.y=170 player.grounded=false
