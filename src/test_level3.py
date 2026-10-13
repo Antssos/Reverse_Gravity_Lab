@@ -229,20 +229,24 @@ function _init()
  check(platforms[2].x==140 and platforms[2].y==164 and platforms[2].w==76,"lower roof follows pit")
  check(platforms[3].x==216 and platforms[3].y==48 and platforms[3].w==40,"right gate roof")
  check(platforms[4].x==24 and platforms[4].y==0 and platforms[4].w==56 and platforms[4].h==4,"upper fixed roof flush to top")
- check(#movers==2,"two moving platforms")
- local m=movers[1] local lower=movers[2]
+ check(#movers==3,"three moving platforms")
+ local m=movers[1] local lower=movers[2] local lift=movers[3]
  check(m.w==32 and m.h==4 and m.y==0,"upper moving platform is flush to top")
- check(lower.w==32 and lower.h==4 and lower.y==96,"lower mover is 16px below left drone route")
+ check(lower.w==32 and lower.h==4 and lower.y==122 and 146-lower.y==24,"birth roof to lower mover is 24px")
  check(m.lo==80 and m.hi==152 and lower.lo==80 and lower.hi==152 and m.hi-m.lo==72,"moving platforms share 72px horizontal track")
+ check(lift.x==76 and lift.y==184 and lift.w==32 and lift.axis=="y" and lift.lo==0 and lift.hi==184,"vertical mover starts flush with pit wall and travels to top")
  local travel=0
  while m.dir==1 and travel<130 do third_transport() travel+=1 end
  check(m.x==152 and m.dir==-1,"moving platform reaches right endpoint")
+ local lift_travel=0
+ while lift.dir==-1 and lift_travel<320 do third_transport() lift_travel+=1 end
+ check(lift.y==0 and lift.dir==1,"vertical platform reaches top endpoint")
  check(third.right_x-m.hi==64,"track endpoint leaves 64px to right structure")
  check(structures[1].x==24 and structures[1].w==4 and structures[1].y==4,"left structure is a 4px solid")
  check(structures[2].x==72 and structures[2].w==4 and structures[2].y==146 and structures[2].h==42,"pit left wall reaches floor")
  check(structures[3].x==136 and structures[3].w==4 and structures[3].y==164 and structures[3].h==24,"pit right wall reaches floor")
  check(structures[4].x==216 and structures[4].w==4 and structures[4].y==48 and structures[4].h==120,"right wall includes missing corner")
- check(shredder.x==140 and shredder.y==160 and shredder.w==48,"48px shredder starts at pit wall root")
+ check(shredder.x==168 and shredder.y==160 and shredder.w==48 and shredder.x+shredder.w==216,"48px shredder touches right wall")
  check(slots[1].craft.axis=="x" and slots[1].craft.x==28 and slots[1].craft.lo==28 and slots[1].craft.hi==204,"left drone clears both structures")
  check(slots[2].craft.axis=="y" and slots[2].craft.x==204 and slots[2].craft.x+slots[2].craft.w==216,"right drone right edge follows wall left edge")
  spawn_missile() local shot=missiles[1]
@@ -251,7 +255,7 @@ function _init()
  cam_x=128 cam_y=0 draw_third()
  check(pget(gate.x-cam_x,gate.y-cam_y)==11,"exit placeholder is green")
  check(charger==nil,"charger is merged into green exit")
- start_third() player.x=145 player.y=145 player.grounded=false third_move()
+ start_third() player.x=173 player.y=145 player.grounded=false third_move()
  check(state=="dead" and fail_reason=="shredded","shredder is lethal")
  start_third() player.x=90 player.y=170 player.grounded=false
  for i=1,30 do if state=="play" then third_move() end end

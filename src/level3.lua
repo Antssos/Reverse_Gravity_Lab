@@ -1,7 +1,7 @@
 -- Independent third level. Coordinates and collisions use map pixels.
 third={width=256,height=192,gap=28,moving_width=32,fixed_width=40,target=200,
  wall=4,left_inset=24,birth_width=48,birth_y=146,low_y=164,
- ceiling_width=56,mover_lo=80,mover_hi=152,upper_mover_y=0,lower_mover_y=96,right_x=216,right_y=48,
+ ceiling_width=56,mover_lo=80,mover_hi=152,upper_mover_y=0,lower_mover_y=122,right_x=216,right_y=48,
  left_drone_y=80,right_drone_x=204,right_drone_lo=0,right_drone_hi=160,
  missile_x=28,missile_y=8}
 
@@ -21,7 +21,8 @@ function start_third(seed)
  {x=third.right_x,y=third.right_y,w=fixed,h=4},
  {x=third.left_inset,y=0,w=third.ceiling_width,h=4}}
  movers={{x=third.mover_lo,y=third.upper_mover_y,w=moving,h=4,axis="x",lo=third.mover_lo,hi=third.mover_hi,dir=1},
- {x=116,y=third.lower_mover_y,w=moving,h=4,axis="x",lo=third.mover_lo,hi=third.mover_hi,dir=-1}}
+ {x=116,y=third.lower_mover_y,w=moving,h=4,axis="x",lo=third.mover_lo,hi=third.mover_hi,dir=-1},
+ {x=76,y=184,w=moving,h=4,axis="y",lo=0,hi=184,dir=-1}}
  structures={{x=third.left_inset,y=4,w=4,h=birth_y-4},
  {x=third.left_inset+third.birth_width,y=birth_y,w=4,h=188-birth_y},
  {x=136,y=low_y,w=4,h=188-low_y},
@@ -30,7 +31,7 @@ function start_third(seed)
  {x=third.width-third.wall,y=0,w=third.wall,h=third.height},
  {x=0,y=third.height-third.wall,w=76,h=third.wall},
  {x=136,y=third.height-third.wall,w=third.width-136,h=third.wall}}
- shredder={x=140,y=low_y-4,w=48,h=4}
+ shredder={x=168,y=low_y-4,w=48,h=4}
  gate={x=228,y=third.right_y-20,w=16,h=20}
  cam_x=0 cam_y=64
  music(0,0,7)
