@@ -1,5 +1,6 @@
 from pathlib import Path
 import re
+from check_cart import token_count
 ROOT=Path(__file__).resolve().parents[1]
 src=ROOT/'src'; tmp=ROOT/'tmp'
 cinematic=(src/'cinematic.lua').read_text(encoding='utf-8-sig')
@@ -106,7 +107,12 @@ lua=''.join(chunk if i%2 else re.sub(r'[ \t]*([=,{}()+*/<>])[ \t]*',r'\1',chunk)
 art=(src/'art.p8data').read_text()
 audio=(src/'audio.p8data').read_text()
 head='pico-8 cartridge // http://www.pico-8.com\nversion 43\n__lua__\n'
-(src/'practice.p8').write_text(head+lua+'\n'+art+'\n'+audio,encoding='utf-8')
+candidate=tmp/'game-build.p8'
+candidate.write_text(head+lua+'\n'+art+'\n'+audio,encoding='utf-8')
+tokens,characters=token_count(candidate)
+if tokens>8192 or characters>65535:
+    raise SystemExit(f'Build rejected: {tokens}/8192 tokens, {characters}/65535 characters. Previous game preserved.')
+(src/'practice.p8').write_bytes(candidate.read_bytes())
 def fixture_lua(code, init):
     a=code.index('function _init()')
     b=code.index('function start_round()',a)
@@ -134,4 +140,4 @@ end
 for name,age in [('explosion',100),('reverse',360),('fade',435),('spin',480),('title',555)]:
     shot=capture.replace('start_round() deposited=40 player.x=80','start_round() tutorial=nil deposited=100 begin_accident()\n for i=1,'+str(age)+' do update_accident() end').replace('"screen.txt"','"'+name+'.txt"')
     (tmp/(name+'-capture.p8')).write_text(head+fixture_lua(lua,shot)+'\n'+art+'\n'+audio)
-print('Built game and native regression/capture carts.')
+print(f'Built game and native regression/capture carts: {tokens}/8192 tokens, {characters}/65535 characters.')

@@ -18,8 +18,7 @@ function start_lab()
  reverse_before=false jump_before=false interact_before=false p_before=stat(28,19)
  charge=0 deposited=0 batteries={} sparks={} next_port=1
  death_line=nil lab_hint="collect 1 cell / f: lift"
- player={x=64,y=192,w=16,h=16,vx=0,vy=0,grounded=true,
- tread=0,jump_age=0,land_age=0}
+ player=new_player(64,192)
  lab.lift={x=160,y=134,w=24,h=5}
  lift_dir=0 lift_wait=0
  lab.mover={x=96,y=154,w=24,h=3}
@@ -86,15 +85,8 @@ function lab_flip()
 end
 
 function lab_move()
- local p=player local dir=0 local old_x=p.x local landed=p.grounded
- if stat(28,4) then dir-=1 end
- if stat(28,7) then dir+=1 end
- p.vx+=mid(-level.accel,dir*level.speed-p.vx,level.accel)
- local jump_down=stat(28,44)
- if (jump_down and not jump_before) and p.grounded then
-  p.vy=-gravity*level.jump p.grounded=false p.jump_age=0 sfx(17,3)
- end
- jump_before=jump_down p.land_age=max(0,p.land_age-1)
+ local p=player local old_x=p.x local landed=p.grounded
+ player_input(gravity)
  local g=lab.player_g*gravity
  local solids=lab_solids() local dt=1/level.substeps
  for i=1,level.substeps do
@@ -118,20 +110,16 @@ function lab_move()
    end
   end
  end
- p.tread=(p.tread+p.x-old_x)%6
+ player_animation(old_x,landed)
  if abs(p.vx)>0.1 then facing_left=p.vx<0 end
- if not p.grounded then p.jump_age+=1 end
- if p.grounded and not landed then p.land_age=5 end
  lab_camera()
  if p.y+p.h>=lab.height then lab_fail("fell out of the lab") end
  if p.y<=0 then lab_fail("fell into the upper abyss") end
 end
 
 function lab_fire(kind,side)
- local t=types[kind] local port=lab.ports[side]
- local b={x=port.x-t.w/2,y=port.y-t.h/2,w=t.w,h=t.h,
- vx=port.dir*3.2,vy=0,value=t.value}
- add(batteries,b) sfx(side==1 and 19 or 22,3) return b
+ local b=spawn_battery(kind,lab.ports[side],3.2)
+ sfx(side==1 and 19 or 22,3) return b
 end
 
 function lab_batteries()
@@ -184,10 +172,7 @@ function update_lab()
   lab_fire(choose_type(rnd()),next_port) next_port=3-next_port
  end
  lab_batteries()
- for p in all(sparks) do
-  p.x+=p.vx p.y+=p.vy p.life-=1
-  if p.life<=0 then del(sparks,p) end
- end
+ step_particles(sparks,0)
  local interact_down=stat(28,9)
  if interact_down and not interact_before then
   if not lab_use_lift() then lab_unload() end
@@ -219,16 +204,15 @@ function draw_lab()
  camera(flr(cam_x),flr(cam_y)) cls(1)
  rectfill(80,0,183,15,0)
  for b in all(lab_solids()) do
-  rectfill(b.x,b.y,b.x+b.w-1,b.y+b.h-1,5)
+  fill_box(b,5)
   line(b.x,b.y,b.x+b.w-1,b.y,6)
  end
  local l=lab.lift local m=lab.mover
- rectfill(l.x,l.y,l.x+l.w-1,l.y+l.h-1,13)
- rectfill(m.x,m.y,m.x+m.w-1,m.y+m.h-1,9)
+ fill_box(l,13) fill_box(m,9)
  line(172,72,172,134,5)
  if not has_device then
   local d=lab.device
-  rectfill(d.x,d.y,d.x+d.w-1,d.y+d.h-1,12)
+  fill_box(d,12)
   print("g",d.x+2,d.y+2,0)
  end
  local pod=lab.pod
@@ -238,7 +222,7 @@ function draw_lab()
  for side=1,2 do local port=lab.ports[side]
   rectfill(port.x-3,port.y-4,port.x+3,port.y+4,9)
  end
- for b in all(batteries) do rectfill(b.x,b.y,b.x+b.w-1,b.y+b.h-1,9) end
+ for b in all(batteries) do fill_box(b,9) end
  for p in all(sparks) do pset(p.x,p.y,p.c) end
  lab_robot() camera() rectfill(0,0,127,23,0) draw_charge()
  local seconds=max(0,ceil(lab.seconds-lab_time/30))

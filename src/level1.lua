@@ -48,7 +48,7 @@ end
 
 function start_round()
  stage=1
- player={x=80,y=92,w=16,h=16,vx=0,vy=0,grounded=true,tread=0,jump_age=0,land_age=0}
+ player=new_player(80,92)
  -- First-level exit disabled; retain its placement for later use.
  -- door={x=148,y=76,w=32,h=32}
  batteries={} sparks={}
@@ -79,13 +79,40 @@ function choose_type(n)
  return 3
 end
 
-function fire(kind,side)
+function new_player(x,y)
+ return {x=x,y=y,w=16,h=16,vx=0,vy=0,grounded=true,tread=0,jump_age=0,land_age=0}
+end
+
+-- Both levels use the same controls; only jump direction differs.
+function player_input(direction)
+ local p=player local dir=0
+ if stat(28,4) then dir-=1 end
+ if stat(28,7) then dir+=1 end
+ p.vx+=mid(-level.accel,dir*level.speed-p.vx,level.accel)
+ local down=stat(28,44)
+ if down and not jump_before and p.grounded then
+  p.vy=-direction*level.jump p.grounded=false p.jump_age=0 sfx(17,3)
+ end
+ jump_before=down p.land_age=max(0,p.land_age-1)
+end
+
+function player_animation(old_x,was_grounded)
+ local p=player
+ p.tread=(p.tread+p.x-old_x)%6
+ if not p.grounded then p.jump_age+=1 end
+ if p.grounded and not was_grounded then p.land_age=5 end
+end
+
+function spawn_battery(kind,p,speed)
  local t=types[kind]
- local p=ports[side]
  local b={x=p.x-t.w/2,y=p.y-t.h/2,w=t.w,h=t.h,
- vx=p.dir*sqrt(2*level.energy/t.mass),vy=0,value=t.value}
+ vx=p.dir*speed,vy=0,value=t.value}
  add(batteries,b)
  return b
+end
+
+function fire(kind,side)
+ return spawn_battery(kind,ports[side],sqrt(2*level.energy/types[kind].mass))
 end
 
 function burst(b)
@@ -93,6 +120,18 @@ function burst(b)
   add(sparks,{x=b.x+b.w/2,y=b.y+b.h/2,
    vx=rnd(2)-1,vy=-rnd(2),life=12,c=10})
  end
+end
+
+-- Preserve the original position-first particle update in both levels and the explosion.
+function step_particles(list,g)
+ for p in all(list) do
+  p.x+=p.vx p.y+=p.vy p.vy+=g p.life-=1
+  if p.life<=0 then del(list,p) end
+ end
+end
+
+function fill_box(b,c)
+ rectfill(b.x,b.y,b.x+b.w-1,b.y+b.h-1,c)
 end
 
 function finish()
@@ -142,18 +181,9 @@ function update_camera()
 end
 
 function move_player()
- local p=player local dir=0
+ local p=player
  local was_grounded=p.grounded local old_x=p.x
- p.land_age=max(0,p.land_age-1)
- if stat(28,4) then dir-=1 end -- A
- if stat(28,7) then dir+=1 end -- D
- local goal=dir*level.speed
- p.vx+=mid(-level.accel,goal-p.vx,level.accel)
- local jump_down=stat(28,44) -- Space
- if (jump_down and not jump_before) and p.grounded then
-  p.vy=-level.jump p.grounded=false p.jump_age=0 sfx(17,3)
- end
- jump_before=jump_down
+ player_input(1)
  local g=level.player_g
  local dt=1/level.substeps
  for i=1,level.substeps do
@@ -178,9 +208,7 @@ function move_player()
   end
   if check_crushers() then break end
  end
- p.tread=(p.tread+p.x-old_x)%6
- if not p.grounded then p.jump_age+=1 end
- if p.grounded and not was_grounded then p.land_age=5 end
+ player_animation(old_x,was_grounded)
  update_camera()
 end
 
@@ -244,10 +272,7 @@ function _update()
   f_before=stat(28,9) player.vx=0
   return
  end
- for p in all(sparks) do
-  p.x+=p.vx p.y+=p.vy p.vy+=0.08 p.life-=1
-  if p.life<=0 then del(sparks,p) end
- end
+ step_particles(sparks,0.08)
  message=max(0,message-1)
  -- Exit contact is disabled for the first level.
  -- if charge>=level.target and touch(player,door) then finish() end
@@ -409,10 +434,7 @@ function update_accident()
   p.x+=p.vx p.y+=p.vy p.age+=1
   if p.age>=p.life then del(smoke,p) end
  end
- for p in all(debris) do
-  p.x+=p.vx p.y+=p.vy p.vy+=0.12 p.life-=1
-  if p.life<=0 then del(debris,p) end
- end
+ step_particles(debris,0.12)
  if t<270 then
   -- Move to directly below the crack while preserving vertical momentum.
   player.x+=mid(-2,recycler.x+recycler.w/2-player.w/2-player.x,2)
