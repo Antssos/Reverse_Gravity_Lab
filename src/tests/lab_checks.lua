@@ -18,10 +18,10 @@ function _init()
   if searching then return ok end
   assert(ok)
  end
- start_lab() assert(platform_gap==24)
+ start_lab() assert(platform_gap==32)
  local b={x=0,y=0,vx=0,vy=-level.jump} local peak=0
  for i=1,100 do integrate(b,0,level.player_g,0.25) peak=min(peak,b.y) end
- assert(-peak>23.98 and -peak<24.1)
+ assert(-peak>32 and -peak<32.1)
  printh("measured jump height "..(-peak))
  ports=lab.ports
  for kind=1,3 do
@@ -39,21 +39,15 @@ function _init()
   if reached then break end
  end
  searching=false assert(reached,"24-pixel moving-platform transfer is reachable")
- searching=true reached=false
- for phase=0,359 do
-  start_lab() frame=phase lab_transport() player.x=lab.platforms[3].x+4 player.y=lab.platforms[3].y-16
-  if hop(lab.mover.x+4,lab.mover.y-16) then printh("upper transfer phase "..phase) reached=true break end
- end
- searching=false assert(reached)
  -- Opposite directions at the same frame, and riders follow either orientation.
- for index=1,2 do for g in all({1,-1}) do
+ for g in all({1,-1}) do
   start_lab() gravity=g frame=0 lab_transport()
-  local m=index==1 and lab.platforms[3] or lab.mover local old=m.x
+  local m=lab.platforms[3] local old=m.x
   player.x=m.x+4 player.y=g==1 and m.y-16 or m.y+4 player.grounded=true
   frame=20 lab_transport()
   assert(player.x==m.x+4 and touch(player,m))
-  assert(index==1 and m.x<old or index==2 and m.x>old)
- end end
+  assert(m.x<old)
+ end
  -- The vertical platform moves continuously, requires no input or energy.
  for g in all({1,-1}) do
   start_lab() gravity=g charge=0 frame=270 lab_transport()
@@ -64,7 +58,7 @@ function _init()
   assert(abs(lab.lift.y-lab.vertical_bottom)<0.02 and charge==0 and touch(player,lab.lift))
  end
  start_lab() frame=270 lab_transport() player.x=142 player.y=lab.platforms[3].y-16
- assert(lab.lift.y==lab.platforms[3].y)
+ assert(lab.lift.y==lab.platforms[3].y-16)
  assert(lab.platforms[3].x+lab.platforms[3].w==lab.lift.x)
  hop(164,lab.lift)
  keys={} for i=frame+1,450 do frame=i-1 tick(1) end
@@ -76,13 +70,13 @@ function _init()
  start_lab() has_device=true gravity=-1 charge=3 frame=1 lab.interval=99999
  player.x=126 player.y=lab.platforms[4].y+4 player.grounded=true keys={}
  hop(72,lab.platforms[6].y+4)
- for i=1,40 do keys={} if player.x>24 then keys[4]=true end tick(1) end
+ for i=1,60 do keys={} if player.x>24 then keys[4]=true end tick(1) end
  assert(player.grounded and player.y==14 and touch(player,lab.pod))
  local amount=charge keys={[9]=true} tick(1) assert(deposited==amount and charge==0)
  lab.interval=18
  start_lab() has_device=true charge=0 assert(lab_flip() and charge==0)
  start_lab() assert(#batteries==0)
- assert(lab.platforms[3].w==lab.mover.w and lab.mover.w==lab.lift.w)
+ assert(lab.platforms[3].w==lab.lift.w and lab.mover==nil)
  assert(lab.platforms[2].x+lab.platforms[2].w==lab.platforms[7].x+lab.platforms[7].w)
  assert(lab.vertical_top==lab.platforms[4].y)
  player.x=80 player.y=lab.platforms[1].y-16 keys={} frame=298 tick(2)

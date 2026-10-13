@@ -3,7 +3,7 @@
 level={target=100,capacity=20,interval=36,battery_g=0.012,player_g=0.36,energy=0.98,
  width=192,left=8,right=184,ceiling=16,floor=108,
  speed=3.2,accel=0.8,jump=0,robot_size=16,substeps=4}
-level.jump_height=level.robot_size*1.5
+level.jump_height=level.robot_size*2
 level.jump=sqrt(2*level.player_g*(level.jump_height+0.05))
 
 types={{mass=1,value=1,w=6,h=9},{mass=2,value=2,w=7,h=11},

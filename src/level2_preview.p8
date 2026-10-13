@@ -6,7 +6,7 @@ __lua__
 level={target=100,capacity=20,interval=36,battery_g=0.012,player_g=0.36,energy=0.98,
  width=192,left=8,right=184,ceiling=16,floor=108,
  speed=3.2,accel=0.8,jump=0,robot_size=16,substeps=4}
-level.jump_height=level.robot_size*1.5
+level.jump_height=level.robot_size*2
 level.jump=sqrt(2*level.player_g*(level.jump_height+0.05))
 
 types={{mass=1,value=1,w=6,h=9},{mass=2,value=2,w=7,h=11},
@@ -141,7 +141,6 @@ function start_lab()
  death_line=nil
  player=new_player(80,lab.platforms[1].y-16)
  lab.lift={x=160,y=(lab.vertical_top+lab.vertical_bottom)/2,w=lab.platform_width,h=4}
- lab.mover={x=56,y=lab.lift_bottom+platform_gap,w=lab.platform_width,h=4}
  facing_left=false dialog=nil dialog_queue={} drone=nil
  lab_camera()
  brief_page=1 interact_before=stat(28,9) render_lab_briefing()
@@ -152,7 +151,7 @@ function lab_layout()
  local top=10 local instrument=top+2*platform_gap
  lab.lift_top=instrument+platform_gap
  lab.lift_bottom=lab.lift_top+lab.lift_travel
- local low=lab.lift_bottom+4*platform_gap
+ local low=lab.lift_bottom+3*platform_gap
  lab.height=low+21
  lab.platforms={{x=68,y=low,w=32,h=4},{x=8,y=low-platform_gap,w=32,h=4},
  {x=64,y=low-2*platform_gap,w=lab.platform_width,h=4},
@@ -161,7 +160,7 @@ function lab_layout()
  lab.walls={{x=6,y=10,w=2,h=lab.height-10},{x=184,y=10,w=2,h=lab.height-10}}
  lab.ports={{x=12,y=low,dir=1},{x=180,y=low-platform_gap,dir=-1}}
  lab.vertical_top=instrument
- lab.vertical_bottom=lab.platforms[3].y
+ lab.vertical_bottom=lab.platforms[3].y-16
  lab.device={x=130,y=instrument-12,w=8,h=10}
  lab.pod={x=10,y=top+4,w=24,h=28}
 end
@@ -175,16 +174,16 @@ function lab_solids()
  local out={}
  for b in all(lab.walls) do add(out,b) end
  for b in all(lab.platforms) do add(out,b) end
- add(out,lab.lift) add(out,lab.mover)
+ add(out,lab.lift)
  return out
 end
 
 function lab_transport()
- for m in all({lab.platforms[3],lab.mover}) do
+ for m in all({lab.platforms[3]}) do
   local old=m.x local rider=player.grounded and touch(player,m)
-  local left=m==lab.mover and 56 or 64
+  local left=64
   local right=160-lab.platform_width
-  m.x=left+flr((right-left)*(1+(m==lab.mover and -1 or 1)*sin(frame/360))/2)
+  m.x=left+flr((right-left)*(1+sin(frame/360))/2)
   if rider then player.x+=m.x-old end
  end
  local l=lab.lift local old_y=l.y
@@ -331,8 +330,8 @@ function draw_lab()
   line(b.x,b.y,b.x+b.w-1,b.y,6)
   if b==lab.platforms[5] then line(b.x,b.y+b.h-1,b.x+b.w-1,b.y+b.h-1,6) end
  end
- local l=lab.lift local m=lab.mover
- fill_box(l,13) fill_box(m,9) fill_box(lab.platforms[3],9)
+ local l=lab.lift
+ fill_box(l,13) fill_box(lab.platforms[3],9)
  if not has_device then
   local d=lab.device
   fill_box(d,12)
