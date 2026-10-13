@@ -919,8 +919,8 @@ for wall in all(solids)do if touch(b,wall)then hit=true break end end
 end
 if hit or b.y+b.h>=lab.height or b.y+b.h<=0 or b.x<10 or b.x+b.w>182 then
 burst(b)del(batteries,b)break
-elseif touch(player,b)and charge+b.value<=lab.capacity then
-charge+=b.value sfx(16,3)del(batteries,b)break
+elseif touch(player,b)and charge<lab.capacity then
+charge=min(lab.capacity,charge+b.value)sfx(16,3)del(batteries,b)break
 end
 end
 end

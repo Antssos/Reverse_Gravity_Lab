@@ -1,0 +1,236 @@
+"""Native tests against the exact built standalone cart, with input-only bots."""
+from pathlib import Path
+import subprocess
+import re
+import argparse
+import build_level3 as build
+
+ROOT = build.ROOT
+TMP = ROOT / 'tmp'
+TMP.mkdir(exist_ok=True)
+
+def run(name, fixture, timeout=25):
+    cart = TMP / (name + '.p8')
+    text = build.build()
+    lua, rest = text.split('\n__gfx__', 1)
+    cart.write_text(lua + '\n' + fixture + '\n__gfx__' + rest, encoding='utf-8', newline='\n')
+    try:
+        result = subprocess.run([str(build.runtime()), '-x', str(cart), '-windowed', '1', '-root_path', str(TMP)],
+                                cwd=TMP, capture_output=True, timeout=timeout)
+        log = (result.stdout + result.stderr).decode(errors='replace')
+    except subprocess.TimeoutExpired as exc:
+        log = (exc.stdout or b'').decode(errors='replace') + '\nTIMEOUT'
+    (TMP / (name + '.log')).write_text(log, encoding='utf-8')
+    print(log)
+    if 'PASS:' not in log:
+        raise RuntimeError(name + ' failed; see ' + str(TMP / (name + '.log')))
+
+def capacity():
+    text = build.build()
+    lua = text.split('__lua__\n')[1].split('\n__gfx__')[0]
+    probe = re.sub(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'', '""', lua)
+    probe += '\n' + 'limit_probe=0\n' * 3000
+    path = TMP / 'level3-token-count.p8'
+    path.write_text(build.HEADER + probe, encoding='utf-8')
+    try:
+        p = subprocess.run([str(build.runtime()), '-x', str(path)], capture_output=True, timeout=3)
+        log = (p.stdout + p.stderr).decode(errors='replace')
+    except subprocess.TimeoutExpired as exc:
+        log = (exc.stdout or b'').decode(errors='replace')
+    (TMP / 'level3-token-count.log').write_text(log)
+    match = re.search(r'(\d+)\s*/\s*8192\s+tokens', log)
+    if not match:
+        raise RuntimeError(log)
+    count = int(match[1]) - 9000
+    assert count <= 8192 and len(lua) <= 65535
+    _, mapping, used = build.audio()
+    assert not used.intersection(mapping.values())
+    print(f'PASS: {count}/8192 tokens; {len(lua)}/65535 chars; music slots {sorted(used)}; SFX {mapping}')
+
+def smoke():
+    bot = (ROOT / 'src/tests/level3_natural.lua').read_text().split('function _init()')[0]
+    fixture = PRELUDE + bot + '''
+function _init() poke(0x5f2d,1) start_third() phase=0 real_ticks=0 peak_cpu=0 end
+function _update()
+ bot_tick() update_third() real_ticks+=1 peak_cpu=max(peak_cpu,stat(1))
+ if real_ticks==60 then sfx(63,3) end
+ if real_ticks==61 then
+  check(stat(49)==63 and stat(57),"native SFX channel 3 and playing music")
+  for ch=46,48 do check(stat(ch)>=8 and stat(ch)<=21,"music channels retain original slots") end
+ end
+ if real_ticks==90 then
+  for i=1,2410 do bot_tick() update_third() end
+  check(state=="play","actual runtime survives")
+ end
+end
+function _draw()
+ draw_third()
+ if real_ticks==90 then
+  for y=0,127 do
+   local row=""
+   for x=0,127 do row=row..sub("0123456789abcdef",pget(x,y)+1,pget(x,y)+1) end
+   printh(row,"screen.txt",y==0)
+  end
+  printh("PASS: native update/draw, peak update cpu "..peak_cpu)
+  extcmd("shutdown")
+ end
+end
+'''
+    run('level3-smoke', fixture, timeout=12)
+    from PIL import Image
+    palette = ['000000','1d2b53','7e2553','008751','ab5236','5f574f','c2c3c7','fff1e8',
+               'ff004d','ffa300','ffec27','00e436','29adff','83769c','ff77a8','ffccaa']
+    rows = (TMP / 'screen.txt').read_text().splitlines()
+    image = Image.new('RGB', (128,128))
+    image.putdata([tuple(bytes.fromhex(palette[int(c,16)])) for row in rows for c in row])
+    image.resize((512,512), Image.Resampling.NEAREST).save(TMP / 'level3-native.png')
+
+def second_capacity():
+    text = (ROOT / 'src/practice.p8').read_text(encoding='utf-8')
+    start = text.index('function _init()')
+    end = text.index('function start_round()', start)
+    fixture = '''function _init()
+ start_lab() charge=19
+ spawn_battery(3,{x=player.x+8,y=player.y+8,dir=1}) lab_batteries()
+ assert(charge==20) printh("PASS: compiled level2 capacity clamps") extcmd("shutdown")
+end
+'''
+    cart = TMP / 'level2-compiled-capacity.p8'
+    cart.write_text(text[:start] + fixture + text[end:], encoding='utf-8')
+    result = subprocess.run([str(build.runtime()), '-x', str(cart)], capture_output=True, timeout=12)
+    log = (result.stdout+result.stderr).decode(errors='replace')
+    (TMP / 'level2-compiled-capacity.log').write_text(log)
+    print(log)
+    assert 'PASS:' in log
+
+def windows():
+    bot = (ROOT / 'src/tests/level3_natural.lua').read_text().split('function _init()')[0]
+    fixture = PRELUDE + bot + '''
+function _init()
+ for seed in all({1,7,42}) do
+  start_third(seed) phase=0 local last=nil local lower=false local upper=false
+  for i=1,3100 do
+   bot_tick() update_third()
+   check(state=="play","seed opening survives")
+   if eva then
+    if last then check(abs(eva.x-last.x)<=1.21 and abs(eva.y-last.y)<=1.21,"seed eva no teleport") end
+    for b in all(third_solids()) do
+     if overlap(eva,b) then printh("eva collision frame "..frame.." eva "..eva.x..","..eva.y.." solid "..b.x..","..b.y) end
+     check(not overlap(eva,b),"seed eva obstacle collision")
+    end
+    last={x=eva.x,y=eva.y}
+    if eva.y>174 then lower=true end if eva.y<62 then upper=true end
+   end
+   if frame>=3000 then break end
+  end
+  check(lower and upper and deposited>=40,"seed alternate gravity collection window")
+  printh("seed "..seed.." opening/window delivered "..deposited)
+ end
+ printh("PASS: three seed openings and eva transit windows") extcmd("shutdown")
+end
+'''
+    run('level3-windows', fixture, timeout=30)
+
+PRELUDE = '''
+local native_stat=stat
+keys={}
+stat=function(n,k) if n==28 then return keys[k] or false end return native_stat(n,k) end
+btnp=function() return false end
+function tick(n) for i=1,n do update_third() end end
+function check(v,name) if not v then printh("FAIL: "..name) extcmd("shutdown") assert(false,name) end end
+'''
+
+CONTRACTS = PRELUDE + '''
+function _init()
+ start_third() check(player.w==16 and player.h==16,"player dimensions")
+ local b={x=0,y=0,vx=0,vy=-level.jump} local peak=0
+ for i=1,100 do integrate(b,0,level.player_g,0.25) peak=min(peak,b.y) end
+ check(-peak>32 and -peak<32.1,"native fixed-point jump")
+ printh("jump apex "..(-peak))
+ for k=1,3 do
+  start_third() local a=spawn_battery(k,{x=80,y=60,dir=1})
+  local c={x=a.x,y=a.y,vx=a.vx,vy=a.vy}
+  for i=1,4 do integrate(a,0,level.battery_g,0.25) integrate(c,0,level.battery_g,0.25) end
+  check(a.x==c.x and a.y==c.y and a.vy==c.vy,"identical integration")
+  local vx=a.vx local vy=a.vy third_flip()
+  check(a.vx==vx and a.vy==vy,"reversal preserves projectile velocity")
+  integrate(a,0,-level.battery_g,0.25) check(a.vy<vy,"reversal acceleration")
+ end
+ start_third() charge=19
+ local b=spawn_battery(3,{x=player.x+8,y=player.y+8,dir=1})
+ step_projectiles(batteries,false) check(charge==20 and #batteries==0,"19 clamps to 20")
+ charge=3 third_hurt() check(charge==0 and state=="play","3 to 0 survives")
+ third_hurt() check(state=="play" and charge==0,"immunity")
+ player.immune=0 charge=2 third_hurt() check(state=="dead","2 dies")
+ start_third() charge=0 third_hurt() check(state=="dead","zero dies")
+ start_third() charge=3 third_hurt()
+ for i=1,29 do keys={} update_third() end
+ check(player.immune==1,"29 immune ticks")
+ keys={} update_third() check(player.immune==0,"one second immunity expires")
+ start_third() eva={x=80,y=60,w=10,h=6} destroy_craft(eva) check(state=="dead","eva dies")
+ start_third() local a=slots[1].craft destroy_craft(a)
+ for i=1,299 do frame+=1 aircraft_update() end
+ check(slots[1].craft==nil and slots[2].craft!=nil,"independent respawn")
+ frame+=1 aircraft_update() check(slots[1].craft!=nil and #craft_list()==2,"10 second replacement")
+ start_third() frame=599 aircraft_update() check(wing==nil,"no early wing")
+ frame=600 aircraft_update() check(wing!=nil and dialog!=nil,"wing 20s")
+ local n=frame local x=slots[1].craft.x tick(40)
+ check(frame==n and slots[1].craft.x==x,"modal pauses all clocks")
+ dialog=nil frame=900 aircraft_update() check(eva!=nil and dialog!=nil,"eva 30s")
+ start_third() radio={text="test",life=30,x=20,y=20} keys={} tick(1)
+ check(frame==1 and radio.life==29,"ordinary radio does not pause")
+ start_third() deposited=200 player.x=gate.x player.y=52-16 player.grounded=true
+ third_hurt() third_interact() check(state=="dead","fatal before gate")
+ start_third() keys={[19]=true} tick(1) check(deposited==200 and state=="play","p does not exit")
+ start_third() local c=slots[1].craft launch_bomb(c) local a=bombs[1]
+ local b=spawn_battery(1,{x=c.x+c.w/2,y=c.y+c.h+6,dir=c.dir})
+ check(a.vx==b.vx and a.vy==b.vy,"bomb uses shared launcher")
+ spawn_missile() check(#missiles==0,"no wing no missile")
+ start_third() wing={x=80,y=40,w=16,h=6,dir=1,next=150}
+ spawn_missile() local m=missiles[1] local x=m.x local y=m.y
+ step_missiles()
+ check(abs(m.angle)<=1/120+0.0001,"three degree turn cap")
+ check(abs(sqrt((m.x-x)^2+(m.y-y)^2)-level.speed*0.9)<0.001,"missile speed")
+ for i=1,119 do step_missiles() end
+ check(#missiles==0,"missile expires within four seconds")
+ start_third() platforms={} movers={} walls={} player.x=1000 player.y=16
+ wing={x=10,y=8,w=16,h=6,dir=1} spawn_missile()
+ for i=1,119 do step_missiles() end
+ check(#missiles==1 and missiles[1].life==1,"missile lives 119 unobstructed ticks")
+ step_missiles() check(#missiles==0,"missile expires exactly at 120 ticks")
+ start_third() gravity=-1 player.vx=2 player.vy=-3 third_flip()
+ check(player.vx==2 and player.vy==-3,"player velocity retained")
+ check(flip_cooldown==30,"one second reversal cooldown")
+ third_flip() check(gravity==1,"cooldown prevents second reversal")
+ start_third() frame=585 aircraft_update()
+ check(radio!=nil and wing==nil,"wing approach warning")
+ local original=slots[1].craft destroy_craft(original) slots[1].age=30
+ check(slots[2].craft!=nil,"warning does not replace other slot")
+ start_third() check(wing_return==nil and eva==nil and frame==0 and charge==0,"whole-round reset")
+ frame=30000 slots[1].next=30060 slots[2].next=30090 keys={} tick(1)
+ check(frame==15001 and slots[1].next==15060 and slots[2].next==15090,"long-run deadlines avoid number wrap")
+ printh("PASS: contracts") extcmd("shutdown")
+end
+'''
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--case', default='all')
+    parser.add_argument('--seed', type=int, default=31415)
+    args = parser.parse_args()
+    if args.case in ('all', 'capacity'):
+        capacity()
+    if args.case in ('all', 'smoke'):
+        smoke()
+    if args.case in ('all', 'second'):
+        second_capacity()
+    if args.case in ('all', 'windows'):
+        windows()
+    if args.case in ('all', 'contracts'):
+        run('level3-contracts', CONTRACTS)
+    for case in ('routes', 'natural'):
+        if args.case in ('all', case):
+            path = ROOT / 'src/tests' / ('level3_' + case + '.lua')
+            fixture = path.read_text().replace('31415', str(args.seed))
+            run(path.stem + '-' + str(args.seed), PRELUDE + fixture, timeout=55)
+

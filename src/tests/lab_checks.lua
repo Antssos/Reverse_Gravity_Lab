@@ -76,6 +76,9 @@ function _init()
  lab.interval=18
  start_lab() has_device=true charge=0 assert(lab_flip() and charge==0)
  start_lab() assert(#batteries==0)
+ charge=19
+ spawn_battery(3,{x=player.x+8,y=player.y+8,dir=1})
+ lab_batteries() assert(charge==20 and #batteries==0,"partial capacity clamps pickup")
  assert(lab.ports[1].y==lab.ports[2].y and lab.platforms[1].w==52)
  for i=4,#lab.platforms do assert(lab.platforms[i].w==lab.fixed_width) end
  -- Small batteries clear both ends of the extended lowest platform in either gravity.

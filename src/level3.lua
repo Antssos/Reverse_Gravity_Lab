@@ -2,23 +2,25 @@
 third={width=256,height=192,gap=28,moving_width=32,fixed_width=40,target=200}
 
 function start_third(seed)
+ local gap=third.gap local fixed=third.fixed_width local moving=third.moving_width
+ local birth_y=148 local charger_y=108 local gate_y=charger_y-2*gap
  srand(seed or 31415)
  state="play" stage=3 frame=0 gravity=1 charge=0 deposited=0
  batteries={} bombs={} missiles={} flashes={} radio=nil
- player=new_player(30,132) player.immune=0
+ player=new_player(30,birth_y-level.robot_size) player.immune=0
  jump_before=false flip_before=false f_before=true p_before=false
  flip_cooldown=0 dialog=nil eva=nil wing=nil wing_return=nil
  slots={{age=0,next=60},{age=0,next=90}}
  for i=1,2 do slots[i].craft={x=24+(i-1)*192,y=28,w=12,h=6,dir=i==1 and 1 or -1} end
- platforms={{x=10,y=148,w=56,h=4},{x=94,y=164,w=152,h=4},
- {x=174,y=108,w=40,h=4},{x=174,y=52,w=40,h=4},
- {x=10,y=8,w=72,h=4},{x=96,y=8,w=72,h=4},{x=96,y=80,w=40,h=4}}
- movers={{x=32,y=120,w=32,h=4,axis="x",lo=32,hi=140,dir=1},
- {x=214,y=108,w=32,h=4,axis="y",lo=52,hi=108,dir=-1}}
+ platforms={{x=10,y=birth_y,w=56,h=4},{x=94,y=164,w=152,h=4},
+ {x=174,y=charger_y,w=fixed,h=4},{x=174,y=gate_y,w=fixed,h=4},
+ {x=10,y=8,w=72,h=4},{x=96,y=8,w=72,h=4},{x=96,y=charger_y-gap,w=fixed,h=4}}
+ movers={{x=32,y=birth_y-gap,w=moving,h=4,axis="x",lo=32,hi=140,dir=1},
+ {x=214,y=charger_y,w=moving,h=4,axis="y",lo=gate_y,hi=charger_y,dir=-1}}
  walls={{x=8,y=12,w=2,h=172},{x=246,y=8,w=2,h=176},
  {x=8,y=184,w=240,h=4}}
- charger={x=180,y=92,w=12,h=16}
- gate={x=184,y=32,w=16,h=20}
+ charger={x=180,y=charger_y-16,w=12,h=16}
+ gate={x=184,y=gate_y-20,w=16,h=20}
  cam_x=0 cam_y=64
  music(0,0,7)
 end
@@ -37,6 +39,10 @@ end
 
 function ramp_y(x)
  return 164-(mid(134,x,174)-134)*56/40
+end
+
+function ramp_hit(b)
+ return b.x<174 and b.x+b.w>134 and b.y<168 and b.y+b.h>ramp_y(b.x+b.w)
 end
 
 function third_transport()
@@ -69,6 +75,7 @@ function third_move()
     elseif ox>=b.x+b.w then p.x=b.x+b.w p.vx=0 end
    end
   end
+  if ox>=174 and p.x<174 and p.y<168 and p.y+p.h>108 then p.x=174 p.vx=0 end
   integrate_y(p,level.player_g*gravity,dt)
   p.vy=mid(-8,p.vy,8) p.grounded=false
   for b in all(solids) do
@@ -81,11 +88,11 @@ function third_move()
    end
   end
   -- Continuous slope: descending feet follow its height, with no side wall.
-  if p.x+p.w>134 and p.x<174 and gravity==1 then
+  if p.x+p.w>134 and p.x<174 then
    local surface=ramp_y(p.x+p.w)
    local previous=ramp_y(ox+p.w)
-   if p.vy>=0 and oy+p.h<=previous+1 and p.y+p.h>=surface then
-    p.y=surface-p.h p.vy=0 p.grounded=true
+   if oy+p.h<=previous+1 and p.y+p.h>=surface then
+    p.y=surface-p.h p.vy=min(0,p.vy) p.grounded=gravity==1
    end
   end
  end
@@ -147,6 +154,7 @@ function step_projectiles(list,harm)
     end
    end
    for s in all(solids) do if overlap(b,s) then removed=true break end end
+   if ramp_hit(b) then removed=true end
    if b.x<10 or b.x+b.w>246 or b.y<0 or b.y>192 or b.life<=0 then removed=true end
    if removed then del(list,b) break end
   end
@@ -155,11 +163,12 @@ end
 
 function spawn_missile()
  local c=wing if not c then return end
- add(missiles,{x=c.x,y=c.y+8,w=4,h=4,angle=c.dir==1 and 0 or 0.5,life=120,owner=c})
+ add(missiles,{x=c.x,y=c.y+8,w=4,h=4,angle=c.dir==1 and 0 or 0.5,life=120,age=0,owner=c})
 end
 
 function step_missiles()
  for b in all(missiles) do
+  b.age+=1
   local target=atan2(player.x+8-b.x,player.y+8-b.y)
   local delta=(target-b.angle+0.5)%1-0.5
   b.angle+=mid(-1/120,delta,1/120)
@@ -169,9 +178,10 @@ function step_missiles()
    b.x+=cos(b.angle)*speed/level.substeps b.y+=sin(b.angle)*speed/level.substeps
    if touch(b,player) then third_hurt() gone=true end
    for c in all(craft_list()) do
-    if c!=b.owner and touch(b,c) then destroy_craft(c) gone=true end
+    if (c!=b.owner or b.age>6) and touch(b,c) then destroy_craft(c) gone=true end
    end
    for s in all(third_solids()) do if overlap(b,s) then gone=true end end
+   if ramp_hit(b) then gone=true end
    if gone then break end
   end
   b.life-=1 if gone or b.life<=0 then del(missiles,b) end
@@ -220,12 +230,26 @@ function eva_step(tx,ty)
  local d=max(1,sqrt(dx*dx+dy*dy)) local step=min(1.2,d)
  local next={x=c.x+dx/d*step,y=c.y+dy/d*step,w=c.w,h=c.h}
  for s in all(third_solids()) do if overlap(next,s) then c.waiting=true return false end end
+ -- Reserve enough crossing time so a moving slab cannot sweep into Eva.
+ for m in all(movers) do
+  local sweep={x=m.x,y=m.y,w=m.w,h=m.h}
+  sweep[m.axis]-=7.2
+  if m.axis=="x" then sweep.w+=14.4 else sweep.h+=14.4 end
+  local crossing=m.axis=="x" and c.y<m.y+m.h and c.y+c.h>m.y
+   or m.axis=="y" and c.x<m.x+m.w and c.x+c.w>m.x
+  if not crossing and overlap(next,sweep) then c.waiting=true return false end
+ end
  c.x=next.x c.y=next.y c.waiting=false
  return abs(dx)<1.3 and abs(dy)<1.3
 end
 
 function eva_update()
  local c=eva local target_y=gravity==1 and 60 or 176
+ local crossing=false
+ for m in all(movers) do
+  if m.axis=="x" and c.y<m.y+m.h and c.y+c.h>m.y then crossing=true end
+ end
+ if crossing then target_y=c.transit_y or target_y else c.transit_y=target_y end
  -- x=82 is a real open corridor; no teleport or collision exemption.
  if abs(c.y-target_y)>1.3 then
   if abs(c.x-82)>1.3 and c.route!="transit" then
@@ -263,6 +287,13 @@ function update_third()
  if dialog then
   if edge then dialog_line+=1 if dialog_line>#dialog then dialog=nil end end
   return
+ end
+ -- PICO-8 numbers wrap after 32767; keep all absolute fire deadlines coherent.
+ if frame==30000 then
+  frame=15000
+  for s in all(slots) do s.next-=15000 end
+  if wing then wing.next-=15000 end
+  if eva then eva.next-=15000 end
  end
  frame+=1 flip_cooldown=max(0,flip_cooldown-1) player.immune=max(0,player.immune-1)
  if radio then radio.life-=1 if radio.life<=0 then radio=nil end end
