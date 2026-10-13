@@ -814,9 +814,8 @@ reverse_before=false jump_before=false interact_before=false p_before=stat(28,19
 charge=0 deposited=0 batteries={}sparks={}next_port=1
 death_line=nil
 player=new_player(80,lab.platforms[1].y-16)
-lab.lift={x=160,y=(lab.lift_top+lab.lift_bottom)/2,w=24,h=4}
+lab.lift={x=160,y=(lab.lift_top+lab.vertical_bottom)/2,w=24,h=4}
 lab.mover={x=56,y=lab.lift_bottom+platform_gap,w=24,h=4}
-lab_refill()
 facing_left=false dialog=nil dialog_queue={}drone=nil
 lab_camera()
 brief_page=1 interact_before=stat(28,9)render_lab_briefing()
@@ -829,20 +828,14 @@ lab.lift_bottom=lab.lift_top+lab.lift_travel
 local low=lab.lift_bottom+4*platform_gap
 lab.height=low+21
 lab.platforms={{x=68,y=low,w=32,h=4},{x=8,y=low-platform_gap,w=24,h=4},
-{x=8,y=low-2*platform_gap,w=28,h=4},
+{x=64,y=low-2*platform_gap,w=28,h=4},
 {x=112,y=instrument,w=40,h=4},{x=8,y=top,w=64,h=4},
 {x=52,y=instrument+platform_gap,w=40,h=4},{x=8,y=lab.lift_bottom,w=32,h=4}}
 lab.walls={{x=6,y=10,w=2,h=lab.height-10},{x=184,y=10,w=2,h=lab.height-10}}
 lab.ports={{x=12,y=low,dir=1},{x=180,y=low-platform_gap,dir=-1}}
+lab.vertical_bottom=lab.platforms[3].y
 lab.device={x=130,y=instrument-12,w=8,h=10}
 lab.pod={x=10,y=top+4,w=24,h=28}
-end
-function lab_refill()
-for b in all(batteries)do if b.rest then del(batteries,b)end end
-for kind=2,3 do
-local b=spawn_battery(kind,{x=kind==3 and 20 or 32,y=lab.lift_bottom-types[kind].h/2,dir=0})
-b.rest=true
-end
 end
 function lab_camera()
 cam_x=mid(0,player.x+8-64,lab.width-128)
@@ -858,12 +851,13 @@ end
 function lab_transport()
 for m in all({lab.platforms[3],lab.mover})do
 local old=m.x local rider=player.grounded and touch(player,m)
-local left=m==lab.mover and 56 or 8
-m.x=left+flr((136-left)*(1+(m==lab.mover and -1 or 1)*sin(frame/360))/2)
+local left=m==lab.mover and 56 or 64
+local right=m==lab.mover and 136 or 80
+m.x=left+flr((right-left)*(1+(m==lab.mover and -1 or 1)*sin(frame/360))/2)
 if rider then player.x+=m.x-old end
 end
 local l=lab.lift local old_y=l.y
-l.y=lab.lift_top+lab.lift_travel*(1-sin(frame/360))/2
+l.y=lab.lift_top+(lab.vertical_bottom-lab.lift_top)*(1+sin(frame/360))/2
 if player.grounded and touch(player,{x=l.x,y=old_y,w=l.w,h=l.h})then
 player.y+=l.y-old_y player.vy=0
 end
@@ -952,7 +946,6 @@ elseif state=="lab_clear" then
 if btnp(5)then state="third" end return
 end
 lab_time+=1 frame+=1 flip_cooldown=max(0,flip_cooldown-1)
-if frame%300==0 then lab_refill()end
 lab_transport()
 local reverse_down=stat(28,26)
 if reverse_down and not reverse_before then lab_flip()end reverse_before=reverse_down

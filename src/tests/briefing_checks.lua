@@ -6,7 +6,7 @@ function _init()
  music=function() assert(false,"briefing must not alter BGM") end
  start_lab()
  for i=1,100 do update_lab() end
- assert(brief_page==1 and lab_time==0 and frame==0 and #batteries==2)
+ assert(brief_page==1 and lab_time==0 and frame==0 and #batteries==0)
  keys={[9]=true} update_lab() assert(brief_page==2)
  for i=1,30 do update_lab() end assert(brief_page==2,"held F skips no pages")
  keys={} update_lab()
