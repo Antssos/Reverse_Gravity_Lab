@@ -84,14 +84,14 @@ function new_player(x,y)
 end
 
 -- Both levels use the same controls; only jump direction differs.
-function player_input(direction,power)
+function player_input(direction)
  local p=player local dir=0
  if stat(28,4) then dir-=1 end
  if stat(28,7) then dir+=1 end
  p.vx+=mid(-level.accel,dir*level.speed-p.vx,level.accel)
  local down=stat(28,44)
  if down and not jump_before and p.grounded then
-  p.vy=-direction*(power or level.jump) p.grounded=false p.jump_age=0 sfx(17,3)
+  p.vy=-direction*level.jump p.grounded=false p.jump_age=0 sfx(17,3)
  end
  jump_before=down p.land_age=max(0,p.land_age-1)
 end
@@ -103,8 +103,9 @@ function player_animation(old_x,was_grounded)
  if p.grounded and not was_grounded then p.land_age=5 end
 end
 
-function spawn_battery(kind,p,speed)
+function spawn_battery(kind,p)
  local t=types[kind]
+ local speed=sqrt(2*level.energy/t.mass)
  local b={x=p.x-t.w/2,y=p.y-t.h/2,w=t.w,h=t.h,
  vx=p.dir*speed,vy=0,value=t.value}
  add(batteries,b)
@@ -112,7 +113,7 @@ function spawn_battery(kind,p,speed)
 end
 
 function fire(kind,side)
- return spawn_battery(kind,ports[side],sqrt(2*level.energy/types[kind].mass))
+ return spawn_battery(kind,ports[side])
 end
 
 function burst(b)
@@ -171,8 +172,13 @@ end
 -- Four substeps resolve collisions before fast bodies can pass through.
 function integrate(b,ax,ay,dt)
  b.x+=b.vx*dt+ax*dt*dt/2
+ b.vx+=ax*dt
+ integrate_y(b,ay,dt)
+end
+
+function integrate_y(b,ay,dt)
  b.y+=b.vy*dt+ay*dt*dt/2
- b.vx+=ax*dt b.vy+=ay*dt
+ b.vy+=ay*dt
 end
 
 function update_camera()

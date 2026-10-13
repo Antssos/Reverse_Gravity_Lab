@@ -89,14 +89,14 @@ end
 function new_player(x,y)
 return{x=x,y=y,w=16,h=16,vx=0,vy=0,grounded=true,tread=0,jump_age=0,land_age=0}
 end
-function player_input(direction,power)
+function player_input(direction)
 local p=player local dir=0
 if stat(28,4)then dir-=1 end
 if stat(28,7)then dir+=1 end
 p.vx+=mid(-level.accel,dir*level.speed-p.vx,level.accel)
 local down=stat(28,44)
 if down and not jump_before and p.grounded then
-p.vy=-direction*(power or level.jump)p.grounded=false p.jump_age=0 sfx(17,3)
+p.vy=-direction*level.jump p.grounded=false p.jump_age=0 sfx(17,3)
 end
 jump_before=down p.land_age=max(0,p.land_age-1)
 end
@@ -106,15 +106,16 @@ p.tread=(p.tread+p.x-old_x)%6
 if not p.grounded then p.jump_age+=1 end
 if p.grounded and not was_grounded then p.land_age=5 end
 end
-function spawn_battery(kind,p,speed)
+function spawn_battery(kind,p)
 local t=types[kind]
+local speed=sqrt(2*level.energy/t.mass)
 local b={x=p.x-t.w/2,y=p.y-t.h/2,w=t.w,h=t.h,
 vx=p.dir*speed,vy=0,value=t.value}
 add(batteries,b)
 return b
 end
 function fire(kind,side)
-return spawn_battery(kind,ports[side],sqrt(2*level.energy/types[kind].mass))
+return spawn_battery(kind,ports[side])
 end
 function burst(b)
 for i=1,6 do
@@ -163,6 +164,9 @@ if abs(player.x-goal)<1 and player.grounded then begin_accident()end
 end
 function integrate(b,ay,dt)
 b.x+=b.vx*dt
+integrate_y(b,ay,dt)
+end
+function integrate_y(b,ay,dt)
 b.y+=b.vy*dt+ay*dt*dt/2
 b.vy+=ay*dt
 end
@@ -799,7 +803,7 @@ end
 end
 end
 lab={width=192,target=100,capacity=20,seconds=180,
-player_g=0.36,battery_g=0.025,interval=18,lift_travel=28}
+interval=18,lift_travel=28}
 function start_lab()
 lab_layout()
 state="lab" tutorial=nil stage=2 frame=0 lab_time=0 gravity=1
@@ -807,7 +811,7 @@ has_device=false flip_cooldown=0
 reverse_before=false jump_before=false interact_before=false p_before=stat(28,19)
 charge=0 deposited=0 batteries={}sparks={}next_port=1
 death_line=nil
-player=new_player(64,lab.platforms[1].y-16)
+player=new_player(80,lab.platforms[1].y-16)
 lab.lift={x=160,y=lab.lift_bottom,w=24,h=4}
 lift_dir=0 lift_wait=0
 lab.mover={x=56,y=lab.lift_bottom+platform_gap,w=24,h=4}
@@ -817,13 +821,13 @@ lab_camera()
 brief_page=1 interact_before=stat(28,9)render_lab_briefing()
 end
 function lab_layout()
-platform_gap=flr(level.jump^2/(2*lab.player_g))
+platform_gap=flr(level.jump^2/(2*level.player_g))
 local top=10 local instrument=top+2*platform_gap
 lab.lift_top=instrument+platform_gap
 lab.lift_bottom=lab.lift_top+lab.lift_travel
 local low=lab.lift_bottom+4*platform_gap
 lab.height=low+21
-lab.platforms={{x=48,y=low,w=52,h=4},{x=100,y=low-platform_gap,w=52,h=4},
+lab.platforms={{x=77,y=low,w=23,h=4},{x=100,y=low-platform_gap,w=23,h=4},
 {x=80,y=low-2*platform_gap,w=28,h=4},
 {x=112,y=instrument,w=40,h=4},{x=8,y=top,w=64,h=4},
 {x=52,y=instrument+platform_gap,w=40,h=4},{x=8,y=lab.lift_bottom,w=32,h=4}}
@@ -835,7 +839,7 @@ end
 function lab_refill()
 for b in all(batteries)do if b.rest then del(batteries,b)end end
 for kind=2,3 do
-local b=spawn_battery(kind,{x=kind==3 and 20 or 32,y=lab.lift_bottom-types[kind].h/2,dir=0},0)
+local b=spawn_battery(kind,{x=kind==3 and 20 or 32,y=lab.lift_bottom-types[kind].h/2,dir=0})
 b.rest=true
 end
 end
@@ -892,7 +896,7 @@ end
 function lab_move()
 local p=player local old_x=p.x local landed=p.grounded
 player_input(gravity)
-local g=lab.player_g*gravity
+local g=level.player_g*gravity
 local solids=lab_solids()local dt=1/level.substeps
 for i=1,level.substeps do
 local ox=p.x local oy=p.y
@@ -904,7 +908,7 @@ elseif ox>=b.x+b.w then p.x=b.x+b.w end
 p.vx=0
 end
 end
-p.y+=p.vy*dt+g*dt*dt/2 p.vy=mid(-8,p.vy+g*dt,8)p.grounded=false
+integrate_y(p,g,dt)p.vy=mid(-8,p.vy,8)p.grounded=false
 for b in all(solids)do
 if p.x<b.x+b.w and p.x+p.w>b.x then
 if p.vy>=0 and oy+p.h<=b.y and p.y+p.h>=b.y then
@@ -922,7 +926,7 @@ if p.y+p.h>=lab.height then lab_fail("fell out of the lab")end
 if p.y<=0 then lab_fail("fell into the upper abyss")end
 end
 function lab_fire(kind,side)
-local b=spawn_battery(kind,lab.ports[side],3.2)
+local b=spawn_battery(kind,lab.ports[side])
 sfx(side==1 and 19 or 22,3)return b
 end
 function lab_batteries()
@@ -931,7 +935,7 @@ for b in all(batteries)do
 for i=1,level.substeps do
 local hit=false
 if not b.rest then
-integrate(b,lab.battery_g*gravity,dt)
+integrate(b,level.battery_g*gravity,dt)
 for wall in all(solids)do if touch(b,wall)then hit=true break end end
 end
 if hit or b.y+b.h>=lab.height or b.y+b.h<=0 or b.x<8 or b.x+b.w>184 then

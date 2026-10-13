@@ -7,6 +7,13 @@ function _init()
  music=function() calls+=1 end sfx=function() end
  btn=function() return false end btnp=function() return false end
  start_lab()
+ ports=lab.ports
+ for kind=1,3 do
+  local first=fire(kind,1) local second=lab_fire(kind,1)
+  assert(first.vx==second.vx and first.vy==second.vy and first.w==second.w and first.h==second.h)
+  integrate(first,0,level.battery_g,0.25) integrate(second,0,level.battery_g,0.25)
+  assert(first.x==second.x and first.y==second.y and first.vy==second.vy,"identical inputs produce identical physics in both levels")
+ end
  assert(lab.platforms[6].y==76 and lab.platforms[3].y==148)
  assert(lab.mover.y==126)
  local bottom=lab.lift_bottom local top=lab.lift_top
@@ -32,16 +39,16 @@ function _init()
  -- Pickup supply is restored at ten seconds, without stacking unclaimed batteries.
  start_lab() player.x=20 player.y=88 player.grounded=true
  lab_batteries() assert(charge==5)
- player.x=64 player.y=176 player.grounded=true frame=298 keys={}
+ player.x=80 player.y=176 player.grounded=true frame=298 keys={}
  update_lab() assert(#batteries==0)
  update_lab() assert(#batteries==2)
  lab_refill() assert(#batteries==2)
  -- Inverted robot catches the rising stream beneath the lower ledge.
  for kind=1,3 do
-  start_lab() batteries={} gravity=-1 player.x=40 player.y=196 player.grounded=true
+  start_lab() batteries={} gravity=-1 player.x=40 player.y=180 player.grounded=true
   lab_fire(kind,1)
-  for i=1,20 do lab_batteries() end
-  assert(charge==types[kind].value,"rising battery reaches inverted robot before platform collision")
+  for i=1,60 do lab_batteries() end
+  assert(charge==types[kind].value,"shared trajectory remains collectable beside emitter")
  end
  -- A projectile already in flight keeps velocity but reverses acceleration.
  start_lab() batteries={} player.x=64 player.y=50
@@ -49,7 +56,7 @@ function _init()
  gravity=-1 lab_batteries() assert(b.vy<vy)
  assert(lab.height==213 and lab.ports[1].y==196)
  -- Test the actual jump from the high L to grey and then the raised mover.
- start_lab() frame=90 lab_transport() player.x=124 player.y=154 player.grounded=true
+ start_lab() frame=90 lab_transport() player.x=112 player.y=154 player.grounded=true
  function hop(x,y)
   keys={[44]=true,[x>player.x and 7 or 4]=true} update_lab()
   for i=1,45 do
@@ -61,9 +68,9 @@ function _init()
   printh("hop "..x.." target "..y.." actual "..player.x..","..player.y.." mover "..lab.mover.x)
   assert(state=="lab" and player.grounded and player.y==y,"jump route remains reachable")
  end
- start_lab() player.x=72 player.y=176 player.grounded=true
+ start_lab() player.x=80 player.y=176 player.grounded=true
  hop(108,154)
- start_lab() frame=90 lab_transport() player.x=124 player.y=154 player.grounded=true
+ start_lab() frame=90 lab_transport() player.x=112 player.y=154 player.grounded=true
  hop(96,132)
  frame=90 lab_transport() hop(70,110)
  -- Startup batteries stay on the shelf until the real jump collects them.

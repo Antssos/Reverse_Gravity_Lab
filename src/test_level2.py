@@ -5,7 +5,7 @@ ROOT=Path(__file__).resolve().parents[1]
 src, tmp=ROOT/'src', ROOT/'tmp'
 first=(src/'level1.lua').read_text(encoding='utf-8-sig')
 parts=[]
-for name in ['new_player','player_input','player_animation','spawn_battery','step_particles','fill_box','touch','choose_type','integrate','burst','robot_pose','charge_bars','draw_charge','ui_text']:
+for name in ['new_player','player_input','player_animation','spawn_battery','fire','step_particles','fill_box','touch','choose_type','integrate','integrate_y','burst','robot_pose','charge_bars','draw_charge','ui_text']:
     start=first.index('function '+name+'(')
     match=re.search(r'\nfunction ',first[start+1:])
     end=start+1+match.start() if match else len(first)

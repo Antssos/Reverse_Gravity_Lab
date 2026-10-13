@@ -127,7 +127,7 @@ def fixture_lua(code, init):
     return code[:a]+init+code[b:]
 smoke="""
 function _init()
- start_round() _draw() start_lab() _draw()
+ start_round() _draw() start_lab() brief_page=nil update_lab() _draw()
  printh("PASS: full cart and lab briefing render") extcmd("shutdown")
 end
 """
