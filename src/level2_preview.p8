@@ -5,7 +5,7 @@ __lua__
 -- positions use top-left corners; sizes are full lengths.
 level={target=100,capacity=20,interval=36,battery_g=0.012,player_g=0.36,energy=0.98,
  width=192,left=8,right=184,ceiling=16,floor=108,
- speed=3.2,accel=0.8,jump=4,substeps=4}
+ speed=3.2,accel=0.8,jump=4.15,substeps=4}
 types={{mass=1,value=1,w=6,h=9},{mass=2,value=2,w=7,h=11},
  {mass=4,value=3,w=8,h=13}}
 
@@ -137,8 +137,7 @@ function start_lab()
  charge=0 deposited=0 batteries={} sparks={} next_port=1
  death_line=nil
  player=new_player(80,lab.platforms[1].y-16)
- lab.lift={x=160,y=lab.lift_bottom,w=24,h=4}
- lift_dir=0 lift_wait=0
+ lab.lift={x=160,y=(lab.lift_top+lab.lift_bottom)/2,w=24,h=4}
  lab.mover={x=56,y=lab.lift_bottom+platform_gap,w=24,h=4}
  lab_refill()
  facing_left=false dialog=nil dialog_queue={} drone=nil
@@ -188,33 +187,14 @@ function lab_transport()
  for m in all({lab.platforms[3],lab.mover}) do
   local old=m.x local rider=player.grounded and touch(player,m)
   local left=m==lab.mover and 56 or 8
-  m.x=left+flr((136-left)*(1+sin(frame/360))/2)
+  m.x=left+flr((136-left)*(1+(m==lab.mover and -1 or 1)*sin(frame/360))/2)
   if rider then player.x+=m.x-old end
  end
- local l=lab.lift
- if lift_wait>0 then lift_wait-=1
-  if lift_wait==0 then lift_dir=1 end
+ local l=lab.lift local old_y=l.y
+ l.y=lab.lift_top+lab.lift_travel*(1-sin(frame/360))/2
+ if player.grounded and touch(player,{x=l.x,y=old_y,w=l.w,h=l.h}) then
+  player.y+=l.y-old_y player.vy=0
  end
- if lift_dir!=0 then
-  local old_y=l.y
-  l.y=mid(lab.lift_top,l.y+lift_dir*2,lab.lift_bottom)
-  if player.grounded and touch(player,{x=l.x,y=old_y,w=l.w,h=l.h}) then
-   player.y+=l.y-old_y player.vy=0
-  end
-  if l.y==lab.lift_top then lift_dir=0 lift_wait=360 end
-  if l.y==lab.lift_bottom then lift_dir=0 end
- end
-end
-
-function lab_use_lift()
- local l=lab.lift
- if not player.grounded or not touch(player,l) or lift_dir!=0 then return false end
- if l.y==lab.lift_bottom then
-  if charge==0 and deposited<lab.target then return true end
-  if deposited<lab.target then charge-=1 end
-  lift_dir=-1
- end
- return true
 end
 
 function lab_fail(reason)
@@ -323,7 +303,7 @@ function update_lab()
  step_particles(sparks,0)
  local interact_down=stat(28,9)
  if interact_down and not interact_before then
-  if not lab_use_lift() then lab_unload() end
+  lab_unload()
  end
  interact_before=interact_down
  if state=="lab" and lab_time>=lab.seconds*30 then lab_fail("time expired") end
@@ -357,7 +337,6 @@ function draw_lab()
  end
  local l=lab.lift local m=lab.mover
  fill_box(l,13) fill_box(m,9) fill_box(lab.platforms[3],9)
- line(172,lab.lift_top,172,lab.lift_bottom,5)
  if not has_device then
   local d=lab.device
   fill_box(d,12)
@@ -366,7 +345,6 @@ function draw_lab()
  local pod=lab.pod
  rect(pod.x,pod.y,pod.x+pod.w,pod.y+pod.h,10)
  if touch(player,pod) then print("f: unload",pod.x,pod.y+12,11) end
- if touch(player,l) then print("f: lift 1",l.x-20,l.y-8,7) end
  if touch(player,lab.device) then print("w: reverse",lab.device.x-12,lab.device.y-8,7) end
  print(deposited.."/"..lab.target,pod.x,pod.y+pod.h+4,10)
  for side=1,2 do local port=lab.ports[side]

@@ -2,7 +2,7 @@
 -- positions use top-left corners; sizes are full lengths.
 level={target=100,capacity=20,interval=36,battery_g=0.012,player_g=0.36,energy=0.98,
  width=192,left=8,right=184,ceiling=16,floor=108,
- speed=3.2,accel=0.8,jump=4,substeps=4}
+ speed=3.2,accel=0.8,jump=4.15,substeps=4}
 types={{mass=1,value=1,w=6,h=9},{mass=2,value=2,w=7,h=11},
  {mass=4,value=3,w=8,h=13}}
 ports={{x=16,y=26,dir=1},{x=176,y=36,dir=-1}}
