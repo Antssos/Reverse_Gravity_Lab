@@ -809,7 +809,7 @@ return out
 end
 lab={width=192,height=256,target=100,capacity=20,seconds=180,
 player_g=0.36,battery_g=0.025,interval=18,
-platforms=geometry("32,208,104,48;136,192,32,64;72,170,44,4;152,126,8,5;112,54,40,4;8,24,64,4;52,74,40,4;8,126,32,4"),
+platforms=geometry("48,208,80,4;128,192,24,4;80,170,28,4;112,54,40,4;8,24,64,4;52,74,40,4;8,126,32,4"),
 walls=geometry("6,16,2,240;184,16,2,240"),
 ports={{x=12,y=222,dir=1},{x=180,y=222,dir=-1}},
 device={x=130,y=42,w=8,h=10},pod={x=10,y=22,w=24,h=28}}
@@ -994,7 +994,7 @@ paint("1,80,0,183,15,0")
 for b in all(lab_solids())do
 fill_box(b,5)
 line(b.x,b.y,b.x+b.w-1,b.y,6)
-if b==lab.platforms[6] then line(b.x,b.y+b.h-1,b.x+b.w-1,b.y+b.h-1,6)end
+if b==lab.platforms[5] then line(b.x,b.y+b.h-1,b.x+b.w-1,b.y+b.h-1,6)end
 end
 local l=lab.lift local m=lab.mover
 fill_box(l,13)fill_box(m,9)

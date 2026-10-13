@@ -7,7 +7,7 @@ function _init()
  music=function() calls+=1 end sfx=function() end
  btn=function() return false end btnp=function() return false end
  start_lab()
- assert(lab.platforms[7].y==74 and lab.platforms[3].y==170)
+ assert(lab.platforms[6].y==74 and lab.platforms[3].y==170)
  assert(lab.mover.y==148)
  for side=1,2 do for kind=1,3 do for g in all({1,-1}) do
   start_lab() gravity=g player.x=90 player.y=100
@@ -24,8 +24,15 @@ function _init()
   flip_cooldown=0 assert(lab_flip() and charge==20-i*2)
  end
  flip_cooldown=0 assert(not lab_flip() and charge==0)
+ -- Every launch crosses beneath both thin L ledges instead of striking a solid wall.
+ for side=1,2 do for kind=1,3 do
+  start_lab() batteries={} player.x=64 player.y=100 gravity=-1
+  local b=lab_fire(kind,side)
+  for i=1,30 do lab_batteries() end
+  assert(#batteries==1 and b.x>48 and b.x<152,"battery crosses the open channel below the ledges")
+ end end
  -- Test the actual jump from the high L to grey and then the raised mover.
- start_lab() player.x=136 player.y=176 player.grounded=true
+ start_lab() player.x=128 player.y=176 player.grounded=true
  function hop(x,y)
   keys={[44]=true,[x>player.x and 7 or 4]=true} update_lab()
   for i=1,45 do
@@ -37,7 +44,7 @@ function _init()
   printh("hop "..x.." target "..y.." actual "..player.x..","..player.y.." mover "..lab.mover.x)
   assert(state=="lab" and player.grounded and player.y==y,"jump route remains reachable")
  end
- hop(104,154)
+ hop(96,154)
  frame=90 lab_transport() hop(70,132)
  -- Startup batteries stay on the shelf until the real jump collects them.
  start_lab() frame=90 lab_transport() player.x=64 player.y=132 player.grounded=true
@@ -49,7 +56,7 @@ function _init()
  start_lab() frame=270 lab_transport() player.x=124 player.y=132 player.grounded=true
  hop(164,110)
  for i=1,8 do keys={[7]=true} update_lab() end
- assert(touch(player,lab.lift),"right endpoint reaches raised elevator")
+ assert(touch(player,lab.lift),"right endpoint reaches elevator without a fixed access shelf")
  keys={[9]=true} update_lab() assert(lift_dir==0)
  charge=5 keys={} update_lab() keys={[9]=true} update_lab()
  assert(charge==4 and lift_dir==-1)
