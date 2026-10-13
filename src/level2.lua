@@ -17,7 +17,7 @@ function start_lab()
 end
 
 function lab_layout()
- platform_gap=level.jump_height
+ platform_gap=28
  local top=10 local instrument=top+2*platform_gap
  lab.lift_top=instrument+platform_gap
  lab.lift_bottom=lab.lift_top+lab.lift_travel
@@ -26,7 +26,7 @@ function lab_layout()
  lab.platforms={{x=68,y=low,w=56,h=4},{x=8,y=low-platform_gap,w=lab.fixed_width,h=4},
  {x=64,y=low-2*platform_gap,w=lab.platform_width,h=4},
  {x=112,y=instrument,w=lab.fixed_width,h=4},{x=8,y=top,w=lab.fixed_width,h=4},
- {x=52,y=lab.lift_bottom-40,w=lab.fixed_width,h=4},{x=8,y=lab.lift_bottom,w=lab.fixed_width,h=4},{x=140,y=top+4,w=lab.fixed_width,h=4}}
+ {x=52,y=instrument+platform_gap,w=lab.fixed_width,h=4},{x=8,y=lab.lift_bottom,w=lab.fixed_width,h=4},{x=140,y=top+4,w=lab.fixed_width,h=4}}
  lab.walls={{x=6,y=10,w=2,h=lab.height-10},{x=184,y=10,w=2,h=lab.height-10}}
  lab.ports={{x=12,y=low,dir=1},{x=180,y=low,dir=-1}}
  lab.vertical_top=instrument
@@ -56,7 +56,7 @@ function lab_transport()
   m.x=left+flr((right-left)*(1+sin(frame/360))/2)
   if rider then player.x+=m.x-old end
  end
- local l=lab.lift local old_y=l.y
+ local l=lab.lift local old_y=l.y l.old_y=old_y
  l.y=lab.vertical_top+(lab.vertical_bottom-lab.vertical_top)*(1+sin(frame/360))/2
  if player.grounded and touch(player,{x=l.x,y=old_y,w=l.w,h=l.h}) then
   player.y+=l.y-old_y player.vy=0
@@ -93,9 +93,9 @@ function lab_move()
   integrate_y(p,g,dt) p.vy=mid(-8,p.vy,8) p.grounded=false
   for b in all(solids) do
    if p.x<b.x+b.w and p.x+p.w>b.x then
-    if p.vy>=0 and oy+p.h<=b.y and p.y+p.h>=b.y then
+    if p.vy>=0 and oy+p.h<=max(b.y,b.old_y or b.y) and p.y+p.h>=b.y then
      p.y=b.y-p.h p.vy=0 p.grounded=gravity>0
-    elseif p.vy<=0 and oy>=b.y+b.h and p.y<=b.y+b.h then
+    elseif p.vy<=0 and oy>=min(b.y,b.old_y or b.y)+b.h and p.y<=b.y+b.h then
      p.y=b.y+b.h p.vy=0 p.grounded=gravity<0
     end
    end

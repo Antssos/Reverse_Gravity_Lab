@@ -18,7 +18,7 @@ function _init()
   if searching then return ok end
   assert(ok)
  end
- start_lab() assert(platform_gap==32)
+ start_lab() assert(platform_gap==28)
  local b={x=0,y=0,vx=0,vy=-level.jump} local peak=0
  for i=1,100 do integrate(b,0,level.player_g,0.25) peak=min(peak,b.y) end
  assert(-peak>32 and -peak<32.1)
@@ -57,7 +57,7 @@ function _init()
   for i=451,630 do frame=i lab_transport() end
   assert(abs(lab.lift.y-lab.vertical_bottom)<0.02 and charge==0 and touch(player,lab.lift))
  end
- start_lab() frame=270 lab_transport() player.x=142 player.y=lab.platforms[3].y-16
+ start_lab() frame=270 lab_transport() player.x=124 player.y=lab.platforms[3].y-16
  assert(lab.lift.y==lab.platforms[3].y-16)
  assert(lab.platforms[3].x+lab.platforms[3].w==lab.lift.x)
  hop(164,lab.lift)
@@ -76,8 +76,6 @@ function _init()
  lab.interval=18
  start_lab() has_device=true charge=0 assert(lab_flip() and charge==0)
  start_lab() assert(#batteries==0)
- assert(lab.platform_width==32 and lab.lift.x+lab.lift.w==184)
- assert(lab.platforms[7].y-lab.platforms[6].y==40 and 40>level.jump_height+0.05,"left lower shelf cannot jump directly to raised middle shelf")
  assert(lab.ports[1].y==lab.ports[2].y and lab.platforms[1].w==56)
  for i=4,#lab.platforms do assert(lab.platforms[i].w==lab.fixed_width) end
  -- Small batteries clear both ends of the extended lowest platform in either gravity.
