@@ -126,12 +126,12 @@ lab={width=192,height=256,target=100,capacity=20,seconds=180,
  -- Each upward step is 16-20 pixels, below the 22.2-pixel jump apex.
  platforms={{x=48,y=214,w=80,h=2},{x=128,y=192,w=24,h=4},
  {x=80,y=170,w=28,h=4},
- {x=112,y=54,w=40,h=4},{x=8,y=24,w=64,h=4},
+ {x=112,y=54,w=40,h=4},{x=8,y=10,w=64,h=4},
  {x=52,y=76,w=40,h=4},{x=8,y=126,w=32,h=4}},
  walls={{x=6,y=16,w=2,h=240},{x=184,y=16,w=2,h=240}},
  -- Each horizontal nozzle is aligned to the robot's body on its own L ledge.
  ports={{x=12,y=222,dir=1},{x=180,y=222,dir=-1}},
- device={x=130,y=42,w=8,h=10},pod={x=10,y=22,w=24,h=28}}
+ device={x=130,y=42,w=8,h=10},pod={x=10,y=14,w=24,h=28}}
 
 function start_lab()
  state="lab" tutorial=nil stage=2 frame=0 lab_time=0 gravity=1
@@ -336,7 +336,6 @@ function draw_lab()
   print("x: continue",42,80,7) return
  end
  camera(flr(cam_x),flr(cam_y)) cls(1)
- rectfill(80,0,183,15,0)
  for b in all(lab_solids()) do
   fill_box(b,5)
   line(b.x,b.y,b.x+b.w-1,b.y,6)
@@ -352,14 +351,16 @@ function draw_lab()
  end
  local pod=lab.pod
  rect(pod.x,pod.y,pod.x+pod.w,pod.y+pod.h,10)
- print("f",pod.x+9,pod.y+12,11)
+ if touch(player,pod) then print("f: unload",pod.x,pod.y+12,11) end
+ if touch(player,l) then print("f: lift 1",l.x-20,l.y-8,7) end
+ if touch(player,lab.device) then print("w: 2 cells",lab.device.x-12,lab.device.y-8,7) end
  print(deposited.."/"..lab.target,pod.x,pod.y+pod.h+4,10)
  for side=1,2 do local port=lab.ports[side]
   rectfill(port.x-3,port.y-4,port.x+3,port.y+4,9)
  end
  for b in all(batteries) do fill_box(b,9) end
  for p in all(sparks) do pset(p.x,p.y,p.c) end
- lab_robot() camera() rectfill(0,0,127,10,0) draw_charge()
+ lab_robot() camera() draw_charge()
  local seconds=max(0,ceil(lab.seconds-lab_time/30))
  print(seconds.."s",98,3,seconds<=10 and 8 or 7)
  if brief_page then draw_lab_briefing() end

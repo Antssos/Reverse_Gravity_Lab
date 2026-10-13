@@ -553,6 +553,7 @@ function workshop()
  -- Large recessed steel panels, not a wallpaper of tiny tiles.
  cls(0)
  if fade==0 then pal(1,2) end
+ rectfill(8,0,183,13,1)
  -- Tall shaft above the original workshop ceiling at y=12.
  if cam_y<0 then
   rectfill(8,-420,183,11,1)
@@ -705,11 +706,7 @@ function _draw()
  pal()
  pal(2,133,1) pal(3,134,1)
  draw_drone()
- rectfill(0,0,127,13,0)
  draw_charge()
- -- World overview: endpoints, exit and player stay visible in the HUD.
- line(58,11,80,11,5)
- pset(58+player.x/level.width*22,11,10)
  if state=="play" then
   if tutorial then draw_tutorial() else draw_dialog() end
  elseif state=="delivery_wait" or state=="approach" then

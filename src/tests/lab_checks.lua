@@ -84,7 +84,7 @@ function _init()
   if player.x>24 then keys[4]=true end
   update_lab()
  end
- assert(player.grounded and player.y==28 and touch(player,lab.pod),"inverted route reaches visible outlet roof")
+ assert(player.grounded and player.y==14 and touch(player,lab.pod),"inverted route reaches visible outlet roof")
  keys={[9]=true} update_lab() assert(deposited==3 and charge==0)
  -- Both normal and inverted riders travel all the way to the map margins.
  for g in all({1,-1}) do

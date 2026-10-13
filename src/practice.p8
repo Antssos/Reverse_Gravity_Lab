@@ -508,6 +508,7 @@ end
 function workshop()
 cls(0)
 if fade==0 then pal(1,2)end
+paint("1,8,0,183,13,1")
 if cam_y<0 then
 paint("1,8,-420,183,11,1")
 for y=-400,-20,40 do
@@ -642,10 +643,7 @@ camera()
 pal()
 pal(2,133,1)pal(3,134,1)
 draw_drone()
-paint("1,0,0,127,13,0")
 draw_charge()
-paint("3,58,11,80,11,5")
-pset(58+player.x/level.width*22,11,10)
 if state=="play" then
 if tutorial then draw_tutorial()else draw_dialog()end
 elseif state=="delivery_wait" or state=="approach" then
@@ -809,10 +807,10 @@ return out
 end
 lab={width=192,height=256,target=100,capacity=20,seconds=180,
 player_g=0.36,battery_g=0.025,interval=18,
-platforms=geometry("48,214,80,2;128,192,24,4;80,170,28,4;112,54,40,4;8,24,64,4;52,76,40,4;8,126,32,4"),
+platforms=geometry("48,214,80,2;128,192,24,4;80,170,28,4;112,54,40,4;8,10,64,4;52,76,40,4;8,126,32,4"),
 walls=geometry("6,16,2,240;184,16,2,240"),
 ports={{x=12,y=222,dir=1},{x=180,y=222,dir=-1}},
-device={x=130,y=42,w=8,h=10},pod={x=10,y=22,w=24,h=28}}
+device={x=130,y=42,w=8,h=10},pod={x=10,y=14,w=24,h=28}}
 function start_lab()
 state="lab" tutorial=nil stage=2 frame=0 lab_time=0 gravity=1
 has_device=false flip_cooldown=0
@@ -995,7 +993,6 @@ print(deposited.."/"..lab.target,50,60,11)
 print("x: continue",42,80,7)return
 end
 camera(flr(cam_x),flr(cam_y))cls(1)
-paint("1,80,0,183,15,0")
 for b in all(lab_solids())do
 fill_box(b,5)
 line(b.x,b.y,b.x+b.w-1,b.y,6)
@@ -1011,15 +1008,16 @@ print("g",d.x+2,d.y+2,0)
 end
 local pod=lab.pod
 rect(pod.x,pod.y,pod.x+pod.w,pod.y+pod.h,10)
-print("f",pod.x+9,pod.y+12,11)
+if touch(player,pod)then print("f: unload",pod.x,pod.y+12,11)end
+if touch(player,l)then print("f: lift 1",l.x-20,l.y-8,7)end
+if touch(player,lab.device)then print("w: 2 cells",lab.device.x-12,lab.device.y-8,7)end
 print(deposited.."/"..lab.target,pod.x,pod.y+pod.h+4,10)
 for side=1,2 do local port=lab.ports[side]
 rectfill(port.x-3,port.y-4,port.x+3,port.y+4,9)
 end
 for b in all(batteries)do fill_box(b,9)end
 for p in all(sparks)do pset(p.x,p.y,p.c)end
-robot()camera()paint("1,0,0,127,10,0")
-draw_charge()
+robot()camera()draw_charge()
 local seconds=max(0,ceil(lab.seconds-lab_time/30))
 print(seconds.."s",98,3,seconds<=10 and 8 or 7)
 if brief_page then draw_lab_briefing()end
