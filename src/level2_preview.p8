@@ -156,7 +156,7 @@ function lab_layout()
  lab.platforms={{x=68,y=low,w=56,h=4},{x=8,y=low-platform_gap,w=lab.fixed_width,h=4},
  {x=64,y=low-2*platform_gap,w=lab.platform_width,h=4},
  {x=112,y=instrument,w=lab.fixed_width,h=4},{x=8,y=top,w=lab.fixed_width,h=4},
- {x=52,y=instrument,w=lab.fixed_width,h=4},{x=8,y=lab.lift_bottom,w=lab.fixed_width,h=4},{x=140,y=top+4,w=lab.fixed_width,h=4}}
+ {x=52,y=lab.lift_bottom-40,w=lab.fixed_width,h=4},{x=8,y=lab.lift_bottom,w=lab.fixed_width,h=4},{x=140,y=top+4,w=lab.fixed_width,h=4}}
  lab.walls={{x=6,y=10,w=2,h=lab.height-10},{x=184,y=10,w=2,h=lab.height-10}}
  lab.ports={{x=12,y=low,dir=1},{x=180,y=low,dir=-1}}
  lab.vertical_top=instrument
