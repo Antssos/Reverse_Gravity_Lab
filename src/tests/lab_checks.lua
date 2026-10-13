@@ -1,4 +1,4 @@
--- Native acceptance checks use real movement and battery updates.
+-- Native checks drive the actual update loop, with real keys and random batteries.
 function render_lab_briefing() brief_page=nil end
 function draw_lab_briefing() end
 function _init()
@@ -10,101 +10,128 @@ function _init()
  function tick(n,k)
   keys=k or {} for i=1,n do update_lab() end
  end
- function motion(n,k)
-  keys=k or {} for i=1,n do frame+=1 lab_transport() lab_move() end
+ function aim(x,jump)
+  local k={}
+  if abs(x-player.x)>2 then k[x>player.x and 7 or 4]=true end
+  if jump then k[44]=true end
+  tick(1,k)
  end
- start_lab()
- assert(player.y==220 and gravity==1 and charge==0 and not has_device)
- assert(lab.width==192 and lab.height==256 and #lab.platforms==7)
- -- The three battery sizes are catchable before the paid lift ride.
- tick(180)
- assert(charge>0,"starter batteries must supply the lift fare")
- assert(not has_device and music_calls==0)
+ function walk(x)
+  for i=1,30 do aim(x) end
+  assert(state=="lab","walking route must remain alive")
+ end
+ function hop(x,y,label)
+  aim(x,true)
+  for i=1,40 do
+   aim(x)
+   if i>8 and player.grounded then break end
+  end
+  assert(state=="lab" and player.grounded and player.y==y,label)
+ end
+ function wait_mover(lo,hi)
+  for i=1,180 do
+   if lab.mover.x>=lo and lab.mover.x<=hi then return end
+   tick(1)
+  end
+  assert(false,"moving platform must arrive within one cycle")
+ end
+ function fill_bag()
+  for i=1,650 do
+   if charge==20 then return end
+   tick(1)
+   assert(state=="lab","collecting must remain alive")
+  end
+  assert(false,"natural battery stream must fill the bag")
+ end
+ function return_to_lower()
+  walk(52) hop(90,40,"pod to upper-left underside")
+  walk(94) hop(126,58,"upper-left to instrument underside")
+  walk(140) hop(166,77,"instrument to lift underside")
+  for i=1,420 do
+   if lab.lift.y==134 then break end
+   tick(1)
+  end
+  assert(player.y==139 and player.grounded and flips==4,"paid round trip carries inverted rider")
+  wait_mover(122,124)
+  hop(130,157,"lift to moving platform underside")
+  walk(124) hop(108,178,"moving platform to grey underside")
+  walk(108) fill_bag()
+  wait_mover(116,124)
+  walk(128) tick(12)
+  assert(player.y==157 and player.grounded,"grey to moving platform return")
+  walk(166) tick(15)
+  assert(player.y==139 and touch(player,lab.lift),"moving platform back to lift")
+ end
+ -- All six flat throws reach the matching L ledge before hitting the ground.
  for side=1,2 do for kind=1,3 do
-  start_lab() player.x=84 player.y=220
-  lab_fire(kind,side)
+  start_lab() player.x=side==1 and 64 or 146
+  player.y=side==1 and 192 or 176
+  local b=lab_fire(kind,side)
+  assert(b.vy==0 and b.vx*lab.ports[side].dir>0,"no upward launch component")
   for i=1,50 do lab_batteries() if #batteries==0 then break end end
-  assert(charge==types[kind].value,"every battery size reaches starter route")
+  assert(charge==types[kind].value,"all sizes are catchable at nozzle height")
  end end
- -- Bottom stairs, moving platform, and lift can be reached with real keys.
- start_lab()
- motion(12,{[7]=true}) motion(1,{[7]=true,[44]=true})
- motion(12,{[7]=true}) motion(12)
- assert(player.grounded and player.y==202)
- motion(1,{[4]=true,[44]=true}) motion(12,{[4]=true}) motion(12)
- assert(player.grounded and player.y==182)
- motion(28) motion(1,{[4]=true,[44]=true})
- motion(8,{[4]=true}) motion(16) motion(25) motion(40)
- assert(player.grounded and player.y==162)
- motion(5,{[7]=true}) motion(1,{[7]=true,[44]=true})
- motion(12,{[7]=true}) motion(12)
- assert(player.grounded and player.y==156 and touch(player,lab.lift))
- -- Empty bag cannot start the lift; one cell pays for the ascent.
- keys={[9]=true} update_lab()
- assert(lift_dir==0 and lab.lift.y==172)
- keys={} update_lab() charge=2 keys={[9]=true} update_lab()
- assert(charge==1 and lift_dir==-1)
- tick(62)
- assert(lab.lift.y==58 and player.y==42 and player.grounded)
- tick(1,{[4]=true,[44]=true}) tick(10,{[4]=true}) tick(12)
- tick(5,{[4]=true})
- assert(has_device and player.grounded and player.y==24)
- -- Walk off the instrument ledge before reversing, then reach the pod.
- tick(12,{[4]=true}) tick(9) tick(1,{[26]=true,[4]=true}) tick(26,{[4]=true}) tick(10)
- assert(gravity==-1 and flips==4 and player.y==20 and touch(player,lab.pod))
- charge=20 keys={[9]=true} update_lab()
- assert(deposited==20 and charge==0)
- keys={} update_lab()
- for i=1,4 do charge=20 lab_unload() end
- assert(deposited==100 and state=="lab_clear")
- -- An entire charged round trip needs no new reversal.
- start_lab() gravity=-1 has_device=true flips=4
- player.x=162 player.y=177 player.grounded=true charge=20
- tick(1,{[9]=true}) tick(62)
- tick(16,{[4]=true}) tick(25,{[4]=true}) tick(25)
- assert(player.y==20 and touch(player,lab.pod))
+ -- Empty bag refuses the ride; no device means W cannot reverse and S does nothing.
+ start_lab() player.x=166 player.y=118 player.grounded=true
+ tick(1,{[9]=true})
+ assert(charge==0 and lift_dir==0 and lab.lift.y==134)
+ start_lab() tick(1,{[26]=true,[22]=true})
+ assert(gravity==1 and player.y==192 and flips==5)
+ -- Full run: natural batteries, six paid rides, one reversal, 100 delivered before 180s.
+ srand(42) start_lab() fill_bag()
+ walk(120) hop(146,176,"low L to high L")
+ walk(128) hop(100,158,"high L to grey") walk(78)
+ wait_mover(96,100)
+ hop(lab.mover.x+6,138,"grey to moving yellow")
+ local ridden_x=player.x
+ wait_mover(122,124)
+ assert(player.x>ridden_x+10,"yellow carries rider horizontally")
+ hop(154,118,"rightmost yellow to elevator landing")
+ assert(touch(player,lab.platforms[4]),"land on the fixed lift access ledge")
+ walk(166) tick(1,{[9]=true})
+ assert(charge==19 and lift_dir==-1,"one cell buys entire round trip")
+ tick(31)
+ assert(lab.lift.y==72 and player.y==56 and player.grounded)
+ hop(126,38,"lift to upper-right ledge")
+ assert(has_device,"device is picked up on the actual route")
+ hop(94,20,"upper-right to upper-left broken ledge")
+ walk(70) tick(1,{[26]=true}) walk(24) tick(10)
+ assert(gravity==-1 and flips==4 and touch(player,lab.pod))
  tick(1,{[9]=true}) assert(deposited==19 and charge==0)
- tick(8,{[7]=true})
- tick(1,{[7]=true,[44]=true}) tick(12,{[7]=true}) tick(12)
- tick(5,{[7]=true}) tick(4)
- tick(1,{[7]=true,[44]=true}) tick(10,{[7]=true}) tick(12)
- tick(6,{[7]=true}) tick(4)
- tick(1,{[7]=true,[44]=true}) tick(8,{[7]=true}) tick(12)
- tick(200)
- assert(lab.lift.y==172 and player.grounded and player.y==177 and flips==4)
- for kind=1,3 do
-  start_lab() gravity=-1 has_device=true
-  player.x=156 player.y=177 player.grounded=true
-  lab_fire(kind,2)
-  tick(1,{[4]=true,[44]=true}) tick(5,{[4]=true})
-  tick(12,{[7]=true}) tick(12)
-  assert(charge==types[kind].value and player.y==177)
+ for cycle=1,5 do
+  return_to_lower()
+  tick(1,{[9]=true}) assert(charge==19 and lift_dir==-1)
+  tick(31) tick(38,{[4]=true}) walk(24) tick(5)
+  assert(player.y==20 and touch(player,lab.pod),"return delivery reaches pod")
+  tick(1,{[9]=true})
+  assert(deposited==min(100,19*(cycle+1)),"paid delivery amount")
  end
- -- A charged lab powers future rides with an empty bag.
- start_lab() deposited=100 player.x=160 player.y=156 player.grounded=true
- lab.lift.y=172 charge=0
- assert(lab_use_lift() and lift_dir==-1 and charge==0)
- -- The new moving platform carries the player; ceiling outside the exit kills.
- start_lab() player.x=70 player.y=162 player.grounded=true
- lab.mover.x=50 frame=140 lab_transport()
- assert(player.x!=70)
+ assert(state=="lab_clear" and flips==4 and lab_time<5400)
+ printh("100-cell route finished in "..tostr(lab_time/30).." seconds")
+ -- Charged system powers future rides without reducing delivered energy.
+ keys={} start_lab() deposited=100 player.x=166 player.y=118 player.grounded=true
+ tick(1,{[9]=true}) assert(lift_dir==-1 and charge==0 and deposited==100)
+ -- Normal and inverted riders both follow the moving platform.
+ for direction in all({1,-1}) do
+  start_lab() gravity=direction
+  player.x=100 player.y=direction==1 and 138 or 157 player.grounded=true
+  tick(8)
+  assert(player.grounded and player.x!=100 and touch(player,lab.mover))
+ end
  start_lab() gravity=-1 player.x=100 player.y=1 player.vy=-3 lab_move()
  assert(state=="lab_dead")
  start_lab() player.x=12 player.y=250 player.vy=5 lab_move()
  assert(state=="lab_dead")
  confirm=true update_lab() confirm=false
- assert(state=="lab" and charge==0 and deposited==0 and lab.lift.y==172)
+ assert(state=="lab" and charge==0 and deposited==0 and lab.lift.y==134)
  lab_time=5399 update_lab() assert(state=="lab_dead" and lab_reason=="time expired")
- for y in all({20,80,162,220}) do
+ for y in all({20,80,138,192}) do
   start_lab() player.y=y lab_camera() draw_lab()
   gravity=-1 draw_lab()
  end
  lab_fail("test") draw_lab() state="lab_clear" draw_lab()
  assert(music_calls==0)
  stat=realstat music=realmusic
- printh("PASS: paid lift, free charged lift, stairs, moving platform, device, pod, gravity, batteries, hazards, timer and music")
+ printh("PASS: flat throws, raised L, grey/yellow/lift parkour, upper ledges, full 100-cell route, gravity, fees, hazards, timer and uninterrupted music")
  extcmd("shutdown")
 end
-
-
-

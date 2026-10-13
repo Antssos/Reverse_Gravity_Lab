@@ -1,14 +1,16 @@
 -- Prototype geometry; replace the drawing helpers when lab artwork arrives.
 lab={width=192,height=256,target=100,capacity=20,seconds=180,
- player_g=0.36,battery_g=0.08,interval=18,
- platforms={{x=32,y=236,w=104,h=20},{x=136,y=218,w=32,h=38},
- {x=56,y=198,w=48,h=6},{x=56,y=86,w=36,h=6},
- {x=112,y=40,w=40,h=8},{x=8,y=16,w=64,h=4},
- {x=64,y=32,w=32,h=4}},
+ player_g=0.36,battery_g=0.025,interval=18,
+ -- Walking route: L ledge -> grey -> moving yellow -> lift landing -> upper ledges.
+ -- Each upward step is 16-20 pixels, below the 22.2-pixel jump apex.
+ platforms={{x=32,y=208,w=104,h=48},{x=136,y=192,w=32,h=64},
+ {x=72,y=174,w=44,h=4},{x=152,y=134,w=8,h=5},
+ {x=112,y=54,w=40,h=4},{x=8,y=16,w=64,h=4},
+ {x=80,y=36,w=24,h=4}},
  walls={{x=6,y=16,w=2,h=240},{x=184,y=16,w=2,h=240}},
- ports={{x=12,y=222,dir=1},{x=180,y=213,dir=-1}},
- launch={{{3.2,-1.1},{3.2,-1.2},{3.2,-1.3}},{{3.2,-0.8},{3.2,-1},{3.2,-0.9}}},
- device={x=130,y=28,w=8,h=10},pod={x=10,y=22,w=24,h=28}}
+ -- Each horizontal nozzle is aligned to the robot's body on its own L ledge.
+ ports={{x=12,y=198,dir=1},{x=180,y=182,dir=-1}},
+ device={x=130,y=42,w=8,h=10},pod={x=10,y=22,w=24,h=28}}
 
 function start_lab()
  state="lab" tutorial=nil stage=2 frame=0 lab_time=0 gravity=1
@@ -16,11 +18,11 @@ function start_lab()
  reverse_before=false jump_before=false interact_before=false
  charge=0 deposited=0 batteries={} sparks={} next_port=1
  death_line=nil lab_hint="collect 1 cell / f: lift"
- player={x=84,y=220,w=16,h=16,vx=0,vy=0,grounded=true,
+ player={x=64,y=192,w=16,h=16,vx=0,vy=0,grounded=true,
  tread=0,jump_age=0,land_age=0}
- lab.lift={x=160,y=172,w=24,h=5}
+ lab.lift={x=160,y=134,w=24,h=5}
  lift_dir=0 lift_wait=0
- lab.mover={x=50,y=178,w=44,h=5}
+ lab.mover={x=96,y=154,w=24,h=3}
  facing_left=false dialog=nil dialog_queue={} drone=nil
  lab_camera()
  brief_page=1 interact_before=stat(28,9) render_lab_briefing()
@@ -41,27 +43,28 @@ end
 
 function lab_transport()
  local m=lab.mover local old=m.x
- m.x=50+flr(36*(1+sin(frame/120))/2)
- if player.grounded and player.y+player.h==m.y then player.x+=m.x-old end
+ local rider=player.grounded and touch(player,m)
+ m.x=96+flr(28*(1+sin(frame/180))/2)
+ if rider then player.x+=m.x-old end
  local l=lab.lift
  if lift_wait>0 then lift_wait-=1
   if lift_wait==0 then lift_dir=1 end
  end
  if lift_dir!=0 then
   local old_y=l.y
-  l.y=mid(58,l.y+lift_dir*2,172)
+  l.y=mid(72,l.y+lift_dir*2,134)
   if player.grounded and touch(player,{x=l.x,y=old_y,w=l.w,h=l.h}) then
    player.y+=l.y-old_y player.vy=0
   end
-  if l.y==58 then lift_dir=0 lift_wait=200 end
-  if l.y==172 then lift_dir=0 end
+  if l.y==72 then lift_dir=0 lift_wait=360 end
+  if l.y==134 then lift_dir=0 end
  end
 end
 
 function lab_use_lift()
  local l=lab.lift
  if not player.grounded or not touch(player,l) or lift_dir!=0 then return false end
- if l.y==172 then
+ if l.y==134 then
   if charge==0 and deposited<lab.target then lab_hint="lift needs 1 cell" return true end
   if deposited<lab.target then charge-=1 end
   lift_dir=-1
@@ -126,9 +129,8 @@ end
 
 function lab_fire(kind,side)
  local t=types[kind] local port=lab.ports[side]
- local launch=lab.launch[side][kind]
  local b={x=port.x-t.w/2,y=port.y-t.h/2,w=t.w,h=t.h,
- vx=port.dir*launch[1],vy=launch[2],value=t.value}
+ vx=port.dir*3.2,vy=0,value=t.value}
  add(batteries,b) sfx(side==1 and 19 or 22,3) return b
 end
 
@@ -209,7 +211,7 @@ function draw_lab()
   print("x: continue",42,80,7) return
  end
  camera(flr(cam_x),flr(cam_y)) cls(1)
- rectfill(72,0,183,15,0)
+ rectfill(80,0,183,15,0)
  for b in all(lab_solids()) do
   rectfill(b.x,b.y,b.x+b.w-1,b.y+b.h-1,5)
   line(b.x,b.y,b.x+b.w-1,b.y,6)
@@ -217,7 +219,7 @@ function draw_lab()
  local l=lab.lift local m=lab.mover
  rectfill(l.x,l.y,l.x+l.w-1,l.y+l.h-1,13)
  rectfill(m.x,m.y,m.x+m.w-1,m.y+m.h-1,9)
- line(172,58,172,172,5)
+ line(172,72,172,134,5)
  if not has_device then
   local d=lab.device
   rectfill(d.x,d.y,d.x+d.w-1,d.y+d.h-1,12)
