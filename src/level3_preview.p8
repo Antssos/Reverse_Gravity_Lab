@@ -89,7 +89,7 @@ end
 third={width=256,height=192,gap=28,moving_width=32,fixed_width=40,target=200,
  wall=4,left_inset=24,birth_width=48,birth_y=146,low_y=164,
  ceiling_width=56,mover_lo=80,mover_hi=152,upper_mover_y=0,lower_mover_y=96,right_x=216,right_y=48,
- left_drone_y=80,right_drone_x=220,right_drone_lo=0,right_drone_hi=160,
+ left_drone_y=80,right_drone_x=204,right_drone_lo=0,right_drone_hi=160,
  missile_x=28,missile_y=8}
 
 function start_third(seed)
@@ -104,17 +104,20 @@ function start_third(seed)
  slots={{age=0,next=60},{age=0,next=90}}
  for i=1,2 do slots[i].craft=new_quad(i) end
  platforms={{x=third.left_inset,y=birth_y,w=third.birth_width,h=4},
- {x=third.left_inset+third.birth_width,y=low_y,w=third.right_x-third.left_inset-third.birth_width,h=4},
+ {x=140,y=low_y,w=third.right_x-140,h=4},
  {x=third.right_x,y=third.right_y,w=fixed,h=4},
  {x=third.left_inset,y=0,w=third.ceiling_width,h=4}}
  movers={{x=third.mover_lo,y=third.upper_mover_y,w=moving,h=4,axis="x",lo=third.mover_lo,hi=third.mover_hi,dir=1},
  {x=116,y=third.lower_mover_y,w=moving,h=4,axis="x",lo=third.mover_lo,hi=third.mover_hi,dir=-1}}
  structures={{x=third.left_inset,y=4,w=4,h=birth_y-4},
- {x=third.left_inset+third.birth_width,y=birth_y,w=4,h=low_y-birth_y},
- {x=third.right_x,y=third.right_y,w=4,h=low_y-third.right_y}}
+ {x=third.left_inset+third.birth_width,y=birth_y,w=4,h=188-birth_y},
+ {x=136,y=low_y,w=4,h=188-low_y},
+ {x=third.right_x,y=third.right_y,w=4,h=low_y+4-third.right_y}}
  walls={{x=0,y=0,w=third.wall,h=third.height},
  {x=third.width-third.wall,y=0,w=third.wall,h=third.height},
- {x=0,y=third.height-third.wall,w=third.width,h=third.wall}}
+ {x=0,y=third.height-third.wall,w=76,h=third.wall},
+ {x=136,y=third.height-third.wall,w=third.width-136,h=third.wall}}
+ shredder={x=140,y=low_y-4,w=48,h=4}
  gate={x=228,y=third.right_y-20,w=16,h=20}
  cam_x=0 cam_y=64
  music(0,0,7)
@@ -122,7 +125,7 @@ end
 
 function new_quad(i)
  if i==1 then
-  return {x=24,y=third.left_drone_y,w=12,h=6,axis="x",lo=24,hi=216,dir=1}
+  return {x=28,y=third.left_drone_y,w=12,h=6,axis="x",lo=28,hi=204,dir=1}
  end
  return {x=third.right_drone_x,y=third.right_drone_lo,w=12,h=6,
   axis="y",lo=third.right_drone_lo,hi=third.right_drone_hi,dir=1,launch_dir=-1}
@@ -184,6 +187,7 @@ function third_move()
  end
  player_animation(old_x,was)
  cam_x=mid(0,p.x+8-64,128) cam_y=mid(0,p.y+8-64,64)
+ if overlap(p,shredder) then third_fail("shredded") end
  if p.y<0 or p.y+p.h>192 then third_fail("lost in space") end
 end
 
@@ -393,6 +397,7 @@ function draw_third()
  for s in all(walls) do fill_box(s,5) end
  for m in all(movers) do fill_box(m,10) end
  for s in all(structures) do fill_box(s,5) end
+ fill_box(shredder,8)
  fill_box(gate,11)
  for b in all(batteries) do fill_box(b,10) end
  for b in all(bombs) do fill_box(b,8) end
