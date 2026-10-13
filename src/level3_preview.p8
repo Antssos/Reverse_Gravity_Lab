@@ -87,29 +87,28 @@ end
 
 -- Independent third level. Coordinates and collisions use map pixels.
 third={width=256,height=192,gap=28,moving_width=32,fixed_width=40,target=200,
- wall=4,left_inset=24,birth_x=24,birth_width=56,birth_wall_x=76,left_floor_width=76,birth_y=146,low_y=164,
+ wall=4,left_inset=24,birth_x=24,birth_width=56,birth_wall_x=76,left_floor_width=80,birth_y=146,low_y=164,
  ceiling_width=56,mover_lo=80,mover_hi=154,lower_lo=112,lower_hi=172,upper_mover_y=0,lower_mover_y=122,right_x=216,right_y=48,
- left_drone_y=80,right_drone_x=204,right_drone_lo=0,right_drone_hi=160,
- missile_x=28,missile_y=8}
+ left_drone_y=80,right_drone_x=204,right_drone_lo=0,right_drone_hi=160}
 
 function start_third(seed)
  local gap=third.gap local fixed=third.fixed_width local moving=third.moving_width
  local birth_y=third.birth_y local low_y=third.low_y
  srand(seed or 31415)
  state="play" stage=3 frame=0 gravity=1 charge=0 deposited=0
- batteries={} bombs={} missiles={} flashes={} radio=nil
+ batteries={} bombs={} flashes={} radio=nil
  player=new_player(third.birth_x+6,birth_y-level.robot_size) player.immune=0
  jump_before=false flip_before=false f_before=true p_before=false
- flip_cooldown=0 dialog=nil eva=nil missile_active=false missile_next=nil
+ flip_cooldown=0 dialog=nil eva=nil
  slots={{age=0,next=60},{age=0,next=90}}
  for i=1,2 do slots[i].craft=new_quad(i) end
  platforms={{x=third.birth_x,y=birth_y,w=third.birth_width,h=4},
  {x=140,y=low_y,w=third.right_x-140,h=4},
  {x=third.right_x,y=third.right_y,w=fixed,h=4},
  {x=third.left_inset,y=0,w=third.ceiling_width,h=4,ceiling_only=true}}
- movers={{x=third.mover_lo,y=third.upper_mover_y,w=moving,h=4,axis="x",lo=third.mover_lo,hi=third.mover_hi,dir=1,speed=0.5,ceiling_only=true,is_mover=true},
- {x=third.lower_lo,y=third.lower_mover_y,w=moving,h=4,axis="x",lo=third.lower_lo,hi=third.lower_hi,dir=1,is_mover=true},
- {x=third.mover_lo,y=168,w=moving,h=4,axis="y",lo=20,hi=168,dir=-1,speed=0.5,is_mover=true}}
+ movers={{x=third.mover_lo,y=third.upper_mover_y,w=moving,h=4,axis="x",lo=third.mover_lo,hi=third.mover_hi,dir=1,speed=1,ceiling_only=true,is_mover=true},
+ {x=third.lower_lo,y=third.lower_mover_y,w=moving,h=4,axis="x",lo=third.lower_lo,hi=third.lower_hi,dir=1,speed=1,is_mover=true},
+ {x=third.mover_lo,y=168,w=moving,h=4,axis="y",lo=20,hi=168,dir=-1,speed=1,is_mover=true}}
  structures={{x=third.birth_x,y=4,w=4,h=birth_y-4},
  {x=third.birth_wall_x,y=birth_y,w=4,h=188-birth_y},
  {x=136,y=low_y,w=4,h=188-low_y},
@@ -152,7 +151,7 @@ function third_transport()
   local rider=player.ride==m or (player.grounded and not player.ride and player.x<m.x+m.w and player.x+player.w>m.x
    and (gravity==1 and abs(player.y+player.h-m.y)<0.1 or gravity==-1 and abs(player.y-m.y-m.h)<0.1)
   )
-  m[m.axis]+=m.dir*(m.speed or 0.6)
+  m[m.axis]+=m.dir*m.speed
   if m[m.axis]>=m.hi then m[m.axis]=m.hi m.dir=-1 end
   if m[m.axis]<=m.lo then m[m.axis]=m.lo m.dir=1 end
   local delta=m[m.axis]-old local blocked=false
@@ -223,6 +222,7 @@ end
 function launch_bomb(c)
  -- The shared battery constructor supplies mass, launch energy and dimensions.
  local b=spawn_battery(1,{x=c.x+c.w/2,y=c.y+c.h+6,dir=c.launch_dir or c.dir})
+ if c.axis=="y" then b.x=c.x-b.w-2 b.y=c.y+c.h/2-b.h/2 end
  del(batteries,b) b.owner=c b.life=360 b.age=0 add(bombs,b)
 end
 
@@ -265,39 +265,11 @@ function step_projectiles(list,harm)
  end
 end
 
-function spawn_missile()
- local x=third.missile_x local y=third.missile_y
- local angle=atan2(player.x+8-x,player.y+8-y)
- add(missiles,{x=x,y=y,w=4,h=4,angle=angle,life=120,age=0})
-end
-
-function step_missiles()
- for b in all(missiles) do
-  b.age+=1
-  local target=atan2(player.x+8-b.x,player.y+8-b.y)
-  local delta=(target-b.angle+0.5)%1-0.5
-  b.angle+=mid(-1/120,delta,1/120)
-  local speed=level.speed*0.9
-  local gone=false
-  for i=1,level.substeps do
-   b.x+=cos(b.angle)*speed/level.substeps b.y+=sin(b.angle)*speed/level.substeps
-   if touch(b,player) then third_hurt() gone=true end
-   for c in all(craft_list()) do
-    if b.age>6 and touch(b,c) then destroy_craft(c) gone=true end
-   end
-   for s in all(third_solids()) do if overlap(b,s) then gone=true end end
-   if gone then break end
-  end
-  b.life-=1 if gone or b.life<=0 then del(missiles,b) end
- end
-end
-
 function third_dialog(lines)
  dialog=lines dialog_line=1
 end
 
 function aircraft_update()
- if frame==585 then radio={text="missiles online",life=60,x=170,y=24} end
  if frame==885 then radio={text="eva approaching",life=60,x=78,y=48} end
  for i=1,2 do
   local s=slots[i] local c=s.craft
@@ -312,11 +284,6 @@ function aircraft_update()
    if s.age<=0 then s.craft=new_quad(i) s.next=frame+60 end
   end
  end
- if frame==600 then
-  missile_active=true missile_next=frame+150
-  third_dialog({"missile launcher online","warning: keep moving"})
- end
- if missile_active and frame>=missile_next then spawn_missile() missile_next=frame+150 end
  if frame==900 then
   eva={x=78,y=60,w=10,h=6,dir=1,next=frame+30,route="patrol"}
   third_dialog({"eva: batteries incoming","collect 20. f: deliver","200 opens the high gate"})
@@ -376,7 +343,7 @@ function third_interact()
  if near(gate) and player.grounded and charge==20 then
   charge=0 deposited=min(third.target,deposited+20) sfx(63,3)
  elseif near(gate) and player.grounded and deposited>=third.target then
-  state="end" bombs={} missiles={} batteries={} music(-1,400)
+  state="end" bombs={} batteries={} music(-1,400)
  end
 end
 
@@ -392,7 +359,6 @@ function update_third()
  if frame==30000 then
   frame=15000
   for s in all(slots) do s.next-=15000 end
-  if missile_next then missile_next-=15000 end
   if eva then eva.next-=15000 end
  end
  frame+=1 flip_cooldown=max(0,flip_cooldown-1) player.immune=max(0,player.immune-1)
@@ -400,7 +366,7 @@ function update_third()
  local w=stat(28,26) if w and not flip_before then third_flip() end flip_before=w
  local p=stat(28,19) if p and not p_before then deposited=third.target end p_before=p
  third_transport() third_move() aircraft_update()
- step_projectiles(batteries,false) step_projectiles(bombs,true) step_missiles()
+ step_projectiles(batteries,false) step_projectiles(bombs,true)
  -- Damage is always processed before the door interaction in the same frame.
  if edge then third_interact() end
  for b in all(flashes) do b.life-=1 if b.life<=0 then del(flashes,b) end end
@@ -418,14 +384,12 @@ function draw_third()
  fill_box(gate,11)
  for b in all(batteries) do fill_box(b,10) end
  for b in all(bombs) do fill_box(b,8) end
- for b in all(missiles) do fill_box(b,8) end
  for c in all(craft_list()) do fill_box(c,c==eva and 11 or 8) end
  if player.immune==0 or frame%4<2 then fill_box(player,9) end
  for s in all(slots) do
   if not s.craft and s.age<=30 then print("!",s==slots[1] and 20 or 228,20,8)
   elseif s.craft and s.next-frame<=15 then print("!",s.craft.x,s.craft.y-6,10) end
  end
- if missile_active and missile_next-frame<=15 then print("missile!",third.missile_x-28,third.missile_y+8,8) end
  if eva and eva.waiting then print("wait",eva.x,eva.y-6,11) end
  if radio then print(radio.text,radio.x,radio.y,7) end
  if near(gate) then

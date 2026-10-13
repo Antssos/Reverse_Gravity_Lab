@@ -193,8 +193,9 @@ function _init()
  for i=1,299 do frame+=1 aircraft_update() end
  check(slots[1].craft==nil and slots[2].craft!=nil,"independent respawn")
  frame+=1 aircraft_update() check(slots[1].craft!=nil and #craft_list()==2,"10 second replacement")
- start_third() frame=599 aircraft_update() check(not missile_active,"no early missile launcher")
- frame=600 aircraft_update() check(missile_active and missile_next==750 and dialog!=nil,"missile launcher at 20s")
+ start_third() frame=599 aircraft_update() check(dialog==nil,"no missile event")
+ frame=600 aircraft_update() check(dialog==nil,"no missile dialogue at 20s")
+ third_dialog({"pause test"})
  local n=frame local x=slots[1].craft.x tick(40)
  check(frame==n and slots[1].craft.x==x,"modal pauses all clocks")
  dialog=nil frame=900 aircraft_update() check(eva!=nil and dialog!=nil,"eva 30s")
@@ -209,28 +210,31 @@ function _init()
  start_third() local c=slots[1].craft launch_bomb(c) local a=bombs[1]
  local b=spawn_battery(1,{x=c.x+c.w/2,y=c.y+c.h+6,dir=c.dir})
  check(a.vx==b.vx and a.vy==b.vy,"bomb uses shared launcher")
- spawn_missile() check(#missiles==1,"missile needs no fixed wing")
- start_third() spawn_missile() local m=missiles[1] local x=m.x local y=m.y local a=m.angle
- step_missiles()
- local turn=(m.angle-a+0.5)%1-0.5
- check(abs(turn)<=1/120+0.0001,"three degree turn cap")
- check(abs(sqrt((m.x-x)^2+(m.y-y)^2)-level.speed*0.9)<0.02,"missile speed")
- for i=1,119 do step_missiles() end
- check(#missiles==0,"missile expires within four seconds")
- start_third() platforms={} movers={} structures={} walls={} rebuild_third_solids() player.x=1000 player.y=16
- spawn_missile()
- for i=1,119 do step_missiles() end
- check(#missiles==1 and missiles[1].life==1,"missile lives 119 unobstructed ticks")
- step_missiles() check(#missiles==0,"missile expires exactly at 120 ticks")
+ for g in all({1,-1}) do
+  for y in all({0,40,80,160}) do
+   for direction in all({1,-1}) do
+    start_third() gravity=g
+    local c=slots[2].craft c.y=y c.dir=direction slots[1].craft=nil
+    player.x=-100 player.y=-100 launch_bomb(c)
+    local shot=bombs[1]
+    check(shot.x+shot.w<c.x and shot.vx<0,"vertical drone fires left outside its body")
+    for i=1,60 do
+     c.y=mid(c.lo,c.y+c.dir*0.45,c.hi)
+     step_projectiles(bombs,true)
+     check(slots[2].craft==c,"right drone survives its own launch in either gravity")
+    end
+   end
+  end
+ end
  start_third() gravity=-1 player.vx=2 player.vy=-3 third_flip()
  check(player.vx==2 and player.vy==-3,"player velocity retained")
  check(flip_cooldown==30,"one second reversal cooldown")
  third_flip() check(gravity==1,"cooldown prevents second reversal")
  start_third() frame=585 aircraft_update()
- check(radio!=nil and not missile_active,"missile launcher warning")
+ check(radio==nil,"no missile warning")
  local original=slots[1].craft destroy_craft(original) slots[1].age=30
  check(slots[2].craft!=nil,"warning does not replace other slot")
- start_third() check(not missile_active and missile_next==nil and eva==nil and frame==0 and charge==0,"whole-round reset")
+ start_third() check(spawn_missile==nil and step_missiles==nil and eva==nil and frame==0 and charge==0,"whole-round reset")
  frame=30000 slots[1].next=30060 slots[2].next=30090 keys={} tick(1)
  check(frame==15001 and slots[1].next==15060 and slots[2].next==15090,"long-run deadlines avoid number wrap")
  printh("PASS: contracts") extcmd("shutdown")
@@ -244,8 +248,9 @@ function _init()
  check(third.wall==4,"boundary wall thickness")
  check(walls[1].x==0 and walls[1].w==4 and walls[1].h==192,"left wall meets boundary")
  check(walls[2].x==252 and walls[2].w==4 and walls[2].h==192,"right wall meets boundary")
- check(walls[3].x==0 and walls[3].y==188 and walls[3].w==76 and walls[3].h==4,"left floor remains at original wall")
+ check(walls[3].x==0 and walls[3].y==188 and walls[3].w==80 and walls[3].h==4,"left floor remains at original wall")
  check(walls[4].x==136 and walls[4].y==188 and walls[4].w==120 and walls[4].h==4,"right floor meets boundary")
+ check(walls[3].x+walls[3].w==structures[2].x+structures[2].w,"bottom corner is filled flush with short wall")
  check(platforms[1].x==24 and platforms[1].y==146 and platforms[1].w==56,"birth roof extends across the shaded gap")
  check(player.x==30,"player spawn remains at original building")
  check(platforms[2].x==140 and platforms[2].y==164 and platforms[2].w==76,"lower roof follows pit")
@@ -253,16 +258,22 @@ function _init()
  check(platforms[4].x==24 and platforms[4].y==0 and platforms[4].w==56 and platforms[4].h==4,"upper fixed roof flush to top")
  check(#movers==3,"three moving platforms")
  local m=movers[1] local lower=movers[2] local lift=movers[3]
- check(m.w==32 and m.h==4 and m.y==0 and m.ceiling_only and m.speed==0.5,"upper mover is synchronized and underside-only")
+ check(m.w==32 and m.h==4 and m.y==0 and m.ceiling_only and m.speed==1,"upper mover is synchronized and underside-only")
  check(lower.w==32 and lower.h==4 and lower.y==122 and 146-lower.y==24,"birth roof to lower mover is 24px")
  check(m.lo==80 and m.hi==154 and m.hi-m.lo==74,"upper mover has synchronized 74px horizontal track")
  check(lower.x==112 and lower.lo==112 and lower.hi==172,"lower track starts at vertical track right edge")
  check(lower.lo==lift.x+lift.w and lower.hi+lower.w==slots[2].craft.x,"lower track touches vertical mover and leaves the vertical drone lane")
- check(lift.x==80 and lift.y==168 and lift.w==32 and lift.axis=="y" and lift.lo==20 and lift.hi==168 and lift.speed==0.5,"vertical mover aligns with upper start and keeps boundary clearance")
+ check(lift.x==80 and lift.y==168 and lift.w==32 and lift.axis=="y" and lift.lo==20 and lift.hi==168 and lift.speed==1,"vertical mover aligns with upper start and keeps boundary clearance")
  local sync_ticks=0
  while lift.dir==-1 and sync_ticks<310 do third_transport() sync_ticks+=1 end
- check(sync_ticks==296 and lift.y==20 and m.x==80,"vertical top endpoint synchronizes with upper start")
+ check(sync_ticks==148 and lift.y==20 and m.x==80,"vertical top endpoint synchronizes with upper start")
  check(lift.y-player.h==4 and m.y+m.h==4,"synchronized platforms leave exactly one robot height")
+ start_third() m=movers[1] lower=movers[2] lift=movers[3]
+ for i=1,60 do
+  local upper_x=m.x local lower_x=lower.x
+  third_transport()
+  check(abs(m.x-upper_x)==1 and abs(lower.x-lower_x)==1,"horizontal movers advance one visible pixel every tick")
+ end
  start_third() m=movers[1] lower=movers[2] lift=movers[3]
  local travel=0
  while m.dir==1 and travel<160 do third_transport() travel+=1 end
@@ -280,11 +291,6 @@ function _init()
  check(shredder.x==168 and shredder.y==160 and shredder.w==48 and shredder.x+shredder.w==216,"48px shredder touches right wall")
  check(slots[1].craft.axis=="x" and slots[1].craft.x==28 and slots[1].craft.lo==28 and slots[1].craft.hi==204,"left drone remains on original route")
  check(slots[2].craft.axis=="y" and slots[2].craft.x==204 and slots[2].craft.x+slots[2].craft.w==216,"right drone right edge follows wall left edge")
- spawn_missile() local shot=missiles[1]
- local expected=atan2(player.x+8-28,player.y+8-8)
- check(shot.x==28 and shot.y==8 and abs(shot.angle-expected)<0.0001,"missile starts at upper-left marker aimed at walle")
- shot.x=100 shot.y=100 cls() cam_x=0 cam_y=0 draw_third()
- check(pget(shot.x,shot.y)==8,"missile placeholder is red")
  cam_x=128 cam_y=0 draw_third()
  check(pget(gate.x-cam_x,gate.y-cam_y)==11,"exit placeholder is green")
  check(charger==nil,"charger is merged into green exit")
