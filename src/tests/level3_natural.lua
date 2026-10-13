@@ -8,7 +8,7 @@ function bot_tick()
  if dialog then keys[9]=not f_before return end
  if phase==0 then
   bot_goal(72)
-  if abs(player.x-72)<3 and player.grounded and player.y==168 then phase=1 end
+  if abs(player.x-72)<3 and player.grounded and player.y==third.height-player.h then phase=1 end
  elseif phase==1 then
   bot_goal(118)
   if player.x>108 then keys[26]=true phase=2 end
@@ -22,15 +22,15 @@ function bot_tick()
   if player.x<77 then keys[26]=true phase=4 end
  elseif phase==4 then
   bot_goal(72)
-  if player.grounded and player.y==168 then phase=5 end
+  if player.grounded and player.y==third.height-player.h then phase=5 end
  elseif phase==5 then
   bot_goal(106)
-  if player.grounded and player.y==168 then keys[44]=true end
+  if player.grounded and player.y==third.height-player.h then keys[44]=true end
   if player.grounded and player.y==148 then phase=6 end
  elseif phase==6 then
   bot_goal(182)
   if near(charger) and player.grounded then keys[9]=not f_before end
-  if charge==0 then phase=deposited>=200 and 8 or 0 end
+  if charge<20 then phase=deposited>=200 and 8 or 0 end
  elseif phase==8 then
   bot_goal(184)
   if gravity==1 and flip_cooldown==0 then keys[26]=true end

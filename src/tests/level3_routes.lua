@@ -19,10 +19,15 @@ function _init()
  walk(182,60) printh("ramp arrives "..player.x..","..player.y)
  check(player.grounded and player.y==92,"continuous ramp to charger")
  charge=20 third_interact() check(charge==0 and deposited==20,"charger delivery")
- hop_to(118,30) check(player.grounded and player.y==64,"charger to auxiliary")
- hop_to(184,30) check(player.grounded and player.y==36,"auxiliary to high gate")
+ movers[3].x=142 movers[3].dir=-1
+ hop_to(148,30) check(player.grounded and player.y==64,"charger to moving auxiliary")
+ hop_to(184,30) check(player.grounded and player.y==36,"moving auxiliary to high gate")
  deposited=200 third_interact() check(state=="end","gate route ends")
  for g in all({1,-1}) do
+  start_third() gravity=g local m=movers[3]
+  player.x=m.x+4 player.y=g==1 and m.y-16 or m.y+4 player.grounded=true
+  keys={} for i=1,40 do third_transport() third_move() end
+  check(player.grounded and abs(player.x-m.x-4)<0.1,"new auxiliary rider")
   start_third() gravity=g local m=movers[1]
   player.x=m.x+4 player.y=g==1 and m.y-16 or m.y+4 player.grounded=true
   walk(player.x+10,8)
@@ -38,14 +43,14 @@ function _init()
  start_third() frame=900 aircraft_update() dialog=nil
  third_flip() local lastx=eva.x local lasty=eva.y
  for i=1,240 do
-  frame+=1 eva_update()
+  frame+=1 third_transport() eva_update()
   check(abs(eva.x-lastx)<=1.21 and abs(eva.y-lasty)<=1.21,"eva continuous movement")
   for b in all(third_solids()) do check(not overlap(eva,b),"eva obeys obstacles") end
   lastx=eva.x lasty=eva.y
  end
  check(abs(eva.y-176)<1.3,"eva bottom transit")
  flip_cooldown=0 third_flip()
- for i=1,240 do frame+=1 eva_update() end
+ for i=1,240 do frame+=1 third_transport() eva_update() end
  check(abs(eva.y-60)<1.3,"eva upper transit")
  eva.x=82 eva.y=114 eva.route="transit" gravity=-1 movers[1].x=78
  local x=eva.x local y=eva.y eva_update()

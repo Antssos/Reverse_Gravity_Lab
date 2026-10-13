@@ -99,13 +99,16 @@ function start_third(seed)
  flip_cooldown=0 dialog=nil eva=nil wing=nil wing_return=nil
  slots={{age=0,next=60},{age=0,next=90}}
  for i=1,2 do slots[i].craft={x=24+(i-1)*192,y=28,w=12,h=6,dir=i==1 and 1 or -1} end
- platforms={{x=10,y=birth_y,w=56,h=4},{x=94,y=164,w=152,h=4},
+ platforms={{x=0,y=birth_y,w=66,h=4},{x=94,y=164,w=162,h=4},
  {x=174,y=charger_y,w=fixed,h=4},{x=174,y=gate_y,w=fixed,h=4},
- {x=10,y=8,w=72,h=4},{x=96,y=8,w=72,h=4},{x=96,y=charger_y-gap,w=fixed,h=4}}
+ {x=0,y=8,w=168,h=4}}
  movers={{x=32,y=birth_y-gap,w=moving,h=4,axis="x",lo=32,hi=140,dir=1},
- {x=214,y=charger_y,w=moving,h=4,axis="y",lo=gate_y,hi=charger_y,dir=-1}}
- walls={{x=8,y=12,w=2,h=172},{x=246,y=8,w=2,h=176},
- {x=8,y=184,w=240,h=4}}
+ {x=214,y=charger_y,w=moving,h=4,axis="y",lo=gate_y,hi=charger_y,dir=-1},
+ {x=96,y=charger_y-gap,w=moving,h=4,axis="x",lo=96,hi=174-moving,dir=1}}
+ outlines={{x=66,top=birth_y,bottom=192},{x=94,top=164,bottom=192},
+ {x=214,top=charger_y,bottom=164}}
+ walls={{x=-1,y=0,w=1,h=192},{x=256,y=0,w=1,h=192},
+ {x=0,y=192,w=256,h=1}}
  charger={x=180,y=charger_y-16,w=12,h=16}
  gate={x=184,y=gate_y-20,w=16,h=20}
  cam_x=0 cam_y=64
@@ -242,7 +245,7 @@ function step_projectiles(list,harm)
    end
    for s in all(solids) do if overlap(b,s) then removed=true break end end
    if ramp_hit(b) then removed=true end
-   if b.x<10 or b.x+b.w>246 or b.y<0 or b.y>192 or b.life<=0 then removed=true end
+   if b.x<0 or b.x+b.w>third.width or b.y<0 or b.y>third.height or b.life<=0 then removed=true end
    if removed then del(list,b) break end
   end
  end
@@ -400,7 +403,8 @@ function draw_third()
  for s in all(platforms) do fill_box(s,5) line(s.x,s.y,s.x+s.w-1,s.y,6) end
  for s in all(walls) do fill_box(s,5) end
  for m in all(movers) do fill_box(m,10) end
- for x=134,174 do line(x,ramp_y(x),x,167,5) end
+ for s in all(outlines) do line(s.x,s.top,s.x,s.bottom,5) end
+ line(134,164,174,108,5) line(134,164,174,164,5)
  fill_box(charger,12) fill_box(gate,deposited>=200 and 11 or 2)
  for b in all(batteries) do fill_box(b,10) end
  for b in all(bombs) do fill_box(b,8) end
