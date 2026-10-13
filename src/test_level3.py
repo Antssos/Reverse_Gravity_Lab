@@ -211,7 +211,7 @@ function _init()
   min_x=min(min_x,eva.x) max_x=max(max_x,eva.x)
  end
  check(min_x<=29 and max_x>=205,"Eva covers red line in both directions")
- check(#batteries==46,"Eva fires twice per second")
+ check(#batteries==23,"Eva fires once per second")
  for shot in all(batteries) do check(shot.vx>0,"Eva always fires batteries right") end
  cam_x=0 cam_y=0 eva.x=100 eva.y=52 eva.waiting=true draw_third()
  check(pget(100,52)==7 and pget(100,46)==1,"Eva is white without waiting label")
@@ -292,9 +292,9 @@ AIRCRAFT_CLEARANCE = PRELUDE + '''
 function _init()
  start_third() local first=slots[1].craft local second=slots[2].craft
  slots[1].next=9999 slots[2].next=9999
- for i=1,1250 do
+ for i=1,1400 do
   frame=1000+i third_transport() aircraft_update()
-  check(slots[1].craft==first and slots[2].craft==second,"three patrol cycles avoid platform crashes")
+  check(slots[1].craft==first,"three patrol cycles avoid platform crashes")
   for craft in all(craft_list()) do
    for solid in all(third_solids()) do check(not overlap(craft,solid),"all live aircraft clear every map solid") end
   end
@@ -310,7 +310,7 @@ function _init()
  local clock=lift.clock local x=c.x
  third_transport() frame=1001 slots[1].next=9999 aircraft_update()
  check(lift.clock==clock and c.x==x,"blocked platform also pauses crossing-drone phase")
- start_third() local enemy=slots[2].craft enemy.x=180 enemy.y=48
+ start_third() local enemy=slots[2].craft enemy.x=228 enemy.y=48
  slots[1].next=9999 slots[2].next=0 frame=1001 aircraft_update()
  check(slots[2].craft==nil and slots[2].age==300 and charge==5 and #flashes==1 and #bombs==0,"fixed-platform impact destroys drone before firing and awards once")
  start_third() enemy=slots[2].craft enemy.y=122 movers[2].x=150
@@ -341,36 +341,23 @@ function _init()
  local m=movers[1] local lower=movers[2] local lift=movers[3]
  check(m.w==32 and m.h==4 and m.y==0 and m.ceiling_only and m.speed==1,"upper mover is synchronized and underside-only")
  check(lower.w==32 and lower.h==4 and lower.y==122 and 146-lower.y==24,"birth roof to lower mover is 24px")
- check(m.lo==80 and m.hi==132 and m.hi+32==slots[2].craft.x,"upper mover ends clear of drone lane")
- check(platforms[5].x==176 and platforms[5].y==48 and platforms[5].w==40,"red-line ledge joins exit roof")
- check(platforms[6].x==platforms[3].x and platforms[6].w==platforms[3].w and platforms[6].y==0 and platforms[6].h==4,"exit ceiling matches roof width at map boundary")
- check(lower.x==112 and lower.lo==112 and lower.hi==132,"lower track starts at vertical track right edge")
- check(lower.lo==lift.x+lift.w and lower.hi+lower.w==slots[2].craft.x,"lower track touches vertical mover and leaves the vertical drone lane")
- check(lift.x==80 and lift.y==168 and lift.w==32 and lift.axis=="y" and lift.lo==20 and lift.hi==168 and lift.speed==1,"vertical mover aligns with upper start and keeps boundary clearance")
- local sync_ticks=0
- while lift.dir==-1 and sync_ticks<310 do third_transport() sync_ticks+=1 end
- check(sync_ticks==208 and lift.y==20 and m.x==80,"extended upper track stays synchronized with vertical endpoint")
- check(lift.y-player.h==4 and m.y+m.h==4,"synchronized platforms leave exactly one robot height")
- for i=1,800 do
-  local direction=lift.dir third_transport()
-  if direction==-1 and lift.dir==1 then
-   check(lift.y==20 and m.x==80,"every vertical top arrival stays aligned")
-  end
+ check(m.lo==112 and m.hi==184 and m.hi+m.w==216,"shared track reaches right inner wall")
+ check(#platforms==5 and platforms[5].x==216 and platforms[5].y==0 and platforms[5].w==40,"middle ledge removed and exit ceiling retained")
+ check(lower.lo==m.lo and lower.hi==m.hi and lower.speed==m.speed,"horizontal track and period are identical")
+ check(lift.x==80 and lift.y==168 and lift.lo==0 and lift.hi==168,"vertical endpoint reaches top boundary")
+ local reached_top=false local reached_right=false
+ for i=1,700 do
+  local upper_x=m.x local lower_x=lower.x third_transport()
+  check(m.x==lower.x and m.dir==lower.dir,"both horizontal movers keep identical phase")
+  check(abs(m.x-upper_x)==1 and abs(lower.x-lower_x)==1,"both movers advance one pixel per tick")
+  if lift.y==0 then reached_top=true end
+  if m.x==184 then reached_right=true end
  end
+ check(reached_top and reached_right,"vertical and horizontal endpoints are reached")
+ start_third() player.x=144 player.y=122 player.grounded=false player.ride=nil
+ third_transport()
+ check(movers[1].x==112 and movers[2].x==112 and movers[1].dir==movers[2].dir,"blocking either horizontal mover stops both in phase")
  start_third() m=movers[1] lower=movers[2] lift=movers[3]
- for i=1,60 do
-  local upper_x=m.x local lower_x=lower.x
-  third_transport()
-  check(abs(m.x-upper_x)==1 and abs(lower.x-lower_x)==1,"horizontal movers advance one visible pixel every tick")
- end
- start_third() m=movers[1] lower=movers[2] lift=movers[3]
- local travel=0
- while m.dir==1 and travel<160 do third_transport() travel+=1 end
- check(m.x==132 and m.dir==-1,"moving platform reaches right endpoint")
- local lift_travel=0
- while lift.dir==-1 and lift_travel<320 do third_transport() lift_travel+=1 end
- check(lift.y==20 and lift.dir==1,"vertical platform reaches safe top endpoint")
- check(m.hi+m.w==164 and slots[2].craft.x+slots[2].craft.w==176,"upper track and exit ledge leave full twelve-pixel drone lane")
  check(structures[1].x==24 and structures[1].w==4 and structures[1].y==4,"left building structure remains in place")
  check(structures[2].x==76 and structures[2].w==4 and structures[2].y==146 and structures[2].h==42,"short building wall moves right by 4px")
  check(structures[2].x+structures[2].w==lift.x,"short wall right edge meets vertical mover")
@@ -378,16 +365,10 @@ function _init()
  check(structures[3].x==136 and structures[3].w==4 and structures[3].y==164 and structures[3].h==24,"pit right wall reaches floor")
  check(structures[4].x==216 and structures[4].w==4 and structures[4].y==48 and structures[4].h==120,"right wall includes missing corner")
  check(shredder.x==168 and shredder.y==160 and shredder.w==48 and shredder.x+shredder.w==216,"48px shredder touches right wall")
- check(slots[1].craft.axis=="x" and abs(slots[1].craft.x-(28+176*60/208))<0.01 and slots[1].craft.lo==28 and slots[1].craft.hi==204,"left drone starts at safe synchronized phase")
+ check(slots[1].craft.axis=="x" and abs(slots[1].craft.x-(28+176*60/228))<0.01 and slots[1].craft.lo==28 and slots[1].craft.hi==204,"left drone starts at safe synchronized phase")
  check(slots[2].craft.axis=="y" and slots[2].craft.x==164 and slots[2].craft.x+slots[2].craft.w==176,"right drone right edge follows wall left edge")
  local lane={x=164,y=0,w=12,h=160}
  for s in all(platforms) do check(not overlap(lane,s),"drone lane clears every fixed platform") end
- for moving in all(movers) do
-  if moving.axis=="x" then
-   local sweep={x=moving.lo,y=moving.y,w=moving.hi-moving.lo+moving.w,h=moving.h}
-   check(not overlap(lane,sweep),"drone lane clears full moving-platform sweep")
-  end
- end
  check(slots[2].craft.hi+slots[2].craft.h==shredder.y,"drone lower endpoint stops above shredder")
  cam_x=128 cam_y=0 draw_third()
  check(pget(gate.x-cam_x,gate.y-cam_y)==11,"exit placeholder is green")

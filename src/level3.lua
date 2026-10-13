@@ -1,9 +1,9 @@
 -- Independent third level. Coordinates and collisions use map pixels.
 third={width=256,height=192,gap=28,moving_width=32,fixed_width=40,target=200,
  wall=4,left_inset=24,birth_x=24,birth_width=56,birth_wall_x=76,left_floor_width=80,birth_y=146,low_y=164,
- ceiling_width=56,mover_lo=80,mover_hi=132,lower_lo=112,lower_hi=132,upper_mover_y=0,lower_mover_y=122,right_x=216,right_y=48,
+ ceiling_width=56,mover_lo=112,mover_hi=184,lower_lo=112,lower_hi=184,upper_mover_y=0,lower_mover_y=122,right_x=216,right_y=48,
  left_drone_y=80,right_drone_x=164,right_drone_lo=0,right_drone_hi=154,
- eva_y=52,eva_lo=28,eva_hi=206,eva_interval=15}
+ eva_y=52,eva_lo=28,eva_hi=206,eva_interval=30}
 
 function start_third(seed)
  local gap=third.gap local fixed=third.fixed_width local moving=third.moving_width
@@ -20,11 +20,10 @@ function start_third(seed)
  {x=140,y=low_y,w=third.right_x-140,h=4},
  {x=third.right_x,y=third.right_y,w=fixed,h=4},
  {x=third.left_inset,y=0,w=third.ceiling_width,h=4,ceiling_only=true},
- {x=third.right_x-fixed,y=third.right_y,w=fixed,h=4},
  {x=third.right_x,y=0,w=fixed,h=4,ceiling_only=true}}
  movers={{x=third.mover_lo,y=third.upper_mover_y,w=moving,h=4,axis="x",lo=third.mover_lo,hi=third.mover_hi,dir=1,speed=1,ceiling_only=true,is_mover=true},
  {x=third.lower_lo,y=third.lower_mover_y,w=moving,h=4,axis="x",lo=third.lower_lo,hi=third.lower_hi,dir=1,speed=1,is_mover=true},
- {x=third.mover_lo,y=168,w=moving,h=4,axis="y",lo=20,hi=168,dir=-1,speed=1,wait=60,hold=60,clock=0,is_mover=true}}
+ {x=80,y=168,w=moving,h=4,axis="y",lo=0,hi=168,dir=-1,speed=1,wait=60,hold=60,clock=0,is_mover=true}}
  structures={{x=third.birth_x,y=4,w=4,h=birth_y-4},
  {x=third.birth_wall_x,y=birth_y,w=4,h=188-birth_y},
  {x=136,y=low_y,w=4,h=188-low_y},
@@ -42,10 +41,10 @@ function start_third(seed)
 end
 
 function quad_phase(c,clock)
- local phase=(clock+60)%416
- c.dir=phase<208 and 1 or -1
- local travel=phase<208 and phase or 416-phase
- c.x=c.lo+(c.hi-c.lo)*travel/208
+ local phase=(clock+60)%456
+ c.dir=phase<228 and 1 or -1
+ local travel=phase<228 and phase or 456-phase
+ c.x=c.lo+(c.hi-c.lo)*travel/228
 end
 
 function new_quad(i)
@@ -70,9 +69,11 @@ function overlap(a,b)
 end
 
 function third_transport()
+ local start_x=movers[1].x local start_dir=movers[1].dir
+ local player_x=player.x local horizontal_blocked=false local horizontal_rider=false
  for m in all(movers) do
   m.old_y=m.y
-  if (m.wait or 0)>0 then m.wait-=1 m.clock=((m.clock or 0)+1)%416
+  if (m.wait or 0)>0 then m.wait-=1 m.clock=((m.clock or 0)+1)%456
   else
   local old=m[m.axis] local old_dir=m.dir m.old_y=m.y
   local rider=player.ride==m or (player.grounded and not player.ride and player.x<m.x+m.w and player.x+player.w>m.x
@@ -83,18 +84,27 @@ function third_transport()
   if m[m.axis]<=m.lo then m[m.axis]=m.lo m.dir=1 end
   local delta=m[m.axis]-old local blocked=false
   if rider then
+   if m.axis=="x" then horizontal_rider=true end
    player[m.axis]+=delta
+   if gravity==1 and player.y<0 then blocked=true end
    for s in all(third_solids()) do if s!=m and overlap(player,s) then blocked=true break end end
    if blocked then player[m.axis]-=delta end
   elseif overlap(player,m) then blocked=true end
-  if blocked then m[m.axis]=old m.dir=old_dir
+  if blocked then
+   if m.axis=="x" then horizontal_blocked=true end
+   m[m.axis]=old m.dir=old_dir
   elseif rider then
    player.vy=0
    if player.y<0 or player.y+player.h>third.height then third_fail("crushed out of map") end
   end
   if not blocked and m.dir!=old_dir then m.wait=m.hold or 0 end
-  if not blocked then m.clock=((m.clock or 0)+1)%416 end
+  if not blocked then m.clock=((m.clock or 0)+1)%456 end
   end
+ end
+ if horizontal_blocked then
+  movers[1].x=start_x movers[2].x=start_x
+  movers[1].dir=start_dir movers[2].dir=start_dir
+  if horizontal_rider then player.x=player_x end
  end
 end
 
