@@ -147,12 +147,12 @@ function lab_layout()
  lab.lift_bottom=lab.lift_top+lab.lift_travel
  local low=lab.lift_bottom+4*platform_gap
  lab.height=low+21
- lab.platforms={{x=48,y=low,w=80,h=4},{x=128,y=low-platform_gap,w=24,h=4},
+ lab.platforms={{x=48,y=low,w=52,h=4},{x=100,y=low-platform_gap,w=52,h=4},
  {x=80,y=low-2*platform_gap,w=28,h=4},
  {x=112,y=instrument,w=40,h=4},{x=8,y=top,w=64,h=4},
  {x=52,y=instrument+platform_gap,w=40,h=4},{x=8,y=lab.lift_bottom,w=32,h=4}}
  lab.walls={{x=6,y=10,w=2,h=lab.height-10},{x=184,y=10,w=2,h=lab.height-10}}
- lab.ports={{x=12,y=low-8,dir=1},{x=180,y=low-platform_gap-8,dir=-1}}
+ lab.ports={{x=12,y=low+4,dir=1},{x=180,y=low-platform_gap+4,dir=-1}}
  lab.device={x=130,y=instrument-12,w=8,h=10}
  lab.pod={x=10,y=top+4,w=24,h=28}
 end
@@ -217,8 +217,7 @@ end
 function lab_flip()
  if not has_device then return false end
  if flip_cooldown>0 then return false end
- if charge<2 then return false end
- gravity=-gravity charge-=2 flip_cooldown=30 player.grounded=false
+ gravity=-gravity flip_cooldown=30 player.grounded=false
  sfx(18,3) return true
 end
 
@@ -360,7 +359,7 @@ function draw_lab()
  rect(pod.x,pod.y,pod.x+pod.w,pod.y+pod.h,10)
  if touch(player,pod) then print("f: unload",pod.x,pod.y+12,11) end
  if touch(player,l) then print("f: lift 1",l.x-20,l.y-8,7) end
- if touch(player,lab.device) then print("w: 2 cells",lab.device.x-12,lab.device.y-8,7) end
+ if touch(player,lab.device) then print("w: reverse",lab.device.x-12,lab.device.y-8,7) end
  print(deposited.."/"..lab.target,pod.x,pod.y+pod.h+4,10)
  for side=1,2 do local port=lab.ports[side]
   rectfill(port.x-3,port.y-4,port.x+3,port.y+4,9)

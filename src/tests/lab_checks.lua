@@ -17,17 +17,18 @@ function _init()
   start_lab() gravity=g player.x=90 player.y=100
   local b=lab_fire(kind,side) local y=b.y
   assert(b.vy==0 and b.vx*lab.ports[side].dir>0)
-  assert(b.y+b.h<lab.platforms[side].y,"nozzle launches fully above its matching platform")
+  assert(lab.ports[side].y-4==lab.platforms[side].y,"nozzle top aligns exactly with platform top")
   lab_batteries()
   assert(b.vy*g>0 and (b.y-y)*g>0,"battery acceleration follows robot gravity")
  end end end
- start_lab() has_device=true charge=1
- assert(not lab_flip() and charge==1 and gravity==1)
+ start_lab() has_device=true charge=0
+ assert(lab_flip() and charge==0 and gravity==-1)
+ assert(not lab_flip(),"cooldown prevents repeated reversal")
  charge=20
  for i=1,10 do
-  flip_cooldown=0 assert(lab_flip() and charge==20-i*2)
+  flip_cooldown=0 assert(lab_flip() and charge==20)
  end
- flip_cooldown=0 assert(not lab_flip() and charge==0)
+ assert(lab.platforms[1].w==lab.platforms[2].w)
  -- Pickup supply is restored at ten seconds, without stacking unclaimed batteries.
  start_lab() player.x=20 player.y=88 player.grounded=true
  lab_batteries() assert(charge==5)
@@ -37,7 +38,7 @@ function _init()
  lab_refill() assert(#batteries==2)
  -- Inverted robot catches the rising stream beneath the lower ledge.
  for kind=1,3 do
-  start_lab() batteries={} gravity=-1 player.x=64 player.y=176 player.grounded=true
+  start_lab() batteries={} gravity=-1 player.x=40 player.y=196 player.grounded=true
   lab_fire(kind,1)
   for i=1,20 do lab_batteries() end
   assert(charge==types[kind].value,"rising battery reaches inverted robot before platform collision")
@@ -46,7 +47,7 @@ function _init()
  start_lab() batteries={} player.x=64 player.y=50
  local b=lab_fire(1,1) lab_batteries() local vy=b.vy
  gravity=-1 lab_batteries() assert(b.vy<vy)
- assert(lab.height==213 and lab.ports[1].y==184)
+ assert(lab.height==213 and lab.ports[1].y==196)
  -- Test the actual jump from the high L to grey and then the raised mover.
  start_lab() frame=90 lab_transport() player.x=124 player.y=154 player.grounded=true
  function hop(x,y)
@@ -60,8 +61,8 @@ function _init()
   printh("hop "..x.." target "..y.." actual "..player.x..","..player.y.." mover "..lab.mover.x)
   assert(state=="lab" and player.grounded and player.y==y,"jump route remains reachable")
  end
- start_lab() player.x=100 player.y=176 player.grounded=true
- hop(136,154)
+ start_lab() player.x=72 player.y=176 player.grounded=true
+ hop(108,154)
  start_lab() frame=90 lab_transport() player.x=124 player.y=154 player.grounded=true
  hop(96,132)
  frame=90 lab_transport() hop(70,110)
@@ -105,10 +106,10 @@ function _init()
  end
  start_lab() charge=3 player.x=166 player.y=88 player.grounded=true
  assert(lab_use_lift() and charge==2)
- has_device=true assert(lab_flip() and charge==0)
+ has_device=true assert(lab_flip() and charge==2)
  player.x=20 player.y=20 player.grounded=true lab_unload()
- assert(deposited==0)
- charge=20 lab_unload() assert(deposited==20 and charge==0)
+ assert(deposited==2)
+ charge=20 lab_unload() assert(deposited==22 and charge==0)
  deposited=80 charge=20 lab_unload() assert(state=="lab_clear")
  for y in all({20,80,132,192}) do
   start_lab() player.y=y lab_camera() draw_lab()
