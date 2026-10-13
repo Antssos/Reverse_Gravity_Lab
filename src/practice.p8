@@ -809,7 +809,7 @@ return out
 end
 lab={width=192,height=256,target=100,capacity=20,seconds=180,
 player_g=0.36,battery_g=0.025,interval=18,
-platforms=geometry("48,208,80,4;128,192,24,4;80,170,28,4;112,54,40,4;8,24,64,4;52,74,40,4;8,126,32,4"),
+platforms=geometry("48,214,80,2;128,192,24,4;80,170,28,4;112,54,40,4;8,24,64,4;52,76,40,4;8,126,32,4"),
 walls=geometry("6,16,2,240;184,16,2,240"),
 ports={{x=12,y=222,dir=1},{x=180,y=222,dir=-1}},
 device={x=130,y=42,w=8,h=10},pod={x=10,y=22,w=24,h=28}}
@@ -819,17 +819,21 @@ has_device=false flip_cooldown=0
 reverse_before=false jump_before=false interact_before=false p_before=stat(28,19)
 charge=0 deposited=0 batteries={}sparks={}next_port=1
 death_line=nil lab_hint="collect 1 cell / f: lift"
-player=new_player(64,192)
+player=new_player(64,198)
 lab.lift={x=160,y=126,w=24,h=5}
 lift_dir=0 lift_wait=0
 lab.mover={x=56,y=148,w=24,h=3}
+lab_refill()
+facing_left=false dialog=nil dialog_queue={}drone=nil
+lab_camera()
+brief_page=1 interact_before=stat(28,9)render_lab_briefing()
+end
+function lab_refill()
+for b in all(batteries)do if b.rest then del(batteries,b)end end
 for kind=2,3 do
 local b=spawn_battery(kind,{x=kind==3 and 20 or 32,y=126-types[kind].h/2,dir=0},0)
 b.rest=true
 end
-facing_left=false dialog=nil dialog_queue={}drone=nil
-lab_camera()
-brief_page=1 interact_before=stat(28,9)render_lab_briefing()
 end
 function lab_camera()
 cam_x=mid(0,player.x+8-64,lab.width-128)
@@ -853,11 +857,11 @@ if lift_wait==0 then lift_dir=1 end
 end
 if lift_dir!=0 then
 local old_y=l.y
-l.y=mid(72,l.y+lift_dir*2,126)
+l.y=mid(76,l.y+lift_dir*2,126)
 if player.grounded and touch(player,{x=l.x,y=old_y,w=l.w,h=l.h})then
 player.y+=l.y-old_y player.vy=0
 end
-if l.y==72 then lift_dir=0 lift_wait=360 end
+if l.y==76 then lift_dir=0 lift_wait=360 end
 if l.y==126 then lift_dir=0 end
 end
 end
@@ -957,6 +961,7 @@ elseif state=="lab_clear" then
 if btnp(5)then state="third" end return
 end
 lab_time+=1 frame+=1 flip_cooldown=max(0,flip_cooldown-1)
+if frame%300==0 then lab_refill()end
 lab_transport()
 local reverse_down=stat(28,26)
 if reverse_down and not reverse_before then lab_flip()end reverse_before=reverse_down
@@ -998,7 +1003,7 @@ if b==lab.platforms[5] then line(b.x,b.y+b.h-1,b.x+b.w-1,b.y+b.h-1,6)end
 end
 local l=lab.lift local m=lab.mover
 fill_box(l,13)fill_box(m,9)
-paint("3,172,72,172,126,5")
+paint("3,172,76,172,126,5")
 if not has_device then
 local d=lab.device
 fill_box(d,12)
@@ -1013,15 +1018,10 @@ rectfill(port.x-3,port.y-4,port.x+3,port.y+4,9)
 end
 for b in all(batteries)do fill_box(b,9)end
 for p in all(sparks)do pset(p.x,p.y,p.c)end
-robot()camera()paint("1,0,0,127,23,0")
+robot()camera()paint("1,0,0,127,10,0")
 draw_charge()
 local seconds=max(0,ceil(lab.seconds-lab_time/30))
 print(seconds.."s",98,3,seconds<=10 and 8 or 7)
-paint("1,0,119,127,127,0")
-local hint=not has_device and "collect cell / f: lift to g" or lab_hint
-if touch(player,lab.pod)and gravity<0 then hint="f:unload at pod" end
-if charge==lab.capacity then hint="bag full / f at pod" end
-print(hint,3,122,7)
 if brief_page then draw_lab_briefing()end
 end
 lab_pages={{"WALLE","Alert! Gravity\nsensor error.\nComponents damaged.",10,0,0},
