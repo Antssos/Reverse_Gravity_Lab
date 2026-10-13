@@ -60,7 +60,7 @@ function _update()
  end
  if real_ticks==90 then
   for i=1,2410 do bot_tick() update_third() end
-  check(state=="play","actual runtime survives")
+  check(state=="play","runtime state="..state.." reason="..(fail_reason or "").." phase="..phase.." player="..player.x..","..player.y)
  end
 end
 function _draw()
@@ -84,6 +84,27 @@ end
     image = Image.new('RGB', (128,128))
     image.putdata([tuple(bytes.fromhex(palette[int(c,16)])) for row in rows for c in row])
     image.resize((512,512), Image.Resampling.NEAREST).save(TMP / 'level3-native.png')
+
+def platform_performance():
+    fixture = PRELUDE + '''
+function _init()
+ poke(0x5f2d,1) start_third() slots={} missiles={} bombs={} batteries={}
+ local top=movers[1] gravity=-1
+ player.x=top.x+top.w-player.w player.y=top.y+top.h
+ player.vx=0 player.vy=0 player.grounded=true player.ride=top
+ perf_ticks=0 peak_cpu=0
+end
+function _update()
+ third_transport() third_move() perf_ticks+=1 peak_cpu=max(peak_cpu,stat(1))
+ if perf_ticks==320 then
+  check(state=="play" and player.ride==movers[1],"upper-right rider remains stable")
+  check(peak_cpu<0.8,"upper-right rider stays within frame budget: "..peak_cpu)
+  printh("PASS: upper-right platform peak cpu "..peak_cpu) extcmd("shutdown")
+ end
+end
+function _draw() draw_third() end
+'''
+    run('level3-platform-performance', fixture, timeout=20)
 
 def second_capacity():
     text = (ROOT / 'src/practice.p8').read_text(encoding='utf-8')
@@ -196,7 +217,7 @@ function _init()
  check(abs(sqrt((m.x-x)^2+(m.y-y)^2)-level.speed*0.9)<0.02,"missile speed")
  for i=1,119 do step_missiles() end
  check(#missiles==0,"missile expires within four seconds")
- start_third() platforms={} movers={} walls={} player.x=1000 player.y=16
+ start_third() platforms={} movers={} structures={} walls={} rebuild_third_solids() player.x=1000 player.y=16
  spawn_missile()
  for i=1,119 do step_missiles() end
  check(#missiles==1 and missiles[1].life==1,"missile lives 119 unobstructed ticks")
@@ -223,9 +244,10 @@ function _init()
  check(third.wall==4,"boundary wall thickness")
  check(walls[1].x==0 and walls[1].w==4 and walls[1].h==192,"left wall meets boundary")
  check(walls[2].x==252 and walls[2].w==4 and walls[2].h==192,"right wall meets boundary")
- check(walls[3].x==0 and walls[3].y==188 and walls[3].w==76 and walls[3].h==4,"left floor meets boundary")
+ check(walls[3].x==0 and walls[3].y==188 and walls[3].w==112 and walls[3].h==4,"shifted left building floor meets its right wall")
  check(walls[4].x==136 and walls[4].y==188 and walls[4].w==120 and walls[4].h==4,"right floor meets boundary")
- check(platforms[1].x==24 and platforms[1].y==146 and platforms[1].w==48,"left birth roof")
+ check(platforms[1].x==60 and platforms[1].y==146 and platforms[1].w==48,"left birth roof shifted right")
+ check(player.x==66,"player spawn follows shifted building")
  check(platforms[2].x==140 and platforms[2].y==164 and platforms[2].w==76,"lower roof follows pit")
  check(platforms[3].x==216 and platforms[3].y==48 and platforms[3].w==40,"right gate roof")
  check(platforms[4].x==24 and platforms[4].y==0 and platforms[4].w==56 and platforms[4].h==4,"upper fixed roof flush to top")
@@ -249,24 +271,35 @@ function _init()
  while lift.dir==-1 and lift_travel<320 do third_transport() lift_travel+=1 end
  check(lift.y==20 and lift.dir==1,"vertical platform reaches safe top endpoint")
  check(third.right_x-m.hi==62,"synchronized track endpoint leaves 62px to right structure")
- check(structures[1].x==24 and structures[1].w==4 and structures[1].y==4,"left structure is a 4px solid")
- check(structures[2].x==72 and structures[2].w==4 and structures[2].y==146 and structures[2].h==42,"pit left wall reaches floor")
+ check(structures[1].x==60 and structures[1].w==4 and structures[1].y==4,"left building structure shifted right")
+ check(structures[2].x==108 and structures[2].w==4 and structures[2].y==146 and structures[2].h==42,"building right wall reaches floor")
+ check(structures[2].x+structures[2].w==lower.lo,"building right boundary meets lower mover left boundary")
  check(structures[3].x==136 and structures[3].w==4 and structures[3].y==164 and structures[3].h==24,"pit right wall reaches floor")
  check(structures[4].x==216 and structures[4].w==4 and structures[4].y==48 and structures[4].h==120,"right wall includes missing corner")
  check(shredder.x==168 and shredder.y==160 and shredder.w==48 and shredder.x+shredder.w==216,"48px shredder touches right wall")
- check(slots[1].craft.axis=="x" and slots[1].craft.x==28 and slots[1].craft.lo==28 and slots[1].craft.hi==204,"left drone clears both structures")
+ check(slots[1].craft.axis=="x" and slots[1].craft.x==64 and slots[1].craft.lo==64 and slots[1].craft.hi==204,"left drone follows shifted building")
  check(slots[2].craft.axis=="y" and slots[2].craft.x==204 and slots[2].craft.x+slots[2].craft.w==216,"right drone right edge follows wall left edge")
  spawn_missile() local shot=missiles[1]
  local expected=atan2(player.x+8-28,player.y+8-8)
  check(shot.x==28 and shot.y==8 and abs(shot.angle-expected)<0.0001,"missile starts at upper-left marker aimed at walle")
+ shot.x=100 shot.y=100 cls() cam_x=0 cam_y=0 draw_third()
+ check(pget(shot.x,shot.y)==8,"missile placeholder is red")
  cam_x=128 cam_y=0 draw_third()
  check(pget(gate.x-cam_x,gate.y-cam_y)==11,"exit placeholder is green")
  check(charger==nil,"charger is merged into green exit")
  start_third() player.x=173 player.y=145 player.grounded=false third_move()
  check(state=="dead" and fail_reason=="shredded","shredder is lethal")
- start_third() player.x=90 player.y=170 player.grounded=false
+ start_third() player.x=120 player.y=170 player.grounded=false
  for i=1,30 do if state=="play" then third_move() end end
  check(state=="dead" and fail_reason=="lost in space","floor opening is lethal")
+ start_third() local top=movers[1] gravity=-1
+ player.x=top.x+top.w-player.w player.y=top.y+top.h player.vx=0 player.vy=0 player.grounded=true player.ride=top
+ for i=1,320 do
+  third_transport() third_move()
+  check(cam_x==flr(cam_x) and cam_y==flr(cam_y),"upper-right rider camera stays on whole pixels")
+  check(state=="play" and player.ride==top,"upper-right rider remains stable")
+ end
+ check(third_solids()==third_solids(),"static collision list is reused instead of allocated every query")
  for spec in all({{1,-1},{2,1},{2,-1},{3,1},{3,-1}}) do
   start_third() local ride=movers[spec[1]] gravity=spec[2]
   player.x=ride.x+8 player.y=gravity==1 and ride.y-player.h or ride.y+ride.h
@@ -281,7 +314,7 @@ function _init()
   end
  end
  start_third() local unsafe=movers[3] gravity=-1
- unsafe.y=184 unsafe.hi=184 unsafe.dir=1
+ unsafe.x=112 unsafe.y=184 unsafe.hi=184 unsafe.dir=1
  player.x=unsafe.x+8 player.y=unsafe.y+unsafe.h player.grounded=true player.ride=unsafe
  third_transport() check(state=="dead" and fail_reason=="crushed out of map","unsafe inverted rider dies instead of clipping out")
  printh("PASS: new map layout") extcmd("shutdown")
@@ -297,6 +330,8 @@ if __name__ == '__main__':
         capacity()
     if args.case in ('all', 'smoke'):
         smoke()
+    if args.case in ('all', 'performance'):
+        platform_performance()
     if args.case in ('all', 'second'):
         second_capacity()
     if args.case in ('all', 'windows'):

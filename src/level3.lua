@@ -1,6 +1,6 @@
 -- Independent third level. Coordinates and collisions use map pixels.
 third={width=256,height=192,gap=28,moving_width=32,fixed_width=40,target=200,
- wall=4,left_inset=24,birth_width=48,birth_y=146,low_y=164,
+ wall=4,left_inset=24,birth_x=60,birth_width=48,birth_y=146,low_y=164,
  ceiling_width=56,mover_lo=80,mover_hi=154,lower_lo=112,lower_hi=172,upper_mover_y=0,lower_mover_y=122,right_x=216,right_y=48,
  left_drone_y=80,right_drone_x=204,right_drone_lo=0,right_drone_hi=160,
  missile_x=28,missile_y=8}
@@ -11,26 +11,27 @@ function start_third(seed)
  srand(seed or 31415)
  state="play" stage=3 frame=0 gravity=1 charge=0 deposited=0
  batteries={} bombs={} missiles={} flashes={} radio=nil
- player=new_player(30,birth_y-level.robot_size) player.immune=0
+ player=new_player(third.birth_x+6,birth_y-level.robot_size) player.immune=0
  jump_before=false flip_before=false f_before=true p_before=false
  flip_cooldown=0 dialog=nil eva=nil missile_active=false missile_next=nil
  slots={{age=0,next=60},{age=0,next=90}}
  for i=1,2 do slots[i].craft=new_quad(i) end
- platforms={{x=third.left_inset,y=birth_y,w=third.birth_width,h=4},
+ platforms={{x=third.birth_x,y=birth_y,w=third.birth_width,h=4},
  {x=140,y=low_y,w=third.right_x-140,h=4},
  {x=third.right_x,y=third.right_y,w=fixed,h=4},
  {x=third.left_inset,y=0,w=third.ceiling_width,h=4,ceiling_only=true}}
  movers={{x=third.mover_lo,y=third.upper_mover_y,w=moving,h=4,axis="x",lo=third.mover_lo,hi=third.mover_hi,dir=1,speed=0.5,ceiling_only=true,is_mover=true},
  {x=third.lower_lo,y=third.lower_mover_y,w=moving,h=4,axis="x",lo=third.lower_lo,hi=third.lower_hi,dir=1,is_mover=true},
  {x=third.mover_lo,y=168,w=moving,h=4,axis="y",lo=20,hi=168,dir=-1,speed=0.5,is_mover=true}}
- structures={{x=third.left_inset,y=4,w=4,h=birth_y-4},
- {x=third.left_inset+third.birth_width,y=birth_y,w=4,h=188-birth_y},
+ structures={{x=third.birth_x,y=4,w=4,h=birth_y-4},
+ {x=third.birth_x+third.birth_width,y=birth_y,w=4,h=188-birth_y},
  {x=136,y=low_y,w=4,h=188-low_y},
  {x=third.right_x,y=third.right_y,w=4,h=low_y+4-third.right_y}}
  walls={{x=0,y=0,w=third.wall,h=third.height},
  {x=third.width-third.wall,y=0,w=third.wall,h=third.height},
- {x=0,y=third.height-third.wall,w=76,h=third.wall},
+ {x=0,y=third.height-third.wall,w=third.birth_x+third.birth_width+third.wall,h=third.wall},
  {x=136,y=third.height-third.wall,w=third.width-136,h=third.wall}}
+ rebuild_third_solids()
  shredder={x=168,y=low_y-4,w=48,h=4}
  gate={x=228,y=third.right_y-20,w=16,h=20}
  cam_x=0 cam_y=64
@@ -39,19 +40,20 @@ end
 
 function new_quad(i)
  if i==1 then
-  return {x=28,y=third.left_drone_y,w=12,h=6,axis="x",lo=28,hi=204,dir=1}
+  return {x=third.birth_x+4,y=third.left_drone_y,w=12,h=6,axis="x",lo=third.birth_x+4,hi=204,dir=1}
  end
  return {x=third.right_drone_x,y=third.right_drone_lo,w=12,h=6,
   axis="y",lo=third.right_drone_lo,hi=third.right_drone_hi,dir=1,launch_dir=-1}
 end
 
-function third_solids()
- local out={}
+function rebuild_third_solids()
+ solid_cache={}
  for group in all({platforms,movers,structures,walls}) do
-  for b in all(group) do add(out,b) end
+  for b in all(group) do add(solid_cache,b) end
  end
- return out
 end
+
+function third_solids() return solid_cache end
 
 function overlap(a,b)
  return a.x<b.x+b.w and a.x+a.w>b.x and a.y<b.y+b.h and a.y+a.h>b.y
@@ -113,7 +115,8 @@ function third_move()
   end
  end
  player_animation(old_x,was)
- cam_x=mid(0,p.x+8-64,128) cam_y=mid(0,p.y+8-64,64)
+ -- Integer camera coordinates prevent half-pixel scrolling from looking like frame loss.
+ cam_x=flr(mid(0,p.x+8-64,128)) cam_y=flr(mid(0,p.y+8-64,64))
  if overlap(p,shredder) then third_fail("shredded") end
  if p.y<0 or p.y+p.h>192 then third_fail("lost in space") end
 end
@@ -328,7 +331,7 @@ function draw_third()
  fill_box(gate,11)
  for b in all(batteries) do fill_box(b,10) end
  for b in all(bombs) do fill_box(b,8) end
- for b in all(missiles) do fill_box(b,9) end
+ for b in all(missiles) do fill_box(b,8) end
  for c in all(craft_list()) do fill_box(c,c==eva and 11 or 8) end
  if player.immune==0 or frame%4<2 then fill_box(player,9) end
  for s in all(slots) do
