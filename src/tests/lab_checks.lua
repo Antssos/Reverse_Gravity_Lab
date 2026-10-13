@@ -59,12 +59,13 @@ function _init()
   start_lab() gravity=g charge=0 frame=270 lab_transport()
   player.x=166 player.y=g==1 and lab.lift.y-16 or lab.lift.y+4 player.grounded=true
   for i=271,450 do frame=i lab_transport() end
-  assert(abs(lab.lift.y-lab.lift_top)<0.02 and charge==0 and touch(player,lab.lift))
+  assert(abs(lab.lift.y-lab.vertical_top)<0.02 and charge==0 and touch(player,lab.lift))
   for i=451,630 do frame=i lab_transport() end
   assert(abs(lab.lift.y-lab.vertical_bottom)<0.02 and charge==0 and touch(player,lab.lift))
  end
- start_lab() frame=270 lab_transport() player.x=92 player.y=lab.platforms[3].y-16
+ start_lab() frame=270 lab_transport() player.x=142 player.y=lab.platforms[3].y-16
  assert(lab.lift.y==lab.platforms[3].y)
+ assert(lab.platforms[3].x+lab.platforms[3].w==lab.lift.x)
  hop(164,lab.lift)
  keys={} for i=frame+1,450 do frame=i-1 tick(1) end
  assert(player.grounded and touch(player,lab.lift))
@@ -81,6 +82,9 @@ function _init()
  lab.interval=18
  start_lab() has_device=true charge=0 assert(lab_flip() and charge==0)
  start_lab() assert(#batteries==0)
+ assert(lab.platforms[3].w==lab.mover.w and lab.mover.w==lab.lift.w)
+ assert(lab.platforms[2].x+lab.platforms[2].w==lab.platforms[7].x+lab.platforms[7].w)
+ assert(lab.vertical_top==lab.platforms[4].y)
  player.x=80 player.y=lab.platforms[1].y-16 keys={} frame=298 tick(2)
  for b in all(batteries) do assert(not b.rest,"no periodic starter supply") end
  assert(calls==0)

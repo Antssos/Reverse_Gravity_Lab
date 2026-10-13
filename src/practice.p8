@@ -805,7 +805,7 @@ end
 end
 end
 lab={width=192,target=100,capacity=20,seconds=180,
-interval=18,lift_travel=28}
+interval=18,lift_travel=28,platform_width=24}
 function start_lab()
 lab_layout()
 state="lab" tutorial=nil stage=2 frame=0 lab_time=0 gravity=1
@@ -814,8 +814,8 @@ reverse_before=false jump_before=false interact_before=false p_before=stat(28,19
 charge=0 deposited=0 batteries={}sparks={}next_port=1
 death_line=nil
 player=new_player(80,lab.platforms[1].y-16)
-lab.lift={x=160,y=(lab.lift_top+lab.vertical_bottom)/2,w=24,h=4}
-lab.mover={x=56,y=lab.lift_bottom+platform_gap,w=24,h=4}
+lab.lift={x=160,y=(lab.vertical_top+lab.vertical_bottom)/2,w=lab.platform_width,h=4}
+lab.mover={x=56,y=lab.lift_bottom+platform_gap,w=lab.platform_width,h=4}
 facing_left=false dialog=nil dialog_queue={}drone=nil
 lab_camera()
 brief_page=1 interact_before=stat(28,9)render_lab_briefing()
@@ -827,12 +827,13 @@ lab.lift_top=instrument+platform_gap
 lab.lift_bottom=lab.lift_top+lab.lift_travel
 local low=lab.lift_bottom+4*platform_gap
 lab.height=low+21
-lab.platforms={{x=68,y=low,w=32,h=4},{x=8,y=low-platform_gap,w=24,h=4},
-{x=64,y=low-2*platform_gap,w=28,h=4},
+lab.platforms={{x=68,y=low,w=32,h=4},{x=8,y=low-platform_gap,w=32,h=4},
+{x=64,y=low-2*platform_gap,w=lab.platform_width,h=4},
 {x=112,y=instrument,w=40,h=4},{x=8,y=top,w=64,h=4},
 {x=52,y=instrument+platform_gap,w=40,h=4},{x=8,y=lab.lift_bottom,w=32,h=4}}
 lab.walls={{x=6,y=10,w=2,h=lab.height-10},{x=184,y=10,w=2,h=lab.height-10}}
 lab.ports={{x=12,y=low,dir=1},{x=180,y=low-platform_gap,dir=-1}}
+lab.vertical_top=instrument
 lab.vertical_bottom=lab.platforms[3].y
 lab.device={x=130,y=instrument-12,w=8,h=10}
 lab.pod={x=10,y=top+4,w=24,h=28}
@@ -852,12 +853,12 @@ function lab_transport()
 for m in all({lab.platforms[3],lab.mover})do
 local old=m.x local rider=player.grounded and touch(player,m)
 local left=m==lab.mover and 56 or 64
-local right=m==lab.mover and 136 or 80
+local right=160-lab.platform_width
 m.x=left+flr((right-left)*(1+(m==lab.mover and -1 or 1)*sin(frame/360))/2)
 if rider then player.x+=m.x-old end
 end
 local l=lab.lift local old_y=l.y
-l.y=lab.lift_top+(lab.vertical_bottom-lab.lift_top)*(1+sin(frame/360))/2
+l.y=lab.vertical_top+(lab.vertical_bottom-lab.vertical_top)*(1+sin(frame/360))/2
 if player.grounded and touch(player,{x=l.x,y=old_y,w=l.w,h=l.h})then
 player.y+=l.y-old_y player.vy=0
 end
