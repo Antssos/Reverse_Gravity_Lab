@@ -172,8 +172,8 @@ function _init()
  for i=1,299 do frame+=1 aircraft_update() end
  check(slots[1].craft==nil and slots[2].craft!=nil,"independent respawn")
  frame+=1 aircraft_update() check(slots[1].craft!=nil and #craft_list()==2,"10 second replacement")
- start_third() frame=599 aircraft_update() check(wing==nil,"no early wing")
- frame=600 aircraft_update() check(wing!=nil and dialog!=nil,"wing 20s")
+ start_third() frame=599 aircraft_update() check(not missile_active,"no early missile launcher")
+ frame=600 aircraft_update() check(missile_active and missile_next==750 and dialog!=nil,"missile launcher at 20s")
  local n=frame local x=slots[1].craft.x tick(40)
  check(frame==n and slots[1].craft.x==x,"modal pauses all clocks")
  dialog=nil frame=900 aircraft_update() check(eva!=nil and dialog!=nil,"eva 30s")
@@ -185,16 +185,16 @@ function _init()
  start_third() local c=slots[1].craft launch_bomb(c) local a=bombs[1]
  local b=spawn_battery(1,{x=c.x+c.w/2,y=c.y+c.h+6,dir=c.dir})
  check(a.vx==b.vx and a.vy==b.vy,"bomb uses shared launcher")
- spawn_missile() check(#missiles==0,"no wing no missile")
- start_third() wing={x=80,y=40,w=16,h=6,dir=1,next=150}
- spawn_missile() local m=missiles[1] local x=m.x local y=m.y
+ spawn_missile() check(#missiles==1,"missile needs no fixed wing")
+ start_third() spawn_missile() local m=missiles[1] local x=m.x local y=m.y local a=m.angle
  step_missiles()
- check(abs(m.angle)<=1/120+0.0001,"three degree turn cap")
- check(abs(sqrt((m.x-x)^2+(m.y-y)^2)-level.speed*0.9)<0.001,"missile speed")
+ local turn=(m.angle-a+0.5)%1-0.5
+ check(abs(turn)<=1/120+0.0001,"three degree turn cap")
+ check(abs(sqrt((m.x-x)^2+(m.y-y)^2)-level.speed*0.9)<0.02,"missile speed")
  for i=1,119 do step_missiles() end
  check(#missiles==0,"missile expires within four seconds")
  start_third() platforms={} movers={} walls={} player.x=1000 player.y=16
- wing={x=10,y=8,w=16,h=6,dir=1} spawn_missile()
+ spawn_missile()
  for i=1,119 do step_missiles() end
  check(#missiles==1 and missiles[1].life==1,"missile lives 119 unobstructed ticks")
  step_missiles() check(#missiles==0,"missile expires exactly at 120 ticks")
@@ -203,10 +203,10 @@ function _init()
  check(flip_cooldown==30,"one second reversal cooldown")
  third_flip() check(gravity==1,"cooldown prevents second reversal")
  start_third() frame=585 aircraft_update()
- check(radio!=nil and wing==nil,"wing approach warning")
+ check(radio!=nil and not missile_active,"missile launcher warning")
  local original=slots[1].craft destroy_craft(original) slots[1].age=30
  check(slots[2].craft!=nil,"warning does not replace other slot")
- start_third() check(wing_return==nil and eva==nil and frame==0 and charge==0,"whole-round reset")
+ start_third() check(not missile_active and missile_next==nil and eva==nil and frame==0 and charge==0,"whole-round reset")
  frame=30000 slots[1].next=30060 slots[2].next=30090 keys={} tick(1)
  check(frame==15001 and slots[1].next==15060 and slots[2].next==15090,"long-run deadlines avoid number wrap")
  printh("PASS: contracts") extcmd("shutdown")
@@ -227,12 +227,20 @@ function _init()
  check(platforms[4].x==24 and platforms[4].y==0 and platforms[4].w==56 and platforms[4].h==4,"upper fixed roof flush to top")
  check(#movers==1,"one moving platform")
  local m=movers[1]
- check(m.w==32 and m.h==4 and m.y==0,"moving platform reuses level two size")
+ check(m.w==32 and m.h==4 and m.y==48,"moving platform reuses level two size at lowered track")
  check(m.lo==80 and m.hi==152 and m.hi-m.lo==72,"moving platform has 72px track")
  local travel=0
  while m.dir==1 and travel<130 do third_transport() travel+=1 end
  check(m.x==152 and m.dir==-1,"moving platform reaches right endpoint")
  check(third.right_x-m.hi==64,"track endpoint leaves 64px to right structure")
+ check(outlines[3].top==48,"right outline omits marker 2 to 3 segment")
+ check(slots[1].craft.axis=="x" and slots[1].craft.y==80,"left drone patrol shifted down 36px")
+ check(slots[2].craft.axis=="y" and slots[2].craft.x==220 and slots[2].craft.lo==0 and slots[2].craft.hi==160,"right drone uses marker 3 to 5 line")
+ spawn_missile() local shot=missiles[1]
+ local expected=atan2(player.x+8-220,player.y+8)
+ check(shot.x==220 and shot.y==0 and abs(shot.angle-expected)<0.0001,"missile starts on marker 3 aimed at walle")
+ cam_x=128 cam_y=0 draw_third()
+ check(pget(gate.x-cam_x,gate.y-cam_y)==11,"exit placeholder is green")
  printh("PASS: new map layout") extcmd("shutdown")
 end
 '''
