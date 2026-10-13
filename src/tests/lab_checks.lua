@@ -71,12 +71,12 @@ function _init()
  player.x=126 player.y=lab.platforms[4].y+4 player.grounded=true keys={}
  hop(72,lab.platforms[6].y+4)
  for i=1,60 do keys={} if player.x>24 then keys[4]=true end tick(1) end
- assert(player.grounded and player.y==14 and touch(player,lab.pod))
+ assert(player.grounded and player.y==12 and touch(player,lab.pod))
  local amount=charge keys={[9]=true} tick(1) assert(deposited==amount and charge==0)
  lab.interval=18
  start_lab() has_device=true charge=0 assert(lab_flip() and charge==0)
  start_lab() assert(#batteries==0)
- assert(lab.ports[1].y==lab.ports[2].y and lab.platforms[1].w==56)
+ assert(lab.ports[1].y==lab.ports[2].y and lab.platforms[1].w==52)
  for i=4,#lab.platforms do assert(lab.platforms[i].w==lab.fixed_width) end
  -- Small batteries clear both ends of the extended lowest platform in either gravity.
  for side=1,2 do for g in all({1,-1}) do

@@ -814,24 +814,24 @@ reverse_before=false jump_before=false interact_before=false p_before=stat(28,19
 charge=0 deposited=0 batteries={}sparks={}next_port=1
 death_line=nil
 player=new_player(80,lab.platforms[1].y-16)
-lab.lift={x=184-lab.platform_width,y=(lab.vertical_top+lab.vertical_bottom)/2,w=lab.platform_width,h=4}
+lab.lift={x=182-lab.platform_width,y=(lab.vertical_top+lab.vertical_bottom)/2,w=lab.platform_width,h=4}
 facing_left=false dialog=nil dialog_queue={}drone=nil
 lab_camera()
 brief_page=1 interact_before=stat(28,9)render_lab_briefing()
 end
 function lab_layout()
 platform_gap=28
-local top=10 local instrument=top+2*platform_gap
+local top=8 local instrument=top+2*platform_gap
 lab.lift_top=instrument+platform_gap
 lab.lift_bottom=lab.lift_top+lab.lift_travel
 local low=lab.lift_bottom+3*platform_gap
 lab.height=low+21
-lab.platforms={{x=68,y=low,w=56,h=4},{x=8,y=low-platform_gap,w=lab.fixed_width,h=4},
+lab.platforms={{x=70,y=low,w=52,h=4},{x=10,y=low-platform_gap,w=lab.fixed_width,h=4},
 {x=64,y=low-2*platform_gap,w=lab.platform_width,h=4},
-{x=112,y=instrument,w=lab.fixed_width,h=4},{x=8,y=top,w=lab.fixed_width,h=4},
-{x=52,y=instrument+platform_gap,w=lab.fixed_width,h=4},{x=8,y=lab.lift_bottom,w=lab.fixed_width,h=4},{x=184-lab.fixed_width,y=top+4,w=lab.fixed_width,h=4}}
-lab.walls={{x=6,y=10,w=2,h=lab.height-10},{x=184,y=10,w=2,h=lab.height-10}}
-lab.ports={{x=12,y=low,dir=1},{x=180,y=low,dir=-1}}
+{x=112,y=instrument,w=lab.fixed_width,h=4},{x=10,y=top,w=lab.fixed_width,h=4},
+{x=52,y=instrument+platform_gap,w=lab.fixed_width,h=4},{x=10,y=lab.lift_bottom,w=lab.fixed_width,h=4},{x=182-lab.fixed_width,y=top,w=lab.fixed_width,h=4}}
+lab.walls={{x=8,y=top+4,w=2,h=lab.height-top-4},{x=182,y=top+4,w=2,h=lab.height-top-4}}
+lab.ports={{x=14,y=low,dir=1},{x=178,y=low,dir=-1}}
 lab.vertical_top=instrument
 lab.vertical_bottom=lab.platforms[3].y-16
 lab.device={x=130,y=instrument-12,w=8,h=10}
@@ -917,7 +917,7 @@ if not b.rest then
 integrate(b,level.battery_g*gravity,dt)
 for wall in all(solids)do if touch(b,wall)then hit=true break end end
 end
-if hit or b.y+b.h>=lab.height or b.y+b.h<=0 or b.x<8 or b.x+b.w>184 then
+if hit or b.y+b.h>=lab.height or b.y+b.h<=0 or b.x<10 or b.x+b.w>182 then
 burst(b)del(batteries,b)break
 elseif touch(player,b)and charge+b.value<=lab.capacity then
 charge+=b.value sfx(16,3)del(batteries,b)break
