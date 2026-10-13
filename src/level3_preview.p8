@@ -230,9 +230,13 @@ end
 function destroy_craft(c)
  if eva==c then return end
  for s in all(slots) do
-  if s.craft==c then s.craft=nil s.age=300 end
+  if s.craft==c then
+   s.craft=nil s.age=300
+   if state=="play" then charge=min(level.capacity,charge+5) end
+   add(flashes,{x=c.x,y=c.y,life=12})
+   return
+  end
  end
- add(flashes,{x=c.x,y=c.y,life=12})
 end
 
 function craft_list()

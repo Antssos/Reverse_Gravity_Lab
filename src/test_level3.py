@@ -222,8 +222,20 @@ function _init()
   eva_update=function() end
   local friend=eva aircraft_update()
   check(eva==friend and slots[which].craft==nil and slots[which].age==300,"Eva collision destroys enemy only")
+  check(charge==5,"Eva drone kill awards five cells")
  end
  eva_update=real_eva_update
+ for initial in all({0,18,20}) do
+  start_third() charge=initial local enemy=slots[1].craft
+  destroy_craft(enemy)
+  check(charge==min(20,initial+5),"drone kill adds five cells capped at twenty")
+  destroy_craft(enemy)
+  check(charge==min(20,initial+5),"same drone cannot award twice")
+  destroy_craft(slots[2].craft)
+  check(charge==min(20,initial+10),"each enemy slot awards independently")
+ end
+ start_third() local defeated=slots[1].craft charge=0 third_hurt() destroy_craft(defeated)
+ check(state=="dead" and charge==-3,"kill reward cannot reverse fatal damage")
  start_third() local a=slots[1].craft destroy_craft(a)
  for i=1,299 do frame+=1 aircraft_update() end
  check(slots[1].craft==nil and slots[2].craft!=nil,"independent respawn")
