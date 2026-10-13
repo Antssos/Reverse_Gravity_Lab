@@ -1,12 +1,13 @@
 # 源码与试玩入口
 
-第一、二关使用工业美术，第三关保持独立矩形试玩，尚未接入前两关切关流程。
+正式 P8 已接入三关：前两关保留工业美术，第三关使用矩形占位。第三关新增美术保留在独立预览。
 
 ## 双击启动
 
 | 入口 | 内容 |
 |---|---|
-| [run_game.cmd](run_game.cmd) | 第一、二关正式卡带 |
+| [run_game.cmd](run_game.cmd) | 三关正式 P8 卡带 |
+| [preview_level3_logic.cmd](preview_level3_logic.cmd) | 正式卡带第三关逻辑试玩 |
 | [preview_level2.cmd](preview_level2.cmd) | 第二关独立试玩 |
 | [preview_level3.cmd](preview_level3.cmd) | 第三关独立试玩 |
 | [preview_cinematic.cmd](preview_cinematic.cmd) | 过场预览 |
@@ -35,15 +36,15 @@ python src/tools/build_level2_preview.py
 python src/tools/build_level3.py
 ```
 
-输出分别为 `src/carts/practice.p8`、`level2_preview.p8`、`level3_preview.p8`。正式 PNG 卡带需要同步导出：
+输出分别为 `src/carts/practice.p8`、`level2_preview.p8`、`level3_preview.p8`。正式入口使用 P8；PNG 导出仍受压缩容量限制，`practice.p8.png` 保留旧的第一、二关版本。
 
-```powershell
-.\pico-8\pico8.exe src/carts/practice.p8 -export src/carts/practice.p8.png
-```
+三关逻辑卡带为 8191/8192 token。构建默认应用复用与缓存优化，超限时保留已有正式 P8。验证详情见 [三关逻辑单卡带](docs/token-optimization-2026-10-14.md)。
 
 `build_game.py` 会烘焙工业图块。机器人、头像、标题和教学素材的专项工具位于 `tools/`，仅在修改对应素材时运行。
 
 ## 当前验证入口
+
+完整压缩卡带使用 `tests/verify_token_cart.py`，验证命令见上述记录。以下命令用于各关可读源码及独立预览：
 
 ```powershell
 python src/tests/test_level2.py

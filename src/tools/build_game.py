@@ -2,9 +2,22 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import json
 from check_cart import token_count
+from pack_tables import pack as pack_tables
+from pack_level3_resources import build as third_resources
+from pack_draw_templates import pack as pack_draw_templates
+from pack_layouts import pack as pack_layouts
+from reuse_game_logic import pack as reuse_logic
+from pack_ui_font import bake as bake_ui_font
+from pack_calculations import pack as pack_calculations
 ROOT=Path(__file__).resolve().parents[2]
 src=ROOT/'src'; tmp=ROOT/'tmp'
+if not any(flag in sys.argv for flag in ('--legacy-level12','--single-cart','--split-level3')):
+    sys.argv.extend(('--single-cart','--logic-level3'))
+if '--logic-level3' in sys.argv:
+    for flag in ('--draw-templates','--packed-layouts','--reuse-logic','--native-font','--calculation-plans'):
+        if flag not in sys.argv:sys.argv.append(flag)
 subprocess.run([sys.executable,str(src/'tools/build_industrial.py')],check=True)
 cinematic=(src/'game/cinematic.lua').read_text(encoding='utf-8-sig')
 cinematic=cinematic[:cinematic.index('-- Native scanline polygons')]+cinematic[cinematic.index('function title_robot_position'):]
@@ -55,6 +68,15 @@ assets=assets[:assets.index('function draw_asset')]+'''function draw_asset(name,
 end
 '''
 first=(src/'game/level1.lua').read_text(encoding='utf-8-sig')
+split_levels='--split-level3' in sys.argv
+single_cart='--single-cart' in sys.argv
+logic_level3='--logic-level3' in sys.argv
+include_third=split_levels or single_cart
+if single_cart:
+    first=first.replace('function _update()\n','function _update()\n if stage==3 then update_third() return end\n')
+    first=first.replace('function _draw()\n','function _draw()\n if stage==3 then draw_third() return end\n')
+if include_third:
+    first=first.replace(' elseif stat(6)=="level2" then',' elseif stat(6)=="level3" then\n  start_third()\n elseif stat(6)=="level2" then')
 # Disabled legacy exit helpers and unused industrial lettering options stay in source.
 first=first[:first.index('function image(')]+first[first.index('function robot_pose()'):]
 first=first.replace('a[1]%16','a%16').replace('a[1]/16','a/16')
@@ -78,6 +100,8 @@ font_match=re.search(r'local glyphs=\{([^}]+)\}',first)
 font_data=''.join(f'{int(v,16):04x}' for v in font_match[1].split(','))
 first=first[:font_match.start()]+'local glyphs="'+font_data+'"'+first[font_match.end():]
 first=first.replace('local g=glyphs[code-96]','local offset=(code-97)*4+1 local g=tonum("0x"..sub(glyphs,offset,offset+3))')
+if '--native-font' in sys.argv:
+    first=first[:first.index('function ui_text(')]+bake_ui_font()
 cinematic=cinematic.replace(' and not title_building','').replace('c,shout,industrial)','c,shout)')
 cinematic=cinematic.replace('local shear=industrial and (3-p[2])*0.65 or 0','local shear=0').replace('local stroke=industrial and scale-0.3 or scale-1','local stroke=scale-1')
 cinematic=cinematic.replace('  local shear=0\n','').replace('p[1]-20+shear','p[1]-20').replace('  local stroke=scale-1\n','').replace('max(0,stroke)','max(0,scale-1)')
@@ -89,7 +113,95 @@ second=(src/'game/level2.lua').read_text()
 second=second[:second.index('function lab_robot()')]+second[second.index('function draw_lab()'):]
 second=second.replace(' lab_robot() camera()', ' robot() camera()')
 second=second.replace(' lab_hint="space: jump to device"','')
+second_original=second
+if include_third:
+    second=second.replace('if btnp(5) then state="third" end','if btnp(5) then start_third() end')
+third=(src/'game/level3.lua').read_text()
+third=third[:third.index('function _init()')]
+third_art=(src/'game/level3_art.lua').read_text() if (src/'game/level3_art.lua').exists() else ''
+if logic_level3:
+    # Accept both the original prototype renderer and the later art wrapper.
+    third=third.replace('batteries={} bombs={} flashes={} radio=nil','batteries={} bombs={} flashes={} sparks={} radio=nil')
+    third=third.replace('function draw_third()\n cls(1)','function draw_third()\n camera() pal() cls(1)')
+    third=third.replace('function draw_third()\n camera() pal() cls(0)','function draw_third()\n camera() pal() cls(1)')
+    a=third.index(' camera(cam_x,cam_y)',third.index('function draw_third()'))
+    a=third.index('\n',a)+1
+    b=third.index(' for s in all(slots)',a)
+    third=third[:a]+' third_art_world()\n'+third[b:]
+    third=third.replace('add(flashes,{x=c.x,y=c.y,life=12})','third_explosion(c)')
+    if ' step_particles(sparks,0.08)' not in third:
+        third=third.replace(' for b in all(flashes) do b.life-=1 if b.life<=0 then del(flashes,b) end end',
+            ' for b in all(flashes) do b.life-=1 if b.life<=0 then del(flashes,b) end end\n step_particles(sparks,0.08)')
+    third_art='''function third_explosion(b)
+ add(flashes,{x=b.x+b.w/2,y=b.y+b.h/2,life=12})
+end
+function third_art_world()
+ for s in all(platforms) do fill_box(s,5) line(s.x,s.y,s.x+s.w-1,s.y,6) end
+ for s in all(walls) do fill_box(s,5) end
+ for m in all(movers) do fill_box(m,10) end
+ for s in all(structures) do fill_box(s,5) end
+ fill_box(shredder,8) fill_box(gate,11)
+ for b in all(batteries) do fill_box(b,10) end
+ for b in all(bombs) do fill_box(b,8) end
+ for flash in all(flashes) do circ(flash.x,flash.y,1+(12-flash.life)/3,10) end
+ for c in all(craft_list()) do fill_box(c,c==eva and 7 or 8) end
+ if player.immune==0 or frame%4<2 then fill_box(player,9) end
+end
+function draw_boxes(list,c)
+ for b in all(list) do fill_box(b,c) end
+end
+'''
+    for list_name,color in (('walls',5),('movers',10),('structures',5),('batteries',10),('bombs',8)):
+        third_art=third_art.replace('for '+('m' if list_name=='movers' else 'b' if list_name in ('batteries','bombs') else 's')+' in all('+list_name+') do fill_box('+('m' if list_name=='movers' else 'b' if list_name in ('batteries','bombs') else 's')+','+str(color)+') end','draw_boxes('+list_name+','+str(color)+')')
+if third_art and not logic_level3:
+    a=third_art.index('function third_robot()')
+    b=third_art.index('function third_art_world()',a)
+    third_art=third_art[:a]+third_art[b:]
+    third_art=third_art.replace('third_robot()','robot()')
+    first=first.replace('spr(id,flr(p.x),flr(p.y),2,2,facing_left,stage==2 and gravity<0)',
+        'local flip=facing_left if stage==3 then flip=p.vx<0 end\n spr(id,flr(p.x),flr(p.y),2,2,flip,stage>1 and gravity<0)')
+if third_art:
+    third=third.replace(' music(0,0,7)',' load_third_resources() music(0,0,7)')
+third=third.replace('function draw_third()\n','function draw_third()\n camera() pal()\n')
+# Lab and rooftop movement retain their different contact tolerances while
+# sharing horizontal clipping, four-substep integration and floor resolution.
+lab_start=second.index('function lab_move()')
+lab_end=second.index(' if abs(p.vx)>0.1',lab_start)
+second=second[:lab_start]+'''function lab_move()
+ local p=player
+ move_on_solids(lab_solids(),false)
+'''+second[lab_end:]
+third_start=third.index('function third_move()')
+third_end=third.index(' -- Integer camera',third_start)
+movement=third[third_start:third_end]
+movement=movement.replace('function third_move()','function move_on_solids(solids,rooftop)')
+movement=movement.replace(' local solids=third_solids() local dt=1/level.substeps',' local dt=1/level.substeps local tolerance=rooftop and 0.01 or 0')
+movement=movement.replace('elseif ox>=b.x+b.w then p.x=b.x+b.w p.vx=0 end','elseif ox>=b.x+b.w then p.x=b.x+b.w p.vx=0 end\n    if not rooftop then p.vx=0 end')
+movement=movement.replace('p.ride=nil local landed=false','local landed=false\n  if rooftop then p.ride=nil end')
+movement=movement.replace('+0.01','+tolerance').replace('-0.01','-tolerance')
+movement=movement.replace('if p.grounded and not landed then','if rooftop and p.grounded and not landed then')
+third=third[:third_start]+movement+'end\nfunction third_move()\n local p=player\n move_on_solids(third_solids(),true)\n'+third[third_end:]
+if split_levels:
+    overlap_start=third.index('function overlap(')
+    overlap_end=third.index('function third_transport()',overlap_start)
+    third=third[overlap_start:overlap_end]+movement+'end\n'
+    first=first.replace('start_third()','load("level3_preview.p8")')
+    second=second.replace('start_third()','load("level3_preview.p8")')
+    third_art=''
+elif single_cart:
+    resources=third_resources(audio_only=logic_level3)
+    from build_level3 import audio as third_audio
+    _,mapping,_=third_audio()
+    for old,new in mapping.items():
+        third=re.sub(r'\bsfx\('+str(old)+r',',f'sfx({new},',third)
+    third_art+=resources
+else:
+    third=''
+    third_art=''
+    second=second_original
 # Dynamic geometry must retain Lua expressions; string packing would turn them into text.
+if '--packed-layouts' in sys.argv and single_cart:
+    first,second,third=pack_layouts(first,second,third)
 def delta_frames(name):
     data=(src/'data'/(name+'.lua')).read_text()
     frames=re.findall(r'"([0-9a-f]+)"',data)
@@ -130,23 +242,50 @@ def delta_frames(name):
         return encoded
     return name+'={'+','.join('"'+compress(f)+'"' for f in packed)+'}\n'
 
-lua='\n'.join([assets,first,(src/'game/industrial.lua').read_text(),delta_frames('title_frames'),delta_frames('tutorial_frames'),cinematic,second,
- (src/'data/lab_dialogue_data.lua').read_text(),(src/'game/lab_dialogue.lua').read_text()])
-# Pack runs of constant drawing commands; editable source and pixel order stay intact.
-ops={'rectfill':1,'rect':2,'line':3,'pset':4}
-call=r'(rectfill|rect|line|pset)\(([-0-9., ]+)\)'
-run=re.compile(r'(?<![\w])'+call+r'(?:[ \t\n]+'+call+r')+')
-def pack_paint(m):
-    commands=[]
-    for item in re.finditer(call,m[0]):
-        commands.append(str(ops[item[1]])+','+item[2].replace(' ',''))
-    return 'paint("'+';'.join(commands)+'")\n'
-lua=run.sub(pack_paint,lua)
-lua=re.sub(r"(?<![\w])"+call,pack_paint,lua)
-lua+='\npaint_ops={rectfill,rect,line,pset}\nfunction paint(data)\n for row in all(split(data,";")) do\n  local p=split(row) paint_ops[p[1]](p[2],p[3],p[4],p[5],p[6])\n end\nend\n'
+briefing=(src/'data/lab_dialogue_data.lua').read_text()
+logic_helpers=''
+if '--reuse-logic' in sys.argv:
+    first,second,third,briefing,logic_helpers=reuse_logic(first,second,third,briefing)
+    a=cinematic.index('function init_reverse()')
+    b=cinematic.index('function reverse_text(',a)
+    reverse_data=';'.join(str(int(points[i:i+3],16)//8)+'|'+str(int(points[i:i+3],16)%8) for i in range(0,len(points),3))
+    cinematic=cinematic[:a]+'function init_reverse()\n reverse_pixels=dialog_rows("'+reverse_data+'")\nend\n'+cinematic[b:]
+if single_cart:
+    first=re.sub(r' if state=="third" then\n.*?\n end\n','',first,flags=re.S)
+lua='\n'.join([logic_helpers,assets,first,(src/'game/industrial.lua').read_text(),delta_frames('title_frames'),delta_frames('tutorial_frames'),cinematic,second,
+ briefing,(src/'game/lab_dialogue.lua').read_text(),third_art,third])
+if '--draw-templates' in sys.argv:
+    lua,plans=pack_draw_templates(lua)
+    print('Shared cached drawing plans:',plans)
+if '--draw-templates' not in sys.argv:
+    # Pack runs of constant drawing commands; editable source and pixel order stay intact.
+    ops={'rectfill':1,'rect':2,'line':3,'pset':4}
+    call=r'(rectfill|rect|line|pset)\(([-0-9., ]+)\)'
+    run=re.compile(r'(?<![\w])'+call+r'(?:[ \t\n]+'+call+r')+')
+    def pack_paint(m):
+        commands=[]
+        for item in re.finditer(call,m[0]):
+            commands.append(str(ops[item[1]])+','+item[2].replace(' ',''))
+        return 'paint("'+';'.join(commands)+'")\n'
+    lua=run.sub(pack_paint,lua)
+    lua=re.sub(r"(?<![\w])"+call,pack_paint,lua)
+    lua+='\npaint_ops={rectfill,rect,line,pset}\nfunction paint(data)\n for row in all(split(data,";")) do\n  local p=split(row) paint_ops[p[1]](p[2],p[3],p[4],p[5],p[6])\n end\nend\n'
 # Specialize calls that always have zero horizontal acceleration.
 lua=lua.replace('integrate(b,ax,ay,dt)','integrate(b,ay,dt)').replace('+ax*dt*dt/2','').replace(' b.vx+=ax*dt','')
 lua=re.sub(r'integrate\((\w+),0,',r'integrate(\1,',lua)
+lua=pack_tables(lua)
+if '--calculation-plans' in sys.argv:
+    protected={}
+    for name in ('touch','overlap'):
+        start=lua.index('function '+name+'(')
+        next_function=re.search(r'\nfunction ',lua[start+1:])
+        end=start+1+next_function.start()
+        protected[name]=lua[start:end]
+        lua=lua[:start]+'function '+name+'(a,b) return nil end\n'+lua[end:]
+    lua,calculations=pack_calculations(lua)
+    for name,original in protected.items():
+        lua=lua.replace('function '+name+'(a,b) return nil end\n',original)
+    print('Shared calculation programs:',calculations)
 lua=lua.replace('state=="lab" or state=="lab_dead" or state=="lab_clear"','sub(state,1,3)=="lab"')
 lua=lua.replace(' stage=1',' stage=1 tutorial_cached=nil')
 lua='\n'.join(line.strip() for line in lua.splitlines() if line.strip() and not line.lstrip().startswith('--'))
@@ -156,13 +295,14 @@ lua=''.join(chunk if i%2 else re.sub(r'[ \t]*([=,{}()+*/<>])[ \t]*',r'\1',chunk)
 public={'_init','_update','_draw','start_round','start_lab','lab_move','lab_transport','lab_camera','decode_frame','lab_fail','draw_charge'}
 names=[n for n in re.findall(r'function (\w+)\(',lua) if n not in public]
 short={n:f'z{i}' for i,n in enumerate(names)}
+(tmp/('game-split-symbols.json' if split_levels else 'game-symbols.json' if single_cart else 'game-optimized-symbols.json')).write_text(json.dumps(short),encoding='utf-8')
 pattern=re.compile(r'\b('+ '|'.join(map(re.escape,short))+r')\b')
 chunks=re.split(r'("(?:\\.|[^"\\])*")',lua)
 lua=''.join(chunk if i%2 else pattern.sub(lambda m:short[m[0]],chunk) for i,chunk in enumerate(chunks))
 art=(src/'data/art.p8data').read_text()
 audio=(src/'data/audio.p8data').read_text()
 head='pico-8 cartridge // http://www.pico-8.com\nversion 43\n__lua__\n'
-candidate=tmp/'game-build.p8'
+candidate=tmp/('game-split-build.p8' if split_levels else 'game-build.p8' if single_cart else 'game-optimized.p8')
 candidate.write_text(head+lua+'\n'+art+'\n'+audio,encoding='utf-8')
 tokens,characters=token_count(candidate)
 if tokens>8192 or characters>65535:
@@ -180,10 +320,13 @@ runtime_log=output.decode(errors='replace')
 (tmp/'built-level2-startup-output.txt').write_text(runtime_log,encoding='utf-8')
 if 'RUNNING:' not in runtime_log or 'error' in runtime_log.lower() or 'program too large' in runtime_log:
     raise SystemExit('Build rejected: compiled second-level startup failed. Previous game preserved.\n'+runtime_log)
-(src/'carts/practice.p8').write_bytes(candidate.read_bytes())
+if '--candidate-only' not in sys.argv:
+    (src/'carts/practice.p8').write_bytes(candidate.read_bytes())
 def fixture_lua(code, init):
     a=code.index('function _init()')
     b=code.index('function start_round()',a)
+    pieces=re.split(r'("(?:\\.|[^"\\])*")',init)
+    init=''.join(p if i%2 else pattern.sub(lambda m:short[m[0]],p) for i,p in enumerate(pieces))
     return code[:a]+init+code[b:]
 smoke="""
 function _init()

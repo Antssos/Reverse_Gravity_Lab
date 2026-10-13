@@ -10,7 +10,7 @@ def token_count(path):
     # String contents do not affect tokens; stripping them prevents the separate
     # 65535-character limit from masking the native token-limit diagnostic.
     probe=re.sub(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'', '""', lua)
-    probe+='\n'+'limit_probe=0\n'*1000  # Exactly 3000 native tokens.
+    probe+='\n'+'q=0\n'*3000  # Always exceeds the limit: 9000 native tokens.
     cart=ROOT/'tmp/token-count.p8'
     cart.write_text('pico-8 cartridge // http://www.pico-8.com\nversion 43\n__lua__\n'+probe,encoding='utf-8')
     proc=subprocess.Popen([str(ROOT/'pico-8/pico8.exe'),'-x',str(cart)],stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
@@ -22,7 +22,7 @@ def token_count(path):
     (ROOT/'tmp/token-count-output.txt').write_text(log,encoding='utf-8')
     match=re.search(r'(\d+)\s*/\s*8192\s+tokens',log)
     if not match:raise RuntimeError('Native token count unavailable: '+log)
-    return int(match[1])-3000, len(lua)
+    return int(match[1])-9000, len(lua)
 
 if __name__=='__main__':
     import sys
