@@ -89,7 +89,8 @@ end
 third={width=256,height=192,gap=28,moving_width=32,fixed_width=40,target=200,
  wall=4,left_inset=24,birth_x=24,birth_width=56,birth_wall_x=76,left_floor_width=80,birth_y=146,low_y=164,
  ceiling_width=56,mover_lo=80,mover_hi=154,lower_lo=112,lower_hi=172,upper_mover_y=0,lower_mover_y=122,right_x=216,right_y=48,
- left_drone_y=80,right_drone_x=204,right_drone_lo=0,right_drone_hi=160}
+ left_drone_y=80,right_drone_x=204,right_drone_lo=0,right_drone_hi=160,
+ eva_y=52,eva_lo=28,eva_hi=206,eva_interval=15}
 
 function start_third(seed)
  local gap=third.gap local fixed=third.fixed_width local moving=third.moving_width
@@ -290,10 +291,15 @@ function aircraft_update()
   end
  end
  if frame==900 then
-  eva={x=78,y=60,w=10,h=6,dir=1,next=frame+30,route="patrol"}
+  eva={x=third.eva_lo,y=third.eva_y,w=10,h=6,dir=1,next=frame+third.eva_interval}
   third_dialog({"eva: batteries incoming","collect 20. f: deliver","200 opens the high gate"})
  end
- if eva then eva_update() end
+ if eva then
+  eva_update()
+  for s in all(slots) do
+   if s.craft and touch(eva,s.craft) then destroy_craft(s.craft) end
+  end
+ end
  for c in all(craft_list()) do if c!=eva and touch(c,player) then third_hurt() end end
 end
 
@@ -316,26 +322,14 @@ function eva_step(tx,ty)
 end
 
 function eva_update()
- local c=eva local target_y=gravity==1 and 60 or 176
- local crossing=false
- for m in all(movers) do
-  if m.axis=="x" and c.y<m.y+m.h and c.y+c.h>m.y then crossing=true end
- end
- if crossing then target_y=c.transit_y or target_y else c.transit_y=target_y end
- -- x=82 is a real open corridor; no teleport or collision exemption.
- if abs(c.y-target_y)>1.3 then
-  if abs(c.x-82)>1.3 and c.route!="transit" then
-   if eva_step(82,c.y) then c.route="transit" end
-  else c.route="transit" eva_step(82,target_y) end
- else
-  c.route="patrol"
-  eva_step(c.dir==1 and 146 or 78,target_y)
-  if c.x>=145 then c.dir=-1 end if c.x<=79 then c.dir=1 end
+ local c=eva
+ if eva_step(c.dir==1 and third.eva_hi or third.eva_lo,third.eva_y) then
+  c.dir=-c.dir
  end
  if frame>=c.next then
   local kind=choose_type(rnd())
-  spawn_battery(kind,{x=c.x+c.w/2,y=c.y+(gravity==1 and c.h+8 or -1),dir=c.dir})
-  c.next=frame+30
+  spawn_battery(kind,{x=c.x+c.w+4,y=c.y+c.h/2,dir=1})
+  c.next=frame+third.eva_interval
  end
 end
 
@@ -390,13 +384,12 @@ function draw_third()
  for b in all(batteries) do fill_box(b,10) end
  for b in all(bombs) do fill_box(b,8) end
  for flash in all(flashes) do circ(flash.x,flash.y,1+(12-flash.life)/3,10) end
- for c in all(craft_list()) do fill_box(c,c==eva and 11 or 8) end
+ for c in all(craft_list()) do fill_box(c,c==eva and 7 or 8) end
  if player.immune==0 or frame%4<2 then fill_box(player,9) end
  for s in all(slots) do
   if not s.craft and s.age<=30 then print("!",s==slots[1] and 20 or 228,20,8)
   elseif s.craft and s.next-frame<=15 then print("!",s.craft.x,s.craft.y-6,10) end
  end
- if eva and eva.waiting then print("wait",eva.x,eva.y-6,11) end
  if radio then print(radio.text,radio.x,radio.y,7) end
  if near(gate) then
   print(deposited.."/200",gate.x-8,gate.y-14,7)

@@ -201,6 +201,29 @@ function _init()
    frame=30 eva_update() check(#batteries==1,"Eva keeps supplying batteries after bomb impact")
   end
  end
+ start_third() frame=900 aircraft_update() dialog=nil
+ check(eva.y==52 and eva.x>=28 and eva.x<=30,"Eva starts on red horizontal route")
+ local min_x=eva.x local max_x=eva.x local launches=0
+ for i=1,700 do
+  frame+=1 gravity=i<350 and 1 or -1
+  third_transport() eva_update()
+  check(eva.y==52,"Eva route is independent of gravity")
+  min_x=min(min_x,eva.x) max_x=max(max_x,eva.x)
+ end
+ check(min_x<=29 and max_x>=205,"Eva covers red line in both directions")
+ check(#batteries==46,"Eva fires twice per second")
+ for shot in all(batteries) do check(shot.vx>0,"Eva always fires batteries right") end
+ cam_x=0 cam_y=0 eva.x=100 eva.y=52 eva.waiting=true draw_third()
+ check(pget(100,52)==7 and pget(100,46)==1,"Eva is white without waiting label")
+ local real_eva_update=eva_update
+ for which=1,2 do
+  start_third() local enemy=slots[which].craft
+  eva={x=enemy.x,y=enemy.y,w=10,h=6,dir=1,next=9999}
+  eva_update=function() end
+  local friend=eva aircraft_update()
+  check(eva==friend and slots[which].craft==nil and slots[which].age==300,"Eva collision destroys enemy only")
+ end
+ eva_update=real_eva_update
  start_third() local a=slots[1].craft destroy_craft(a)
  for i=1,299 do frame+=1 aircraft_update() end
  check(slots[1].craft==nil and slots[2].craft!=nil,"independent respawn")
