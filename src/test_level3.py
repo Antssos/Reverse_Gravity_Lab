@@ -307,14 +307,21 @@ function _init()
  local m=movers[1] local lower=movers[2] local lift=movers[3]
  check(m.w==32 and m.h==4 and m.y==0 and m.ceiling_only and m.speed==1,"upper mover is synchronized and underside-only")
  check(lower.w==32 and lower.h==4 and lower.y==122 and 146-lower.y==24,"birth roof to lower mover is 24px")
- check(m.lo==80 and m.hi==154 and m.hi-m.lo==74,"upper mover has synchronized 74px horizontal track")
+ check(m.lo==80 and m.hi==172 and m.hi+32==slots[2].craft.x,"upper mover ends clear of drone lane")
+ check(platforms[5].x==176 and platforms[5].y==48 and platforms[5].w==40,"red-line ledge joins exit roof")
  check(lower.x==112 and lower.lo==112 and lower.hi==172,"lower track starts at vertical track right edge")
  check(lower.lo==lift.x+lift.w and lower.hi+lower.w==slots[2].craft.x,"lower track touches vertical mover and leaves the vertical drone lane")
  check(lift.x==80 and lift.y==168 and lift.w==32 and lift.axis=="y" and lift.lo==20 and lift.hi==168 and lift.speed==1,"vertical mover aligns with upper start and keeps boundary clearance")
  local sync_ticks=0
  while lift.dir==-1 and sync_ticks<310 do third_transport() sync_ticks+=1 end
- check(sync_ticks==148 and lift.y==20 and m.x==80,"vertical top endpoint synchronizes with upper start")
+ check(sync_ticks==184 and lift.y==20 and m.x==80,"extended upper track stays synchronized with vertical endpoint")
  check(lift.y-player.h==4 and m.y+m.h==4,"synchronized platforms leave exactly one robot height")
+ for i=1,800 do
+  local direction=lift.dir third_transport()
+  if direction==-1 and lift.dir==1 then
+   check(lift.y==20 and m.x==80,"every vertical top arrival stays aligned")
+  end
+ end
  start_third() m=movers[1] lower=movers[2] lift=movers[3]
  for i=1,60 do
   local upper_x=m.x local lower_x=lower.x
@@ -324,11 +331,11 @@ function _init()
  start_third() m=movers[1] lower=movers[2] lift=movers[3]
  local travel=0
  while m.dir==1 and travel<160 do third_transport() travel+=1 end
- check(m.x==154 and m.dir==-1,"moving platform reaches right endpoint")
+ check(m.x==172 and m.dir==-1,"moving platform reaches right endpoint")
  local lift_travel=0
  while lift.dir==-1 and lift_travel<320 do third_transport() lift_travel+=1 end
  check(lift.y==20 and lift.dir==1,"vertical platform reaches safe top endpoint")
- check(third.right_x-m.hi==62,"synchronized track endpoint leaves 62px to right structure")
+ check(third.right_x-(m.hi+m.w)==12,"upper track reserves twelve-pixel drone lane")
  check(structures[1].x==24 and structures[1].w==4 and structures[1].y==4,"left building structure remains in place")
  check(structures[2].x==76 and structures[2].w==4 and structures[2].y==146 and structures[2].h==42,"short building wall moves right by 4px")
  check(structures[2].x+structures[2].w==lift.x,"short wall right edge meets vertical mover")
@@ -368,7 +375,7 @@ function _init()
   end
  end
  start_third() local unsafe=movers[3] gravity=-1
- unsafe.x=112 unsafe.y=184 unsafe.hi=184 unsafe.dir=1
+ unsafe.x=112 unsafe.y=184 unsafe.hi=184 unsafe.dir=1 unsafe.wait=0
  player.x=unsafe.x+8 player.y=unsafe.y+unsafe.h player.grounded=true player.ride=unsafe
  third_transport() check(state=="dead" and fail_reason=="crushed out of map","unsafe inverted rider dies instead of clipping out")
  printh("PASS: new map layout") extcmd("shutdown")
