@@ -798,13 +798,6 @@ poke(addr,bor(peek(addr),shl(c,pos%2*4)))pos+=1
 end
 end
 end
-function geometry(data)
-local out={}
-for row in all(split(data,";"))do
-local p=split(row)add(out,{x=p[1],y=p[2],w=p[3],h=p[4]})
-end
-return out
-end
 lab={width=192,target=100,capacity=20,seconds=180,
 player_g=0.36,battery_g=0.025,interval=18,lift_travel=28}
 function start_lab()
@@ -830,8 +823,11 @@ lab.lift_top=instrument+platform_gap
 lab.lift_bottom=lab.lift_top+lab.lift_travel
 local low=lab.lift_bottom+4*platform_gap
 lab.height=low+21
-lab.platforms=geometry("48,low,80,4;128,low-platform_gap,24,4;80,low-2*platform_gap,28,4;112,instrument,40,4;8,top,64,4;52,instrument+platform_gap,40,4;8,lab.lift_bottom,32,4")
-lab.walls=geometry("6,10,2,lab.height-10;184,10,2,lab.height-10")
+lab.platforms={{x=48,y=low,w=80,h=4},{x=128,y=low-platform_gap,w=24,h=4},
+{x=80,y=low-2*platform_gap,w=28,h=4},
+{x=112,y=instrument,w=40,h=4},{x=8,y=top,w=64,h=4},
+{x=52,y=instrument+platform_gap,w=40,h=4},{x=8,y=lab.lift_bottom,w=32,h=4}}
+lab.walls={{x=6,y=10,w=2,h=lab.height-10},{x=184,y=10,w=2,h=lab.height-10}}
 lab.ports={{x=12,y=low-8,dir=1},{x=180,y=low-platform_gap-8,dir=-1}}
 lab.device={x=130,y=instrument-12,w=8,h=10}
 lab.pod={x=10,y=top+4,w=24,h=28}

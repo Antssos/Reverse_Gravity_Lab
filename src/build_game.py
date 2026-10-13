@@ -1,5 +1,6 @@
 from pathlib import Path
 import re
+import subprocess
 from check_cart import token_count
 ROOT=Path(__file__).resolve().parents[1]
 src=ROOT/'src'; tmp=ROOT/'tmp'
@@ -75,13 +76,7 @@ second=(src/'level2.lua').read_text()
 second=second[:second.index('function lab_robot()')]+second[second.index('function draw_lab()'):]
 second=second.replace(' lab_robot() camera()', ' robot() camera()')
 second=second.replace(' lab_hint="space: jump to device"','')
-# Store prototype rectangles as numeric data, with identical collision geometry.
-for field in ('platforms','walls'):
-    match=re.search(field+r'=\{((?:\s*\{x=[^}]+\},?)+)\}',second)
-    rows=re.findall(r'\{x=([^,]+),y=([^,]+),w=([^,]+),h=([^}]+)\}',match[1])
-    packed=';'.join(','.join(row) for row in rows)
-    second=second[:match.start()]+field+'=geometry("'+packed+'")'+second[match.end():]
-second='function geometry(data)\n local out={}\n for row in all(split(data,";")) do\n local p=split(row) add(out,{x=p[1],y=p[2],w=p[3],h=p[4]})\n end\n return out\nend\n'+second
+# Dynamic geometry must retain Lua expressions; string packing would turn them into text.
 lua='\n'.join([assets,first,(src/'title_frames.lua').read_text(),(src/'tutorial_frames.lua').read_text(),cinematic,second,
  (src/'lab_dialogue_data.lua').read_text(),(src/'lab_dialogue.lua').read_text()])
 # Pack runs of constant drawing commands; editable source and pixel order stay intact.
@@ -112,6 +107,19 @@ candidate.write_text(head+lua+'\n'+art+'\n'+audio,encoding='utf-8')
 tokens,characters=token_count(candidate)
 if tokens>8192 or characters>65535:
     raise SystemExit(f'Build rejected: {tokens}/8192 tokens, {characters}/65535 characters. Previous game preserved.')
+# Execute the actual compiled candidate, including its unchanged initialization.
+# Source-only fixtures cannot detect mistakes introduced by packing transforms.
+process=subprocess.Popen([str(ROOT/'pico-8/pico8.exe'),'-x',str(candidate),'-p','level2'],
+                         stdout=subprocess.PIPE,stderr=subprocess.STDOUT,cwd=tmp)
+try:
+    output=process.communicate(timeout=3)[0]
+except subprocess.TimeoutExpired:
+    process.kill()
+    output=process.communicate()[0]
+runtime_log=output.decode(errors='replace')
+(tmp/'built-level2-startup-output.txt').write_text(runtime_log,encoding='utf-8')
+if 'RUNNING:' not in runtime_log or 'error' in runtime_log.lower() or 'program too large' in runtime_log:
+    raise SystemExit('Build rejected: compiled second-level startup failed. Previous game preserved.\n'+runtime_log)
 (src/'practice.p8').write_bytes(candidate.read_bytes())
 def fixture_lua(code, init):
     a=code.index('function _init()')
