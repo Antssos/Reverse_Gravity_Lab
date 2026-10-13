@@ -1,0 +1,76 @@
+"""Third-level atlas: shared industrial tiles plus native airborne actors."""
+from pathlib import Path
+import re, subprocess
+from PIL import Image, ImageDraw
+
+ROOT=Path(__file__).resolve().parents[2]
+SRC=ROOT/'src';TMP=ROOT/'tmp'
+
+def bake(exe):
+    art=(SRC/'data/art.p8data').read_text()
+    head,body=art.split('__gfx__\n');gfx,tail=body.split('__gff__\n')
+    im=Image.new('P',(128,128))
+    im.putdata([int(c,16) for row in gfx.strip().splitlines() for c in row])
+    first=(SRC/'game/level1.lua').read_text()
+    start=first.index('function draw_drone()')
+    end=start+1+re.search(r'\nfunction ',first[start+1:]).start()
+    drone=first[start:end]
+    init='''function _init()
+ cam_x=0 cam_y=0 drone={x=20,y=8}
+ for phase in all({0,2}) do
+  frame=phase cls(15) draw_drone()
+  for y=2,13 do
+   local row=""
+   for x=11,28 do row..=sub("0123456789abcdef",pget(x,y)+1,pget(x,y)+1) end
+   printh("D:"..row)
+  end
+ end
+ extcmd("shutdown")
+end
+'''
+    path=TMP/'bake-enemy.p8'
+    path.write_text('pico-8 cartridge // http://www.pico-8.com\nversion 43\n__lua__\n'+drone+init)
+    p=subprocess.run([str(exe),'-x',str(path)],cwd=TMP,capture_output=True,timeout=20)
+    log=(p.stdout+p.stderr).decode(errors='replace')
+    rows=re.findall(r'D:([0-9a-f]{18})',log)
+    assert len(rows)==24,log
+    # This is an independent cart. Its unused portrait cells hold flight sprites.
+    d=ImageDraw.Draw(im)
+    d.rectangle((64,96,127,127),fill=15)
+    for phase in range(2):
+        for y,row in enumerate(rows[phase*12:(phase+1)*12]):
+            for x,c in enumerate(row):im.putpixel((64+x,96+phase*16+y),int(c,16))
+    # EVA: ivory shell, black visor, cyan eyes, articulated hands and blue jets.
+    actor=Image.new('P',(16,24),15);q=ImageDraw.Draw(actor)
+    q.ellipse((1,0,14,11),fill=6)
+    q.ellipse((2,1,13,10),fill=7)
+    q.rounded_rectangle((3,4,12,9),radius=2,fill=0)
+    q.line((4,6,6,6),fill=12);q.line((9,6,11,6),fill=12)
+    q.point((5,5),fill=7);q.point((10,5),fill=7)
+    q.rectangle((6,11,9,12),fill=5)
+    q.polygon([(3,12),(12,12),(11,18),(9,21),(6,21),(4,18)],fill=6)
+    q.polygon([(4,12),(11,12),(10,18),(8,20),(6,18)],fill=7)
+    q.line((1,12,0,17),fill=6);q.line((14,12,15,17),fill=6)
+    q.point((0,18),fill=7);q.point((15,18),fill=7)
+    q.line((6,22,9,22),fill=12);q.point((7,23),fill=7)
+    im.paste(actor,(96,96))
+    # Bomb is visibly different from a yellow battery; original 6x9 footprint.
+    bomb=Image.new('P',(8,16),15);q=ImageDraw.Draw(bomb)
+    q.line((2,0,3,1),fill=9);q.point((2,0),fill=10)
+    q.rectangle((1,2,4,7),fill=0)
+    q.rectangle((0,3,5,6),fill=5)
+    q.rectangle((1,3,4,6),fill=0)
+    q.line((1,7,4,7),fill=6);q.point((2,4),fill=8)
+    q.line((2,6,3,6),fill=9);q.point((3,8),fill=5)
+    im.paste(bomb,(112,96))
+    gff,oldmap=tail.split('__map__\n');maptext,label=oldmap.split('__label__\n')
+    source=[[int(row[i:i+2],16) for i in range(0,len(row),2)] for row in maptext.strip().splitlines()]
+    maps=[[0]*128 for _ in range(32)]
+    for y in range(24):
+        for x in range(32):
+            at=0 if x==0 else 23 if x==31 else 1+(x-1)%22
+            maps[y][x]=source[y][24+at]
+    pixels='\n'.join(''.join(f'{im.getpixel((x,y)):x}' for x in range(128)) for y in range(128))
+    mapdata='\n'.join(''.join(f'{n:02x}' for n in row) for row in maps)
+    (SRC/'data/level3_art.p8data').write_text(head+'__gfx__\n'+pixels+'\n__gff__\n'+gff+'__map__\n'+mapdata+'\n__label__\n'+label)
+    print('Baked original level1 drone frames, flying EVA and bomb; shared tiles preserved.')

@@ -18,8 +18,8 @@ def translate(code):
     pieces=re.split(r'("(?:\\.|[^"\\])*")',code)
     return ''.join(p if i%2 else pattern.sub(lambda m:symbols[m[0]],p) for i,p in enumerate(pieces))
 
-third_names=set('third_explosion third_art_world draw_boxes load_third_resources start_third quad_phase new_quad rebuild_third_solids third_transport third_flip move_on_solids third_move third_fail third_hurt launch_bomb destroy_craft craft_list step_projectiles aircraft_update eva_step eva_update near third_interact update_third draw_third records'.split())
-common=set('calculation_reference calculation_value read_calculation evaluate_calculation calculate compute record assign effect edge_key hit_solid patrol dialog_rows new_player player_input player_animation spawn_battery touch choose_type integrate integrate_y fill_box overlap draw_plan records third_flip move_on_solids step_projectiles decode_frame _update _draw'.split())
+third_names=set('third_explosion third_aircraft third_art_world draw_boxes load_third_resources start_third quad_phase new_quad rebuild_third_solids third_transport third_flip move_on_solids third_move third_fail third_hurt launch_bomb destroy_craft craft_list step_projectiles aircraft_update eva_step eva_update near third_interact update_third draw_third records'.split())
+common=set('calculation_reference calculation_value read_calculation evaluate_calculation calculate compute record assign effect edge_key hit_solid patrol dialog_rows new_player player_input player_animation spawn_battery touch choose_type integrate integrate_y fill_box overlap draw_plan records third_flip move_on_solids step_projectiles decode_frame ui_text robot robot_pose draw_crusher crusher_box industrial_slab draw_asset _update _draw'.split())
 
 def trim(mode):
     blocks=re.split(r'(?=function \w+\()',lua);out=[blocks[0]]
@@ -48,8 +48,7 @@ def run(name,fixture,mode='third',timeout=45):
     return log
 
 def contracts():
-    fixture=third_tests.CONTRACTS.replace('check(pget(99,52)==7 and pget(101,51)==12,"Eva ivory shell and cyan visor eyes")',
-        'check(pget(100,52)==7,"Eva white prototype rectangle")')
+    fixture=third_tests.CONTRACTS
     fixture='function third_dialog(lines) dialog=lines dialog_line=1 end\n'+fixture
     run('packed-contracts',fixture)
 

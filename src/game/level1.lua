@@ -34,7 +34,7 @@ end
 function die()
  if state=="dead" then return end
  death_line=death_lines[flr(rnd(3))+1]
- state="dead" player.grounded=false dialog=nil dialog_queue={}
+ state="dead" player.grounded=false dialog=nil
  music(-1,300)
 end
 
@@ -43,7 +43,7 @@ function _init()
  start_round()
  if stat(6)=="cinematic" then
   tutorial=nil delivery_unlocked=true collection_guidance=true
-  deposited=100 milestones=5 finish()
+  deposited=100 finish()
  elseif stat(6)=="level2" then
   start_lab() music(7,0,7)
  end
@@ -61,7 +61,7 @@ function start_round()
  update_camera()
  drone={x=player.x+26,y=player.y-18}
  state="play" message=0 death_line=nil
- dialog_queue={} dialog=nil dialog_age=0 dialog_line=1 milestones=0
+ dialog=nil
  accident_age=0 crack_x=44 roof_blast_width=104 debris={} smoke={} fade=0
  reverse_y=58 reverse_vy=0 reverse_origin_x=nil reverse_origin_y=nil
  tutorial="intro" tutorial_page=1 delivery_unlocked=false
@@ -241,8 +241,7 @@ function _update()
  if state=="lab" or state=="lab_dead" or state=="lab_clear" then update_lab() return end
  local p_down=stat(28,19)
  if state=="play" and p_down and not p_before then
-  tutorial=nil deposited=level.target charge=0 milestones=5
-  dialog_queue={} dialog=5 dialog_age=0 dialog_line=1
+  tutorial=nil deposited=level.target charge=0 dialog=nil
   player.x=recycler.x+recycler.w/2-player.w/2
   player.y=level.floor-player.h player.vy=0 player.grounded=true player.falling_pit=nil
   begin_accident() update_camera() p_before=true return
@@ -289,7 +288,6 @@ function _update()
  if e and not interact_before then deposit() end
  interact_before=e
  deposit_notice=max(0,deposit_notice-1)
- update_dialog()
 end
 
 function near_recycler()
@@ -301,9 +299,7 @@ function deposit()
  deposited=min(level.target,deposited+charge)
  charge=0 deposit_notice=30
  sfx(16,3)
- while milestones<5 and deposited>=(milestones+1)*20 do
-  milestones+=1 add(dialog_queue,milestones)
- end
+ if deposited>=level.target then finish() end
 end
 
 function draw_recycler()
@@ -324,27 +320,6 @@ function draw_recycler()
  end
 end
 
--- Native font uses English equivalents of the planner's three-line groups.
-dialog_groups={
- {"Twenty units.","City's unwanted cells.","All yours."},
- {"Break those tracks?","Repairs go on your bill.","Move faster."},
- {"Old parts still move.","Keep working.","Rest request denied."},
- {"Ignore the noise above.","Looking up won't help.","You don't belong there."},
- {"God, there's a fucking bomb here--","Oh no! The Gravity Lab!","reverse!"}
-}
-function update_dialog()
- if dialog then
-  dialog_age+=1
-  if dialog_age>=90 then
-   dialog_age=0 dialog_line+=1
-   if dialog_line>#dialog_groups[dialog] then dialog=nil end
-  end
- end
- if not dialog and #dialog_queue>0 then
-  dialog=deli(dialog_queue,1) dialog_line=1 dialog_age=0
-  if dialog==5 then finish() end
- end
-end
 function update_drone()
  local side=facing_left and -10 or player.w+10
  local tx=mid(12,player.x+side,level.width-12)
@@ -368,56 +343,27 @@ function draw_drone()
  pset(x,y-1,7) pset(x-2,y-2,14)
 end
 
-function speaker_layout(a,b)
- local w=min(122,max(#a,b and #b or 0)*4+8)
- local dx=drone.x-cam_x
- local x=mid(2,dx-w/2,126-w)
- local y=mid(16,drone.y-cam_y-(b and 30 or 23),90)
- local h=b and 23 or 16
- return x,y,w,h
-end
-
-function speaker_box(a,b,omit_text)
- local x,y,w,h=speaker_layout(a,b)
- local dx=drone.x-cam_x
- rectfill(x,y,x+w,y+h,0) rect(x,y,x+w,y+h,8)
- -- Short red signal faults decorate the frame without displacing text.
- local glitch=frame%75<5
- if glitch then
-  local cut=x+8+(frame*7)%max(1,w-16)
-  line(cut,y,cut+5,y,0)
-  line(cut+2,y-1,cut+8,y-1,8)
-  line(x+w,y+3,x+w,y+7,0)
-  line(x+w+1,y+5,x+w+1,y+9,8)
-  pset(x+2,y+h-2,14) pset(x+w-3,y+2,8)
+-- The final warning is the only first-level story dialogue.
+function draw_speech(speaker,text,c,portrait)
+ rectfill(0,72,127,127,0) rect(0,72,127,127,c)
+ ui_text(speaker,41,78,c)
+ if portrait then
+  local w=portrait==0 and 16 or 32
+  palt(0,false) palt(15,true)
+  sspr(portrait,portrait==0 and 0 or 96,w,w,4,84,32,32) palt()
  end
- if frame%30<2 then
-  line(x+2,y+h-2,x+w-2,y+h-2,2)
- end
- local tail=mid(x+5,dx,x+w-5)
- line(tail-2,y+h,dx,drone.y-cam_y-4,8)
- line(tail+2,y+h,dx,drone.y-cam_y-4,8)
- -- Red transmitter badge identifies the speaker at the panel edge.
- circfill(x+4,y+4,2,8)
- if not omit_text then
-  ui_text(a,x+4,y+8,8)
-  if b then ui_text(b,x+4,y+15,8) end
- end
- return x,y
+ local y=89
+ for row in all(split(text,"\n",false)) do ui_text(row,41,y,7) y+=7 end
 end
-
-function draw_dialog()
- if not dialog then return end
- speaker_box(dialog_groups[dialog][dialog_line])
+function draw_dialog(line)
+ draw_speech("Dr.Red",({"God, there's a\nfucking bomb here--","Oh no!\nThe Gravity Lab!",""})[line or 1],8,96)
 end
-
 function update_accident()
  accident_age+=1 frame+=1
  local t=accident_age
  if t==270 then
-  local x,y=speaker_layout("reverse!")
-  reverse_origin_x=x+20+cam_x
-  reverse_origin_y=y+11+cam_y
+  reverse_origin_x=62+cam_x
+  reverse_origin_y=100+cam_y
  end
  -- Fade from the lone spinning word to the full title/subtitle at t=330.
  if t==450 then
@@ -463,7 +409,7 @@ function update_accident()
  end
  fade=mid(0,flr((t-420)/6),5)
  if t>=555 then
-  batteries={} sparks={} debris={} smoke={} dialog_queue={} dialog=nil charge=0
+  batteries={} sparks={} debris={} smoke={} dialog=nil charge=0
   state="title"
  end
 end
@@ -655,7 +601,7 @@ function _draw()
  draw_drone()
  draw_charge()
  if state=="play" then
-  if tutorial then draw_tutorial() else draw_dialog() end
+  if tutorial then draw_tutorial() end
  elseif state=="delivery_wait" or state=="approach" then
   draw_dialog()
  elseif state=="accident" then

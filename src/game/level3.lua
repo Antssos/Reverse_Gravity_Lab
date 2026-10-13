@@ -10,7 +10,7 @@ function start_third(seed)
  local birth_y=third.birth_y local low_y=third.low_y
  srand(seed or 31415)
  state="play" stage=3 frame=0 gravity=1 charge=0 deposited=0
- batteries={} bombs={} flashes={} radio=nil
+ batteries={} bombs={} flashes={} sparks={} radio=nil
  player=new_player(third.birth_x+6,birth_y-level.robot_size) player.immune=0
  jump_before=false flip_before=false f_before=true p_before=false
  flip_cooldown=0 dialog=nil eva=nil
@@ -172,7 +172,7 @@ function destroy_craft(c)
   if s.craft==c then
    s.craft=nil s.age=300
    if state=="play" then charge=min(level.capacity,charge+5) end
-   add(flashes,{x=c.x,y=c.y,life=12})
+   third_explosion(c)
    return
   end
  end
@@ -194,7 +194,7 @@ function step_projectiles(list,harm)
    integrate(b,0,level.battery_g*gravity,dt)
    -- Eva contact consumes the bomb before any same-substep player damage.
    if harm and eva and touch(b,eva) then
-    add(flashes,{x=b.x+b.w/2,y=b.y+b.h/2,life=12})
+    third_explosion(b)
     sfx(17,3) del(list,b) break
    end
    -- Direct hit resolution precedes map destruction; no splash damage.
@@ -209,7 +209,10 @@ function step_projectiles(list,harm)
    end
    for s in all(solids) do if overlap(b,s) then removed=true break end end
    if b.x<0 or b.x+b.w>third.width or b.y<0 or b.y>third.height or b.life<=0 then removed=true end
-   if removed then del(list,b) break end
+   if removed then
+    if harm then third_explosion(b) sfx(17,3) end
+    del(list,b) break
+   end
   end
  end
 end
@@ -324,23 +327,14 @@ function update_third()
  -- Damage is always processed before the door interaction in the same frame.
  if edge then third_interact() end
  for b in all(flashes) do b.life-=1 if b.life<=0 then del(flashes,b) end end
+ step_particles(sparks,0.08)
 end
 
 function draw_third()
- cls(1)
+ camera() pal() cls(0)
  if state=="end" then cls(0) print("end",58,60,7) return end
  camera(cam_x,cam_y)
- for s in all(platforms) do fill_box(s,5) line(s.x,s.y,s.x+s.w-1,s.y,6) end
- for s in all(walls) do fill_box(s,5) end
- for m in all(movers) do fill_box(m,10) end
- for s in all(structures) do fill_box(s,5) end
- fill_box(shredder,8)
- fill_box(gate,11)
- for b in all(batteries) do fill_box(b,10) end
- for b in all(bombs) do fill_box(b,8) end
- for flash in all(flashes) do circ(flash.x,flash.y,1+(12-flash.life)/3,10) end
- for c in all(craft_list()) do fill_box(c,c==eva and 7 or 8) end
- if player.immune==0 or frame%4<2 then fill_box(player,9) end
+ third_art_world()
  for s in all(slots) do
   if not s.craft and s.age<=30 then print("!",s==slots[1] and 20 or 228,20,8)
   elseif s.craft and s.next-frame<=15 then print("!",s.craft.x,s.craft.y-6,10) end

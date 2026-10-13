@@ -221,7 +221,7 @@ function _init()
  check(#batteries==23,"Eva fires once per second")
  for shot in all(batteries) do check(shot.vx>0,"Eva always fires batteries right") end
  cam_x=0 cam_y=0 eva.x=100 eva.y=52 eva.waiting=true draw_third()
- check(pget(100,52)==7 and pget(100,46)==1,"Eva is white without waiting label")
+ check(pget(99,52)==7 and pget(101,51)==12,"Eva ivory shell and cyan visor eyes")
  local real_eva_update=eva_update
  for which=1,2 do
   start_third() local enemy=slots[which].craft
@@ -378,7 +378,7 @@ function _init()
  for s in all(platforms) do check(not overlap(lane,s),"drone lane clears every fixed platform") end
  check(slots[2].craft.hi+slots[2].craft.h==shredder.y,"drone lower endpoint stops above shredder")
  cam_x=128 cam_y=0 draw_third()
- check(pget(gate.x-cam_x,gate.y-cam_y)==11,"exit placeholder is green")
+ check(pget(gate.x-cam_x+2,gate.y-cam_y+9)==11,"exit fluorescent green side tube")
  check(charger==nil,"charger is merged into green exit")
  start_third() gravity=-1 player.x=228 player.y=20 player.vx=0 player.vy=0
  for i=1,40 do third_move() end

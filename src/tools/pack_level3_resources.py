@@ -58,11 +58,21 @@ end
     result=subprocess.run([str(ROOT/'pico-8/pico8.exe'),'-x',str(p)],cwd=ROOT/'tmp',capture_output=True,timeout=20)
     log=(result.stdout+result.stderr).decode(errors='replace')
     arrays=[]
+    if not audio_only:
+        base='pico-8 cartridge // http://www.pico-8.com\nversion 43\n__lua__\n'+fixture+(ROOT/'src/data/art.p8data').read_text()
+        basepath=ROOT/'tmp/base-resource-dump.p8';basepath.write_text(base)
+        result=subprocess.run([str(ROOT/'pico-8/pico8.exe'),'-x',str(basepath)],cwd=ROOT/'tmp',capture_output=True,timeout=20)
+        baselog=(result.stdout+result.stderr).decode(errors='replace')
+        original=''.join(re.findall('MEM1:([0-9a-f]+)',baselog))
+        assert len(original)==0x6000,baselog[-1000:]
+
     for group,size in ((1,0x3000),(2,0x1200)):
         pixels=''.join(re.findall(f'MEM{group}:([0-9a-f]+)',log))
         assert len(pixels)==size*2,log[-1000:]
+        if group==1 and not audio_only:
+            pixels=''.join(f'{int(a,16)^int(b,16):x}' for a,b in zip(pixels,original))
         arrays.append(rle(pixels))
     print('Lossless third-level resource strings:',*[len(x) for x in arrays])
     code='function load_third_resources()\n'
-    if not audio_only:code+=' decode_frame("'+arrays[0]+'",0,0x3000)\n'
+    if not audio_only:code+=' if not third_resources_ready then decode_frame("'+arrays[0]+'",0,0x3000,true) third_resources_ready=true end\n'
     return code+' decode_frame("'+arrays[1]+'",0x3100,0x1200)\nend\n'

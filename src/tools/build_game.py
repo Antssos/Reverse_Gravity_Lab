@@ -154,6 +154,11 @@ end
     for list_name,color in (('walls',5),('movers',10),('structures',5),('batteries',10),('bombs',8)):
         third_art=third_art.replace('for '+('m' if list_name=='movers' else 'b' if list_name in ('batteries','bombs') else 's')+' in all('+list_name+') do fill_box('+('m' if list_name=='movers' else 'b' if list_name in ('batteries','bombs') else 's')+','+str(color)+') end','draw_boxes('+list_name+','+str(color)+')')
 if third_art and not logic_level3:
+    for name in ('start_round','start_lab'):
+        target=first if name=='start_round' else second
+        target=target.replace('function '+name+'()\n','function '+name+'()\n if third_resources_ready then reload(0,0,0x3000) third_resources_ready=nil end\n')
+        if name=='start_round':first=target
+        else:second=target
     a=third_art.index('function third_robot()')
     b=third_art.index('function third_art_world()',a)
     third_art=third_art[:a]+third_art[b:]

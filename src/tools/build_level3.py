@@ -16,7 +16,7 @@ def shared():
     first = (SRC / 'game/level1.lua').read_text(encoding='utf-8-sig')
     names = ['new_player', 'player_input', 'player_animation', 'spawn_battery',
              'touch', 'choose_type', 'integrate', 'integrate_y', 'fill_box',
-             'charge_bars', 'draw_charge']
+             'charge_bars', 'draw_charge','robot_pose','burst','step_particles','crusher_box','draw_crusher']
     parts = [first[:first.index('ports=')]]
     for name in names:
         start = first.index('function ' + name + '(')
@@ -46,12 +46,15 @@ def audio():
 
 def build():
     data, mapping, _ = audio()
-    code = shared() + '\n' + (SRC / 'game/level3.lua').read_text(encoding='utf-8')
+    code = shared() + '\n' + (SRC/'game/industrial.lua').read_text() + '\n' + (SRC/'game/level3_art.lua').read_text() + '\n' + (SRC / 'game/level3.lua').read_text(encoding='utf-8')
     for old, new in mapping.items():
         code = re.sub(r'\bsfx\(' + str(old) + r',', f'sfx({new},', code)
-    return HEADER + code + '\n__gfx__\n' + '0' * 128 + '\n' + data
+    art=(SRC/'data/level3_art.p8data').read_text()
+    return HEADER + code + '\n' + art + '\n' + data
 
 if __name__ == '__main__':
+    from build_level3_art import bake
+    bake(runtime())
     out = SRC / 'carts/level3_preview.p8'
     out.write_text(build(), encoding='utf-8', newline='\n')
     print(out)

@@ -57,15 +57,9 @@ end
 function accident_dialog()
  local t=accident_age
  if t<270 then
-  local a,b
-  if t<90 then a="god, there's a fucking" b="bomb here"
-  elseif t<180 then a="oh no!" b="the gravity lab!"
-  else a="reverse!" end
-  if t<90 then b=b.."--" end
-  if t>=180 then
-   local x,y=speaker_box(a,b,true)
-   reverse_text(x+20,y+11,0.7,0,8,true)
-  else speaker_box(a,b) end
+  local line=flr(t/90)+1
+  draw_dialog(line)
+  if line==3 then reverse_text(62,100,0.7,0,8,true) end
  else
   local u=t-270 local blend=min(1,u/30)
   local wx=(reverse_origin_x or player.x+8)*(1-blend)+(player.x+8)*blend

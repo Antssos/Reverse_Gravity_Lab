@@ -146,7 +146,7 @@ end
         if label=='first':first=code
         elif label=='second':second=code
         else:third=code
-    first=pack_dialogue(first,'dialog_groups')
+    if 'dialog_groups=' in first:first=pack_dialogue(first,'dialog_groups')
     briefing=pack_dialogue(briefing,'lab_pages')
     helpers='''
 third_effects=split("59,60,61,19,20,62,22,63")

@@ -13,6 +13,14 @@ lua, data = text.split('\n__gfx__', 1)
 capture = '''
 function _init()
  start_third()
+ frame=900 aircraft_update() dialog=nil radio=nil
+ -- Freeze a representative flight state; captures never alter collision geometry.
+ slots[2].craft.y=96
+ local a=slots[1].craft launch_bomb(a)
+ local bomb=bombs[#bombs] bomb.x=120 bomb.y=104 bomb.age=4
+ third_explosion({x=188,y=86,w=6,h=9})
+ for f in all(flashes) do f.life=7 end
+ for i=1,5 do step_particles(sparks,0.08) end
  -- Export the world layer through its real renderer, without screen-space HUD.
  draw_charge=function() end
  for ty=0,1 do for tx=0,1 do
@@ -34,7 +42,7 @@ proc = subprocess.run([str(build_level3.runtime()), '-x', str(cart), '-root_path
 log = (proc.stdout + proc.stderr).decode(errors='replace')
 print(log)
 assert 'PASS:' in log
-palette = ['000000','1d2b53','7e2553','008751','ab5236','5f574f','c2c3c7','fff1e8',
+palette = ['000000','1d2b53','493b40','a28879','ab5236','5f574f','c2c3c7','fff1e8',
            'ff004d','ffa300','ffec27','00e436','29adff','83769c','ff77a8','ffccaa']
 panorama = Image.new('RGB', (256,192))
 for i in range(4):
