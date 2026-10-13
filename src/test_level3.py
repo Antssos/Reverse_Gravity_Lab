@@ -234,7 +234,8 @@ function _init()
  check(m.w==32 and m.h==4 and m.y==0 and m.ceiling_only and m.speed==0.5,"upper mover is synchronized and underside-only")
  check(lower.w==32 and lower.h==4 and lower.y==122 and 146-lower.y==24,"birth roof to lower mover is 24px")
  check(m.lo==80 and m.hi==154 and m.hi-m.lo==74,"upper mover has synchronized 74px horizontal track")
- check(lower.x==48 and lower.lo==28 and lower.hi==48 and lower.x+lower.w==80,"lower track ends where vertical track begins")
+ check(lower.x==112 and lower.lo==112 and lower.hi==172,"lower track starts at vertical track right edge")
+ check(lower.lo==lift.x+lift.w and lower.hi+lower.w==slots[2].craft.x,"lower track touches vertical mover and leaves the vertical drone lane")
  check(lift.x==80 and lift.y==168 and lift.w==32 and lift.axis=="y" and lift.lo==20 and lift.hi==168 and lift.speed==0.5,"vertical mover aligns with upper start and keeps boundary clearance")
  local sync_ticks=0
  while lift.dir==-1 and sync_ticks<310 do third_transport() sync_ticks+=1 end

@@ -88,7 +88,7 @@ end
 -- Independent third level. Coordinates and collisions use map pixels.
 third={width=256,height=192,gap=28,moving_width=32,fixed_width=40,target=200,
  wall=4,left_inset=24,birth_width=48,birth_y=146,low_y=164,
- ceiling_width=56,mover_lo=80,mover_hi=154,lower_lo=28,lower_hi=48,upper_mover_y=0,lower_mover_y=122,right_x=216,right_y=48,
+ ceiling_width=56,mover_lo=80,mover_hi=154,lower_lo=112,lower_hi=172,upper_mover_y=0,lower_mover_y=122,right_x=216,right_y=48,
  left_drone_y=80,right_drone_x=204,right_drone_lo=0,right_drone_hi=160,
  missile_x=28,missile_y=8}
 
@@ -108,7 +108,7 @@ function start_third(seed)
  {x=third.right_x,y=third.right_y,w=fixed,h=4},
  {x=third.left_inset,y=0,w=third.ceiling_width,h=4,ceiling_only=true}}
  movers={{x=third.mover_lo,y=third.upper_mover_y,w=moving,h=4,axis="x",lo=third.mover_lo,hi=third.mover_hi,dir=1,speed=0.5,ceiling_only=true,is_mover=true},
- {x=third.lower_hi,y=third.lower_mover_y,w=moving,h=4,axis="x",lo=third.lower_lo,hi=third.lower_hi,dir=-1,is_mover=true},
+ {x=third.lower_lo,y=third.lower_mover_y,w=moving,h=4,axis="x",lo=third.lower_lo,hi=third.lower_hi,dir=1,is_mover=true},
  {x=third.mover_lo,y=168,w=moving,h=4,axis="y",lo=20,hi=168,dir=-1,speed=0.5,is_mover=true}}
  structures={{x=third.left_inset,y=4,w=4,h=birth_y-4},
  {x=third.left_inset+third.birth_width,y=birth_y,w=4,h=188-birth_y},
