@@ -34,19 +34,37 @@ function _init()
    update_lab()
    if i>8 and player.grounded then break end
   end
+  printh("hop "..x.." target "..y.." actual "..player.x..","..player.y.." mover "..lab.mover.x)
   assert(state=="lab" and player.grounded and player.y==y,"jump route remains reachable")
  end
  hop(104,154)
- frame=170 lab_transport() hop(100,132)
+ frame=90 lab_transport() hop(70,132)
+ -- Startup batteries stay on the shelf until the real jump collects them.
+ start_lab() frame=90 lab_transport() player.x=64 player.y=132 player.grounded=true
+ hop(20,110)
+ for i=1,8 do keys={[4]=true} update_lab() end
+ assert(charge==5,"large and medium startup batteries give five cells")
+ for i=1,4 do keys={[7]=true} update_lab() end
+ assert(charge==5,"startup batteries collect only once")
+ start_lab() frame=270 lab_transport() player.x=124 player.y=132 player.grounded=true
+ hop(164,110)
+ for i=1,8 do keys={[7]=true} update_lab() end
+ assert(touch(player,lab.lift),"right endpoint reaches raised elevator")
+ keys={[9]=true} update_lab() assert(lift_dir==0)
+ charge=5 keys={} update_lab() keys={[9]=true} update_lab()
+ assert(charge==4 and lift_dir==-1)
+ keys={} for i=1,27 do update_lab() end
+ assert(lab.lift.y==72 and player.grounded)
+ hop(126,38) assert(has_device,"shorter elevator still reaches gravity instrument")
  -- Both normal and inverted riders travel all the way to the map margins.
  for g in all({1,-1}) do
   start_lab() gravity=g
-  frame=90 lab_transport() assert(lab.mover.x==8)
-  player.x=12 player.y=g==1 and 132 or 151 player.grounded=true
+  frame=90 lab_transport() assert(lab.mover.x==56)
+  player.x=64 player.y=g==1 and 132 or 151 player.grounded=true
   for i=91,270 do frame=i lab_transport() end
-  assert(lab.mover.x==160 and player.x==164 and touch(player,lab.mover))
+  assert(lab.mover.x==136 and player.x==144 and touch(player,lab.mover))
  end
- start_lab() charge=3 player.x=166 player.y=118 player.grounded=true
+ start_lab() charge=3 player.x=166 player.y=110 player.grounded=true
  assert(lab_use_lift() and charge==2)
  has_device=true assert(lab_flip() and charge==0)
  player.x=20 player.y=20 player.grounded=true lab_unload()
@@ -57,6 +75,6 @@ function _init()
   start_lab() player.y=y lab_camera() draw_lab()
  end
  assert(calls==0)
- printh("PASS: lower horizontal nozzles, downward battery gravity, energy reversal, raised jump route, full-width mover, paid lift, delivery and BGM continuity")
+ printh("PASS: lower horizontal nozzles, downward battery gravity, energy reversal, raised jump route, startup shelf, shorter lift and revised mover, paid lift, delivery and BGM continuity")
  extcmd("shutdown")
 end

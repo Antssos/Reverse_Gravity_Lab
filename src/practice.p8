@@ -809,7 +809,7 @@ return out
 end
 lab={width=192,height=256,target=100,capacity=20,seconds=180,
 player_g=0.36,battery_g=0.025,interval=18,
-platforms=geometry("32,208,104,48;136,192,32,64;72,170,44,4;152,134,8,5;112,54,40,4;8,16,64,4;80,44,24,4"),
+platforms=geometry("32,208,104,48;136,192,32,64;72,170,44,4;152,126,8,5;112,54,40,4;8,16,64,4;80,44,24,4;8,126,32,4"),
 walls=geometry("6,16,2,240;184,16,2,240"),
 ports={{x=12,y=222,dir=1},{x=180,y=222,dir=-1}},
 device={x=130,y=42,w=8,h=10},pod={x=10,y=22,w=24,h=28}}
@@ -820,9 +820,13 @@ reverse_before=false jump_before=false interact_before=false p_before=stat(28,19
 charge=0 deposited=0 batteries={}sparks={}next_port=1
 death_line=nil lab_hint="collect 1 cell / f: lift"
 player=new_player(64,192)
-lab.lift={x=160,y=134,w=24,h=5}
+lab.lift={x=160,y=126,w=24,h=5}
 lift_dir=0 lift_wait=0
-lab.mover={x=8,y=148,w=24,h=3}
+lab.mover={x=56,y=148,w=24,h=3}
+for kind=2,3 do
+local b=spawn_battery(kind,{x=kind==3 and 20 or 32,y=126-types[kind].h/2,dir=0},0)
+b.rest=true
+end
 facing_left=false dialog=nil dialog_queue={}drone=nil
 lab_camera()
 brief_page=1 interact_before=stat(28,9)render_lab_briefing()
@@ -841,7 +845,7 @@ end
 function lab_transport()
 local m=lab.mover local old=m.x
 local rider=player.grounded and touch(player,m)
-m.x=8+flr(152*(1+sin(frame/360))/2)
+m.x=56+flr(80*(1+sin(frame/360))/2)
 if rider then player.x+=m.x-old end
 local l=lab.lift
 if lift_wait>0 then lift_wait-=1
@@ -849,18 +853,18 @@ if lift_wait==0 then lift_dir=1 end
 end
 if lift_dir!=0 then
 local old_y=l.y
-l.y=mid(72,l.y+lift_dir*2,134)
+l.y=mid(72,l.y+lift_dir*2,126)
 if player.grounded and touch(player,{x=l.x,y=old_y,w=l.w,h=l.h})then
 player.y+=l.y-old_y player.vy=0
 end
 if l.y==72 then lift_dir=0 lift_wait=360 end
-if l.y==134 then lift_dir=0 end
+if l.y==126 then lift_dir=0 end
 end
 end
 function lab_use_lift()
 local l=lab.lift
 if not player.grounded or not touch(player,l)or lift_dir!=0 then return false end
-if l.y==134 then
+if l.y==126 then
 if charge==0 and deposited<lab.target then lab_hint="lift needs 1 cell" return true end
 if deposited<lab.target then charge-=1 end
 lift_dir=-1
@@ -919,9 +923,11 @@ function lab_batteries()
 local solids=lab_solids()local dt=1/level.substeps
 for b in all(batteries)do
 for i=1,level.substeps do
-integrate(b,lab.battery_g,dt)
 local hit=false
+if not b.rest then
+integrate(b,lab.battery_g,dt)
 for wall in all(solids)do if touch(b,wall)then hit=true break end end
+end
 if hit or b.y+b.h>=lab.height or b.y+b.h<=0 or b.x<8 or b.x+b.w>184 then
 burst(b)del(batteries,b)break
 elseif touch(player,b)and charge+b.value<=lab.capacity then
@@ -991,7 +997,7 @@ line(b.x,b.y,b.x+b.w-1,b.y,6)
 end
 local l=lab.lift local m=lab.mover
 fill_box(l,13)fill_box(m,9)
-paint("3,172,72,172,134,5")
+paint("3,172,72,172,126,5")
 if not has_device then
 local d=lab.device
 fill_box(d,12)
