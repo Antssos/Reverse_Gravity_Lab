@@ -92,7 +92,7 @@ lab={width=192,height=256,target=100,capacity=20,seconds=180,
 function start_lab()
  state="lab" tutorial=nil stage=2 frame=0 lab_time=0 gravity=1
  has_device=false flips=5 flip_cooldown=0
- reverse_before=false jump_before=false interact_before=false
+ reverse_before=false jump_before=false interact_before=false p_before=stat(28,19)
  charge=0 deposited=0 batteries={} sparks={} next_port=1
  death_line=nil lab_hint="collect 1 cell / f: lift"
  player={x=64,y=192,w=16,h=16,vx=0,vy=0,grounded=true,
@@ -236,6 +236,12 @@ function lab_unload()
 end
 
 function update_lab()
+ local p_down=stat(28,19)
+ if state=="lab" and p_down and not p_before then
+  brief_page=nil deposited=lab.target charge=0 state="lab_clear"
+  sfx(23,3) p_before=true return
+ end
+ p_before=p_down
  if brief_page then update_lab_briefing() return end
  if state=="lab_dead" then
   if btnp(5) then start_lab() end return

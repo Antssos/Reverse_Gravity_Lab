@@ -198,6 +198,15 @@ end
 end
 function _update()
 if sub(state,1,3)=="lab" then update_lab()return end
+local p_down=stat(28,19)
+if state=="play" and p_down and not p_before then
+tutorial=nil deposited=level.target charge=0 milestones=5
+dialog_queue={}dialog=5 dialog_age=0 dialog_line=1
+player.x=recycler.x+recycler.w/2-player.w/2
+player.y=level.floor-player.h player.vy=0 player.grounded=true player.falling_pit=nil
+begin_accident()update_camera()p_before=true return
+end
+p_before=p_down
 if tutorial then update_tutorial()return end
 if state=="dead" then
 if btnp(5)then start_round()end
@@ -211,12 +220,6 @@ if delivery_wait<=0 then state="approach" end
 return
 end
 if state=="approach" then update_approach()return end
-local p_down=stat(28,19)
-if state=="play" and p_down and not p_before then
-deposited=level.target-1 charge=0 milestones=4
-dialog_queue={}dialog=nil dialog_age=0 dialog_line=1
-end
-p_before=p_down
 if state=="title" then
 frame+=1
 if btnp(5)then start_lab()end
@@ -799,7 +802,7 @@ device={x=130,y=42,w=8,h=10},pod={x=10,y=22,w=24,h=28}}
 function start_lab()
 state="lab" tutorial=nil stage=2 frame=0 lab_time=0 gravity=1
 has_device=false flips=5 flip_cooldown=0
-reverse_before=false jump_before=false interact_before=false
+reverse_before=false jump_before=false interact_before=false p_before=stat(28,19)
 charge=0 deposited=0 batteries={}sparks={}next_port=1
 death_line=nil lab_hint="collect 1 cell / f: lift"
 player={x=64,y=192,w=16,h=16,vx=0,vy=0,grounded=true,
@@ -932,6 +935,12 @@ lab_hint="charge delivered" sfx(23,3)
 if deposited>=lab.target then state="lab_clear" end
 end
 function update_lab()
+local p_down=stat(28,19)
+if state=="lab" and p_down and not p_before then
+brief_page=nil deposited=lab.target charge=0 state="lab_clear"
+sfx(23,3)p_before=true return
+end
+p_before=p_down
 if brief_page then update_lab_briefing()return end
 if state=="lab_dead" then
 if btnp(5)then start_lab()end return

@@ -202,6 +202,15 @@ end
 
 function _update()
  if state=="lab" or state=="lab_dead" or state=="lab_clear" then update_lab() return end
+ local p_down=stat(28,19)
+ if state=="play" and p_down and not p_before then
+  tutorial=nil deposited=level.target charge=0 milestones=5
+  dialog_queue={} dialog=5 dialog_age=0 dialog_line=1
+  player.x=recycler.x+recycler.w/2-player.w/2
+  player.y=level.floor-player.h player.vy=0 player.grounded=true player.falling_pit=nil
+  begin_accident() update_camera() p_before=true return
+ end
+ p_before=p_down
  if tutorial then update_tutorial() return end
  if state=="dead" then
   if btnp(5) then start_round() end
@@ -215,13 +224,6 @@ function _update()
   return
  end
  if state=="approach" then update_approach() return end
- -- Test shortcut: prepare the final delivery without skipping its transition.
- local p_down=stat(28,19)
- if state=="play" and p_down and not p_before then
-  deposited=level.target-1 charge=0 milestones=4
-  dialog_queue={} dialog=nil dialog_age=0 dialog_line=1
- end
- p_before=p_down
  if state=="title" then
   frame+=1
   if btnp(5) then start_lab() end
