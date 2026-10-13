@@ -111,7 +111,7 @@ function start_third(seed)
  {x=third.right_x,y=0,w=fixed,h=4,ceiling_only=true}}
  movers={{x=third.mover_lo,y=third.upper_mover_y,w=moving,h=4,axis="x",lo=third.mover_lo,hi=third.mover_hi,dir=1,speed=1,ceiling_only=true,is_mover=true},
  {x=third.lower_lo,y=third.lower_mover_y,w=moving,h=4,axis="x",lo=third.lower_lo,hi=third.lower_hi,dir=1,speed=1,is_mover=true},
- {x=third.mover_lo,y=168,w=moving,h=4,axis="y",lo=20,hi=168,dir=-1,speed=1,wait=60,hold=60,is_mover=true}}
+ {x=third.mover_lo,y=168,w=moving,h=4,axis="y",lo=20,hi=168,dir=-1,speed=1,wait=60,hold=60,clock=0,is_mover=true}}
  structures={{x=third.birth_x,y=4,w=4,h=birth_y-4},
  {x=third.birth_wall_x,y=birth_y,w=4,h=188-birth_y},
  {x=136,y=low_y,w=4,h=188-low_y},
@@ -125,6 +125,14 @@ function start_third(seed)
  gate={x=228,y=third.right_y-20,w=16,h=20}
  cam_x=0 cam_y=64
  music(0,0,7)
+ quad_phase(slots[1].craft,0)
+end
+
+function quad_phase(c,clock)
+ local phase=(clock+60)%416
+ c.dir=phase<208 and 1 or -1
+ local travel=phase<208 and phase or 416-phase
+ c.x=c.lo+(c.hi-c.lo)*travel/208
 end
 
 function new_quad(i)
@@ -151,7 +159,7 @@ end
 function third_transport()
  for m in all(movers) do
   m.old_y=m.y
-  if (m.wait or 0)>0 then m.wait-=1
+  if (m.wait or 0)>0 then m.wait-=1 m.clock=((m.clock or 0)+1)%416
   else
   local old=m[m.axis] local old_dir=m.dir m.old_y=m.y
   local rider=player.ride==m or (player.grounded and not player.ride and player.x<m.x+m.w and player.x+player.w>m.x
@@ -172,6 +180,7 @@ function third_transport()
    if player.y<0 or player.y+player.h>third.height then third_fail("crushed out of map") end
   end
   if not blocked and m.dir!=old_dir then m.wait=m.hold or 0 end
+  if not blocked then m.clock=((m.clock or 0)+1)%416 end
   end
  end
 end
@@ -292,13 +301,25 @@ function aircraft_update()
   local s=slots[i] local c=s.craft
   if c then
    local axis=c.axis
-   c[axis]+=c.dir*0.45
-   if c[axis]<c.lo then c[axis]=c.lo c.dir=1 end
-   if c[axis]>c.hi then c[axis]=c.hi c.dir=-1 end
-   if frame>=s.next then launch_bomb(c) s.next=frame+60 end
+   if axis=="x" then quad_phase(c,movers[3].clock)
+   else
+    c[axis]+=c.dir*0.45
+    if c[axis]<c.lo then c[axis]=c.lo c.dir=1 end
+    if c[axis]>c.hi then c[axis]=c.hi c.dir=-1 end
+   end
   else
    s.age-=1
-   if s.age<=0 then s.craft=new_quad(i) s.next=frame+60 end
+   if s.age<=0 then
+    s.craft=new_quad(i) s.next=frame+60
+    if i==1 then quad_phase(s.craft,movers[3].clock) end
+   end
+  end
+  c=s.craft
+  if c then
+   for solid in all(third_solids()) do
+    if overlap(c,solid) then destroy_craft(c) sfx(60,3) break end
+   end
+   if s.craft and frame>=s.next then launch_bomb(c) s.next=frame+60 end
   end
  end
  if frame==900 then

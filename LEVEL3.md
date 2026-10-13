@@ -45,6 +45,7 @@ python src/test_level3.py --case capacity
 python src/test_level3.py --case contracts
 python src/test_level3.py --case map
 python src/test_level3.py --case performance
+python src/test_level3.py --case aircraft
 python src/capture_level3.py
 ```
 
@@ -59,3 +60,5 @@ Eva 使用白色占位块，不显示等待标签；固定沿 y=52、x=28..206 �
 每架敌无人机被摧毁后，玩家背包获得 5 格电量，上限 20 格，超出部分舍弃。炸弹摧毁或 Eva 撞毁均结算；同一敌机仅奖励一次，补位后的新敌机可重新结算。奖励不计入终端交付进度，失败后不会靠奖励复活。
 
 出口左侧新增固定落脚台 x=176/y=48，宽40、高4，与原出口楼顶相接。顶部移动平台的最右边缘止于 x=164，避开 x=164..176 的竖向无人机航道。出口正上方地图边界新增同宽固定平台 x=216/y=0/40×4，承载倒置玩家，避免飞出顶部。
+
+左侧横飞无人机与竖移平台共用416 tick周期，相位偏移60 tick，补位时按当前平台相位进入航线。平台遇玩家阻挡时，相位钟同步暂停，避免交叉处逐渐错相。敌无人机与任意固定或移动碰撞实体接触时，立即爆炸并停止开火，独立10秒补位，按原规则奖励5格。

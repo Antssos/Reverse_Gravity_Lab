@@ -288,6 +288,40 @@ function _init()
 end
 '''
 
+AIRCRAFT_CLEARANCE = PRELUDE + '''
+function _init()
+ start_third() local first=slots[1].craft local second=slots[2].craft
+ slots[1].next=9999 slots[2].next=9999
+ for i=1,1250 do
+  frame=1000+i third_transport() aircraft_update()
+  check(slots[1].craft==first and slots[2].craft==second,"three patrol cycles avoid platform crashes")
+  for craft in all(craft_list()) do
+   for solid in all(third_solids()) do check(not overlap(craft,solid),"all live aircraft clear every map solid") end
+  end
+ end
+ start_third() frame=900 aircraft_update() dialog=nil
+ for i=1,1000 do
+  frame+=1 third_transport() eva_update()
+  for solid in all(third_solids()) do check(not overlap(eva,solid),"Eva patrol also clears moving and fixed platforms") end
+ end
+ start_third() local c=slots[1].craft local lift=movers[3]
+ lift.y=72 lift.wait=0 lift.dir=-1
+ player.x=84 player.y=56 player.grounded=false player.ride=nil
+ local clock=lift.clock local x=c.x
+ third_transport() frame=1001 slots[1].next=9999 aircraft_update()
+ check(lift.clock==clock and c.x==x,"blocked platform also pauses crossing-drone phase")
+ start_third() local enemy=slots[2].craft enemy.x=180 enemy.y=48
+ slots[1].next=9999 slots[2].next=0 frame=1001 aircraft_update()
+ check(slots[2].craft==nil and slots[2].age==300 and charge==5 and #flashes==1 and #bombs==0,"fixed-platform impact destroys drone before firing and awards once")
+ start_third() enemy=slots[2].craft enemy.y=122 movers[2].x=150
+ slots[2].next=9999 frame=1001 aircraft_update()
+ check(slots[2].craft==nil and slots[2].age==300 and charge==5,"moving-platform impact destroys drone")
+ for i=1,300 do frame=1001+i aircraft_update() end
+ check(slots[2].craft!=nil and slots[2].craft!=enemy,"platform-crashed drone respawns after ten seconds")
+ printh("PASS: synchronized patrol and platform impacts") extcmd("shutdown")
+end
+'''
+
 MAP_LAYOUT = PRELUDE + '''
 function _init()
  start_third()
@@ -344,7 +378,7 @@ function _init()
  check(structures[3].x==136 and structures[3].w==4 and structures[3].y==164 and structures[3].h==24,"pit right wall reaches floor")
  check(structures[4].x==216 and structures[4].w==4 and structures[4].y==48 and structures[4].h==120,"right wall includes missing corner")
  check(shredder.x==168 and shredder.y==160 and shredder.w==48 and shredder.x+shredder.w==216,"48px shredder touches right wall")
- check(slots[1].craft.axis=="x" and slots[1].craft.x==28 and slots[1].craft.lo==28 and slots[1].craft.hi==204,"left drone remains on original route")
+ check(slots[1].craft.axis=="x" and abs(slots[1].craft.x-(28+176*60/208))<0.01 and slots[1].craft.lo==28 and slots[1].craft.hi==204,"left drone starts at safe synchronized phase")
  check(slots[2].craft.axis=="y" and slots[2].craft.x==164 and slots[2].craft.x+slots[2].craft.w==176,"right drone right edge follows wall left edge")
  local lane={x=164,y=0,w=12,h=160}
  for s in all(platforms) do check(not overlap(lane,s),"drone lane clears every fixed platform") end
@@ -414,6 +448,8 @@ if __name__ == '__main__':
         run('level3-contracts', CONTRACTS)
     if args.case in ('all', 'map'):
         run('level3-map', MAP_LAYOUT)
+    if args.case in ('all', 'aircraft'):
+        run('level3-aircraft-clearance', AIRCRAFT_CLEARANCE)
     for case in ('routes', 'natural'):
         if args.case in ('all', case):
             path = ROOT / 'src/tests' / ('level3_' + case + '.lua')
