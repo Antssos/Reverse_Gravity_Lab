@@ -76,6 +76,16 @@ function _init()
  lab.interval=18
  start_lab() has_device=true charge=0 assert(lab_flip() and charge==0)
  start_lab() assert(#batteries==0)
+ assert(lab.ports[1].y==lab.ports[2].y and lab.platforms[1].w==56)
+ for i=4,#lab.platforms do assert(lab.platforms[i].w==lab.fixed_width) end
+ -- Small batteries clear both ends of the extended lowest platform in either gravity.
+ for side=1,2 do for g in all({1,-1}) do
+  local b=spawn_battery(1,lab.ports[side])
+  for i=1,240 do
+   integrate(b,0,level.battery_g*g,0.25)
+   assert(not touch(b,lab.platforms[1]),"extended bottom clears symmetric small trajectories")
+  end
+ end end
  assert(lab.platforms[3].w==lab.lift.w and lab.mover==nil)
  assert(lab.platforms[2].x+lab.platforms[2].w==lab.platforms[7].x+lab.platforms[7].w)
  assert(lab.vertical_top==lab.platforms[4].y)

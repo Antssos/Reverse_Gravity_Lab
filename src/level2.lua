@@ -1,6 +1,6 @@
 -- Prototype geometry; replace the drawing helpers when lab artwork arrives.
 lab={width=192,target=100,capacity=20,seconds=180,
- interval=18,lift_travel=28,platform_width=24}
+ interval=18,lift_travel=28,platform_width=24,fixed_width=40}
 
 function start_lab()
  lab_layout()
@@ -23,12 +23,12 @@ function lab_layout()
  lab.lift_bottom=lab.lift_top+lab.lift_travel
  local low=lab.lift_bottom+3*platform_gap
  lab.height=low+21
- lab.platforms={{x=68,y=low,w=32,h=4},{x=8,y=low-platform_gap,w=32,h=4},
+ lab.platforms={{x=68,y=low,w=56,h=4},{x=8,y=low-platform_gap,w=lab.fixed_width,h=4},
  {x=64,y=low-2*platform_gap,w=lab.platform_width,h=4},
- {x=112,y=instrument,w=40,h=4},{x=8,y=top,w=64,h=4},
- {x=52,y=instrument+platform_gap,w=40,h=4},{x=8,y=lab.lift_bottom,w=32,h=4}}
+ {x=112,y=instrument,w=lab.fixed_width,h=4},{x=8,y=top,w=lab.fixed_width,h=4},
+ {x=52,y=instrument+platform_gap,w=lab.fixed_width,h=4},{x=8,y=lab.lift_bottom,w=lab.fixed_width,h=4},{x=140,y=top+4,w=lab.fixed_width,h=4}}
  lab.walls={{x=6,y=10,w=2,h=lab.height-10},{x=184,y=10,w=2,h=lab.height-10}}
- lab.ports={{x=12,y=low,dir=1},{x=180,y=low-platform_gap,dir=-1}}
+ lab.ports={{x=12,y=low,dir=1},{x=180,y=low,dir=-1}}
  lab.vertical_top=instrument
  lab.vertical_bottom=lab.platforms[3].y-16
  lab.device={x=130,y=instrument-12,w=8,h=10}
