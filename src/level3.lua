@@ -140,7 +140,7 @@ function launch_bomb(c)
 end
 
 function destroy_craft(c)
- if eva==c then third_fail("eva destroyed") eva=nil return end
+ if eva==c then return end
  for s in all(slots) do
   if s.craft==c then s.craft=nil s.age=300 end
  end
@@ -161,6 +161,11 @@ function step_projectiles(list,harm)
   local removed=false
   for j=1,level.substeps do
    integrate(b,0,level.battery_g*gravity,dt)
+   -- Eva contact consumes the bomb before any same-substep player damage.
+   if harm and eva and touch(b,eva) then
+    add(flashes,{x=b.x+b.w/2,y=b.y+b.h/2,life=12})
+    sfx(17,3) del(list,b) break
+   end
    -- Direct hit resolution precedes map destruction; no splash damage.
    if touch(player,b) then
     if harm then third_hurt() removed=true
@@ -297,6 +302,7 @@ function draw_third()
  fill_box(gate,11)
  for b in all(batteries) do fill_box(b,10) end
  for b in all(bombs) do fill_box(b,8) end
+ for flash in all(flashes) do circ(flash.x,flash.y,1+(12-flash.life)/3,10) end
  for c in all(craft_list()) do fill_box(c,c==eva and 11 or 8) end
  if player.immune==0 or frame%4<2 then fill_box(player,9) end
  for s in all(slots) do

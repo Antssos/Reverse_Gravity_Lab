@@ -188,7 +188,19 @@ function _init()
  for i=1,29 do keys={} update_third() end
  check(player.immune==1,"29 immune ticks")
  keys={} update_third() check(player.immune==0,"one second immunity expires")
- start_third() eva={x=80,y=60,w=10,h=6} destroy_craft(eva) check(state=="dead","eva dies")
+ for g in all({1,-1}) do
+  for cells in all({0,20}) do
+   start_third() gravity=g charge=cells
+   eva={x=80,y=60,w=10,h=6,next=30,dir=1,route="patrol"} local friend=eva
+   player.x=80 player.y=60
+   local bomb=spawn_battery(1,{x=85,y=63,dir=1})
+   del(batteries,bomb) bomb.vx=0 bomb.vy=0 add(bombs,bomb)
+   step_projectiles(bombs,true)
+   check(#bombs==0 and #flashes==1,"bomb explodes on Eva")
+   check(eva==friend and state=="play" and charge==cells and player.immune==0,"Eva contact protects both Eva and overlapping player")
+   frame=30 eva_update() check(#batteries==1,"Eva keeps supplying batteries after bomb impact")
+  end
+ end
  start_third() local a=slots[1].craft destroy_craft(a)
  for i=1,299 do frame+=1 aircraft_update() end
  check(slots[1].craft==nil and slots[2].craft!=nil,"independent respawn")
