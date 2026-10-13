@@ -84,14 +84,14 @@ function new_player(x,y)
 end
 
 -- Both levels use the same controls; only jump direction differs.
-function player_input(direction)
+function player_input(direction,power)
  local p=player local dir=0
  if stat(28,4) then dir-=1 end
  if stat(28,7) then dir+=1 end
  p.vx+=mid(-level.accel,dir*level.speed-p.vx,level.accel)
  local down=stat(28,44)
  if down and not jump_before and p.grounded then
-  p.vy=-direction*level.jump p.grounded=false p.jump_age=0 sfx(17,3)
+  p.vy=-direction*(power or level.jump) p.grounded=false p.jump_age=0 sfx(17,3)
  end
  jump_before=down p.land_age=max(0,p.land_age-1)
 end

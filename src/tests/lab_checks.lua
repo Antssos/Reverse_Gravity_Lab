@@ -7,15 +7,15 @@ function _init()
  music=function() calls+=1 end sfx=function() end
  btn=function() return false end btnp=function() return false end
  start_lab()
- assert(lab.platforms[6].y==76 and lab.platforms[3].y==170)
- assert(lab.mover.y==148)
+ assert(lab.platforms[6].y==76 and lab.platforms[3].y==148)
+ assert(lab.mover.y==137)
  for side=1,2 do for kind=1,3 do for g in all({1,-1}) do
   start_lab() gravity=g player.x=90 player.y=100
   local b=lab_fire(kind,side) local y=b.y
   assert(b.vy==0 and b.vx*lab.ports[side].dir>0)
-  assert(b.y>208,"all battery art begins below the lowest ledge")
+  assert(b.y>170-6,"all battery art begins below the lowest ledge")
   lab_batteries()
-  assert(b.vy>0 and b.y>y,"battery falls even when robot gravity is inverted")
+  assert(b.vy*g>0 and (b.y-y)*g>0,"battery acceleration follows robot gravity")
  end end end
  start_lab() has_device=true charge=1
  assert(not lab_flip() and charge==1 and gravity==1)
@@ -27,19 +27,24 @@ function _init()
  -- Pickup supply is restored at ten seconds, without stacking unclaimed batteries.
  start_lab() player.x=20 player.y=110 player.grounded=true
  lab_batteries() assert(charge==5)
- player.x=64 player.y=198 player.grounded=true frame=298 keys={}
+ player.x=64 player.y=154 player.grounded=true frame=298 keys={}
  update_lab() assert(#batteries==0)
  update_lab() assert(#batteries==2)
  lab_refill() assert(#batteries==2)
- -- Every launch crosses beneath both thin L ledges instead of striking a solid wall.
- for side=1,2 do for kind=1,3 do
-  start_lab() batteries={} player.x=64 player.y=100 gravity=-1
-  local b=lab_fire(kind,side)
-  for i=1,30 do lab_batteries() end
-  assert(#batteries==1 and b.x>48 and b.x<152,"battery crosses the open channel below the ledges")
- end end
+ -- Inverted robot catches the rising stream beneath the lower ledge.
+ for kind=1,3 do
+  start_lab() batteries={} gravity=-1 player.x=48 player.y=172 player.grounded=true
+  lab_fire(kind,1)
+  for i=1,20 do lab_batteries() end
+  assert(charge==types[kind].value,"rising battery reaches inverted robot before platform collision")
+ end
+ -- A projectile already in flight keeps velocity but reverses acceleration.
+ start_lab() batteries={} player.x=64 player.y=50
+ local b=lab_fire(1,1) lab_batteries() local vy=b.vy
+ gravity=-1 lab_batteries() assert(b.vy<vy)
+ assert(lab.height==191 and lab.ports[1].y==182)
  -- Test the actual jump from the high L to grey and then the raised mover.
- start_lab() player.x=128 player.y=176 player.grounded=true
+ start_lab() frame=90 lab_transport() player.x=124 player.y=143 player.grounded=true
  function hop(x,y)
   keys={[44]=true,[x>player.x and 7 or 4]=true} update_lab()
   for i=1,45 do
@@ -51,19 +56,19 @@ function _init()
   printh("hop "..x.." target "..y.." actual "..player.x..","..player.y.." mover "..lab.mover.x)
   assert(state=="lab" and player.grounded and player.y==y,"jump route remains reachable")
  end
- start_lab() player.x=96 player.y=198 player.grounded=true
- hop(136,176)
- start_lab() player.x=128 player.y=176 player.grounded=true
- hop(96,154)
- frame=90 lab_transport() hop(70,132)
+ start_lab() player.x=112 player.y=154 player.grounded=true
+ hop(136,143)
+ start_lab() frame=90 lab_transport() player.x=124 player.y=143 player.grounded=true
+ hop(96,132)
+ frame=90 lab_transport() hop(70,121)
  -- Startup batteries stay on the shelf until the real jump collects them.
- start_lab() frame=90 lab_transport() player.x=64 player.y=132 player.grounded=true
+ start_lab() frame=90 lab_transport() player.x=64 player.y=121 player.grounded=true
  hop(20,110)
  for i=1,8 do keys={[4]=true} update_lab() end
  assert(charge==5,"large and medium startup batteries give five cells")
  for i=1,4 do keys={[7]=true} update_lab() end
  assert(charge==5,"startup batteries collect only once")
- start_lab() frame=270 lab_transport() player.x=124 player.y=132 player.grounded=true
+ start_lab() frame=270 lab_transport() player.x=124 player.y=121 player.grounded=true
  hop(164,110)
  for i=1,8 do keys={[7]=true} update_lab() end
  assert(touch(player,lab.lift),"right endpoint reaches elevator without a fixed access shelf")
@@ -90,7 +95,7 @@ function _init()
  for g in all({1,-1}) do
   start_lab() gravity=g
   frame=90 lab_transport() assert(lab.mover.x==56)
-  player.x=64 player.y=g==1 and 132 or 151 player.grounded=true
+  player.x=64 player.y=g==1 and 121 or 140 player.grounded=true
   for i=91,270 do frame=i lab_transport() end
   assert(lab.mover.x==136 and player.x==144 and touch(player,lab.mover))
  end
@@ -105,6 +110,6 @@ function _init()
   start_lab() player.y=y lab_camera() draw_lab()
  end
  assert(calls==0)
- printh("PASS: lower horizontal nozzles, downward battery gravity, energy reversal, raised jump route, startup shelf, shorter lift and revised mover, paid lift, delivery and BGM continuity")
+ printh("PASS: lower horizontal nozzles, reversing projectile gravity, energy reversal, raised jump route, startup shelf, shorter lift and revised mover, paid lift, delivery and BGM continuity")
  extcmd("shutdown")
 end

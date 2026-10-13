@@ -1,15 +1,15 @@
 -- Prototype geometry; replace the drawing helpers when lab artwork arrives.
-lab={width=192,height=256,target=100,capacity=20,seconds=180,
+lab={width=192,height=191,target=100,capacity=20,seconds=180,
  player_g=0.36,battery_g=0.025,interval=18,
  -- Walking route: L ledge -> grey -> moving yellow -> lift landing -> upper ledges.
  -- Each upward step is 16-20 pixels, below the 22.2-pixel jump apex.
- platforms={{x=48,y=214,w=80,h=2},{x=128,y=192,w=24,h=4},
- {x=80,y=170,w=28,h=4},
+ platforms={{x=48,y=170,w=80,h=2},{x=128,y=159,w=24,h=4},
+ {x=80,y=148,w=28,h=4},
  {x=112,y=54,w=40,h=4},{x=8,y=10,w=64,h=4},
  {x=52,y=76,w=40,h=4},{x=8,y=126,w=32,h=4}},
- walls={{x=6,y=16,w=2,h=240},{x=184,y=16,w=2,h=240}},
+ walls={{x=6,y=16,w=2,h=175},{x=184,y=16,w=2,h=175}},
  -- Each horizontal nozzle is aligned to the robot's body on its own L ledge.
- ports={{x=12,y=222,dir=1},{x=180,y=222,dir=-1}},
+ ports={{x=12,y=182,dir=1},{x=180,y=182,dir=-1}},
  device={x=130,y=42,w=8,h=10},pod={x=10,y=14,w=24,h=28}}
 
 function start_lab()
@@ -18,10 +18,10 @@ function start_lab()
  reverse_before=false jump_before=false interact_before=false p_before=stat(28,19)
  charge=0 deposited=0 batteries={} sparks={} next_port=1
  death_line=nil lab_hint="collect 1 cell / f: lift"
- player=new_player(64,198)
+ player=new_player(64,154)
  lab.lift={x=160,y=126,w=24,h=5}
  lift_dir=0 lift_wait=0
- lab.mover={x=56,y=148,w=24,h=3}
+ lab.mover={x=56,y=137,w=24,h=3}
  lab_refill()
  facing_left=false dialog=nil dialog_queue={} drone=nil
  lab_camera()
@@ -96,7 +96,7 @@ end
 
 function lab_move()
  local p=player local old_x=p.x local landed=p.grounded
- player_input(gravity)
+ player_input(gravity,p.y>=126 and 2.9 or 4)
  local g=lab.player_g*gravity
  local solids=lab_solids() local dt=1/level.substeps
  for i=1,level.substeps do
@@ -138,7 +138,7 @@ function lab_batteries()
   for i=1,level.substeps do
    local hit=false
    if not b.rest then
-    integrate(b,0,lab.battery_g,dt)
+    integrate(b,0,lab.battery_g*gravity,dt)
     for wall in all(solids) do if touch(b,wall) then hit=true break end end
    end
    if hit or b.y+b.h>=lab.height or b.y+b.h<=0 or b.x<8 or b.x+b.w>184 then

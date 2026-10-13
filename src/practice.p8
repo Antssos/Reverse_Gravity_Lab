@@ -89,14 +89,14 @@ end
 function new_player(x,y)
 return{x=x,y=y,w=16,h=16,vx=0,vy=0,grounded=true,tread=0,jump_age=0,land_age=0}
 end
-function player_input(direction)
+function player_input(direction,power)
 local p=player local dir=0
 if stat(28,4)then dir-=1 end
 if stat(28,7)then dir+=1 end
 p.vx+=mid(-level.accel,dir*level.speed-p.vx,level.accel)
 local down=stat(28,44)
 if down and not jump_before and p.grounded then
-p.vy=-direction*level.jump p.grounded=false p.jump_age=0 sfx(17,3)
+p.vy=-direction*(power or level.jump)p.grounded=false p.jump_age=0 sfx(17,3)
 end
 jump_before=down p.land_age=max(0,p.land_age-1)
 end
@@ -805,11 +805,11 @@ local p=split(row)add(out,{x=p[1],y=p[2],w=p[3],h=p[4]})
 end
 return out
 end
-lab={width=192,height=256,target=100,capacity=20,seconds=180,
+lab={width=192,height=191,target=100,capacity=20,seconds=180,
 player_g=0.36,battery_g=0.025,interval=18,
-platforms=geometry("48,214,80,2;128,192,24,4;80,170,28,4;112,54,40,4;8,10,64,4;52,76,40,4;8,126,32,4"),
-walls=geometry("6,16,2,240;184,16,2,240"),
-ports={{x=12,y=222,dir=1},{x=180,y=222,dir=-1}},
+platforms=geometry("48,170,80,2;128,159,24,4;80,148,28,4;112,54,40,4;8,10,64,4;52,76,40,4;8,126,32,4"),
+walls=geometry("6,16,2,175;184,16,2,175"),
+ports={{x=12,y=182,dir=1},{x=180,y=182,dir=-1}},
 device={x=130,y=42,w=8,h=10},pod={x=10,y=14,w=24,h=28}}
 function start_lab()
 state="lab" tutorial=nil stage=2 frame=0 lab_time=0 gravity=1
@@ -817,10 +817,10 @@ has_device=false flip_cooldown=0
 reverse_before=false jump_before=false interact_before=false p_before=stat(28,19)
 charge=0 deposited=0 batteries={}sparks={}next_port=1
 death_line=nil lab_hint="collect 1 cell / f: lift"
-player=new_player(64,198)
+player=new_player(64,154)
 lab.lift={x=160,y=126,w=24,h=5}
 lift_dir=0 lift_wait=0
-lab.mover={x=56,y=148,w=24,h=3}
+lab.mover={x=56,y=137,w=24,h=3}
 lab_refill()
 facing_left=false dialog=nil dialog_queue={}drone=nil
 lab_camera()
@@ -887,7 +887,7 @@ sfx(18,3)return true
 end
 function lab_move()
 local p=player local old_x=p.x local landed=p.grounded
-player_input(gravity)
+player_input(gravity,p.y>=126 and 2.9 or 4)
 local g=lab.player_g*gravity
 local solids=lab_solids()local dt=1/level.substeps
 for i=1,level.substeps do
@@ -927,7 +927,7 @@ for b in all(batteries)do
 for i=1,level.substeps do
 local hit=false
 if not b.rest then
-integrate(b,lab.battery_g,dt)
+integrate(b,lab.battery_g*gravity,dt)
 for wall in all(solids)do if touch(b,wall)then hit=true break end end
 end
 if hit or b.y+b.h>=lab.height or b.y+b.h<=0 or b.x<8 or b.x+b.w>184 then
