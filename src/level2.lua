@@ -5,8 +5,8 @@ lab={width=192,height=256,target=100,capacity=20,seconds=180,
  -- Each upward step is 16-20 pixels, below the 22.2-pixel jump apex.
  platforms={{x=32,y=208,w=104,h=48},{x=136,y=192,w=32,h=64},
  {x=72,y=170,w=44,h=4},{x=152,y=126,w=8,h=5},
- {x=112,y=54,w=40,h=4},{x=8,y=16,w=64,h=4},
- {x=80,y=44,w=24,h=4},{x=8,y=126,w=32,h=4}},
+ {x=112,y=54,w=40,h=4},{x=8,y=24,w=64,h=4},
+ {x=52,y=74,w=40,h=4},{x=8,y=126,w=32,h=4}},
  walls={{x=6,y=16,w=2,h=240},{x=184,y=16,w=2,h=240}},
  -- Each horizontal nozzle is aligned to the robot's body on its own L ledge.
  ports={{x=12,y=222,dir=1},{x=180,y=222,dir=-1}},
@@ -213,6 +213,7 @@ function draw_lab()
  for b in all(lab_solids()) do
   fill_box(b,5)
   line(b.x,b.y,b.x+b.w-1,b.y,6)
+  if b==lab.platforms[6] then line(b.x,b.y+b.h-1,b.x+b.w-1,b.y+b.h-1,6) end
  end
  local l=lab.lift local m=lab.mover
  fill_box(l,13) fill_box(m,9)

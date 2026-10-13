@@ -7,7 +7,7 @@ function _init()
  music=function() calls+=1 end sfx=function() end
  btn=function() return false end btnp=function() return false end
  start_lab()
- assert(lab.platforms[7].y==44 and lab.platforms[3].y==170)
+ assert(lab.platforms[7].y==74 and lab.platforms[3].y==170)
  assert(lab.mover.y==148)
  for side=1,2 do for kind=1,3 do for g in all({1,-1}) do
   start_lab() gravity=g player.x=90 player.y=100
@@ -56,6 +56,17 @@ function _init()
  keys={} for i=1,27 do update_lab() end
  assert(lab.lift.y==72 and player.grounded)
  hop(126,38) assert(has_device,"shorter elevator still reaches gravity instrument")
+ -- Inverted parkour follows the sketched right-to-lower-left arc.
+ start_lab() has_device=true gravity=-1 charge=3
+ player.x=126 player.y=58 player.grounded=true keys={} jump_before=false
+ hop(72,78)
+ for i=1,40 do
+  keys={}
+  if player.x>24 then keys[4]=true end
+  update_lab()
+ end
+ assert(player.grounded and player.y==28 and touch(player,lab.pod),"inverted route reaches visible outlet roof")
+ keys={[9]=true} update_lab() assert(deposited==3 and charge==0)
  -- Both normal and inverted riders travel all the way to the map margins.
  for g in all({1,-1}) do
   start_lab() gravity=g
