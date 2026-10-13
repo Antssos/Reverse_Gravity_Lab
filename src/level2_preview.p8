@@ -130,7 +130,7 @@ function ui_text(text,x,y,c)
 end
 -- Prototype geometry; replace the drawing helpers when lab artwork arrives.
 lab={width=192,target=100,capacity=20,seconds=180,
- interval=18,lift_travel=28,platform_width=24,fixed_width=40}
+ interval=18,lift_travel=28,platform_width=32,fixed_width=40}
 
 function start_lab()
  lab_layout()
@@ -140,7 +140,7 @@ function start_lab()
  charge=0 deposited=0 batteries={} sparks={} next_port=1
  death_line=nil
  player=new_player(80,lab.platforms[1].y-16)
- lab.lift={x=160,y=(lab.vertical_top+lab.vertical_bottom)/2,w=lab.platform_width,h=4}
+ lab.lift={x=184-lab.platform_width,y=(lab.vertical_top+lab.vertical_bottom)/2,w=lab.platform_width,h=4}
  facing_left=false dialog=nil dialog_queue={} drone=nil
  lab_camera()
  brief_page=1 interact_before=stat(28,9) render_lab_briefing()
@@ -156,7 +156,7 @@ function lab_layout()
  lab.platforms={{x=68,y=low,w=56,h=4},{x=8,y=low-platform_gap,w=lab.fixed_width,h=4},
  {x=64,y=low-2*platform_gap,w=lab.platform_width,h=4},
  {x=112,y=instrument,w=lab.fixed_width,h=4},{x=8,y=top,w=lab.fixed_width,h=4},
- {x=52,y=instrument+platform_gap,w=lab.fixed_width,h=4},{x=8,y=lab.lift_bottom,w=lab.fixed_width,h=4},{x=140,y=top+4,w=lab.fixed_width,h=4}}
+ {x=52,y=instrument,w=lab.fixed_width,h=4},{x=8,y=lab.lift_bottom,w=lab.fixed_width,h=4},{x=140,y=top+4,w=lab.fixed_width,h=4}}
  lab.walls={{x=6,y=10,w=2,h=lab.height-10},{x=184,y=10,w=2,h=lab.height-10}}
  lab.ports={{x=12,y=low,dir=1},{x=180,y=low,dir=-1}}
  lab.vertical_top=instrument
@@ -182,7 +182,7 @@ function lab_transport()
  for m in all({lab.platforms[3]}) do
   local old=m.x local rider=player.grounded and touch(player,m)
   local left=64
-  local right=160-lab.platform_width
+  local right=lab.lift.x-lab.platform_width
   m.x=left+flr((right-left)*(1+sin(frame/360))/2)
   if rider then player.x+=m.x-old end
  end

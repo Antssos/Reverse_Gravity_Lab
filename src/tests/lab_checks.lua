@@ -76,6 +76,8 @@ function _init()
  lab.interval=18
  start_lab() has_device=true charge=0 assert(lab_flip() and charge==0)
  start_lab() assert(#batteries==0)
+ assert(lab.platform_width==32 and lab.lift.x+lab.lift.w==184)
+ assert(lab.platforms[7].y-lab.platforms[6].y>level.jump_height+0.05,"left lower shelf cannot jump directly to raised middle shelf")
  assert(lab.ports[1].y==lab.ports[2].y and lab.platforms[1].w==56)
  for i=4,#lab.platforms do assert(lab.platforms[i].w==lab.fixed_width) end
  -- Small batteries clear both ends of the extended lowest platform in either gravity.
