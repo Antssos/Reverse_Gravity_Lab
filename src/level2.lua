@@ -26,12 +26,12 @@ function lab_layout()
  lab.lift_bottom=lab.lift_top+lab.lift_travel
  local low=lab.lift_bottom+4*platform_gap
  lab.height=low+21
- lab.platforms={{x=77,y=low,w=23,h=4},{x=100,y=low-platform_gap,w=23,h=4},
- {x=80,y=low-2*platform_gap,w=28,h=4},
+ lab.platforms={{x=68,y=low,w=32,h=4},{x=8,y=low-platform_gap,w=24,h=4},
+ {x=8,y=low-2*platform_gap,w=28,h=4},
  {x=112,y=instrument,w=40,h=4},{x=8,y=top,w=64,h=4},
  {x=52,y=instrument+platform_gap,w=40,h=4},{x=8,y=lab.lift_bottom,w=32,h=4}}
  lab.walls={{x=6,y=10,w=2,h=lab.height-10},{x=184,y=10,w=2,h=lab.height-10}}
- lab.ports={{x=12,y=low+4,dir=1},{x=180,y=low-platform_gap+4,dir=-1}}
+ lab.ports={{x=12,y=low,dir=1},{x=180,y=low-platform_gap,dir=-1}}
  lab.device={x=130,y=instrument-12,w=8,h=10}
  lab.pod={x=10,y=top+4,w=24,h=28}
 end
@@ -58,10 +58,12 @@ function lab_solids()
 end
 
 function lab_transport()
- local m=lab.mover local old=m.x
- local rider=player.grounded and touch(player,m)
- m.x=56+flr(80*(1+sin(frame/360))/2)
- if rider then player.x+=m.x-old end
+ for m in all({lab.platforms[3],lab.mover}) do
+  local old=m.x local rider=player.grounded and touch(player,m)
+  local left=m==lab.mover and 56 or 8
+  m.x=left+flr((136-left)*(1+sin(frame/360))/2)
+  if rider then player.x+=m.x-old end
+ end
  local l=lab.lift
  if lift_wait>0 then lift_wait-=1
   if lift_wait==0 then lift_dir=1 end
@@ -227,7 +229,7 @@ function draw_lab()
   if b==lab.platforms[5] then line(b.x,b.y+b.h-1,b.x+b.w-1,b.y+b.h-1,6) end
  end
  local l=lab.lift local m=lab.mover
- fill_box(l,13) fill_box(m,9)
+ fill_box(l,13) fill_box(m,9) fill_box(lab.platforms[3],9)
  line(172,lab.lift_top,172,lab.lift_bottom,5)
  if not has_device then
   local d=lab.device
