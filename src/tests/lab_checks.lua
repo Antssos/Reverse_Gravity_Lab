@@ -19,6 +19,11 @@ function _init()
   assert(ok)
  end
  start_lab() assert(platform_gap==28)
+ assert(lab.walls[1].x==0 and lab.walls[1].w==8 and lab.walls[2].x==184)
+ -- Both visible edge pipes stop actual movement at their inner faces.
+ player.x=12 player.y=140 keys={[4]=true} tick(8) assert(player.x==8)
+ player.x=164 player.y=140 player.vx=0 keys={[7]=true} tick(8) assert(player.x==168)
+ start_lab() keys={}
  local b={x=0,y=0,vx=0,vy=-level.jump} local peak=0
  for i=1,100 do integrate(b,0,level.player_g,0.25) peak=min(peak,b.y) end
  assert(-peak>32 and -peak<32.1)
@@ -61,17 +66,18 @@ function _init()
  assert(lab.lift.y==lab.platforms[3].y-16)
  assert(lab.platforms[3].x+lab.platforms[3].w==lab.lift.x)
  hop(164,lab.lift)
- keys={} for i=frame+1,450 do frame=i-1 tick(1) end
+ -- Transfer while the lift is still rising; a jump at its ceiling peak hits the new drum.
+ keys={} for i=frame+1,400 do frame=i-1 tick(1) end
  assert(player.grounded and touch(player,lab.lift))
  player.x=166 player.vx=0
- hop(126,lab.platforms[4].y-16)
- for i=1,6 do keys={[4]=true} tick(1) end
+ hop(110,lab.platforms[4].y-16)
+ hop(98,lab.platforms[4].y-16)
  assert(has_device)
  start_lab() has_device=true gravity=-1 charge=3 frame=1 lab.interval=99999
- player.x=126 player.y=lab.platforms[4].y+4 player.grounded=true keys={}
- hop(72,lab.platforms[6].y+4)
+ player.x=110 player.y=lab.platforms[4].y+4 player.grounded=true keys={}
+ hop(88,lab.platforms[6].y+4)
  for i=1,60 do keys={} if player.x>24 then keys[4]=true end tick(1) end
- assert(player.grounded and player.y==12 and touch(player,lab.pod))
+ assert(player.grounded and player.y==lab.platforms[5].h and touch(player,lab.pod))
  local amount=charge keys={[9]=true} tick(1) assert(deposited==amount and charge==0)
  lab.interval=18
  start_lab() has_device=true charge=0 assert(lab_flip() and charge==0)
@@ -89,6 +95,12 @@ function _init()
  assert(lab.platforms[3].w==lab.lift.w and lab.mover==nil)
  assert(lab.platforms[2].x+lab.platforms[2].w==lab.platforms[7].x+lab.platforms[7].w)
  assert(lab.vertical_top==lab.platforms[4].y)
+ assert(lab.platforms[5].y==0 and lab.platforms[8].y==0)
+ assert(lab.platforms[6].x==58 and lab.platforms[4].x+lab.fixed_width==136)
+ assert(lab.device.x+lab.device.w/2==98 and lab.device.y+lab.device.h/2==40)
+ start_lab() player.x=80 player.y=6 lab_move()
+ assert(state=="lab_dead" and lab_reason=="was shredded")
+ start_lab()
  player.x=80 player.y=lab.platforms[1].y-16 keys={} frame=298 tick(2)
  for b in all(batteries) do assert(not b.rest,"no periodic starter supply") end
  assert(calls==0)

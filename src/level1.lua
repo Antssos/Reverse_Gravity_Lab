@@ -14,7 +14,7 @@ death_lines={"was destroyed.","was chopped up.","was shredded to bits."}
 
 -- Shared by the renderer and collision, so danger follows the visible drums.
 function crusher_box(h)
- return {x=h.x+1,y=113,w=h.w-2,h=8}
+ return {x=h.x+1,y=h.y or 113,w=h.w-2,h=h.h or 8}
 end
 
 function check_crushers()
@@ -308,8 +308,7 @@ end
 
 function draw_recycler()
  local r=recycler
- rectfill(r.x,r.y,r.x+r.w-1,r.y+r.h-1,0)
- spr(192,r.x,r.y,3,3.5)
+ industrial_pod(r,false)
  local lit=deposit_notice>0
  rectfill(r.x+6,r.y+4,r.x+17,r.y+5,lit and 7 or 11)
  pset(r.x+20,r.y+3,lit and 7 or 11)
@@ -539,14 +538,15 @@ end
 -- Horizontal crusher drums: teeth roll around the axle, rather than spin flat.
 function draw_crusher(h)
  local b=crusher_box(h)
- local x=b.x+1 local right=b.x+b.w-2 local y=b.y+4
- rectfill(x-1,y-4,right+1,y+3,0)
- line(x,y-3,right,y-3,5) line(x,y+3,right,y+3,5)
- rectfill(x,y-2,right,y+2,1)
+ local x=b.x+1 local right=b.x+b.w-2 local y=b.y+b.h/2
+ local r=b.h/2-1
+ rectfill(x-1,b.y,right+1,b.y+b.h-1,0)
+ line(x,y-r,right,y-r,5) line(x,y+r,right,y+r,5)
+ rectfill(x,y-r+1,right,y+r-1,1)
  for i=0,3 do
   local angle=frame/18+i/4+h.x/96
   if cos(angle)>=0 then
-   local row=flr(y+sin(angle)*3)
+   local row=flr(y+sin(angle)*r)
    for tooth=x+1+i%2,right-1,4 do
     line(tooth,row,tooth+2,row,6)
     pset(tooth,row-1,7)
@@ -559,71 +559,9 @@ function draw_crusher(h)
 end
 
 function workshop()
- -- Large recessed steel panels, not a wallpaper of tiny tiles.
- cls(0)
- if fade==0 then pal(1,2) end
- rectfill(8,0,183,13,1)
- -- Tall shaft above the original workshop ceiling at y=12.
- if cam_y<0 then
-  rectfill(8,-420,183,11,1)
-  for y=-400,-20,40 do
-   rect(12,y,179,y+32,5)
-   line(20,y+4,171,y+4,0)
-   rectfill(16,y+10,24,y+17,9)
-   line(16,y+10,24,y+10,10)
-   rectfill(165,y+10,173,y+17,9)
-  end
-  rectfill(0,-420,7,11,5) rectfill(184,-420,191,11,5)
-  line(7,-420,7,11,6) line(184,-420,184,11,6)
- end
- for x=8,level.width-9,36 do
-  rectfill(x,24,x+33,140,1)
-  rect(x,24,x+33,140,5)
-  line(x+1,25,x+32,25,0)
-  line(x+1,76,x+32,76,0)
-  line(x+1,77,x+32,77,5)
-  line(x+3,81,x+30,103,0)
-  line(x+30,81,x+3,103,0)
-  pset(x+2,27,6) pset(x+31,74,5)
- end
- -- Rear pipes, large fan and maintenance equipment remain decorative.
- rectfill(8,27,183,29,0) line(8,28,183,28,5)
- rectfill(119,31,123,140,0) line(120,31,120,140,5)
- for y=39,95,18 do
-  rectfill(117,y-2,125,y+2,9)
-  line(117,y-2,125,y-2,10)
-  line(119,y+2,123,y+2,4)
-  pset(118,y,6) pset(124,y,6)
- end
+ industrial_scene(0,144)
  draw_asset("fan",20,34)
  draw_asset("machine",153,86)
- rectfill(144,43,183,48,0)
- line(144,43,183,43,5) line(144,47,183,47,5)
- for x=151,179,14 do line(x,43,x,48,9) end
- -- Lamps cast restrained amber, dithered cones onto the recessed wall.
- for x=34,160,63 do
-  line(x,25,x,32,5)
-  for y=37,76 do
-   local w=flr((y-37)/3)+2
-   fillp(y<48 and 0 or 0x5a5a)
-   line(x-w,y,x+w,y,3)
-  end
-  fillp()
-  rectfill(x-3,32,x+3,34,0)
-  line(x-3,34,x+3,34,9) line(x-2,35,x+2,35,10)
- end
- -- Cross-braced columns with riveted hazard collars.
- for x=8,184,44 do
-  rectfill(x,16,x+6,140,0)
-  line(x,16,x,140,5) line(x+6,16,x+6,140,5)
-  for y=26,136,14 do
-   line(x+1,y,x+5,y+10,5) line(x+5,y,x+1,y+10,5)
-  end
-  for y=23,95,36 do
-   rectfill(x,y,x+6,y+2,9)
-   pset(x+1,y+1,10) pset(x+5,y+1,0)
-  end
- end
  -- Roof truss and steel floor with two open maintenance shafts.
  rectfill(0,14,191,22,0)
  line(0,15,191,15,5) line(0,22,191,22,9)

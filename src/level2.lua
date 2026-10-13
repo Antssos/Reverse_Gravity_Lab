@@ -11,6 +11,7 @@ function start_lab()
  death_line=nil
  player=new_player(80,lab.platforms[1].y-16)
  lab.lift={x=182-lab.platform_width,y=(lab.vertical_top+lab.vertical_bottom)/2,w=lab.platform_width,h=4}
+ lab.pits={{x=10,w=60,y=lab.height-8},{x=122,w=60,y=lab.height-8},{x=50,y=0,w=92,h=8}}
  facing_left=false dialog=nil dialog_queue={} drone=nil
  lab_camera()
  brief_page=1 interact_before=stat(28,9) render_lab_briefing()
@@ -18,21 +19,21 @@ end
 
 function lab_layout()
  platform_gap=28
- local top=8 local instrument=top+2*platform_gap
+ local top=0 local instrument=8+2*platform_gap
  lab.lift_top=instrument+platform_gap
  lab.lift_bottom=lab.lift_top+lab.lift_travel
  local low=lab.lift_bottom+3*platform_gap
  lab.height=low+21
  lab.platforms={{x=70,y=low,w=52,h=4},{x=10,y=low-platform_gap,w=lab.fixed_width,h=4},
  {x=64,y=low-2*platform_gap,w=lab.platform_width,h=4},
- {x=112,y=instrument,w=lab.fixed_width,h=4},{x=10,y=top,w=lab.fixed_width,h=4},
- {x=44,y=instrument+platform_gap,w=lab.fixed_width,h=4},{x=10,y=lab.lift_bottom,w=lab.fixed_width,h=4},{x=182-lab.fixed_width,y=top,w=lab.fixed_width,h=4}}
- lab.walls={{x=8,y=top+4,w=2,h=lab.height-top-4},{x=182,y=top+4,w=2,h=lab.height-top-4}}
+ {x=96,y=instrument,w=lab.fixed_width,h=4},{x=10,y=top,w=lab.fixed_width,h=8},
+ {x=58,y=instrument+platform_gap,w=lab.fixed_width,h=4},{x=10,y=lab.lift_bottom,w=lab.fixed_width,h=4},{x=182-lab.fixed_width,y=top,w=lab.fixed_width,h=8}}
+ lab.walls={{x=0,y=0,w=8,h=lab.height},{x=184,y=0,w=8,h=lab.height}}
  lab.ports={{x=14,y=low,dir=1},{x=178,y=low,dir=-1}}
  lab.vertical_top=instrument
  lab.vertical_bottom=lab.platforms[3].y-16
- lab.device={x=130,y=instrument-12,w=8,h=10}
- lab.pod={x=10,y=top+4,w=24,h=28}
+ lab.device={x=94,y=instrument-29,w=8,h=10}
+ lab.pod={x=10,y=top+8,w=24,h=28}
 end
 
 function lab_camera()
@@ -104,6 +105,9 @@ function lab_move()
  player_animation(old_x,landed)
  if abs(p.vx)>0.1 then facing_left=p.vx<0 end
  lab_camera()
+ for h in all(lab.pits) do
+  if touch(p,crusher_box(h)) then lab_fail("was shredded") return end
+ end
  if p.y+p.h>=lab.height then lab_fail("fell out of the lab") end
  if p.y<=0 then lab_fail("fell into the upper abyss") end
 end
@@ -122,7 +126,7 @@ function lab_batteries()
     integrate(b,0,level.battery_g*gravity,dt)
     for wall in all(solids) do if touch(b,wall) then hit=true break end end
    end
-   if hit or b.y+b.h>=lab.height or b.y+b.h<=0 or b.x<10 or b.x+b.w>182 then
+   if hit or b.y+b.h>=lab.height or b.y+b.h<=0 or b.x<8 or b.x+b.w>184 then
     burst(b) del(batteries,b) break
    elseif touch(player,b) and charge+b.value<=lab.capacity then
     charge+=b.value sfx(16,3) del(batteries,b) break
@@ -194,28 +198,34 @@ function draw_lab()
   print(deposited.."/"..lab.target,50,60,11)
   print("x: continue",42,80,7) return
  end
- camera(flr(cam_x),flr(cam_y)) cls(1)
- for b in all(lab_solids()) do
-  fill_box(b,5)
-  line(b.x,b.y,b.x+b.w-1,b.y,6)
-  if b==lab.platforms[5] then line(b.x,b.y+b.h-1,b.x+b.w-1,b.y+b.h-1,6) end
- end
- local l=lab.lift
- fill_box(l,9) fill_box(lab.platforms[3],9)
+ pal(2,133,1) pal(3,134,1)
+ camera(flr(cam_x),flr(cam_y)) industrial_scene(1,lab.height)
+ circfill(98,40,23,0) circ(98,40,23,9)
+ circfill(98,40,16,2) circ(98,40,16,10)
+ line(87,40,109,40,9) line(98,29,98,51,9)
+ circfill(98,40,5,0)
+ industrial_lamp(86,104) industrial_lamp(160,11)
+ rectfill(50,0,141,7,0)
+ for i,b in ipairs(lab.platforms) do industrial_slab(b,i==3) end
+ industrial_slab(lab.lift,true)
+ for h in all(lab.pits) do draw_crusher(h) end
  if not has_device then
   local d=lab.device
-  fill_box(d,12)
-  print("g",d.x+2,d.y+2,0)
+  palt(0,false) sspr(120,48,8,10,d.x,d.y,8,10) palt()
  end
  local pod=lab.pod
- rect(pod.x,pod.y,pod.x+pod.w,pod.y+pod.h,10)
+ industrial_pod(pod,true)
  if touch(player,pod) then print("f: unload",pod.x,pod.y+12,11) end
  if touch(player,lab.device) then print("w: reverse",lab.device.x-12,lab.device.y-8,7) end
  print(deposited.."/"..lab.target,pod.x,pod.y+pod.h+4,10)
  for side=1,2 do local port=lab.ports[side]
-  rectfill(port.x-3,port.y-4,port.x+3,port.y+4,9)
+  draw_asset("emitter_idle",port.x-(side==1 and 13 or 2),port.y-8,side==2)
  end
- for b in all(batteries) do fill_box(b,9) end
+ palt(0,false) palt(15,true)
+ for b in all(batteries) do
+  sspr((b.value-1)*8,56,b.w,b.h,b.x,b.y,b.w,b.h)
+ end
+ palt()
  for p in all(sparks) do pset(p.x,p.y,p.c) end
  lab_robot() camera() draw_charge()
  local seconds=max(0,ceil(lab.seconds-lab_time/30))
