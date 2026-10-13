@@ -88,9 +88,9 @@ end
 -- Independent third level. Coordinates and collisions use map pixels.
 third={width=256,height=192,gap=28,moving_width=32,fixed_width=40,target=200,
  wall=4,left_inset=24,birth_width=48,birth_y=146,low_y=164,
- ceiling_width=56,mover_lo=80,mover_hi=152,mover_y=48,right_x=216,right_y=48,
+ ceiling_width=56,mover_lo=80,mover_hi=152,upper_mover_y=0,lower_mover_y=96,right_x=216,right_y=48,
  left_drone_y=80,right_drone_x=220,right_drone_lo=0,right_drone_hi=160,
- missile_x=220,missile_y=0}
+ missile_x=28,missile_y=8}
 
 function start_third(seed)
  local gap=third.gap local fixed=third.fixed_width local moving=third.moving_width
@@ -107,14 +107,14 @@ function start_third(seed)
  {x=third.left_inset+third.birth_width,y=low_y,w=third.right_x-third.left_inset-third.birth_width,h=4},
  {x=third.right_x,y=third.right_y,w=fixed,h=4},
  {x=third.left_inset,y=0,w=third.ceiling_width,h=4}}
- movers={{x=third.mover_lo,y=third.mover_y,w=moving,h=4,axis="x",lo=third.mover_lo,hi=third.mover_hi,dir=1}}
- outlines={{x=third.left_inset,top=4,bottom=birth_y},
- {x=third.left_inset+third.birth_width,top=birth_y,bottom=low_y},
- {x=third.right_x,top=third.right_y,bottom=low_y}}
+ movers={{x=third.mover_lo,y=third.upper_mover_y,w=moving,h=4,axis="x",lo=third.mover_lo,hi=third.mover_hi,dir=1},
+ {x=116,y=third.lower_mover_y,w=moving,h=4,axis="x",lo=third.mover_lo,hi=third.mover_hi,dir=-1}}
+ structures={{x=third.left_inset,y=4,w=4,h=birth_y-4},
+ {x=third.left_inset+third.birth_width,y=birth_y,w=4,h=low_y-birth_y},
+ {x=third.right_x,y=third.right_y,w=4,h=low_y-third.right_y}}
  walls={{x=0,y=0,w=third.wall,h=third.height},
  {x=third.width-third.wall,y=0,w=third.wall,h=third.height},
  {x=0,y=third.height-third.wall,w=third.width,h=third.wall}}
- charger={x=184,y=low_y-16,w=12,h=16}
  gate={x=228,y=third.right_y-20,w=16,h=20}
  cam_x=0 cam_y=64
  music(0,0,7)
@@ -130,7 +130,7 @@ end
 
 function third_solids()
  local out={}
- for group in all({platforms,movers,walls}) do
+ for group in all({platforms,movers,structures,walls}) do
   for b in all(group) do add(out,b) end
  end
  return out
@@ -352,7 +352,7 @@ end
 
 function third_interact()
  if state!="play" then return end
- if near(charger) and player.grounded and charge==20 then
+ if near(gate) and player.grounded and charge==20 then
   charge=0 deposited=min(third.target,deposited+20) sfx(63,3)
  elseif near(gate) and player.grounded and deposited>=third.target then
   state="end" bombs={} missiles={} batteries={} music(-1,400)
@@ -392,8 +392,8 @@ function draw_third()
  for s in all(platforms) do fill_box(s,5) line(s.x,s.y,s.x+s.w-1,s.y,6) end
  for s in all(walls) do fill_box(s,5) end
  for m in all(movers) do fill_box(m,10) end
- for s in all(outlines) do line(s.x,s.top,s.x,s.bottom,5) end
- fill_box(charger,12) fill_box(gate,11)
+ for s in all(structures) do fill_box(s,5) end
+ fill_box(gate,11)
  for b in all(batteries) do fill_box(b,10) end
  for b in all(bombs) do fill_box(b,8) end
  for b in all(missiles) do fill_box(b,9) end
@@ -406,9 +406,11 @@ function draw_third()
  if missile_active and missile_next-frame<=15 then print("missile!",third.missile_x-28,third.missile_y+8,8) end
  if eva and eva.waiting then print("wait",eva.x,eva.y-6,11) end
  if radio then print(radio.text,radio.x,radio.y,7) end
- if near(charger) then print(deposited.."/200",charger.x-8,charger.y-14,7) print("f: deliver 20",charger.x-16,charger.y-7,7) end
- if near(gate) then print(deposited>=200 and "f: exit" or "locked: 200",gate.x-16,gate.y-7,7) end
- if near(charger) or near(gate) then print("w: reverse",player.x-8,player.y-8,7) end
+ if near(gate) then
+  print(deposited.."/200",gate.x-8,gate.y-14,7)
+  print(charge==20 and "f: deliver 20" or deposited>=200 and "f: exit" or "need 20 cells",gate.x-20,gate.y-7,7)
+  print("w: reverse",player.x-8,player.y-8,7)
+ end
  camera() draw_charge()
  if dialog then rectfill(2,36,125,70,1) print(dialog[dialog_line],6,42,7) print("f: next",6,60,7) end
  if state=="dead" then rectfill(2,45,125,76,1) print(fail_reason,6,52,8) print("x: restart",6,66,7) end

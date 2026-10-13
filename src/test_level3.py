@@ -181,6 +181,9 @@ function _init()
  check(frame==1 and radio.life==29,"ordinary radio does not pause")
  start_third() deposited=200 player.x=gate.x player.y=52-16 player.grounded=true
  third_hurt() third_interact() check(state=="dead","fatal before gate")
+ start_third() charge=20 player.x=gate.x player.y=gate.y+gate.h player.grounded=true
+ third_interact() check(charge==0 and deposited==20 and state=="play","green terminal accepts delivery")
+ deposited=200 third_interact() check(state=="end","green terminal is also exit")
  start_third() keys={[19]=true} tick(1) check(deposited==200 and state=="play","p does not exit")
  start_third() local c=slots[1].craft launch_bomb(c) local a=bombs[1]
  local b=spawn_battery(1,{x=c.x+c.w/2,y=c.y+c.h+6,dir=c.dir})
@@ -225,22 +228,25 @@ function _init()
  check(platforms[2].x==72 and platforms[2].y==164 and platforms[2].w==144,"lower central roof")
  check(platforms[3].x==216 and platforms[3].y==48 and platforms[3].w==40,"right gate roof")
  check(platforms[4].x==24 and platforms[4].y==0 and platforms[4].w==56 and platforms[4].h==4,"upper fixed roof flush to top")
- check(#movers==1,"one moving platform")
- local m=movers[1]
- check(m.w==32 and m.h==4 and m.y==48,"moving platform reuses level two size at lowered track")
- check(m.lo==80 and m.hi==152 and m.hi-m.lo==72,"moving platform has 72px track")
+ check(#movers==2,"two moving platforms")
+ local m=movers[1] local lower=movers[2]
+ check(m.w==32 and m.h==4 and m.y==0,"upper moving platform is flush to top")
+ check(lower.w==32 and lower.h==4 and lower.y==96,"lower mover is 16px below left drone route")
+ check(m.lo==80 and m.hi==152 and lower.lo==80 and lower.hi==152 and m.hi-m.lo==72,"moving platforms share 72px horizontal track")
  local travel=0
  while m.dir==1 and travel<130 do third_transport() travel+=1 end
  check(m.x==152 and m.dir==-1,"moving platform reaches right endpoint")
  check(third.right_x-m.hi==64,"track endpoint leaves 64px to right structure")
- check(outlines[3].top==48,"right outline omits marker 2 to 3 segment")
+ check(structures[1].x==24 and structures[1].w==4 and structures[1].y==4,"left structure is a 4px solid")
+ check(structures[3].x==216 and structures[3].w==4 and structures[3].y==48,"right structure is a 4px wall")
  check(slots[1].craft.axis=="x" and slots[1].craft.y==80,"left drone patrol shifted down 36px")
  check(slots[2].craft.axis=="y" and slots[2].craft.x==220 and slots[2].craft.lo==0 and slots[2].craft.hi==160,"right drone uses marker 3 to 5 line")
  spawn_missile() local shot=missiles[1]
- local expected=atan2(player.x+8-220,player.y+8)
- check(shot.x==220 and shot.y==0 and abs(shot.angle-expected)<0.0001,"missile starts on marker 3 aimed at walle")
+ local expected=atan2(player.x+8-28,player.y+8-8)
+ check(shot.x==28 and shot.y==8 and abs(shot.angle-expected)<0.0001,"missile starts at upper-left marker aimed at walle")
  cam_x=128 cam_y=0 draw_third()
  check(pget(gate.x-cam_x,gate.y-cam_y)==11,"exit placeholder is green")
+ check(charger==nil,"charger is merged into green exit")
  printh("PASS: new map layout") extcmd("shutdown")
 end
 '''
