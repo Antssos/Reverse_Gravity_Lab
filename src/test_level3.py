@@ -213,6 +213,30 @@ function _init()
 end
 '''
 
+MAP_LAYOUT = PRELUDE + '''
+function _init()
+ start_third()
+ check(third.width==256 and third.height==192,"map is 256x192")
+ check(third.wall==4,"boundary wall thickness")
+ check(walls[1].x==0 and walls[1].w==4 and walls[1].h==192,"left wall meets boundary")
+ check(walls[2].x==252 and walls[2].w==4 and walls[2].h==192,"right wall meets boundary")
+ check(walls[3].x==0 and walls[3].y==188 and walls[3].w==256 and walls[3].h==4,"floor meets boundary")
+ check(platforms[1].x==24 and platforms[1].y==146 and platforms[1].w==48,"left birth roof")
+ check(platforms[2].x==72 and platforms[2].y==164 and platforms[2].w==144,"lower central roof")
+ check(platforms[3].x==216 and platforms[3].y==48 and platforms[3].w==40,"right gate roof")
+ check(platforms[4].x==24 and platforms[4].y==0 and platforms[4].w==56 and platforms[4].h==4,"upper fixed roof flush to top")
+ check(#movers==1,"one moving platform")
+ local m=movers[1]
+ check(m.w==32 and m.h==4 and m.y==0,"moving platform reuses level two size")
+ check(m.lo==80 and m.hi==152 and m.hi-m.lo==72,"moving platform has 72px track")
+ local travel=0
+ while m.dir==1 and travel<130 do third_transport() travel+=1 end
+ check(m.x==152 and m.dir==-1,"moving platform reaches right endpoint")
+ check(third.right_x-m.hi==64,"track endpoint leaves 64px to right structure")
+ printh("PASS: new map layout") extcmd("shutdown")
+end
+'''
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--case', default='all')
@@ -228,6 +252,8 @@ if __name__ == '__main__':
         windows()
     if args.case in ('all', 'contracts'):
         run('level3-contracts', CONTRACTS)
+    if args.case in ('all', 'map'):
+        run('level3-map', MAP_LAYOUT)
     for case in ('routes', 'natural'):
         if args.case in ('all', case):
             path = ROOT / 'src/tests' / ('level3_' + case + '.lua')

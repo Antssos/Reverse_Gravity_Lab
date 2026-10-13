@@ -86,11 +86,13 @@ function draw_charge()
 end
 
 -- Independent third level. Coordinates and collisions use map pixels.
-third={width=256,height=192,gap=28,moving_width=32,fixed_width=40,target=200}
+third={width=256,height=192,gap=28,moving_width=32,fixed_width=40,target=200,
+ wall=4,left_inset=24,birth_width=48,birth_y=146,low_y=164,
+ ceiling_width=56,mover_lo=80,mover_hi=152,right_x=216,right_y=48}
 
 function start_third(seed)
  local gap=third.gap local fixed=third.fixed_width local moving=third.moving_width
- local birth_y=148 local charger_y=108 local gate_y=charger_y-2*gap
+ local birth_y=third.birth_y local low_y=third.low_y
  srand(seed or 31415)
  state="play" stage=3 frame=0 gravity=1 charge=0 deposited=0
  batteries={} bombs={} missiles={} flashes={} radio=nil
@@ -99,18 +101,19 @@ function start_third(seed)
  flip_cooldown=0 dialog=nil eva=nil wing=nil wing_return=nil
  slots={{age=0,next=60},{age=0,next=90}}
  for i=1,2 do slots[i].craft={x=24+(i-1)*192,y=28,w=12,h=6,dir=i==1 and 1 or -1} end
- platforms={{x=0,y=birth_y,w=66,h=4},{x=94,y=164,w=162,h=4},
- {x=174,y=charger_y,w=fixed,h=4},{x=174,y=gate_y,w=fixed,h=4},
- {x=0,y=8,w=168,h=4}}
- movers={{x=32,y=birth_y-gap,w=moving,h=4,axis="x",lo=32,hi=140,dir=1},
- {x=214,y=charger_y,w=moving,h=4,axis="y",lo=gate_y,hi=charger_y,dir=-1},
- {x=96,y=charger_y-gap,w=moving,h=4,axis="x",lo=96,hi=174-moving,dir=1}}
- outlines={{x=66,top=birth_y,bottom=192},{x=94,top=164,bottom=192},
- {x=214,top=charger_y,bottom=164}}
- walls={{x=-1,y=0,w=1,h=192},{x=256,y=0,w=1,h=192},
- {x=0,y=192,w=256,h=1}}
- charger={x=180,y=charger_y-16,w=12,h=16}
- gate={x=184,y=gate_y-20,w=16,h=20}
+ platforms={{x=third.left_inset,y=birth_y,w=third.birth_width,h=4},
+ {x=third.left_inset+third.birth_width,y=low_y,w=third.right_x-third.left_inset-third.birth_width,h=4},
+ {x=third.right_x,y=third.right_y,w=fixed,h=4},
+ {x=third.left_inset,y=0,w=third.ceiling_width,h=4}}
+ movers={{x=third.mover_lo,y=0,w=moving,h=4,axis="x",lo=third.mover_lo,hi=third.mover_hi,dir=1}}
+ outlines={{x=third.left_inset,top=4,bottom=birth_y},
+ {x=third.left_inset+third.birth_width,top=birth_y,bottom=low_y},
+ {x=third.right_x,top=0,bottom=low_y}}
+ walls={{x=0,y=0,w=third.wall,h=third.height},
+ {x=third.width-third.wall,y=0,w=third.wall,h=third.height},
+ {x=0,y=third.height-third.wall,w=third.width,h=third.wall}}
+ charger={x=184,y=low_y-16,w=12,h=16}
+ gate={x=228,y=third.right_y-20,w=16,h=20}
  cam_x=0 cam_y=64
  music(0,0,7)
 end
@@ -125,14 +128,6 @@ end
 
 function overlap(a,b)
  return a.x<b.x+b.w and a.x+a.w>b.x and a.y<b.y+b.h and a.y+a.h>b.y
-end
-
-function ramp_y(x)
- return 164-(mid(134,x,174)-134)*56/40
-end
-
-function ramp_hit(b)
- return b.x<174 and b.x+b.w>134 and b.y<168 and b.y+b.h>ramp_y(b.x+b.w)
 end
 
 function third_transport()
@@ -165,7 +160,6 @@ function third_move()
     elseif ox>=b.x+b.w then p.x=b.x+b.w p.vx=0 end
    end
   end
-  if ox>=174 and p.x<174 and p.y<168 and p.y+p.h>108 then p.x=174 p.vx=0 end
   integrate_y(p,level.player_g*gravity,dt)
   p.vy=mid(-8,p.vy,8) p.grounded=false
   for b in all(solids) do
@@ -175,14 +169,6 @@ function third_move()
     elseif p.vy<=0 and oy>=min(b.y,b.old_y or b.y)+b.h-0.01 and p.y<=b.y+b.h then
      p.y=b.y+b.h p.vy=0 p.grounded=gravity==-1
     end
-   end
-  end
-  -- Continuous slope: descending feet follow its height, with no side wall.
-  if p.x+p.w>134 and p.x<174 then
-   local surface=ramp_y(p.x+p.w)
-   local previous=ramp_y(ox+p.w)
-   if oy+p.h<=previous+1 and p.y+p.h>=surface then
-    p.y=surface-p.h p.vy=min(0,p.vy) p.grounded=gravity==1
    end
   end
  end
@@ -244,7 +230,6 @@ function step_projectiles(list,harm)
     end
    end
    for s in all(solids) do if overlap(b,s) then removed=true break end end
-   if ramp_hit(b) then removed=true end
    if b.x<0 or b.x+b.w>third.width or b.y<0 or b.y>third.height or b.life<=0 then removed=true end
    if removed then del(list,b) break end
   end
@@ -271,7 +256,6 @@ function step_missiles()
     if (c!=b.owner or b.age>6) and touch(b,c) then destroy_craft(c) gone=true end
    end
    for s in all(third_solids()) do if overlap(b,s) then gone=true end end
-   if ramp_hit(b) then gone=true end
    if gone then break end
   end
   b.life-=1 if gone or b.life<=0 then del(missiles,b) end
@@ -404,7 +388,6 @@ function draw_third()
  for s in all(walls) do fill_box(s,5) end
  for m in all(movers) do fill_box(m,10) end
  for s in all(outlines) do line(s.x,s.top,s.x,s.bottom,5) end
- line(134,164,174,108,5) line(134,164,174,164,5)
  fill_box(charger,12) fill_box(gate,deposited>=200 and 11 or 2)
  for b in all(batteries) do fill_box(b,10) end
  for b in all(bombs) do fill_box(b,8) end
