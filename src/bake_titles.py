@@ -1,3 +1,5 @@
+from build_small_robot import build_small_robot
+build_small_robot()
 """Bake static title frames in PICO-8; keep cinematic.lua as the editable source."""
 from pathlib import Path
 import subprocess, re
