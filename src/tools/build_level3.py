@@ -3,7 +3,7 @@ from pathlib import Path
 import re
 import os
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / 'src'
 HEADER = 'pico-8 cartridge // http://www.pico-8.com\nversion 43\n__lua__\n'
 
@@ -13,7 +13,7 @@ def runtime():
     return next((p.resolve() for p in candidates if p.is_file()), candidates[1])
 
 def shared():
-    first = (SRC / 'level1.lua').read_text(encoding='utf-8-sig')
+    first = (SRC / 'game/level1.lua').read_text(encoding='utf-8-sig')
     names = ['new_player', 'player_input', 'player_animation', 'spawn_battery',
              'touch', 'choose_type', 'integrate', 'integrate_y', 'fill_box',
              'charge_bars', 'draw_charge']
@@ -30,7 +30,7 @@ def audio():
     sounds = text.split('__sfx__\n')[1].split('\n__music__')[0].strip().splitlines()
     music = text.split('__music__\n')[1].strip().splitlines()
     # Keep music slots exactly as authored. Relocate gameplay SFX outside them.
-    effects = (SRC / 'audio.p8data').read_text().split('__sfx__\n')[1].split('\n__music__')[0].strip().splitlines()
+    effects = (SRC / 'data/audio.p8data').read_text().split('__sfx__\n')[1].split('\n__music__')[0].strip().splitlines()
     used = set()
     for row in music:
         for i in range(0, 6, 2):
@@ -46,12 +46,12 @@ def audio():
 
 def build():
     data, mapping, _ = audio()
-    code = shared() + '\n' + (SRC / 'level3.lua').read_text(encoding='utf-8')
+    code = shared() + '\n' + (SRC / 'game/level3.lua').read_text(encoding='utf-8')
     for old, new in mapping.items():
         code = re.sub(r'\bsfx\(' + str(old) + r',', f'sfx({new},', code)
     return HEADER + code + '\n__gfx__\n' + '0' * 128 + '\n' + data
 
 if __name__ == '__main__':
-    out = SRC / 'level3_preview.p8'
+    out = SRC / 'carts/level3_preview.p8'
     out.write_text(build(), encoding='utf-8', newline='\n')
     print(out)

@@ -3,10 +3,10 @@ import re
 import subprocess
 import sys
 from check_cart import token_count
-ROOT=Path(__file__).resolve().parents[1]
+ROOT=Path(__file__).resolve().parents[2]
 src=ROOT/'src'; tmp=ROOT/'tmp'
-subprocess.run([sys.executable,str(src/'build_industrial.py')],check=True)
-cinematic=(src/'cinematic.lua').read_text(encoding='utf-8-sig')
+subprocess.run([sys.executable,str(src/'tools/build_industrial.py')],check=True)
+cinematic=(src/'game/cinematic.lua').read_text(encoding='utf-8-sig')
 cinematic=cinematic[:cinematic.index('-- Native scanline polygons')]+cinematic[cinematic.index('function title_robot_position'):]
 cinematic=cinematic[:cinematic.index(' else\n  title_lab()')]+''' else
   memcpy(0x6000,t>=545 and 0xa000 or 0x8000,0x2000)
@@ -43,7 +43,7 @@ reverse_glyphs={'r':['11110','10001','10001','11110','10100','10010','10001'],
 points=''.join(f'{(i*6+x)*8+y:03x}' for i,ch in enumerate('reverse')
  for y,row in enumerate(reverse_glyphs[ch]) for x,bit in enumerate(row) if bit=='1')
 cinematic='function init_reverse()\n reverse_pixels={}\n local data="'+points+'"\n for i=1,#data,3 do\n local p=tonum("0x"..sub(data,i,i+2))\n add(reverse_pixels,{flr(p/8),p%8})\n end\nend\n'+cinematic[cinematic.index('function reverse_text'):]
-assets=(src/'assets.lua').read_text(encoding='utf-8-sig')
+assets=(src/'data/assets.lua').read_text(encoding='utf-8-sig')
 used={'floor','floor_cap','underside','fan','machine','emitter_fire','emitter_idle',
       'battery_1','battery_2','battery_3','spark0','spark1','spark2','spark3'}
 assets=re.sub(r'^ (\w+)=\{[^\n]+\},?\n',lambda m:m[0] if m[1] in used else '',assets,flags=re.M)
@@ -54,7 +54,7 @@ assets=assets[:assets.index('function draw_asset')]+'''function draw_asset(name,
  spr(a,x,y,size,size,flip) palt()
 end
 '''
-first=(src/'level1.lua').read_text(encoding='utf-8-sig')
+first=(src/'game/level1.lua').read_text(encoding='utf-8-sig')
 # Disabled legacy exit helpers and unused industrial lettering options stay in source.
 first=first[:first.index('function image(')]+first[first.index('function robot_pose()'):]
 first=first.replace('a[1]%16','a%16').replace('a[1]/16','a/16')
@@ -85,13 +85,13 @@ first=first.replace(' reverse_y=58 reverse_vy=0 reverse_origin_x=nil reverse_ori
 first=first.replace(' if t>=270 and t<450 then\n  reverse_vy-=0.015\n  reverse_y=reverse_y+reverse_vy\n end\n','')
 # Both levels share the robot renderer; retain the standalone lab helper in source.
 first=first.replace('2,2,facing_left)\n','2,2,facing_left,stage==2 and gravity<0)\n')
-second=(src/'level2.lua').read_text()
+second=(src/'game/level2.lua').read_text()
 second=second[:second.index('function lab_robot()')]+second[second.index('function draw_lab()'):]
 second=second.replace(' lab_robot() camera()', ' robot() camera()')
 second=second.replace(' lab_hint="space: jump to device"','')
 # Dynamic geometry must retain Lua expressions; string packing would turn them into text.
 def delta_frames(name):
-    data=(src/(name+'.lua')).read_text()
+    data=(src/'data'/(name+'.lua')).read_text()
     frames=re.findall(r'"([0-9a-f]+)"',data)
     def decode(frame):
         return [int(frame[i+1],16) for i in range(0,len(frame),2) for _ in range(int(frame[i],16)+1)]
@@ -130,8 +130,8 @@ def delta_frames(name):
         return encoded
     return name+'={'+','.join('"'+compress(f)+'"' for f in packed)+'}\n'
 
-lua='\n'.join([assets,first,(src/'industrial.lua').read_text(),delta_frames('title_frames'),delta_frames('tutorial_frames'),cinematic,second,
- (src/'lab_dialogue_data.lua').read_text(),(src/'lab_dialogue.lua').read_text()])
+lua='\n'.join([assets,first,(src/'game/industrial.lua').read_text(),delta_frames('title_frames'),delta_frames('tutorial_frames'),cinematic,second,
+ (src/'data/lab_dialogue_data.lua').read_text(),(src/'game/lab_dialogue.lua').read_text()])
 # Pack runs of constant drawing commands; editable source and pixel order stay intact.
 ops={'rectfill':1,'rect':2,'line':3,'pset':4}
 call=r'(rectfill|rect|line|pset)\(([-0-9., ]+)\)'
@@ -159,8 +159,8 @@ short={n:f'z{i}' for i,n in enumerate(names)}
 pattern=re.compile(r'\b('+ '|'.join(map(re.escape,short))+r')\b')
 chunks=re.split(r'("(?:\\.|[^"\\])*")',lua)
 lua=''.join(chunk if i%2 else pattern.sub(lambda m:short[m[0]],chunk) for i,chunk in enumerate(chunks))
-art=(src/'art.p8data').read_text()
-audio=(src/'audio.p8data').read_text()
+art=(src/'data/art.p8data').read_text()
+audio=(src/'data/audio.p8data').read_text()
 head='pico-8 cartridge // http://www.pico-8.com\nversion 43\n__lua__\n'
 candidate=tmp/'game-build.p8'
 candidate.write_text(head+lua+'\n'+art+'\n'+audio,encoding='utf-8')
@@ -180,7 +180,7 @@ runtime_log=output.decode(errors='replace')
 (tmp/'built-level2-startup-output.txt').write_text(runtime_log,encoding='utf-8')
 if 'RUNNING:' not in runtime_log or 'error' in runtime_log.lower() or 'program too large' in runtime_log:
     raise SystemExit('Build rejected: compiled second-level startup failed. Previous game preserved.\n'+runtime_log)
-(src/'practice.p8').write_bytes(candidate.read_bytes())
+(src/'carts/practice.p8').write_bytes(candidate.read_bytes())
 def fixture_lua(code, init):
     a=code.index('function _init()')
     b=code.index('function start_round()',a)

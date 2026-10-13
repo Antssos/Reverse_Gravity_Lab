@@ -3,12 +3,12 @@ import sys
 import subprocess
 from PIL import Image
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'src'))
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / 'src/tools'))
 import build_level3
 
 TMP = ROOT / 'tmp'
-text = (ROOT / 'src/level3_preview.p8').read_text(encoding='utf-8')
+text = (ROOT / 'src/carts/level3_preview.p8').read_text(encoding='utf-8')
 lua, data = text.split('\n__gfx__', 1)
 capture = '''
 function _init()

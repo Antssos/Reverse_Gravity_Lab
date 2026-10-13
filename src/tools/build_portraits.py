@@ -1,6 +1,6 @@
 from pathlib import Path
-src=Path(__file__).resolve().parent
-art=(src/'art.p8data').read_text();head,body=art.split('__gfx__\n');gfx,tail=body.split('__gff__\n');rows=[list(r) for r in gfx.strip().splitlines()]
+src=Path(__file__).resolve().parents[1]
+art=(src/'data/art.p8data').read_text();head,body=art.split('__gfx__\n');gfx,tail=body.split('__gff__\n');rows=[list(r) for r in gfx.strip().splitlines()]
 # A native 32x32 EVA portrait: ivory shell, black face and cyan oval eyes.
 p=[list('0'*32) for _ in range(32)]
 def span(y,x0,x1,c):
@@ -18,5 +18,5 @@ for y,a,b in [(21,10,21),(22,10,21),(23,11,20),(24,11,20),(25,12,19),(26,12,19),
 for y in range(21,27):
  span(y,6,8,'6');p[y][6]='7';span(y,23,25,'6');p[y][25]='7'
 for y in range(32): rows[y+96][64:96]=p[y]
-(src/'art.p8data').write_text(head+'__gfx__\n'+'\n'.join(''.join(r) for r in rows)+'\n__gff__\n'+tail)
+(src/'data/art.p8data').write_text(head+'__gfx__\n'+'\n'.join(''.join(r) for r in rows)+'\n__gff__\n'+tail)
 print('EVA portrait: gfx (64,96), 32x32; other sprite pixels unchanged.')

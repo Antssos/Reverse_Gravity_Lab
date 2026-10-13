@@ -33,20 +33,20 @@
 
 左侧无人机沿 x=28..204、y=80 水平巡航。右侧无人机在 x=164、y=0..154 竖向巡航，其 12px 宽碰撞箱沿 x=164..175 航道运行，下端机身底边停在 y=160 搅碎机上方。出口与充电器合并为右上绿色终端。
 
-第三关构建从 `src/level1.lua` 抽取玩家输入、跳跃、质量发射速度、积分和 HUD 原函数。第三关不复制另一套物理参数。16×16 玩家、32px 目标跳高、28px 台阶高差，沿用原来的四子步积分。炸弹调用相同的电池发射构造器。反转保留已有速度。
+第三关构建从 `src/game/level1.lua` 抽取玩家输入、跳跃、质量发射速度、积分和 HUD 原函数。第三关不复制另一套物理参数。16×16 玩家、32px 目标跳高、28px 台阶高差，沿用原来的四子步积分。炸弹调用相同的电池发射构造器。反转保留已有速度。
 
 本分支还修正了第二关电池整颗拒收的问题：19 格拾取 2/3 格电池会截满为 20，余量舍弃。第一关已采用该规则。前两关生成卡带同步修正这一处收集逻辑，未带入原工作区未提交的美术重构。
 
 ## 构建与验证
 
 ```text
-python src/build_level3.py
-python src/test_level3.py --case capacity
-python src/test_level3.py --case contracts
-python src/test_level3.py --case map
-python src/test_level3.py --case performance
-python src/test_level3.py --case aircraft
-python src/capture_level3.py
+python src/tools/build_level3.py
+python src/tests/test_level3.py --case capacity
+python src/tests/test_level3.py --case contracts
+python src/tests/test_level3.py --case map
+python src/tests/test_level3.py --case performance
+python src/tests/test_level3.py --case aircraft
+python src/tools/capture_level3.py
 ```
 
 测试在原生 PICO-8 中运行实际构建代码，临时卡带和日志放在 `tmp/`。`map` 检查新版地图边界、楼体接缝、平台尺寸、横移与竖移端点、横移同相与竖移顶边限位。`performance` 让瓦力站在上方平台右侧运行 320 帧，检查载客稳定性和实际帧预算。上一版地图的自动路线脚本仍保留作历史参考，需等新版路线确认后重写。

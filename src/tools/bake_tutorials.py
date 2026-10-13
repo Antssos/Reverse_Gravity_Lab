@@ -1,7 +1,7 @@
 from pathlib import Path
 import subprocess,re
-root=Path(__file__).resolve().parents[1];src=root/'src';tmp=root/'tmp'
-s=(src/'level1.lua').read_text(encoding='utf-8-sig')
+root=Path(__file__).resolve().parents[2];src=root/'src';tmp=root/'tmp'
+s=(src/'game/level1.lua').read_text(encoding='utf-8-sig')
 code=s[s.index('function tutorial_key('):]
 init='''
 function _init()
@@ -17,7 +17,7 @@ function _init()
  extcmd("shutdown")
 end
 '''
-cart=tmp/'tutorial-bake.p8';cart.write_text('pico-8 cartridge // http://www.pico-8.com\nversion 43\n__lua__\n'+code+init+'\n'+(src/'art.p8data').read_text(),encoding='utf-8')
+cart=tmp/'tutorial-bake.p8';cart.write_text('pico-8 cartridge // http://www.pico-8.com\nversion 43\n__lua__\n'+code+init+'\n'+(src/'data/art.p8data').read_text(),encoding='utf-8')
 r=subprocess.run([str(root/'pico-8/pico8.exe'),'-x',str(cart)],cwd=tmp,capture_output=True,timeout=20)
 log=(r.stdout+r.stderr).decode(errors='replace');(tmp/'tutorial-bake-output.txt').write_text(log)
 
@@ -31,5 +31,5 @@ for n in range(1,10):
   while j<len(pixels) and pixels[j]==pixels[i] and j-i<16:j+=1
   out+=f'{j-i-1:x}'+pixels[i];i=j
  frames.append('"'+out+'"')
-(src/'tutorial_frames.lua').write_text('tutorial_frames={'+',\n'.join(frames)+'}\n',encoding='utf-8')
+(src/'data/tutorial_frames.lua').write_text('tutorial_frames={'+',\n'.join(frames)+'}\n',encoding='utf-8')
 print('Baked nine unchanged first-level dialogue cards.')

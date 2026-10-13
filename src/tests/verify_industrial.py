@@ -2,9 +2,9 @@
 from pathlib import Path
 import subprocess,re
 from PIL import Image
-ROOT=Path(__file__).resolve().parents[1]
+ROOT=Path(__file__).resolve().parents[2]
 src,tmp=ROOT/'src',ROOT/'tmp'
-cart=(src/'practice.p8').read_text()
+cart=(src/'carts/practice.p8').read_text()
 lua,art=cart.split('__lua__\n')[1].split('__gfx__',1)
 a=lua.index('function _init()');b=lua.index('function start_round()',a)
 head='pico-8 cartridge // http://www.pico-8.com\nversion 43\n__lua__\n'
@@ -29,9 +29,15 @@ log=run(checks,'industrial-verify')
 if 'PASS:' not in log:raise RuntimeError(log)
 print(next(l for l in log.splitlines() if 'PASS:' in l))
 # Inspect the sprites protected from atlas allocation, against the pre-change Git art.
-previous=subprocess.run(['C:/Program Files/Git/cmd/git.exe','show','HEAD:src/art.p8data'],capture_output=True,check=True).stdout.decode()
+previous=None
+for ref in ('HEAD:src/data/art.p8data', 'HEAD:src/art.p8data'):
+    result=subprocess.run(['C:/Program Files/Git/cmd/git.exe','show',ref],capture_output=True)
+    if result.returncode==0:
+        previous=result.stdout.decode()
+        break
+if previous is None:raise RuntimeError('Committed art data not found')
 def pixels(s):return s.split('__gfx__\n')[1].split('__gff__')[0].strip().splitlines()
-old,new=pixels(previous),pixels((src/'art.p8data').read_text())
+old,new=pixels(previous),pixels((src/'data/art.p8data').read_text())
 for y in range(32):
     w=128 if y<16 else 80
     assert old[y][:w]==new[y][:w],f'Robot pixels changed at row{y}'
@@ -58,7 +64,7 @@ end
 '''
 log=run(frame_check,'frame-compression-verify')
 for group,name in enumerate(('title_frames','tutorial_frames'),1):
-    frames=re.findall(r'"([0-9a-f]+)"',(src/(name+'.lua')).read_text())
+    frames=re.findall(r'"([0-9a-f]+)"',(src/'data'/(name+'.lua')).read_text())
     for i,frame in enumerate(frames,1):
         expected=''.join(frame[j+1]*(int(frame[j],16)+1) for j in range(0,len(frame),2))
         actual=''.join(re.findall(f'F{group}:{i}:([0-9a-f]+)',log))

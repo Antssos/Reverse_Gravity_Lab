@@ -1,6 +1,6 @@
 # 游戏 BGM
 
-当前使用《The Rebel Path》的三声道前奏改编 v6，已接入 `src/practice.p8`。
+当前使用《The Rebel Path》的三声道前奏改编 v6，已接入 `src/carts/practice.p8`。
 
 ## 文件与播放
 
@@ -10,7 +10,7 @@
 项目根目录运行完整第一关：
 
 ```powershell
-.\pico-8\pico8.exe -run .\src\practice.p8
+.\pico-8\pico8.exe -run .\src\carts\practice.p8
 ```
 
 单独试听 BGM：
@@ -27,7 +27,7 @@
 
 原有低音、鼓点逐音保留；开头空隙约3秒，全段26.02秒。开场10.96秒播放一次，后半段15.06秒循环。声道0机械短击、1低音、2鼓组，声道3留给游戏音效；音乐mask为7，原有音效槽16、17、20、21保留。
 
-音频在src/audio.p8data，开局／重玩淡入，进入事故淡出。独立试听和第一关的PICO-8初始化、更新、绘制、播放事件、资源引用及音效保留检查通过。WAV为近似合成，实际音色以PICO-8为准。
+音频在src/data/audio.p8data，开局／重玩淡入，进入事故淡出。独立试听和第一关的PICO-8初始化、更新、绘制、播放事件、资源引用及音效保留检查通过。WAV为近似合成，实际音色以PICO-8为准。
 
 
 ## 制作资料
@@ -38,7 +38,7 @@
 
 ```powershell
 python tmp/music/rebel-path/build.py
-python src/build_game.py
+python src/tools/build_game.py
 python tmp/music/rebel-path/validate.py
 ```
 

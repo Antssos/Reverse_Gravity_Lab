@@ -36,13 +36,13 @@
 ## 复现
 
 ```text
-python src/build_level3.py
-python src/test_level3.py
-python src/test_level3.py --case natural --seed 42
-python src/test_level2.py
+python src/tools/build_level3.py
+python src/tests/test_level3.py
+python src/tests/test_level3.py --case natural --seed 42
+python src/tests/test_level2.py
 ```
 
-`src/test_level3.py` 默认依次检查容量、真实更新与绘制、第二关实际生成卡带的截满逻辑、多种子开局及换位、规则、地图和自然通关。绘制检查生成 `tmp/level3-native.png`。
+`src/tests/test_level3.py` 默认依次检查容量、真实更新与绘制、第二关实际生成卡带的截满逻辑、多种子开局及换位、规则、地图和自然通关。绘制检查生成 `tmp/level3-native.png`。
 
 第三关未接入前两关切关流程；正式美术、前文素材烘焙和代码整合尚未纳入本次范围。
 
@@ -54,7 +54,7 @@ python src/test_level2.py
 
 原生 PICO-8 检查通过：地图尺寸、三面边界、四块固定平台、移动平台尺寸及两端限位均与上述数值一致；无人机轴向与限位、导弹起点和追踪方向、绿色出口及共用物理规则回归通过；卡带为 3,632 token、14,730 字符。上一版坡道与多移动平台的自动通关结果不再代表当前地图，待新版路线确认后重新录制。
 
-原生地图全景为 `plan/level3-native-panorama.png`（256×192），4 倍整数放大预览为 `plan/level3-native-panorama-4x.png`。运行 `python src/capture_level3.py` 可从当前试玩卡带的原生绘制函数重新导出，无额外美术或标注。
+原生地图全景为 `plan/level3-native-panorama.png`（256×192），4 倍整数放大预览为 `plan/level3-native-panorama-4x.png`。运行 `python src/tools/capture_level3.py` 可从当前试玩卡带的原生绘制函数重新导出，无额外美术或标注。
 
 ## 2026-10-13 第二轮全景批注
 

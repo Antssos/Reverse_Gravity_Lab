@@ -3,6 +3,8 @@ from pathlib import Path
 import subprocess
 import re
 import argparse
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 import build_level3 as build
 
 ROOT = build.ROOT
@@ -107,7 +109,7 @@ function _draw() draw_third() end
     run('level3-platform-performance', fixture, timeout=20)
 
 def second_capacity():
-    text = (ROOT / 'src/practice.p8').read_text(encoding='utf-8')
+    text = (ROOT / 'src/carts/practice.p8').read_text(encoding='utf-8')
     start = text.index('function _init()')
     end = text.index('function start_round()', start)
     fixture = '''function _init()

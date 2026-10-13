@@ -2,7 +2,7 @@
 from pathlib import Path
 import re, subprocess
 
-ROOT=Path(__file__).resolve().parents[1]
+ROOT=Path(__file__).resolve().parents[2]
 
 def token_count(path):
     text=Path(path).read_text(encoding='utf-8-sig')
@@ -26,7 +26,7 @@ def token_count(path):
 
 if __name__=='__main__':
     import sys
-    path=Path(sys.argv[1]) if len(sys.argv)>1 else ROOT/'src/practice.p8'
+    path=Path(sys.argv[1]) if len(sys.argv)>1 else ROOT/'src/carts/practice.p8'
     count,chars=token_count(path)
     print(f'{path.name}: {count}/8192 tokens, {chars}/65535 characters')
     if count>8192 or chars>65535:raise SystemExit(1)

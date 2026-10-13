@@ -2,17 +2,17 @@
 from pathlib import Path
 import json,re
 from PIL import Image,ImageDraw
-ROOT=Path(__file__).resolve().parents[1]
+ROOT=Path(__file__).resolve().parents[2]
 src=ROOT/'src'; tmp=ROOT/'tmp'; tmp.mkdir(exist_ok=True)
-source=src/'robot-source.json'
+source=src/'data/robot-source.json'
 if not source.exists():
-    lua=(src/'level1.lua').read_text(encoding='utf-8-sig')
+    lua=(src/'game/level1.lua').read_text(encoding='utf-8-sig')
     (tmp/'robot-before.lua').write_text(lua,encoding='utf-8')
     rows=re.findall(r'"([0-9a-f-]{32})"',lua)
     assert len(rows)==32
     source.write_text(json.dumps(rows,indent=2),encoding='utf-8')
 rows=json.loads(source.read_text())
-art=(src/'art.p8data').read_text()
+art=(src/'data/art.p8data').read_text()
 if not (tmp/'art-before.p8data').exists(): (tmp/'art-before.p8data').write_text(art)
 head,tail=art.split('__gfx__\n'); gfx,rest=tail.split('__gff__\n')
 pixels=[[int(c,16) for c in line] for line in gfx.strip().splitlines()]
@@ -100,7 +100,7 @@ for xx in range(32):
         d.point((32+xx,97+(xx%2)),fill=10 if xx%4<2 else 0)
 d.line((32,96,63,96),fill=6)
 gfx='\n'.join(''.join(format(im.getpixel((x,y)),'x') for x in range(128)) for y in range(128))
-(src/'art.p8data').write_text(head+'__gfx__\n'+gfx+'\n__gff__\n'+rest,encoding='utf-8')
-(src/'robot-frames.json').write_text(json.dumps(manifest,indent=2))
+(src/'data/art.p8data').write_text(head+'__gfx__\n'+gfx+'\n__gff__\n'+rest,encoding='utf-8')
+(src/'data/robot-frames.json').write_text(json.dumps(manifest,indent=2))
 im.resize((768,768),Image.Resampling.NEAREST).save(tmp/'industrial-assets.png')
 print('Baked 9 exact robot frames and industrial environment/recycler sprites.')

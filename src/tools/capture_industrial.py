@@ -2,9 +2,9 @@
 from pathlib import Path
 import subprocess,re
 from PIL import Image
-ROOT=Path(__file__).resolve().parents[1]
+ROOT=Path(__file__).resolve().parents[2]
 src,tmp=ROOT/'src',ROOT/'tmp'
-cart=(src/'practice.p8').read_text()
+cart=(src/'carts/practice.p8').read_text()
 lua=cart.split('__lua__\n')[1].split('__gfx__')[0]
 art='__gfx__'+cart.split('__gfx__',1)[1]
 a=lua.index('function _init()');b=lua.index('function start_round()',a)

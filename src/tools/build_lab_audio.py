@@ -1,6 +1,6 @@
 """Fill four unused game-effect slots; preserve all BGM and existing effects."""
 from pathlib import Path
-path = Path(__file__).with_name('audio.p8data')
+path = Path(__file__).resolve().parents[1] / 'data/audio.p8data'
 text = path.read_text(encoding='utf-8')
 prefix, rest = text.split('__sfx__\n', 1)
 sounds, music = rest.split('__music__\n', 1)

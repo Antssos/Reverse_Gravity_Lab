@@ -3,14 +3,14 @@ from pathlib import Path
 import re
 from PIL import Image, ImageDraw
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 src = ROOT / 'src'
-layout=(src/'level2.lua').read_text()
+layout=(src/'game/level2.lua').read_text()
 gap=int(re.search(r'platform_gap=(\d+)',layout)[1])
 travel=int(re.search(r'lift_travel=(\d+)',layout)[1])
 low=8+6*gap+travel
 lab_height=low+21
-art = (src / 'art.p8data').read_text()
+art = (src / 'data/art.p8data').read_text()
 head, body = art.split('__gfx__\n')
 gfx, tail = body.split('__gff__\n')
 atlas = Image.new('P', (128, 128))
@@ -126,5 +126,5 @@ gfx='\n'.join(''.join(format(atlas.getpixel((x,y)),'x') for x in range(128)) for
 gff, oldmap=tail.split('__map__\n')
 _, label=oldmap.split('__label__\n')
 mapdata='\n'.join(''.join(f'{n:02x}' for n in row) for row in maps)
-(src/'art.p8data').write_text(head+'__gfx__\n'+gfx+'\n__gff__\n'+gff+'__map__\n'+mapdata+'\n__label__\n'+label)
+(src/'data/art.p8data').write_text(head+'__gfx__\n'+gfx+'\n__gff__\n'+gff+'__map__\n'+mapdata+'\n__label__\n'+label)
 print(f'Industrial backdrops: {len(tiles)} unique tiles, {len(free)} spare; robot and portraits preserved.')
