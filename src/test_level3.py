@@ -231,16 +231,16 @@ function _init()
  check(platforms[4].x==24 and platforms[4].y==0 and platforms[4].w==56 and platforms[4].h==4,"upper fixed roof flush to top")
  check(#movers==3,"three moving platforms")
  local m=movers[1] local lower=movers[2] local lift=movers[3]
- check(m.w==32 and m.h==4 and m.y==0,"upper moving platform is flush to top")
+ check(m.w==32 and m.h==4 and m.y==0 and m.ceiling_only,"upper moving platform only supports its underside")
  check(lower.w==32 and lower.h==4 and lower.y==122 and 146-lower.y==24,"birth roof to lower mover is 24px")
  check(m.lo==80 and m.hi==152 and lower.lo==80 and lower.hi==152 and m.hi-m.lo==72,"moving platforms share 72px horizontal track")
- check(lift.x==76 and lift.y==184 and lift.w==32 and lift.axis=="y" and lift.lo==0 and lift.hi==184,"vertical mover starts flush with pit wall and travels to top")
+ check(lift.x==76 and lift.y==168 and lift.w==32 and lift.axis=="y" and lift.lo==20 and lift.hi==168 and lift.speed==0.5,"vertical mover keeps 20px boundary clearance")
  local travel=0
  while m.dir==1 and travel<130 do third_transport() travel+=1 end
  check(m.x==152 and m.dir==-1,"moving platform reaches right endpoint")
  local lift_travel=0
  while lift.dir==-1 and lift_travel<320 do third_transport() lift_travel+=1 end
- check(lift.y==0 and lift.dir==1,"vertical platform reaches top endpoint")
+ check(lift.y==20 and lift.dir==1,"vertical platform reaches safe top endpoint")
  check(third.right_x-m.hi==64,"track endpoint leaves 64px to right structure")
  check(structures[1].x==24 and structures[1].w==4 and structures[1].y==4,"left structure is a 4px solid")
  check(structures[2].x==72 and structures[2].w==4 and structures[2].y==146 and structures[2].h==42,"pit left wall reaches floor")
@@ -260,6 +260,23 @@ function _init()
  start_third() player.x=90 player.y=170 player.grounded=false
  for i=1,30 do if state=="play" then third_move() end end
  check(state=="dead" and fail_reason=="lost in space","floor opening is lethal")
+ for spec in all({{1,-1},{2,1},{2,-1},{3,1},{3,-1}}) do
+  start_third() local ride=movers[spec[1]] gravity=spec[2]
+  player.x=ride.x+8 player.y=gravity==1 and ride.y-player.h or ride.y+ride.h
+  player.vx=0 player.vy=0 player.grounded=true player.ride=ride
+  for i=1,640 do
+   third_transport() third_move()
+   check(state=="play","moving-platform rider stays in map "..spec[1].."/"..spec[2].." frame "..i.." "..(fail_reason or ""))
+   check(player.y>=0 and player.y+player.h<=188,"moving-platform rider keeps collision box inside play space")
+   for other in all(movers) do
+    check(not overlap(player,other),"moving-platform rider never clips a platform "..spec[1].."/"..spec[2].." frame "..i)
+   end
+  end
+ end
+ start_third() local unsafe=movers[3] gravity=-1
+ unsafe.y=184 unsafe.hi=184 unsafe.dir=1
+ player.x=unsafe.x+8 player.y=unsafe.y+unsafe.h player.grounded=true player.ride=unsafe
+ third_transport() check(state=="dead" and fail_reason=="crushed out of map","unsafe inverted rider dies instead of clipping out")
  printh("PASS: new map layout") extcmd("shutdown")
 end
 '''

@@ -19,10 +19,10 @@ function start_third(seed)
  platforms={{x=third.left_inset,y=birth_y,w=third.birth_width,h=4},
  {x=140,y=low_y,w=third.right_x-140,h=4},
  {x=third.right_x,y=third.right_y,w=fixed,h=4},
- {x=third.left_inset,y=0,w=third.ceiling_width,h=4}}
- movers={{x=third.mover_lo,y=third.upper_mover_y,w=moving,h=4,axis="x",lo=third.mover_lo,hi=third.mover_hi,dir=1},
- {x=116,y=third.lower_mover_y,w=moving,h=4,axis="x",lo=third.mover_lo,hi=third.mover_hi,dir=-1},
- {x=76,y=184,w=moving,h=4,axis="y",lo=0,hi=184,dir=-1}}
+ {x=third.left_inset,y=0,w=third.ceiling_width,h=4,ceiling_only=true}}
+ movers={{x=third.mover_lo,y=third.upper_mover_y,w=moving,h=4,axis="x",lo=third.mover_lo,hi=third.mover_hi,dir=1,ceiling_only=true,is_mover=true},
+ {x=116,y=third.lower_mover_y,w=moving,h=4,axis="x",lo=third.mover_lo,hi=third.mover_hi,dir=-1,is_mover=true},
+ {x=76,y=168,w=moving,h=4,axis="y",lo=20,hi=168,dir=-1,speed=0.5,is_mover=true}}
  structures={{x=third.left_inset,y=4,w=4,h=birth_y-4},
  {x=third.left_inset+third.birth_width,y=birth_y,w=4,h=188-birth_y},
  {x=136,y=low_y,w=4,h=188-low_y},
@@ -59,13 +59,24 @@ end
 
 function third_transport()
  for m in all(movers) do
-  local old=m[m.axis] m.old_y=m.y
-  local rider=player.grounded and player.x<m.x+m.w and player.x+player.w>m.x
+  local old=m[m.axis] local old_dir=m.dir m.old_y=m.y
+  local rider=player.ride==m or (player.grounded and not player.ride and player.x<m.x+m.w and player.x+player.w>m.x
    and (gravity==1 and abs(player.y+player.h-m.y)<0.1 or gravity==-1 and abs(player.y-m.y-m.h)<0.1)
-  m[m.axis]+=m.dir*0.6
+  )
+  m[m.axis]+=m.dir*(m.speed or 0.6)
   if m[m.axis]>=m.hi then m[m.axis]=m.hi m.dir=-1 end
   if m[m.axis]<=m.lo then m[m.axis]=m.lo m.dir=1 end
-  if rider then player[m.axis]+=m[m.axis]-old player.vy=0 end
+  local delta=m[m.axis]-old local blocked=false
+  if rider then
+   player[m.axis]+=delta
+   for s in all(third_solids()) do if s!=m and overlap(player,s) then blocked=true break end end
+   if blocked then player[m.axis]-=delta end
+  elseif overlap(player,m) then blocked=true end
+  if blocked then m[m.axis]=old m.dir=old_dir
+  elseif rider then
+   player.vy=0
+   if player.y<0 or player.y+player.h>third.height then third_fail("crushed out of map") end
+  end
  end
 end
 
@@ -88,13 +99,15 @@ function third_move()
    end
   end
   integrate_y(p,level.player_g*gravity,dt)
-  p.vy=mid(-8,p.vy,8) p.grounded=false
+  p.vy=mid(-8,p.vy,8) p.grounded=false p.ride=nil local landed=false
   for b in all(solids) do
    if p.x<b.x+b.w and p.x+p.w>b.x then
-    if p.vy>=0 and oy+p.h<=max(b.y,b.old_y or b.y)+0.01 and p.y+p.h>=b.y then
+    if p.vy>=0 and not b.ceiling_only and oy+p.h<=max(b.y,b.old_y or b.y)+0.01 and p.y+p.h>=b.y then
      p.y=b.y-p.h p.vy=0 p.grounded=gravity==1
+     if p.grounded and not landed then p.ride=b.is_mover and b or nil landed=true end
     elseif p.vy<=0 and oy>=min(b.y,b.old_y or b.y)+b.h-0.01 and p.y<=b.y+b.h then
      p.y=b.y+b.h p.vy=0 p.grounded=gravity==-1
+     if p.grounded and not landed then p.ride=b.is_mover and b or nil landed=true end
     end
    end
   end
