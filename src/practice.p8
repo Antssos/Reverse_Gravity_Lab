@@ -829,7 +829,7 @@ lab.height=low+21
 lab.platforms={{x=70,y=low,w=52,h=4},{x=10,y=low-platform_gap,w=lab.fixed_width,h=4},
 {x=64,y=low-2*platform_gap,w=lab.platform_width,h=4},
 {x=112,y=instrument,w=lab.fixed_width,h=4},{x=10,y=top,w=lab.fixed_width,h=4},
-{x=52,y=instrument+platform_gap,w=lab.fixed_width,h=4},{x=10,y=lab.lift_bottom,w=lab.fixed_width,h=4},{x=182-lab.fixed_width,y=top,w=lab.fixed_width,h=4}}
+{x=44,y=instrument+platform_gap,w=lab.fixed_width,h=4},{x=10,y=lab.lift_bottom,w=lab.fixed_width,h=4},{x=182-lab.fixed_width,y=top,w=lab.fixed_width,h=4}}
 lab.walls={{x=8,y=top+4,w=2,h=lab.height-top-4},{x=182,y=top+4,w=2,h=lab.height-top-4}}
 lab.ports={{x=14,y=low,dir=1},{x=178,y=low,dir=-1}}
 lab.vertical_top=instrument
