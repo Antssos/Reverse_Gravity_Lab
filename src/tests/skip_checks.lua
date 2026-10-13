@@ -24,7 +24,7 @@ function _init()
  player.x=44 player.y=124 player.grounded=false player.falling_pit=true
  keys={[19]=true} _update()
  assert(accident_age==0 and deposited==100 and charge==0)
- assert(player.x==92 and player.y==100 and player.grounded and not player.falling_pit)
+ assert(player.x==88 and player.y==92 and player.grounded and not player.falling_pit)
  -- Holding P across the level transition must not skip the next level.
  start_lab() _update()
  assert(state=="lab" and deposited==0 and brief_page==1)

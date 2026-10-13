@@ -2,8 +2,6 @@ from pathlib import Path
 import re
 import subprocess
 from check_cart import token_count
-from build_small_robot import build_small_robot
-build_small_robot()
 ROOT=Path(__file__).resolve().parents[1]
 src=ROOT/'src'; tmp=ROOT/'tmp'
 cinematic=(src/'cinematic.lua').read_text(encoding='utf-8-sig')
@@ -81,9 +79,6 @@ second=second.replace(' lab_hint="space: jump to device"','')
 # Dynamic geometry must retain Lua expressions; string packing would turn them into text.
 lua='\n'.join([assets,first,(src/'title_frames.lua').read_text(),(src/'tutorial_frames.lua').read_text(),cinematic,second,
  (src/'lab_dialogue_data.lua').read_text(),(src/'lab_dialogue.lua').read_text()])
-# Reuse the identical sprite transparency setup across character and dialogue draws.
-lua=lua.replace("palt(0,false) palt(15,true)","opaque_sprites()")
-lua+="\nfunction opaque_sprites() palt(0,false) palt(15,true) end\n"
 # Pack runs of constant drawing commands; editable source and pixel order stay intact.
 ops={'rectfill':1,'rect':2,'line':3,'pset':4}
 call=r'(rectfill|rect|line|pset)\(([-0-9., ]+)\)'

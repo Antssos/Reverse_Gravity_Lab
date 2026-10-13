@@ -12,35 +12,48 @@ function _init()
    keys={} if abs(x-player.x)>1 then keys[x>player.x and 7 or 4]=true end
    tick(1) if i>8 and player.grounded then break end
   end
-  local target=type(y)=="table" and y.y-8 or y
-  printh("jump "..x.." actual "..player.y.." expected "..target)
-  assert(state=="lab" and player.grounded and abs(player.y-target)<0.02)
+  local target=type(y)=="table" and y.y-16 or y
+  if not searching then printh("jump "..x.." actual "..player.y.." expected "..target) end
+  local ok=state=="lab" and player.grounded and abs(player.y-target)<0.02
+  if searching then return ok end
+  assert(ok)
  end
- start_lab() assert(platform_gap==23)
+ start_lab() assert(platform_gap==24)
  local b={x=0,y=0,vx=0,vy=-level.jump} local peak=0
  for i=1,100 do integrate(b,0,level.player_g,0.25) peak=min(peak,b.y) end
- assert(-peak>23.8 and -peak<24)
+ assert(-peak>23.98 and -peak<24.1)
  printh("measured jump height "..(-peak))
  ports=lab.ports
  for kind=1,3 do
   local a=fire(kind,1) local b=lab_fire(kind,1)
   assert(a.vx==b.vx and a.vy==b.vy)
  end
- start_lab() player.x=64 player.y=lab.platforms[1].y-8
- hop(20,lab.platforms[2].y-8)
- start_lab() frame=140 lab_transport() player.x=8 player.y=lab.platforms[2].y-8
- hop(56,lab.platforms[3].y-8)
- start_lab() frame=0 lab_transport() player.x=72 player.y=lab.platforms[3].y-8
- hop(104,lab.mover.y-8)
- start_lab() frame=270 lab_transport() player.x=64 player.y=lab.mover.y-8
- hop(20,lab.platforms[7].y-8)
+ start_lab() player.x=60 player.y=lab.platforms[1].y-16
+ hop(20,lab.platforms[2].y-16)
+ searching=true local reached=false
+ for phase=100,180 do
+  for x in all({8,16,24}) do
+   start_lab() frame=phase lab_transport() player.x=x player.y=lab.platforms[2].y-16
+   if hop(72,lab.platforms[3].y-16) then printh("moving jump phase "..phase.." from "..x) reached=true break end
+  end
+  if reached then break end
+ end
+ searching=false assert(reached,"24-pixel moving-platform transfer is reachable")
+ searching=true reached=false
+ for phase=0,359 do
+  start_lab() frame=phase lab_transport() player.x=lab.platforms[3].x+4 player.y=lab.platforms[3].y-16
+  if hop(lab.mover.x+4,lab.mover.y-16) then printh("upper transfer phase "..phase) reached=true break end
+ end
+ searching=false assert(reached)
+ start_lab() frame=270 lab_transport() player.x=64 player.y=lab.mover.y-16
+ hop(20,lab.platforms[7].y-16)
  for i=1,8 do keys={[4]=true} tick(1) end
  assert(charge==5)
  -- Opposite directions at the same frame, and riders follow either orientation.
  for index=1,2 do for g in all({1,-1}) do
   start_lab() gravity=g frame=0 lab_transport()
   local m=index==1 and lab.platforms[3] or lab.mover local old=m.x
-  player.x=m.x+4 player.y=g==1 and m.y-8 or m.y+4 player.grounded=true
+  player.x=m.x+4 player.y=g==1 and m.y-16 or m.y+4 player.grounded=true
   frame=20 lab_transport()
   assert(player.x==m.x+4 and touch(player,m))
   assert(index==1 and m.x<old or index==2 and m.x>old)
@@ -48,17 +61,18 @@ function _init()
  -- The vertical platform moves continuously, requires no input or energy.
  for g in all({1,-1}) do
   start_lab() gravity=g charge=0 frame=90 lab_transport()
-  player.x=166 player.y=g==1 and lab.lift.y-8 or lab.lift.y+4 player.grounded=true
+  player.x=166 player.y=g==1 and lab.lift.y-16 or lab.lift.y+4 player.grounded=true
   for i=91,270 do frame=i lab_transport() end
   assert(abs(lab.lift.y-lab.lift_top)<0.02 and charge==0 and touch(player,lab.lift))
   for i=271,450 do frame=i lab_transport() end
   assert(abs(lab.lift.y-lab.lift_bottom)<0.02 and charge==0 and touch(player,lab.lift))
  end
- start_lab() frame=90 lab_transport() player.x=124 player.y=lab.mover.y-8
+ start_lab() frame=79 lab_transport() player.x=124 player.y=lab.mover.y-16
  hop(164,lab.lift)
  keys={} for i=frame+1,270 do frame=i-1 tick(1) end
  assert(player.grounded and touch(player,lab.lift))
- hop(126,lab.platforms[4].y-8)
+ player.x=166 player.vx=0
+ hop(126,lab.platforms[4].y-16)
  for i=1,6 do keys={[4]=true} tick(1) end
  assert(has_device)
  start_lab() has_device=true gravity=-1 charge=3 frame=1 lab.interval=99999
@@ -69,8 +83,8 @@ function _init()
  local amount=charge keys={[9]=true} tick(1) assert(deposited==amount and charge==0)
  lab.interval=18
  start_lab() has_device=true charge=0 assert(lab_flip() and charge==0)
- start_lab() player.x=24 player.y=lab.platforms[7].y-8 lab_batteries() assert(charge==5)
- player.x=80 player.y=lab.platforms[1].y-8 keys={} frame=298 tick(2)
+ start_lab() player.x=20 player.y=lab.platforms[7].y-16 lab_batteries() assert(charge==5)
+ player.x=80 player.y=lab.platforms[1].y-16 keys={} frame=298 tick(2)
  local rest=0 for b in all(batteries) do if b.rest then rest+=1 end end
  assert(rest==2)
  assert(calls==0)

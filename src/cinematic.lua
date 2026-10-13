@@ -68,7 +68,7 @@ function accident_dialog()
   else speaker_box(a,b) end
  else
   local u=t-270 local blend=min(1,u/30)
-  local wx=(reverse_origin_x or player.x+4)*(1-blend)+(player.x+4)*blend
+  local wx=(reverse_origin_x or player.x+8)*(1-blend)+(player.x+8)*blend
   local wy=(reverse_origin_y or player.y-25)*(1-blend)+(player.y-25)*blend
   local c=u<10 and 8 or (u<20 and 9 or 10)
   reverse_text(wx-cam_x,wy-cam_y,0.7+0.3*blend,reverse_angle(t),c,true)
@@ -174,7 +174,7 @@ function title_lab()
  line(5,69,39,92,0) line(5,68,39,91,5)
  for i=0,5 do line(6+i*6,70+i*4,6+i*6,77+i*4,0) end
  -- WALL-E arrives at the left staircase, facing the gravity core.
- palt(0,false) palt(15,true) spr(42,20,74) palt()
+ palt(0,false) palt(15,true) spr(0,16,66,2,2) palt()
  rectfill(30,88,40,94,0) rectfill(31,89,38,92,13)
  line(32,90,36,90,7) line(35,94,35,100,0)
  -- Right manipulator arm and storage crates.
@@ -217,7 +217,7 @@ function title_robot_position(t)
  local left=min(1,max(0,(dt-20)/45))
  local sx=robot_entry_x or 56
  local sy=robot_entry_y or 70
- return sx+(20-sx)*left,sy+(74-sy)*settle,left
+ return sx+(16-sx)*left,sy+(66-sy)*settle,left
 end
 
 function reverse_title(t)

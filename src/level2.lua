@@ -9,7 +9,7 @@ function start_lab()
  reverse_before=false jump_before=false interact_before=false p_before=stat(28,19)
  charge=0 deposited=0 batteries={} sparks={} next_port=1
  death_line=nil
- player=new_player(80,lab.platforms[1].y-8)
+ player=new_player(80,lab.platforms[1].y-16)
  lab.lift={x=160,y=(lab.lift_top+lab.lift_bottom)/2,w=24,h=4}
  lab.mover={x=56,y=lab.lift_bottom+platform_gap,w=24,h=4}
  lab_refill()
@@ -19,7 +19,7 @@ function start_lab()
 end
 
 function lab_layout()
- platform_gap=flr(level.jump^2/(2*level.player_g))
+ platform_gap=level.jump_height
  local top=10 local instrument=top+2*platform_gap
  lab.lift_top=instrument+platform_gap
  lab.lift_bottom=lab.lift_top+lab.lift_travel
@@ -44,8 +44,8 @@ function lab_refill()
 end
 
 function lab_camera()
- cam_x=mid(0,player.x+player.w/2-64,lab.width-128)
- cam_y=mid(0,player.y+player.h/2-72,lab.height-128)
+ cam_x=mid(0,player.x+8-64,lab.width-128)
+ cam_y=mid(0,player.y+8-72,lab.height-128)
 end
 
 function lab_solids()
@@ -184,10 +184,10 @@ end
 
 function lab_robot()
  local pose=robot_pose()
- local id=({idle=42,land=46,launch=47,rise=58,fall=59,apex=60})[pose]
- if pose=="run" then id=43+flr(player.tread)%3 end
+ local id=({idle=0,land=8,launch=10,rise=12,fall=14,apex=32})[pose]
+ if pose=="run" then id=2+flr(player.tread)%3*2 end
  palt(0,false) palt(15,true)
- spr(id,flr(player.x),flr(player.y),1,1,facing_left,gravity<0) palt()
+ spr(id,flr(player.x),flr(player.y),2,2,facing_left,gravity<0) palt()
 end
 
 function draw_lab()

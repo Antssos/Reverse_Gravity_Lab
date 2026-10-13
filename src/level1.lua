@@ -2,7 +2,10 @@
 -- positions use top-left corners; sizes are full lengths.
 level={target=100,capacity=20,interval=36,battery_g=0.012,player_g=0.36,energy=0.98,
  width=192,left=8,right=184,ceiling=16,floor=108,
- speed=3.2,accel=0.8,jump=4.15,substeps=4}
+ speed=3.2,accel=0.8,jump=0,robot_size=16,substeps=4}
+level.jump_height=level.robot_size*1.5
+level.jump=sqrt(2*level.player_g*(level.jump_height+0.05))
+
 types={{mass=1,value=1,w=6,h=9},{mass=2,value=2,w=7,h=11},
  {mass=4,value=3,w=8,h=13}}
 ports={{x=16,y=26,dir=1},{x=176,y=36,dir=-1}}
@@ -48,7 +51,7 @@ end
 
 function start_round()
  stage=1
- player=new_player(84,100)
+ player=new_player(80,92)
  -- First-level exit disabled; retain its placement for later use.
  -- door={x=148,y=76,w=32,h=32}
  batteries={} sparks={}
@@ -80,7 +83,7 @@ function choose_type(n)
 end
 
 function new_player(x,y)
- return {x=x,y=y,w=8,h=8,vx=0,vy=0,grounded=true,tread=0,jump_age=0,land_age=0}
+ return {x=x,y=y,w=level.robot_size,h=level.robot_size,vx=0,vy=0,grounded=true,tread=0,jump_age=0,land_age=0}
 end
 
 -- Both levels use the same controls; only jump direction differs.
@@ -513,23 +516,23 @@ end
 function robot()
  local p=player local pose=robot_pose()
  if abs(p.vx)>0.1 then facing_left=p.vx<0 end
- local id=({idle=42,land=46,launch=47,rise=58,fall=59,apex=60})[pose]
- if pose=="run" then id=43+flr(p.tread)%3 end
+ local id=({idle=0,land=8,launch=10,rise=12,fall=14,apex=32})[pose]
+ if pose=="run" then id=2+flr(p.tread)%3*2 end
  if state=="accident" and accident_age>=270 then
   local angle=reverse_angle(accident_age)
   local ca=cos(angle) local sa=sin(angle)
-  for y=-6,6 do for x=-6,6 do
-   local sx=flr(x*ca+y*sa+4)
-   local sy=flr(-x*sa+y*ca+4)
-   if sx>=0 and sx<8 and sy>=0 and sy<8 then
-    local c=sget(80+sx,16+sy)
-    if c!=15 then pset(flr(p.x)+4+x,flr(p.y)+4+y,c) end
+  for y=-11,11 do for x=-11,11 do
+   local sx=flr(x*ca+y*sa+8)
+   local sy=flr(-x*sa+y*ca+8)
+   if sx>=0 and sx<16 and sy>=0 and sy<16 then
+    local c=sget(sx,sy)
+    if c!=15 then pset(flr(p.x)+8+x,flr(p.y)+8+y,c) end
    end
   end end
   return
  end
  palt(0,false) palt(15,true)
- spr(id,flr(p.x),flr(p.y),1,1,facing_left,stage==2 and gravity<0)
+ spr(id,flr(p.x),flr(p.y),2,2,facing_left)
  palt()
 end
 

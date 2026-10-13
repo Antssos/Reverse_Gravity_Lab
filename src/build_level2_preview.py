@@ -1,5 +1,3 @@
-from build_small_robot import build_small_robot
-build_small_robot()
 from pathlib import Path
 import re
 root=Path(__file__).resolve().parents[1];src=root/'src'
