@@ -231,17 +231,23 @@ function _init()
  check(platforms[4].x==24 and platforms[4].y==0 and platforms[4].w==56 and platforms[4].h==4,"upper fixed roof flush to top")
  check(#movers==3,"three moving platforms")
  local m=movers[1] local lower=movers[2] local lift=movers[3]
- check(m.w==32 and m.h==4 and m.y==0 and m.ceiling_only,"upper moving platform only supports its underside")
+ check(m.w==32 and m.h==4 and m.y==0 and m.ceiling_only and m.speed==0.5,"upper mover is synchronized and underside-only")
  check(lower.w==32 and lower.h==4 and lower.y==122 and 146-lower.y==24,"birth roof to lower mover is 24px")
- check(m.lo==80 and m.hi==152 and lower.lo==80 and lower.hi==152 and m.hi-m.lo==72,"moving platforms share 72px horizontal track")
- check(lift.x==76 and lift.y==168 and lift.w==32 and lift.axis=="y" and lift.lo==20 and lift.hi==168 and lift.speed==0.5,"vertical mover keeps 20px boundary clearance")
+ check(m.lo==80 and m.hi==154 and m.hi-m.lo==74,"upper mover has synchronized 74px horizontal track")
+ check(lower.x==48 and lower.lo==28 and lower.hi==48 and lower.x+lower.w==80,"lower track ends where vertical track begins")
+ check(lift.x==80 and lift.y==168 and lift.w==32 and lift.axis=="y" and lift.lo==20 and lift.hi==168 and lift.speed==0.5,"vertical mover aligns with upper start and keeps boundary clearance")
+ local sync_ticks=0
+ while lift.dir==-1 and sync_ticks<310 do third_transport() sync_ticks+=1 end
+ check(sync_ticks==296 and lift.y==20 and m.x==80,"vertical top endpoint synchronizes with upper start")
+ check(lift.y-player.h==4 and m.y+m.h==4,"synchronized platforms leave exactly one robot height")
+ start_third() m=movers[1] lower=movers[2] lift=movers[3]
  local travel=0
- while m.dir==1 and travel<130 do third_transport() travel+=1 end
- check(m.x==152 and m.dir==-1,"moving platform reaches right endpoint")
+ while m.dir==1 and travel<160 do third_transport() travel+=1 end
+ check(m.x==154 and m.dir==-1,"moving platform reaches right endpoint")
  local lift_travel=0
  while lift.dir==-1 and lift_travel<320 do third_transport() lift_travel+=1 end
  check(lift.y==20 and lift.dir==1,"vertical platform reaches safe top endpoint")
- check(third.right_x-m.hi==64,"track endpoint leaves 64px to right structure")
+ check(third.right_x-m.hi==62,"synchronized track endpoint leaves 62px to right structure")
  check(structures[1].x==24 and structures[1].w==4 and structures[1].y==4,"left structure is a 4px solid")
  check(structures[2].x==72 and structures[2].w==4 and structures[2].y==146 and structures[2].h==42,"pit left wall reaches floor")
  check(structures[3].x==136 and structures[3].w==4 and structures[3].y==164 and structures[3].h==24,"pit right wall reaches floor")
