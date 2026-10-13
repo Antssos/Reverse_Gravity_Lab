@@ -87,7 +87,7 @@ end
 
 -- Independent third level. Coordinates and collisions use map pixels.
 third={width=256,height=192,gap=28,moving_width=32,fixed_width=40,target=200,
- wall=4,left_inset=24,birth_x=60,birth_width=48,birth_y=146,low_y=164,
+ wall=4,left_inset=24,birth_x=24,birth_width=56,birth_wall_x=72,birth_y=146,low_y=164,
  ceiling_width=56,mover_lo=80,mover_hi=154,lower_lo=112,lower_hi=172,upper_mover_y=0,lower_mover_y=122,right_x=216,right_y=48,
  left_drone_y=80,right_drone_x=204,right_drone_lo=0,right_drone_hi=160,
  missile_x=28,missile_y=8}
@@ -111,12 +111,12 @@ function start_third(seed)
  {x=third.lower_lo,y=third.lower_mover_y,w=moving,h=4,axis="x",lo=third.lower_lo,hi=third.lower_hi,dir=1,is_mover=true},
  {x=third.mover_lo,y=168,w=moving,h=4,axis="y",lo=20,hi=168,dir=-1,speed=0.5,is_mover=true}}
  structures={{x=third.birth_x,y=4,w=4,h=birth_y-4},
- {x=third.birth_x+third.birth_width,y=birth_y,w=4,h=188-birth_y},
+ {x=third.birth_wall_x,y=birth_y,w=4,h=188-birth_y},
  {x=136,y=low_y,w=4,h=188-low_y},
  {x=third.right_x,y=third.right_y,w=4,h=low_y+4-third.right_y}}
  walls={{x=0,y=0,w=third.wall,h=third.height},
  {x=third.width-third.wall,y=0,w=third.wall,h=third.height},
- {x=0,y=third.height-third.wall,w=third.birth_x+third.birth_width+third.wall,h=third.wall},
+ {x=0,y=third.height-third.wall,w=third.birth_wall_x+third.wall,h=third.wall},
  {x=136,y=third.height-third.wall,w=third.width-136,h=third.wall}}
  rebuild_third_solids()
  shredder={x=168,y=low_y-4,w=48,h=4}
