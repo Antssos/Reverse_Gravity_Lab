@@ -805,31 +805,41 @@ local p=split(row)add(out,{x=p[1],y=p[2],w=p[3],h=p[4]})
 end
 return out
 end
-lab={width=192,height=191,target=100,capacity=20,seconds=180,
-player_g=0.36,battery_g=0.025,interval=18,
-platforms=geometry("48,170,80,2;128,159,24,4;80,148,28,4;112,54,40,4;8,10,64,4;52,76,40,4;8,126,32,4"),
-walls=geometry("6,16,2,175;184,16,2,175"),
-ports={{x=12,y=182,dir=1},{x=180,y=182,dir=-1}},
-device={x=130,y=42,w=8,h=10},pod={x=10,y=14,w=24,h=28}}
+lab={width=192,target=100,capacity=20,seconds=180,
+player_g=0.36,battery_g=0.025,interval=18,lift_travel=28}
 function start_lab()
+lab_layout()
 state="lab" tutorial=nil stage=2 frame=0 lab_time=0 gravity=1
 has_device=false flip_cooldown=0
 reverse_before=false jump_before=false interact_before=false p_before=stat(28,19)
 charge=0 deposited=0 batteries={}sparks={}next_port=1
-death_line=nil lab_hint="collect 1 cell / f: lift"
-player=new_player(64,154)
-lab.lift={x=160,y=126,w=24,h=5}
+death_line=nil
+player=new_player(64,lab.platforms[1].y-16)
+lab.lift={x=160,y=lab.lift_bottom,w=24,h=4}
 lift_dir=0 lift_wait=0
-lab.mover={x=56,y=137,w=24,h=3}
+lab.mover={x=56,y=lab.lift_bottom+platform_gap,w=24,h=4}
 lab_refill()
 facing_left=false dialog=nil dialog_queue={}drone=nil
 lab_camera()
 brief_page=1 interact_before=stat(28,9)render_lab_briefing()
 end
+function lab_layout()
+platform_gap=flr(level.jump^2/(2*lab.player_g))
+local top=10 local instrument=top+2*platform_gap
+lab.lift_top=instrument+platform_gap
+lab.lift_bottom=lab.lift_top+lab.lift_travel
+local low=lab.lift_bottom+4*platform_gap
+lab.height=low+21
+lab.platforms=geometry("48,low,80,4;128,low-platform_gap,24,4;80,low-2*platform_gap,28,4;112,instrument,40,4;8,top,64,4;52,instrument+platform_gap,40,4;8,lab.lift_bottom,32,4")
+lab.walls=geometry("6,10,2,lab.height-10;184,10,2,lab.height-10")
+lab.ports={{x=12,y=low-8,dir=1},{x=180,y=low-platform_gap-8,dir=-1}}
+lab.device={x=130,y=instrument-12,w=8,h=10}
+lab.pod={x=10,y=top+4,w=24,h=28}
+end
 function lab_refill()
 for b in all(batteries)do if b.rest then del(batteries,b)end end
 for kind=2,3 do
-local b=spawn_battery(kind,{x=kind==3 and 20 or 32,y=126-types[kind].h/2,dir=0},0)
+local b=spawn_battery(kind,{x=kind==3 and 20 or 32,y=lab.lift_bottom-types[kind].h/2,dir=0},0)
 b.rest=true
 end
 end
@@ -855,19 +865,19 @@ if lift_wait==0 then lift_dir=1 end
 end
 if lift_dir!=0 then
 local old_y=l.y
-l.y=mid(76,l.y+lift_dir*2,126)
+l.y=mid(lab.lift_top,l.y+lift_dir*2,lab.lift_bottom)
 if player.grounded and touch(player,{x=l.x,y=old_y,w=l.w,h=l.h})then
 player.y+=l.y-old_y player.vy=0
 end
-if l.y==76 then lift_dir=0 lift_wait=360 end
-if l.y==126 then lift_dir=0 end
+if l.y==lab.lift_top then lift_dir=0 lift_wait=360 end
+if l.y==lab.lift_bottom then lift_dir=0 end
 end
 end
 function lab_use_lift()
 local l=lab.lift
 if not player.grounded or not touch(player,l)or lift_dir!=0 then return false end
-if l.y==126 then
-if charge==0 and deposited<lab.target then lab_hint="lift needs 1 cell" return true end
+if l.y==lab.lift_bottom then
+if charge==0 and deposited<lab.target then return true end
 if deposited<lab.target then charge-=1 end
 lift_dir=-1
 end
@@ -878,16 +888,15 @@ state="lab_dead" lab_reason=reason
 death_line=death_lines[flr(rnd(3))+1] sfx(21,3)
 end
 function lab_flip()
-if not has_device then lab_hint="get the device first" return false end
+if not has_device then return false end
 if flip_cooldown>0 then return false end
-if charge<2 then lab_hint="reverse needs 2 cells" return false end
+if charge<2 then return false end
 gravity=-gravity charge-=2 flip_cooldown=30 player.grounded=false
-lab_hint=gravity<0 and "gravity up / reach pod" or "gravity down"
 sfx(18,3)return true
 end
 function lab_move()
 local p=player local old_x=p.x local landed=p.grounded
-player_input(gravity,p.y>=126 and 2.9 or 4)
+player_input(gravity)
 local g=lab.player_g*gravity
 local solids=lab_solids()local dt=1/level.substeps
 for i=1,level.substeps do
@@ -940,9 +949,9 @@ end
 end
 function lab_unload()
 if gravity>=0 or not player.grounded or not touch(player,lab.pod)then return end
-if charge==0 then lab_hint="collect batteries first" return end
+if charge==0 then return end
 deposited=min(lab.target,deposited+charge)charge=0
-lab_hint="charge delivered" sfx(23,3)
+sfx(23,3)
 if deposited>=lab.target then state="lab_clear" end
 end
 function update_lab()
@@ -966,7 +975,7 @@ if reverse_down and not reverse_before then lab_flip()end reverse_before=reverse
 lab_move()
 if state!="lab" then return end
 if not has_device and touch(player,lab.device)then
-has_device=true lab_hint="w: reverse / 2 cells" sfx(20,3)
+has_device=true sfx(20,3)
 end
 if frame%lab.interval==1 then
 lab_fire(choose_type(rnd()),next_port)next_port=3-next_port
@@ -1000,7 +1009,7 @@ if b==lab.platforms[5] then line(b.x,b.y+b.h-1,b.x+b.w-1,b.y+b.h-1,6)end
 end
 local l=lab.lift local m=lab.mover
 fill_box(l,13)fill_box(m,9)
-paint("3,172,76,172,126,5")
+line(172,lab.lift_top,172,lab.lift_bottom,5)
 if not has_device then
 local d=lab.device
 fill_box(d,12)
