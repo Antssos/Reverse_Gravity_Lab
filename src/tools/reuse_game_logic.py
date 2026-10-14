@@ -151,7 +151,7 @@ end
     helpers='''
 third_effects=split("59,60,61,19,20,62,22,63")
 function effect(id)
- sfx(stage>=3 and third_effects[id-15] or id,3)
+ sfx(stage==3 and third_effects[id-15] or id,3)
 end
 function edge_key(key,field)
  local down=stat(28,key) local edge=down and not _ENV[field]

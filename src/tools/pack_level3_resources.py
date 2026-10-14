@@ -75,4 +75,4 @@ end
     print('Lossless third-level resource strings:',*[len(x) for x in arrays])
     code='function load_third_resources()\n'
     if not audio_only:code+=' if not third_resources_ready then decode_frame("'+arrays[0]+'",0,0x2000,true) third_resources_ready=true end\n'
-    return code+' decode_frame("'+arrays[1]+'",0x3100,0x1200)\nend\n'
+    return code+' if bridge_age!=true then decode_frame("'+arrays[1]+'",0x3100,0x1200) end\nend\n'

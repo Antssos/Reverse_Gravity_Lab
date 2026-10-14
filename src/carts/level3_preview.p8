@@ -428,10 +428,9 @@ function warehouse_scene(edge)
    del(platforms,exit_floor) gate=nil rebuild_third_solids()
   else
    local f=flashes[1]
-   if f.life==61 and stat(49)>=0 then return end
    f.life-=1 step_particles(smoke,0) step_particles(debris,0.12)
-   if f.life==60 then music(7,1500,7) end
    if f.life==0 then
+    reload(0x3100,0x3100,0x1200) music(7,1500,7)
     flashes={{x=236,y=56,life=0,scar=true}}
     state="choice" choice_ready=false choice=nil
    end
@@ -481,7 +480,7 @@ end
 -- The fourth level opens the reserved warehouse corridors.
 function start_fourth(retry)
  local entry=checkpoint entry.x=228 entry.y=32
- start_third()
+ bridge_age=true start_third()
  stage=4 third.target=100 eva=nil dialog=nil p_before=stat(28,19)
  charge=entry.charge gravity=entry.gravity player.x=entry.x player.y=entry.y
  player.vx=0 player.vy=0 player.grounded=false player.ride=nil

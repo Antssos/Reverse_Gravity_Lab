@@ -46,10 +46,9 @@ function warehouse_scene(edge)
    del(platforms,exit_floor) gate=nil rebuild_third_solids()
   else
    local f=flashes[1]
-   if f.life==61 and stat(49)>=0 then return end
    f.life-=1 step_particles(smoke,0) step_particles(debris,0.12)
-   if f.life==60 then music(7,1500,7) end
    if f.life==0 then
+    reload(0x3100,0x3100,0x1200) music(7,1500,7)
     flashes={{x=236,y=56,life=0,scar=true}}
     state="choice" choice_ready=false choice=nil
    end

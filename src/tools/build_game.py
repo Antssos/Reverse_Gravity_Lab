@@ -188,7 +188,7 @@ if third_art and not logic_level3:
     first=first.replace('spr(id,flr(p.x),flr(p.y),2,2,facing_left,stage==2 and gravity<0)',
         'local flip=facing_left if stage>=3 then flip=p.vx<0 end\n spr(id,flr(p.x),flr(p.y),2,2,flip,stage>1 and gravity<0)')
 if third_art:
-    third=third.replace(' music(0,0,7)',' load_third_resources() music(0,0,7)')
+    third=third.replace(' if not bridge_age then music(0,0,7) end',' load_third_resources()\n if not bridge_age then music(0,0,7) end')
 third=third.replace('function draw_third()\n','function draw_third()\n camera() pal()\n')
 # Lab and rooftop movement retain their different contact tolerances while
 # sharing horizontal clipping, four-substep integration and floor resolution.
@@ -217,10 +217,6 @@ if split_levels:
     third_art=''
 elif single_cart:
     resources=third_resources(audio_only=logic_level3)
-    from build_level3 import audio as third_audio
-    _,mapping,_=third_audio()
-    for old,new in mapping.items():
-        third=re.sub(r'\bsfx\('+str(old)+r',',f'sfx({new},',third)
     third_art+=resources
 else:
     third=''

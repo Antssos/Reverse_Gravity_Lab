@@ -48,15 +48,13 @@ function _init()
   local f=fades
   for i=1,99 do update_third() assert(state=="capture" and not dialog and flashes[1].life==160-i and fades==f) end
   assert(smoke[1].life==61 and #smoke>=6) shot("smokegray")
-  audio_busy=true for i=1,20 do update_third() end
-  assert(flashes[1].life==61 and smoke[1].life==61 and fades==f,"wait for explosion sound before blue smoke and music")
-  audio_busy=false update_third()
-  assert(flashes[1].life==60 and smoke[1].life==60 and fades==f+1,"music starts on gray-to-blue transition")
+  update_third()
+  assert(flashes[1].life==60 and smoke[1].life==60 and fades==f,"no music at gray-to-blue transition")
   local d=debris debris={} camera(cam_x,cam_y) cls(0) draw_explosion(flashes[1].y,100,8) camera() debris=d local gray,blue=0,0
   for y=0,127 do for x=0,127 do if pget(x,y)==5 then gray+=1 elseif pget(x,y)==1 then blue+=1 end end end
   assert(gray==0 and blue>0,"smoke actually turns deep blue") shot("smokeblue")
   for i=1,59 do update_third() assert(state=="capture" and #smoke>0) end
-  update_third() assert(state=="choice" and fades==f+1 and flashes[1].scar and #smoke==0 and not choice,"black only after all smoke expires, no music restart")
+  update_third() assert(state=="choice" and fades==f+1 and flashes[1].scar and #smoke==0 and not choice,"black only after all smoke expires, music begins only after all explosion effects finish")
   assert(player.x==px and player.y==py)
  end
  printh("PASS: live scene pause, conditional pan, Eva dialogue before full blast and gray/blue smoke, audio gate, music transition and black choice")

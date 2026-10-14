@@ -1,7 +1,7 @@
 -- The fourth level opens the reserved warehouse corridors.
 function start_fourth(retry)
  local entry=checkpoint entry.x=228 entry.y=32
- start_third()
+ bridge_age=true start_third()
  stage=4 third.target=100 eva=nil dialog=nil p_before=stat(28,19)
  charge=entry.charge gravity=entry.gravity player.x=entry.x player.y=entry.y
  player.vx=0 player.vy=0 player.grounded=false player.ride=nil
