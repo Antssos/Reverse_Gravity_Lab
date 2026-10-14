@@ -87,7 +87,7 @@ function draw_death()
  ui_text("F: Restart",44,77,7)
 end
 function new_player(x,y)
- return {x=x,y=y,w=level.robot_size,h=level.robot_size,vx=0,vy=0,grounded=true,tread=0,jump_age=0,land_age=0,immune=0}
+ return {x=x,y=y,w=level.robot_size,h=level.robot_size,vx=0,vy=0,grounded=true,tread=0,jump_age=0,land_age=0,immune=0,carry=0,carried=0}
 end
 
 -- Both levels use the same controls; only jump direction differs.
@@ -95,7 +95,7 @@ function player_input(direction)
  local p=player local dir=0
  if stat(28,4) then dir-=1 end
  if stat(28,7) then dir+=1 end
- p.vx+=mid(-level.accel,dir*level.speed-p.vx,level.accel)
+ if dir!=0 or p.grounded then p.vx+=mid(-level.accel,dir*level.speed+p.carry-p.vx,level.accel) end
  local down=stat(28,44)
  if down and not jump_before and p.grounded then
   p.vy=-direction*level.jump p.grounded=false p.jump_age=0 sfx(60,3)
@@ -133,6 +133,7 @@ function choose_type(n)
  return 3
 end
 
+-- carry is support speed; carried is the displacement already applied this frame.
 function integrate(b,ax,ay,dt)
  b.x+=b.vx*dt+ax*dt*dt/2
  b.vx+=ax*dt
@@ -222,7 +223,7 @@ end
 
 function draw_crusher(h)
  local b=crusher_box(h)
- local x=b.x+1 local right=b.x+b.w-2 local y=b.y+b.h/2
+ local x,right,y=b.x+1,b.x+b.w-2,b.y+b.h/2
  local r=b.h/2-1
  rectfill(x-1,b.y,right+1,b.y+b.h-1,0)
  line(x,y-r,right,y-r,5) line(x,y+r,right,y+r,5)
@@ -352,7 +353,7 @@ end
 warehouse_pages={
  {"Dr.Red","Damn it, WALLE!\nYou wrecked my lab!",8,96,0},
  {"Dr.Red","Drones! Bomb that\nscrap heap!",8,96,1},
- {"Dr.Red","Reverse gravity to\nsend bombs back.\nDestroy a drone:\n+5 energy.",8,96,1},
+ {"Dr.Red","Reverse gravity to\nreturn fire.\nDrone down:\n+5 energy.",8,96,1},
  {"Eva","WALLE! Batteries\nincoming!",12,64,2},
  {"Eva","Charge the bay at\nthe top right to\nopen the warehouse\ndoor!",12,64,3},
  {"Eva","Don't worry about me.\nTake the gravity\ndevice. Get out!",12,64,0},
@@ -401,10 +402,8 @@ function warehouse_overlay()
    dialogue_page(page)
    if page[5]==1 then
     palt(0,false) palt(15,true)
-    sspr(64,96,18,12,86,42,36,24) sspr(112,112,6,9,112,58,6,9) palt()
+    sspr(64,96,18,12,90,96,36,24) sspr(112,112,6,9,118,110,6,9) palt()
    elseif page[5]==2 then spr(112,100,48)
-   elseif page[5]==3 and gate then
-    print("top right bay",65,40,11) print("25 / trip   200 total",30,52,7)
    end
  elseif state=="choice" then
   print("A: Thanks, Eva. I'll\n   expose the illegal\n   experiments outside.\n\nD: We leave together.",12,40,7)
@@ -540,20 +539,19 @@ end
 function third_solids() return solid_cache end
 
 function third_transport()
- local start_x,start_dir=movers[1].x,movers[1].dir
- local player_x,horizontal_blocked,horizontal_rider=player.x,false,false
+ player.carried=0
+ local start_x,start_dir,player_x,horizontal_blocked,horizontal_rider=movers[1].x,movers[1].dir,player.x,false,false
  for m in all(movers) do
-  m.old_y=m.y
+  m.old_y,m.dx=m.y,0
   if (m.wait or 0)>0 then m.wait-=1 m.clock=((m.clock or 0)+1)%456
   else
   local old,old_dir=m[m.axis],m.dir
-  local rider=player.ride==m or (player.grounded and not player.ride and player.x<m.x+m.w and player.x+player.w>m.x
-   and (gravity==1 and abs(player.y+player.h-m.y)<0.1 or gravity==-1 and abs(player.y-m.y-m.h)<0.1)
-  )
+  local rider=player.ride==m
   m[m.axis]+=m.dir*m.speed
   if m[m.axis]>=m.hi then m[m.axis]=m.hi m.dir=-1 end
   if m[m.axis]<=m.lo then m[m.axis]=m.lo m.dir=1 end
   local delta,blocked=m[m.axis]-old,false
+  if m.axis=="x" then m.dx=delta end
   if rider then
    if m.axis=="x" then horizontal_rider=true end
    player[m.axis]+=delta
@@ -563,9 +561,12 @@ function third_transport()
   elseif overlap(player,m) then blocked=true end
   if blocked then
    if m.axis=="x" then horizontal_blocked=true end
-   m[m.axis]=old m.dir=old_dir
+   m[m.axis]=old m.dir=old_dir m.dx=0
   elseif rider then
    player.vy=0
+   if m.axis=="x" then
+    player.carried=delta player.vx+=delta-player.carry player.carry=delta
+   end
 
   end
   if not blocked and m.dir!=old_dir then m.wait=m.hold or 0 end
@@ -574,14 +575,14 @@ function third_transport()
  end
  if horizontal_blocked then
   movers[1].x=start_x movers[2].x=start_x
-  movers[1].dir=start_dir movers[2].dir=start_dir
-  if horizontal_rider then player.x=player_x end
+  movers[1].dir=start_dir movers[2].dir=start_dir movers[1].dx=0 movers[2].dx=0
+  if horizontal_rider then player.x=player_x player.vx-=player.carried player.carried=0 player.carry=0 end
  end
 end
 
 function third_flip()
  if flip_cooldown>0 then return end
- gravity=-gravity flip_cooldown=30 player.grounded=false sfx(61,3)
+ gravity=-gravity flip_cooldown=30 player.grounded=false player.ride=nil sfx(61,3)
  for b in all(bombs or {}) do b.counter=true end
  return true
 end
@@ -592,23 +593,23 @@ function third_move()
  local solids=third_solids() local dt=1/level.substeps
  for i=1,level.substeps do
   local ox,oy=p.x,p.y
-  p.x+=p.vx*dt
+  p.x+=(p.vx-p.carried)*dt
   for b in all(solids) do
    if overlap(p,b) then
-    if ox+p.w<=b.x then p.x=b.x-p.w p.vx=0
-    elseif ox>=b.x+b.w then p.x=b.x+b.w p.vx=0 end
+    if ox+p.w<=b.x then p.x=b.x-p.w p.vx=0 p.carried=0
+    elseif ox>=b.x+b.w then p.x=b.x+b.w p.vx=0 p.carried=0 end
    end
   end
   integrate_y(p,level.player_g*gravity,dt)
-  p.vy=mid(-8,p.vy,8) p.grounded=false p.ride=nil local landed=false
+  p.vy=mid(-8,p.vy,8) p.grounded=false p.ride=nil
   for b in all(solids) do
    if p.x<b.x+b.w and p.x+p.w>b.x then
     if p.vy>=0 and not b.ceiling_only and oy+p.h<=max(b.y,b.old_y or b.y)+0.01 and p.y+p.h>=b.y then
      p.y=b.y-p.h p.vy=0 p.grounded=p.grounded or gravity==1
-     if p.grounded and not landed then p.ride=b.is_mover and b or nil landed=true end
+     if p.grounded and (not p.ride or b.is_mover) then p.ride=b.is_mover and b or nil p.carry=b.dx or 0 end
     elseif p.vy<=0 and oy>=min(b.y,b.old_y or b.y)+b.h-0.01 and p.y<=b.y+b.h then
      p.y=b.y+b.h p.vy=0 p.grounded=p.grounded or gravity==-1
-     if p.grounded and not landed then p.ride=b.is_mover and b or nil landed=true end
+     if p.grounded and (not p.ride or b.is_mover) then p.ride=b.is_mover and b or nil p.carry=b.dx or 0 end
     end
    end
   end
@@ -791,7 +792,10 @@ function update_third()
  end
  frame+=1 flip_cooldown=max(0,flip_cooldown-1) player.immune=max(0,player.immune-1)
  if radio then radio.life-=1 if radio.life<=0 then radio=nil end end
- local w=stat(28,26) if w and not flip_before then third_flip() end flip_before=w
+ -- A fresh W press stays immediate; held repeats wait for a full flight before a mover turns.
+ local w,ride=stat(28,26),player.ride
+ if w and (not flip_before or player.grounded and ride and ride.axis=="x" and ride.x>ride.lo+26 and ride.x<ride.hi-26) then third_flip() end
+ flip_before=w
  third_transport() third_move()
  if stage==4 then fourth_route() end
  aircraft_update()

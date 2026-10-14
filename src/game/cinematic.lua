@@ -17,7 +17,7 @@ function init_reverse()
 end
 
 function reverse_text(cx,cy,scale,angle,c,shout,industrial)
- local ca=cos(angle) local sa=sin(angle)
+ local ca,sa=cos(angle),sin(angle)
  for p in all(reverse_pixels) do
   if p[1]<43 or shout then
    local shear=industrial and (3-p[2])*0.65 or 0

@@ -2,7 +2,7 @@
 warehouse_pages={
  {"Dr.Red","Damn it, WALLE!\nYou wrecked my lab!",8,96,0},
  {"Dr.Red","Drones! Bomb that\nscrap heap!",8,96,1},
- {"Dr.Red","Reverse gravity to\nsend bombs back.\nDestroy a drone:\n+5 energy.",8,96,1},
+ {"Dr.Red","Reverse gravity to\nreturn fire.\nDrone down:\n+5 energy.",8,96,1},
  {"Eva","WALLE! Batteries\nincoming!",12,64,2},
  {"Eva","Charge the bay at\nthe top right to\nopen the warehouse\ndoor!",12,64,3},
  {"Eva","Don't worry about me.\nTake the gravity\ndevice. Get out!",12,64,0},
@@ -51,10 +51,8 @@ function warehouse_overlay()
    dialogue_page(page)
    if page[5]==1 then
     palt(0,false) palt(15,true)
-    sspr(64,96,18,12,86,42,36,24) sspr(112,112,6,9,112,58,6,9) palt()
+    sspr(64,96,18,12,90,96,36,24) sspr(112,112,6,9,118,110,6,9) palt()
    elseif page[5]==2 then spr(112,100,48)
-   elseif page[5]==3 and gate then
-    print("top right bay",65,40,11) print("25 / trip   200 total",30,52,7)
    end
  elseif state=="choice" then
   print("A: Thanks, Eva. I'll\n   expose the illegal\n   experiments outside.\n\nD: We leave together.",12,40,7)

@@ -114,8 +114,9 @@ function choose_type(n)
  return 3
 end
 
+-- carry is support speed; carried is the displacement already applied this frame.
 function new_player(x,y)
- return {x=x,y=y,w=level.robot_size,h=level.robot_size,vx=0,vy=0,grounded=true,tread=0,jump_age=0,land_age=0,immune=0}
+ return {x=x,y=y,w=level.robot_size,h=level.robot_size,vx=0,vy=0,grounded=true,tread=0,jump_age=0,land_age=0,immune=0,carry=0,carried=0}
 end
 
 -- Both levels use the same controls; only jump direction differs.
@@ -123,7 +124,7 @@ function player_input(direction)
  local p=player local dir=0
  if stat(28,4) then dir-=1 end
  if stat(28,7) then dir+=1 end
- p.vx+=mid(-level.accel,dir*level.speed-p.vx,level.accel)
+ if dir!=0 or p.grounded then p.vx+=mid(-level.accel,dir*level.speed+p.carry-p.vx,level.accel) end
  local down=stat(28,44)
  if down and not jump_before and p.grounded then
   p.vy=-direction*level.jump p.grounded=false p.jump_age=0 sfx(17,3)
@@ -223,7 +224,7 @@ end
 
 function move_player()
  local p=player
- local was_grounded=p.grounded local old_x=p.x
+ local was_grounded,old_x=p.grounded,p.x
  player_input(1)
  local g=level.player_g
  local dt=1/level.substeps
@@ -357,7 +358,7 @@ function update_drone()
 end
 
 function draw_drone()
- local x=flr(drone.x-cam_x) local y=flr(drone.y-cam_y)
+ local x,y=flr(drone.x-cam_x),flr(drone.y-cam_y)
  local flap=frame%4<2 and -3 or 2
  line(x-3,y-1,x-8,y+flap,6)
  line(x+3,y-1,x+8,y+flap,6)
@@ -514,7 +515,7 @@ end
 -- Horizontal crusher drums: teeth roll around the axle, rather than spin flat.
 function draw_crusher(h)
  local b=crusher_box(h)
- local x=b.x+1 local right=b.x+b.w-2 local y=b.y+b.h/2
+ local x,right,y=b.x+1,b.x+b.w-2,b.y+b.h/2
  local r=b.h/2-1
  rectfill(x-1,b.y,right+1,b.y+b.h-1,0)
  line(x,y-r,right,y-r,5) line(x,y+r,right,y+r,5)
@@ -619,7 +620,7 @@ function _draw()
  palt(0,false) palt(15,true)
  for b in all(batteries) do
   local a=asset["battery_"..b.value]
-  local sw=b.w local sh=b.h
+  local sw,sh=b.w,b.h
   sspr((a[1]%16)*8,flr(a[1]/16)*8,sw,sh,flr(b.x),flr(b.y),b.w,b.h)
  end
  palt()

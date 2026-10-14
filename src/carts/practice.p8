@@ -229,13 +229,13 @@ function z23(n)
 return z3("1|1;0|0.5;4|<|2;5|1|1;0|1;5|0|7;~020088~0200f2;5|0|1;0|3",n)
 end
 function z24(x,y)
-return z4("!x:$1|y:$2|w:16|h:16|vx:0|vy:0|q0:t|tread:0|q1:0|q2:0|immune:0",x,y)
+return z4("!x:$1|y:$2|w:16|h:16|vx:0|vy:0|q0:t|tread:0|q1:0|q2:0|immune:0|carry:0|carried:0",x,y)
 end
 function z25(direction)
 local dir=0
 if stat(28,4)then dir-=1 end
 if stat(28,7)then dir+=1 end
-z2("2|player|vx?~00c0b;0|0;0|0.8;4|-|2;1|1;0|3.2;4|*|2;~02c0c4|-|2~02e09mid|3;4|+|2",dir)
+if z3("1|1;0|0;4|!=|2;5|0|1;2|player|q0",dir)then z2("2|player|vx?~00c0b;0|0;0|0.8;4|-|2;1|1;0|3.2;4|*|2;~02c09carry;4|+~0150cvx;4|-|2~04309mid|3;4|+|2",dir)end
 if (z15(44,"v10")and player.q0) z2("2|player|vy?0|0;1|1;4|-|2;2|level|jump;4|*|2",direction)z5(player,"q0:f|q1:0")z8(17)
 z2("2|player|q2?0|0;~0100b;0|1;4|-|2;4|max|2")
 end
@@ -296,7 +296,7 @@ function z36()
 z2("2|0|cam_x?0|0;2|player|x~00b0aw;0|2;4|/|2;4|+|2;0|64;4|-|2;0|192;0|128;4|-|2;4|mid|3`~05908y?2|0|state;0|accident;4|==|2;5|1|5;~07b0dy;0|70~04e0bn|2;5|0|1;0|0")
 end
 function z37()
-local was_grounded=player.q0 local old_x=player.x
+local was_grounded,old_x=player.q0,player.x
 z25(1)
 local g=0.36
 local dt=1/4
@@ -544,7 +544,7 @@ z53()
 z3("0|0;0|1;4|not|1;4|palt|2;0|15;0~01811")
 for b in all(batteries)do
 local a=asset["battery_"..b.value]
-local sw=b.w local sh=b.h
+local sw,sh=b.w,b.h
 sspr(z3("1|1;0|16;4|%|2;0|8;4|*|2",a),z3("1|1;0|16;4|/|2;4|flr|1",a)*8,sw,sh,flr(b.x),flr(b.y),b.w,b.h)
 end
 palt()
@@ -623,7 +623,7 @@ function z63()
 reverse_pixels=z11("0|0;1|0;2|0;3|0;0|1;4|1;0|2;4|2;0|3;1|3;2|3;3|3;0|4;2|4;0|5;3|5;0|6;4|6;6|0;7|0;8|0;9|0;10|0;6|1;6|2;6|3;7|3;8|3;9|3;6|4;6|5;6|6;7|6;8|6;9|6;10|6;12|0;16|0;12|1;16|1;12|2;16|2;12|3;16|3;12|4;16|4;13|5;15|5;14|6;18|0;19|0;20|0;21|0;22|0;18|1;18|2;18|3;19|3;20|3;21|3;18|4;18|5;18|6;19|6;20|6;21|6;22|6;24|0;25|0;26|0;27|0;24|1;28|1;24|2;28|2;24|3;25|3;26|3;27|3;24|4;26|4;24|5;27|5;24|6;28|6;31|0;32|0;33|0;34|0;30|1;30|2;31|3;32|3;33|3;34|4;34|5;30|6;31|6;32|6;33|6;36|0;37|0;38|0;39|0;40|0;36|1;36|2;36|3;37|3;38|3;39|3;36|4;36|5;36|6;37|6;38|6;39|6;40|6;43|0;43|1;43|2;43|3;43|5;43|6")
 end
 function z64(cx,cy,scale,angle,c,shout)
-local ca=cos(angle)local sa=sin(angle)
+local ca,sa=cos(angle),sin(angle)
 for p in all(reverse_pixels)do
 if (p[1]<43 or shout) local dx=(p[1]-20)*scale local dy=(p[2]-3)*scale local x=cx+dx*ca-dy*sa local y=cy+dx*sa+dy*ca rectfill(x,y,x+max(0,scale-1),y+max(0,scale-1),c)
 end
@@ -729,11 +729,12 @@ add(out,lab.lift)
 return out
 end
 function lab_transport()
+player.carried=0
 for m in all({lab.platforms[3]})do
 local old,rider=m.x,player.q0 and z22(player,m)
 local right=lab.lift.x-32
-z2("2|1|x?0|64;1|2;0|64;4|-|2;0|1;2|0|frame;0|360;4|/|2;4|sin|1;4|+|2;4|*|2;0|2~01e09flr~01e08",m,right)
-if rider then z2("2|player|x?~00b0a;2|1|x;1|2;4|-|2;4|+|2",m,old)end
+z2("2|1|x?0|64;1|2;0|64;4|-|2;0|1;2|0|frame;0|360;4|/|2;4|sin|1;4|+|2;4|*|2;0|2~01e09flr~01e08`2|1|dx?2|1|x;1|3;4|-|2",m,right,old)
+if rider then z2("2|player|x?~00b0a;2|1|dx;4|+|2`~01809v~0240bv~02509~01309carry;4|-|2~03a10carry?2|1|dx~0160eied?2|1|dx",m)end
 end
 local l=lab.lift local q3=l.y z2("2|1|q3?1|2`2|1|y?2|lab|q9;2|lab|q10~00a089;4|-|2;0|1;2|0|frame;0|360;4|/|2;4|sin|1;4|+|2;4|*|2;0|2~01e09+|2",l,q3)
 if player.q0 and z22(player,z4("!x:$1|y:$2|w:$3|h:$4",l.x,q3,l.w,l.h))then
@@ -860,7 +861,7 @@ end
 end
 if p[4]!=3 then z3("0|F: Next;0|96;0|121;0|6;4|z58|4")end
 end
-warehouse_pages=z11("Dr.Red|Damn it, WALLE!\nYou wrecked my lab!|8|96|0;Dr.Red|Drones! Bomb that\nscrap heap!|8|96|1;Dr.Red|Reverse gravity to\nsend bombs back.\nDestroy a drone:\n+5 energy.|8|96|1;Eva|WALLE! Batteries\nincoming!|12|64|2;Eva|Charge the bay at\nthe top right to\nopen the warehouse\ndoor!|12|64|3;Eva|Don't worry about me.\nTake the gravity\ndevice. Get out!|12|64|0;WALLE|We leave together!\nHer blast opened a\nright-hand tunnel.\nPower the left bay.|10|0|0")
+warehouse_pages=z11("Dr.Red|Damn it, WALLE!\nYou wrecked my lab!|8|96|0;Dr.Red|Drones! Bomb that\nscrap heap!|8|96|1;Dr.Red|Reverse gravity to\nreturn fire.\nDrone down:\n+5 energy.|8|96|1;Eva|WALLE! Batteries\nincoming!|12|64|2;Eva|Charge the bay at\nthe top right to\nopen the warehouse\ndoor!|12|64|3;Eva|Don't worry about me.\nTake the gravity\ndevice. Get out!|12|64|0;WALLE|We leave together!\nHer blast opened a\nright-hand tunnel.\nPower the left bay.|10|0|0")
 function z80(first,last)
 dialog=warehouse_pages v19=first dialog_last=last f_before=stat(28,9)
 end
@@ -903,10 +904,8 @@ elseif dialog then
 local page=dialog[v19]
 z45(page)
 if page[5]==1 then
-z3("0|0;0|1;4|not|1;4|palt|2;0|15;0~0181464;0|96;0|18;0|12;0|86;0|42;0|36;0|24;4|sspr|8;0|112;0|112;0|6;0|9~00e0958~01309~030094|palt|0")
+z3("0|0;0|1;4|not|1;4|palt|2;0|15;0~0181464;0|96;0|18;0|12;0|90~0140836;0|24;4|sspr|8;0|112;0|112;0|6;0|9;0|118;0|110~01409~031094|palt|0")
 elseif page[5]==2 then z3("0|112;0|100;0|48;4|spr|3")
-elseif page[5]==3 and gate then
-z3("0|top right bay;0|65;0|40;0|11;4|print|4;0|25 / trip   200 total;0|30;0|52;0|7~0300a")
 end
 elseif state=="choice" then
 z3("1|1;0|12;0|40;0|7;4|print|4","A: Thanks, Eva. I'll\n   expose the illegal\n   experiments outside.\n\nD: We leave together.")
@@ -1046,18 +1045,17 @@ for b in all(group)do add(solid_cache,b)end
 end
 end
 function z98()
-local start_x,start_dir=movers[1].x,movers[1].dir
-local player_x,horizontal_blocked,horizontal_rider=player.x,false,false
+player.carried=0
+local start_x,start_dir,player_x,horizontal_blocked,horizontal_rider=movers[1].x,movers[1].dir,player.x,false,false
 for m in all(movers)do
-m.q3=m.y
+m.q3,m.dx=m.y,0
 if z3("2|1|wait;5|0|1;0|0;0|0;4|>|2",m)then z2("2|1|wait?~00908;0|1;4|-|2`2|1|clock?~00a09;5|0|1;0|0;0|1;4|+|2;0|456;4|%|2",m)
 else
 local old,old_dir=m[m.axis],m.dir
-local rider=player.ride==m or(player.q0 and not player.ride and player.x<m.x+m.w and player.x+player.w>m.x
-and(gravity==1 and z3("2|player|y;~00b09h;4|+|2;2|1|y;4|-|2;4|abs|1",m)<0.1 or gravity==-1 and z3("2|player|y;2|1|y;4|-|2;2|1|h;4|-|2;4|abs|1",m)<0.1)
-)
+local rider=player.ride==m
 z10(m,m.speed,true)
 local delta,blocked=m[m.axis]-old,false
+if (m.axis=="x") m.dx=delta
 if rider then
 if (m.axis=="x") horizontal_rider=true
 player[m.axis]+=delta
@@ -1067,9 +1065,10 @@ if (blocked) player[m.axis]-=delta
 elseif z16(player,m)then blocked=true end
 if blocked then
 if (m.axis=="x") horizontal_blocked=true
-m[m.axis]=old m.dir=old_dir
+m[m.axis]=old m.dir=old_dir m.dx=0
 elseif rider then
 player.vy=0
+if (m.axis=="x") z2("2|player|carried?1|1`~01509vx?~00c0b;1|1;~0310dy;4|-|2;4|+|2~0370acarry?1|1",delta)
 end
 if z3("1|1;4|not|1;5|1|3;2|2|dir;1|3;4|!=|2",blocked,m,old_dir)then z2("2|1|wait?2|1|hold;5|0|1;0|0",m)end
 if not blocked then z2("2|1|clock?~00a09;5|0|1;0|0;0|1;4|+|2;0|456;4|%|2",m)end
@@ -1077,13 +1076,13 @@ end
 end
 if horizontal_blocked then
 movers[1].x=start_x movers[2].x=start_x
-movers[1].dir=start_dir movers[2].dir=start_dir
-if (horizontal_rider) player.x=player_x
+movers[1].dir=start_dir movers[2].dir=start_dir movers[1].dx=0 movers[2].dx=0
+if horizontal_rider then z2("2|player|x?1|1`~00f09vx?~00c0b;~00c09carried;4|-|2",player_x)z5(player,"carried:0|carry:0")end
 end
 end
 function z99()
 if z3("2|0|v7;0|0;4|>|2;5|0|6;2|0|stage;0|2;4|==|2;5|1|2;1|1;4|not|1",has_device)then return false end
-z2("2|0|gravity?0|0;~0100b;4|-|2`2|0|v7?0|30`2|player|q0?0|1;4|not|1")z8(61)
+z2("2|0|gravity?0|0;~0100b;4|-|2`2|0|v7?0|30")z5(player,"q0:f|ride:n")z8(61)
 for b in all(bombs or{})do b.counter=true end
 return true
 end
@@ -1093,25 +1092,24 @@ z25(gravity)
 local dt=1/4  local tolerance=z3("1|1;5|1|1;0|0.01;5|0|1;0|0",rooftop)
 for i=1,4  do
 local ox,oy=player.x,player.y
-z2("2|player|x?~00b0a;~00b09vx;1|1;4|*|2;4|+|2",dt)
+z2("2|player|x?~00b0a;~00b09v~00c0bcarried;4|-|2;1|1;4|*|2;4|+|2",dt)
 for b in all(solids)do
 if z16(player,b)then
-if z3("1|1;2|player|w;4|+|2;2|2|x;4|<=|2",ox,b)then z2("2|player|x?2|1|x;~01109w;4|-|2`~01109vx?0|0",b)
-elseif z3("1|1;2|2|x;2|2|w;4|+|2;4|>=|2",ox,b)then z2("2|player|x?2|1|x;2|1|w;4|+|2`~01d09vx?0|0",b)end
+if z3("1|1;2|player|w;4|+|2;2|2|x;4|<=|2",ox,b)then z2("2|player|x?2|1|x;~01109w;4|-|2",b)z5(player,"vx:0|carried:0")
+elseif z3("1|1;2|2|x;2|2|w;4|+|2;4|>=|2",ox,b)then z2("2|player|x?2|1|x;2|1|w;4|+|2",b)z5(player,"vx:0|carried:0")end
 if (not rooftop) player.vx=0
 end
 end
 z35(player,0.36*gravity,dt)
-z2("2|player|vy?0|0;0|8;4|-|2;~01a0b;0|8;4|mid|3`~01809q0?0|1;4|not|1")local landed=false
-if (rooftop) player.ride=nil
+z2("2|player|vy?0|0;0|8;4|-|2;~01a0b;0|8;4|mid|3")z5(player,"q0:f|ride:n")
 for b in all(solids)do
 if z3("2|player|x;2|1|x;2|1|w;4|+|2;4|<|2;5|1|5;~0290dplayer~028092|1|x;4|>|2",b)then
 if z3("2|player|vy;0|0;4|>=|2;5|1|2;2|1|q19;4|not|1;5|1|11;1|2;~03809h;4|+|2;2|1|y;2|1|q3;5|0|1;2|1|y;4|max|2;1|3;4|+|2;4|<~064085~0490ay~054184|>=|2",b,oy,tolerance)then
 z2("2|player|y?2|1|y;~01109h;4|-|2`~01109vy?0|0~0100aq0?~00c0b;5|0|3;2|0|gravity;0|1;4|==|2",b)
-if z3("1|1;5|1|1;2|player|q0;5|1|2;1|2;4|not|1",rooftop,landed)then z2("2|player|ride?2|1|q20;5|1|1;1|1;5|0|1;0",b)landed=true end
+if z3("2|player|q0;5|1|4;~01209ride;4|not|1;5|0|1;2|1|q20",b)then z2("2|player|ride?2|1|q20;5|1|1;1|1;5|0|1;0`~02809carry?2|1|dx~01e08|0",b)end
 elseif z3("2|player|vy;0|0;4|<=|2;5|1|11;1|1;2|2|y;2|2|q3;5|0~013094|min|2;2|2|h;4|+|2;1|3;4|-|2;4|>~049085;~06609y~04f0b~034084|<=|2",oy,b,tolerance)then
 z2("2|player|y?2|1|y;2|1|h;4|+|2`~01d09vy?0|0~0100aq0?~00c0b;5|0|5;2|0|gravity;0|0;0|1;4|-|2;4|==|2",b)
-if z3("1|1;5|1|1;2|player|q0;5|1|2;1|2;4|not|1",rooftop,landed)then z2("2|player|ride?2|1|q20;5|1|1;1|1;5|0|1;0",b)landed=true end
+if z3("2|player|q0;5|1|4;~01209ride;4|not|1;5|0|1;2|1|q20",b)then z2("2|player|ride?2|1|q20;5|1|1;1|1;5|0|1;0`~02809carry?2|1|dx~01e08|0",b)end
 end
 end
 end
@@ -1282,7 +1280,9 @@ if eva then z2("2|eva|next?~00b0a;0|15000;4|-|2")end
 end
 z2("2|0|frame?~00a09;0|1;4|+|2`2|0|v7?0|0;2|0|v7;0|1;4|-|2;4|max|2`2|player|immune?0|0;~0140f~03612")
 if radio then radio.life-=1 if radio.life<=0 then radio=nil end end
-if z15(26,"flip_before")then z99()end
+local w,ride=stat(28,26),player.ride
+if z3("1|1;5|1|22;1|2;4|not|1;5|0|19;2|player|q0;5|1|1;1|3;5|1|3;2|3|axis;0|x;4|==|2;5|1|5;2|3|x;2|3|lo;0|26;4|+|2;4|>~02413hi~02408-|2;4|<|2",w,flip_before,ride)then z99()end
+flip_before=w
 z98()z101()
 if stage==4 then z87()end
 z107()
