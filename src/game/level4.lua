@@ -11,10 +11,8 @@ function start_fourth(retry)
  slots={{age=0,next=60},{age=0,next=90},{age=0,next=150},{age=0,next=120}}
  for i=1,4 do slots[i].craft=new_quad(i) end
  quad_phase(slots[1].craft,movers[3].clock)
- structures[2].h=22
- add(structures,{x=76,y=168,w=4,h=16})
- break_walls={structures[3],structures[2],structures[#structures]}
- flashes={{x=240,y=56,life=0,scar=true}}
+ break_walls={structures[3],structures[2]}
+ flashes={{x=236,y=56,life=0,scar=true}}
  opened=false fog={} rebuild_third_solids() fourth_route()
  if not retry then warehouse_talk(7,7) end
  cam_x=flr(mid(0,player.x-56,128)) cam_y=flr(mid(0,player.y-56,64))
@@ -38,13 +36,15 @@ function fourth_route()
 end
 function fourth_fog()
  if stage==3 then
-  rectfill(4,0,23,191,5) rectfill(220,52,251,191,5)
-  rectfill(24,150,75,187,5) rectfill(140,168,215,187,5)
+  rectfill(4,4,23,187,5) rectfill(219,52,251,187,5)
+  rectfill(24,149,75,187,5) rectfill(140,168,215,187,5)
   return
  end
  for y=flr(cam_y/8),min(23,flr((cam_y+127)/8)) do for x=flr(cam_x/8),min(31,flr((cam_x+127)/8)) do
-  if (x<3 or x>=27 or y>=21 or x<10 and y>18) and not fog[y*32+x] then
-   rectfill(x*8,y*8,x*8+7,y*8+7,5)
+  if (x<3 or x>=27 or y>=21 or x<10 and y>=18) and not fog[y*32+x] then
+   local top=y*8
+   if x>=3 and x<10 then top=max(top,150) end
+   rectfill(x*8,top,x*8+7,y*8+7,5)
   end
  end end
 end

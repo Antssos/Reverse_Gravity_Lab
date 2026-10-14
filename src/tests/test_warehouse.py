@@ -40,7 +40,7 @@ function _init()
  charge=15 deposited=60 gravity=-1 opened=true player.x=7 player.y=164
  third_fail("test") start_fourth(true)
  assert(checkpoint==cp and charge==0 and deposited==0 and gravity==cp.gravity and not opened)
- assert(player.x==cp.x and player.y==cp.y and gate.x==5 and #break_walls==3)
+ assert(player.x==cp.x and player.y==cp.y and gate.x==5 and #break_walls==2)
  state="choice" choice_ready=true keys={} keys[4]=true warehouse_scene()
  assert(state=="normal_end") keys={}
  checkpoint={x=140,y=40,charge=13,gravity=-1} start_fourth(true)

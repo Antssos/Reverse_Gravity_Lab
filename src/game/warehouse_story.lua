@@ -26,7 +26,7 @@ function warehouse_capture()
  if stage!=3 or state!="play" then return end
  state="capture" radio=nil bombs={} batteries={} eva=nil cam_x=128 cam_y=0
  del(platforms,exit_floor) gate=nil rebuild_third_solids()
- third_explosion({x=228,y=48,w=24,h=4},true) flashes[1].y=56
+ third_explosion({x=224,y=54,w=24,h=4},true)
  warehouse_talk(6,6)
  music(-1,300)
 end

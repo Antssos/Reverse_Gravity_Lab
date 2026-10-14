@@ -879,7 +879,7 @@ function z82()
 if z3("2|0|stage;0|3;4|!=|2;5|0|3;2|0|state;0|play;4|!=|2")then return end
 z5(_ENV,"state:scapture|radio:n|bombs:e|batteries:e|eva:n|cam_x:128|cam_y:0")
 del(platforms,exit_floor)gate=nil z97()
-z90(z4("x:228|y:48|w:24|h:4"),true)flashes[1].y=56
+z90(z4("x:224|y:54|w:24|h:4"),true)
 z80(6,6)
 music(-1,300)
 end
@@ -924,10 +924,8 @@ walls[3].y=184 walls[3].h=8 walls[3].w=256 del(walls,walls[4])
 slots={z4("age:0|next:60"),z4("age:0|next:90"),z4("age:0|next:150"),z4("age:0|next:120")}
 for i=1,4 do slots[i].craft=z96(i)end
 z95(slots[1].craft,movers[3].clock)
-structures[2].h=22
-add(structures,z4("x:76|y:168|w:4|h:16"))
-break_walls={structures[3],structures[2],structures[#structures]}
-flashes={z4("x:240|y:56|life:0|scar:t")}
+break_walls={structures[3],structures[2]}
+flashes={z4("x:236|y:56|life:0|scar:t")}
 opened=false fog={}z97()z87()
 if not retry then z80(7,7)end
 z2("2|0|cam_x?0|0;2|player|x;0|56;4|-|2;0|128;4|mid|3;4|flr|1`~03a08y~03a0ey~03a0e64~03910")
@@ -950,10 +948,12 @@ end
 end
 end
 function z88()
-if (stage==3) z3("0|4;0|0;0|23;0|191;0|5;4|rectfill|5;0|220;0|52;0|251~0281b4;0|150;0|75;0|187~02714140;0|168;0|21~02918") return
+if (stage==3) z3("0|4;0|4;0|23;0|187;0|5;4|rectfill|5;0|219;0|52;0|251~0281b4;0|149;0|75~0271a140;0|168;0|21~02918") return
 for y=z3("2|0|cam_y;0|8;4|/|2;4|flr|1"),z3("0|23;2|0|cam_y;0|127;4|+|2;0|8;4|/|2;4|flr|1;4|min|2")do for x=z3("2|0|cam_x;0|8;4|/|2;4|flr|1"),z3("0|31;2|0|cam_x;0|127;4|+|2;0|8;4|/|2;4|flr|1;4|min|2")do
-if(x<3 or x>=27 or y>=21 or x<10 and y>18)and not fog[y*32+x] then
-rectfill(x*8,y*8,z3("1|1;0|8;4|*|2;0|7;4|+|2",x),z3("1|1;0|8;4|*|2;0|7;4|+|2",y),5)
+if(x<3 or x>=27 or y>=21 or x<10 and y>=18)and not fog[y*32+x] then
+local top=y*8
+if z3("1|1;0|3;4|>=|2;5|1|3;1|1;0|10;4|<|2",x)then top=max(top,150)end
+rectfill(x*8,top,z3("1|1;0|8;4|*|2;0|7;4|+|2",x),z3("1|1;0|8;4|*|2;0|7;4|+|2",y),5)
 end
 end end
 end
@@ -980,9 +980,10 @@ end
 function z92()
 z3("0|2;0|133;0|1;4|pal|3;0|3;0|134~0160f0;0|1;4|not~01808t|2")map(48,0,0,0,32,24)palt()
 z59(40,152)z59(232,97)
-z88()
+if stage==4 then z88()end
 for h in all(blades)do z52(h)end
 for b in all(solid_cache)do z61(b,b.q20)end
+if stage==3 then z88()end
 palt(0,false)
 if gate then z3("0|0;0|96;0|24;0|28;1|1;1|2;1|3;1|4;4|sspr|8",gate.x,gate.y,gate.w,gate.h)end
 palt(15,true)

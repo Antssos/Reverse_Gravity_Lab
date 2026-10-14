@@ -31,9 +31,10 @@ function third_art_world()
  pal(2,133,1) pal(3,134,1)
  palt(0,false) map(0,0,0,0,32,24) palt()
  industrial_lamp(40,152) industrial_lamp(232,97)
- fourth_fog()
+ if stage==4 then fourth_fog() end
  for h in all(blades) do draw_crusher(h) end
  for b in all(solid_cache) do industrial_slab(b,b.is_mover) end
+ if stage==3 then fourth_fog() end
  palt(0,false)
  if gate then sspr(0,96,24,28,gate.x,gate.y,gate.w,gate.h) end
  palt(15,true)
