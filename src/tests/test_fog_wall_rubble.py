@@ -7,6 +7,7 @@ function _init()
  for x=24,75 do assert(pget(x,85)==5,"black edge below the spawn platform") end
  cam_x=128 cam_y=64 draw_third() camera()
  for y=0,103 do assert(pget(91,y)==5,"black edge inside the right fog") end
+ for y=108,123 do for x=88,90 do assert(pget(x,y)==5,"exposed pipe below the right wall") end end
  local h=structures[2].h local flip=structures[2].flip
  flashes={{x=100,y=100,life=4}}
  warehouse_capture() assert(flashes[2].x==236 and flashes[2].y==56 and flashes[1].x==100)

@@ -37,7 +37,7 @@ end
 function fourth_fog()
  if stage==3 then
   rectfill(4,4,23,187,5) rectfill(219,52,251,187,5)
-  rectfill(24,149,75,187,5) rectfill(140,168,215,187,5)
+  rectfill(24,149,75,187,5) rectfill(140,168,219,187,5)
   return
  end
  for y=flr(cam_y/8),min(23,flr((cam_y+127)/8)) do for x=flr(cam_x/8),min(31,flr((cam_x+127)/8)) do
