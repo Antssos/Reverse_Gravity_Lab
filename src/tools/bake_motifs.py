@@ -10,15 +10,19 @@ def function(code,name):
 def bake(first,second):
  raw=(ROOT/'src/game/level1.lua').read_text();industrial=(ROOT/'src/game/industrial.lua').read_text()
  items=[]
- for width,height in ((24,8),(128,8),(128,4),(48,4)):
+ for width,height in ((24,8),(128,8)):
   for phase in range(4):items.append((width,height,f'frame={phase*4.5} draw_crusher({{x=0,y=0,w={width},h={height}}})'))
+ for age in (90,102,114,128):
+  items.append((32,32,f'level={{width=192}} state="accident" accident_age=89 frame=0 player={{x=40,y=32,w=16,h=16,vx=0,vy=0}} recycler={{x=40,w=24}} crack_x=40 roof_blast_width=16 smoke={{}} debris={{}} reverse_y=0 for i=90,{age} do update_accident() end camera(0,-31) draw_accident() camera()'))
+ for i in range(4):items.append((1,1,''))
  for phase in (0,2):items.append((18,12,f'frame={phase} drone={{x=9,y=6}} cam_x=0 cam_y=0 draw_drone()'))
  items.append((25,25,'industrial_lamp(12,2)'))
  items.append((47,47,'circfill(23,23,23,0) circ(23,23,23,9) circfill(23,23,16,2) circ(23,23,16,10) line(12,23,34,23,9) line(23,12,23,34,9) circfill(23,23,5,0)'))
- source='\n'.join(function(raw,n) for n in ('crusher_box','draw_crusher','draw_drone'))+'\n'+function(industrial,'industrial_lamp')+'\n'
+ source='\n'.join(function(raw,n) for n in ('crusher_box','draw_crusher','draw_drone','update_accident','draw_accident','blast','step_particles','integrate','integrate_y','update_camera'))+'\n'+function(industrial,'industrial_lamp')+'\n'
  init='function _init()\n'
  for index,(w,h,body) in enumerate(items):
-  init+=f'cls(15) {body}\nprinth("ITEM:{index}")\nfor y=0,{h-1} do local row="" for x=0,{w-1} do row..=sub("0123456789abcdef",pget(x,y)+1,pget(x,y)+1) end printh("ROW:"..row) end\n'
+  cw,ch=(96,96) if 8<=index<12 else (w,h)
+  init+=f'cls(15) {body}\nprinth("ITEM:{index}")\nfor y=0,{ch-1} do local row="" for x=0,{cw-1} do row..=sub("0123456789abcdef",pget(x,y)+1,pget(x,y)+1) end printh("ROW:"..row) end\n'
  init+='extcmd("shutdown") end\n'
  path=ROOT/'tmp/bake-motifs.p8';path.write_text('pico-8 cartridge // http://www.pico-8.com\nversion 43\n__lua__\n'+source+init+(ROOT/'src/data/art.p8data').read_text())
  result=subprocess.run([str(ROOT/'pico-8/pico8.exe'),'-x',str(path)],cwd=ROOT/'tmp',capture_output=True,timeout=30)
@@ -40,8 +44,8 @@ def bake(first,second):
    if fy+fh>y+h:free.append((fx,y+h,fw,fy+fh-y-h))
   free=[r for i,r in enumerate(free) if not any(i!=j and q[0]<=r[0] and q[1]<=r[1] and q[0]+q[2]>=r[0]+r[2] and q[1]+q[3]>=r[1]+r[3] for j,q in enumerate(free))]
   free_banks[bank]=free
-  rows=re.findall(r'ROW:([0-9a-f]+)',groups[index]);assert len(rows)==h
-  tile=Image.new('P',(w,h));tile.putdata([int(c,16) for row in rows for c in row]);sheets[bank].paste(tile,(x,y));positions[index]=(x,y,w,h)
+  rows=re.findall(r'ROW:([0-9a-f]+)',groups[index]);cw,ch=(96,96) if 8<=index<12 else (w,h);assert len(rows)==ch
+  tile=Image.new('P',(cw,ch));tile.putdata([int(c,16) for row in rows for c in row]);tile=tile.resize((w,h),Image.Resampling.NEAREST);sheets[bank].paste(tile,(x,y));positions[index]=(x,y,w,h)
  data=rle(''.join(f'{atlas.getpixel((x,y)):x}' for y in range(128) for x in range(128)))
  helper='''
 function motif(id,x,y,width,height)

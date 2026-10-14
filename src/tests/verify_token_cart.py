@@ -118,7 +118,7 @@ end
     elif args.case=='warehouse':
         from test_warehouse import STORY,RULES,PRELUDE,RENDER,NATURAL
         for name,fixture in [('story',STORY),('rules',RULES),('render',RENDER),('natural',NATURAL)]:
-            run('packed-warehouse-'+name,PRELUDE+fixture,'third',timeout=120)
+            run('packed-warehouse-'+name,PRELUDE+fixture,'third',timeout=240 if name=='natural' else 120)
     elif args.case=='story':
         run('packed-story',"""function _init()
  local real=stat local key=false

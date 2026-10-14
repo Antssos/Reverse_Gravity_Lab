@@ -26,7 +26,7 @@ function warehouse_capture()
  if stage!=3 or state!="play" then return end
  state="capture" scene_age=0 dialog=nil radio=nil bombs={} batteries={}
  del(platforms,exit_floor) gate=nil rebuild_third_solids()
- third_explosion({x=228,y=48,w=24,h=4})
+ third_explosion({x=228,y=48,w=24,h=4},true)
  if not eva then eva={x=206,y=52,w=10,h=6,dir=1} end
  music(-1,300)
 end
@@ -57,7 +57,7 @@ function warehouse_overlay()
     sspr(64,96,18,12,86,42,36,24) sspr(112,112,6,9,112,58,6,9) palt()
    elseif page[5]==2 then spr(112,100,48)
    elseif page[5]==3 and gate then
-    print("top right bay",65,40,11) print("20 / trip   200 total",30,52,7)
+    print("top right bay",65,40,11) print("25 / trip   200 total",30,52,7)
    end
  elseif state=="choice" then
   draw_speech("WALLE","A: Thanks, Eva. I'll\nexpose the illegal\nexperiments outside.\nD: We leave together.",10,0)

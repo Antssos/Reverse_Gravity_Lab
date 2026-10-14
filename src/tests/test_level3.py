@@ -349,7 +349,7 @@ function _init()
  check(m.w==32 and m.h==4 and m.y==0 and m.ceiling_only and m.speed==1,"upper mover is synchronized and underside-only")
  check(lower.w==32 and lower.h==4 and lower.y==122 and 146-lower.y==24,"birth roof to lower mover is 24px")
  check(m.lo==112 and m.hi==184 and m.hi+m.w==216,"shared track reaches right inner wall")
- check(#platforms==5 and platforms[5].x==216 and platforms[5].y==0 and platforms[5].w==40,"middle ledge removed and exit ceiling retained")
+ check(#platforms==6 and platforms[5].x==216 and platforms[5].y==0 and platforms[5].w==40,"middle ledge removed and exit ceiling retained")
  check(lower.lo==m.lo and lower.hi==m.hi and lower.speed==m.speed,"horizontal track and period are identical")
  check(lift.x==80 and lift.y==168 and lift.lo==0 and lift.hi==168,"vertical endpoint reaches top boundary")
  local reached_top=false local reached_right=false

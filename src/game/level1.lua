@@ -1,6 +1,6 @@
 -- level 1: battery recycling workshop (30 fps)
 -- positions use top-left corners; sizes are full lengths.
-level={target=100,capacity=20,interval=36,battery_g=0.012,player_g=0.36,energy=0.98,
+level={target=100,capacity=25,interval=36,battery_g=0.012,player_g=0.36,energy=0.98,
  width=192,left=8,right=184,ceiling=16,floor=108,
  speed=3.2,accel=0.8,jump=0,robot_size=16,substeps=4}
 level.jump_height=level.robot_size*2
@@ -28,24 +28,24 @@ end
 
 function contact_hurt()
  if state!="play" and state!="lab" or player.immune>0 then return end
- charge-=3
+ charge-=10
  if charge<0 then
-  if stage==2 then lab_fail("walle destroyed") else third_fail("walle destroyed") end
+  if stage==1 then die() elseif stage==2 then lab_fail("walle destroyed") else third_fail("walle destroyed") end
  else player.immune=30 sfx(21,3) end
 end
 function check_blades(list)
  for h in all(list) do
   if overlap(player,crusher_box(h)) then
    contact_hurt()
-   player.y=(h.y>180 or h.y>0 and gravity>0) and h.y-player.h or h.y+(h.h or 8)
-   player.vy=-gravity*level.jump player.ride=nil player.grounded=false
-   return
+   player.y=(h.y>180 or stage==3 and h==shredder or h.y>0 and gravity>0) and h.y-player.h or h.y+(h.h or 8)
+   player.vy=player.y<h.y and -level.jump or level.jump player.ride=nil player.grounded=false player.falling_pit=nil
+   return true
   end
  end
 end
 
 ports={{x=16,y=26,dir=1},{x=176,y=36,dir=-1}}
-pits={{x=40,w=24},{x=128,w=24}}
+pits={{x=40,y=113,w=24,h=8},{x=128,y=113,w=24,h=8}}
 death_lines={"was destroyed.","was chopped up.","was shredded to bits."}
 
 -- Shared by the renderer and collision, so danger follows the visible drums.
@@ -53,12 +53,7 @@ function crusher_box(h)
  return {x=h.x+1,y=h.y or 113,w=h.w-2,h=h.h or 8}
 end
 
-function check_crushers()
- for h in all(pits) do
-  if touch(player,crusher_box(h)) then die() return true end
- end
- return false
-end
+function check_crushers() return check_blades(pits) end
 
 -- A track can rest on either rim; fully unsupported bodies fall through.
 function floor_gap(b)
@@ -86,7 +81,7 @@ function _init()
 end
 
 function start_round()
- stage=1
+ stage=1 gravity=1
  player=new_player(80,92)
  -- First-level exit disabled; retain its placement for later use.
  -- door={x=148,y=76,w=32,h=32}
@@ -119,7 +114,7 @@ function choose_type(n)
 end
 
 function new_player(x,y)
- return {x=x,y=y,w=level.robot_size,h=level.robot_size,vx=0,vy=0,grounded=true,tread=0,jump_age=0,land_age=0}
+ return {x=x,y=y,w=level.robot_size,h=level.robot_size,vx=0,vy=0,grounded=true,tread=0,jump_age=0,land_age=0,immune=0}
 end
 
 -- Both levels use the same controls; only jump direction differs.
@@ -303,7 +298,7 @@ function _update()
  end
  if state=="accident" then update_accident() return end
  if state!="play" then return end
- frame+=1
+ frame+=1 player.immune=max(0,player.immune-1)
  move_player()
  if state=="dead" then return end
  if frame%level.interval==1 then
@@ -449,6 +444,9 @@ function update_accident()
   state="title"
  end
 end
+function blast(x,y,r)
+ circfill(x,y,r,9) circfill(x,y,r/2,10)
+end
 function draw_accident()
  local t=accident_age
  if t<90 then
@@ -468,7 +466,7 @@ function draw_accident()
   if t<130 then
    local r=max(1,42-(t-90)*0.8)
    for x=crack_x+8,crack_x+roof_blast_width-8,20 do
-    circfill(x,17,r,9) circfill(x,17,r/2,10)
+    blast(x,17,r)
    end
   end
   for p in all(debris) do

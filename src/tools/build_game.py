@@ -139,6 +139,7 @@ if include_third:
 third=(src/'game/level3.lua').read_text()
 third=third[:third.index('function _init()')]
 third_art=(src/'game/level3_art.lua').read_text() if (src/'game/level3_art.lua').exists() else ''
+third_art=third_art.replace('blast(f.x,f.y,max(1,14-(12-f.life)))','motif(9+min(3,flr((12-f.life)/3)),f.x-16,f.y-16)')
 if logic_level3:
     # Accept both the original prototype renderer and the later art wrapper.
     third=third.replace('batteries={} bombs={} flashes={} radio=nil','batteries={} bombs={} flashes={} sparks={} radio=nil')

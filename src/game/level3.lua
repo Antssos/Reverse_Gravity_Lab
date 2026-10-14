@@ -20,7 +20,7 @@ function start_third(seed)
  {x=136,y=low_y,w=32,h=4},
  {x=third.right_x,y=third.right_y,w=fixed,h=4},
  {x=third.left_inset,y=0,w=third.ceiling_width,h=4,ceiling_only=true},
- {x=third.right_x,y=0,w=fixed,h=4,ceiling_only=true}}
+ {x=third.right_x,y=0,w=fixed,h=4,ceiling_only=true},{x=4,y=0,w=20,h=4,ceiling_only=true}}
  movers={{x=third.mover_lo,y=third.upper_mover_y,w=moving,h=4,axis="x",lo=third.mover_lo,hi=third.mover_hi,dir=1,speed=1,ceiling_only=true,is_mover=true},
  {x=third.lower_lo,y=third.lower_mover_y,w=moving,h=4,axis="x",lo=third.lower_lo,hi=third.lower_hi,dir=1,speed=1,is_mover=true},
  {x=80,y=168,w=moving,h=4,axis="y",lo=0,hi=168,dir=-1,speed=1,wait=60,hold=60,clock=0,is_mover=true}}
@@ -31,7 +31,8 @@ function start_third(seed)
  walls={{x=0,y=0,w=third.wall,h=third.height},
  {x=third.width-third.wall,y=0,w=third.wall,h=third.height},
  {x=0,y=third.height-third.wall,w=third.left_floor_width,h=third.wall},
- {x=136,y=third.height-third.wall,w=third.width-136,h=third.wall}}
+ {x=136,y=third.height-third.wall,w=third.width-136,h=third.wall},
+ {x=24,y=150,w=52,h=38,hidden=true},{x=140,y=168,w=112,h=20,hidden=true}}
  rebuild_third_solids()
  shredder={x=168,y=low_y,w=48,h=4}
  blades={shredder,{x=4,y=0,w=248,h=4},{x=4,y=188,w=248,h=4}}
@@ -60,7 +61,7 @@ end
 
 function rebuild_third_solids()
  solid_cache={}
- for group in all({walls,platforms,movers,structures}) do
+ for group in all({platforms,movers,structures,walls}) do
   for b in all(group) do add(solid_cache,b) end
  end
 end
@@ -292,16 +293,19 @@ end
 
 function third_interact()
  if state!="play" then return end
- if stage==4 then fourth_unload() return end
- if near(gate) and player.grounded and charge==20 then
-  charge=0 deposited=min(third.target,deposited+20) sfx(23,3)
-  if deposited>=third.target then warehouse_capture() end
+ if near(gate) and player.grounded and charge==level.capacity and (stage==3 or gravity<0) then
+  charge=0 deposited=min(third.target,deposited+level.capacity) sfx(23,3)
+  if deposited>=third.target then
+   if stage==3 then warehouse_capture()
+   else state="fourth_end" dialog=nil radio=nil bombs={} batteries={} music(-1) end
+  end
  end
 end
 
 function update_third()
  local edge=f_pressed("f_before")
  if btnp(5) then if stage>=4 then start_fourth(true) else start_third() end return end
+ if stage==3 and key_pressed(19,"p_before") then warehouse_capture() return end
  if warehouse_advance(edge) then return end
  if state=="capture" or state=="choice" then warehouse_scene() return end
  if state!="play" then return end
@@ -314,14 +318,13 @@ function update_third()
  frame+=1 flip_cooldown=max(0,flip_cooldown-1) player.immune=max(0,player.immune-1)
  if radio then radio.life-=1 if radio.life<=0 then radio=nil end end
  local w=stat(28,26) if w and not flip_before then third_flip() end flip_before=w
- local p=stat(28,19) if p and not p_before then deposited=third.target end p_before=p
  third_transport() third_move()
  if stage==4 then fourth_route() end
  aircraft_update()
  step_projectiles(batteries,false) step_projectiles(bombs,true)
  -- Damage is always processed before the door interaction in the same frame.
  if edge then third_interact() end
- for b in all(flashes) do b.life-=1 if b.life<=0 then del(flashes,b) end end
+ for b in all(flashes) do b.life=max(0,b.life-1) if b.life<=0 and not b.scar then del(flashes,b) end end
  step_particles(sparks,0.08)
 end
 
@@ -338,7 +341,7 @@ function draw_third()
  if radio then print(radio.text,radio.x,radio.y,7) end
  if gate and near(gate) then
   print(deposited.."/"..third.target,gate.x-8,gate.y-14,7)
-  print(charge==20 and "f: deliver 20" or deposited>=third.target and "f: exit" or "need 20 cells",gate.x-20,gate.y-7,7)
+  print(charge==level.capacity and "f: deliver 25" or deposited>=third.target and "f: exit" or "need 25 cells",gate.x-20,gate.y-7,7)
   print("w: reverse",player.x-8,player.y-8,7)
  end
  camera() draw_charge()

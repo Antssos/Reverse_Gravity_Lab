@@ -1,5 +1,5 @@
 -- Prototype geometry; replace the drawing helpers when lab artwork arrives.
-lab={width=192,target=100,capacity=20,seconds=180,
+lab={width=192,target=100,capacity=25,seconds=180,
  interval=18,lift_travel=28,platform_width=32,fixed_width=40}
 
 function start_lab()

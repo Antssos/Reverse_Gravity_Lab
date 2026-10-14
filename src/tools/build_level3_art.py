@@ -77,28 +77,41 @@ end
         for x in range(32):
             sid=maps[y][x]
             background.paste(im.crop((sid%16*8,sid//16*8,sid%16*8+8,sid//16*8+8)),(x*8,y*8))
+    # Rotate and recolor the exact exterior panel, including X braces and grout.
+    brick=Image.new('P',(32,48),2);q=ImageDraw.Draw(brick)
+    q.rectangle((1,1,30,46),outline=5)
+    q.line((2,2,29,2),fill=0);q.line((2,24,29,24),fill=0)
+    q.line((3,29,28,43),fill=0);q.line((28,29,3,43),fill=0)
+    brick=brick.transpose(Image.Transpose.ROTATE_90)
+    brick=brick.point(lambda color:1 if color==2 else color)
     for left,top,right,bottom in ((4,0,24,192),(220,52,252,192),(24,150,76,188),(140,168,216,188)):
         zone=Image.new('P',(right-left,bottom-top),1);z=ImageDraw.Draw(zone)
-        for y in range(0,zone.height,32):
-            z.line((0,y,zone.width-1,y),fill=0)
-        # Reuse the industrial arm's joints and silhouette, without background pipes.
+        for y in range(-8,zone.height,32):
+            for x in range(-24 if zone.width==20 else -8,zone.width,48):zone.paste(brick,(x,y))
         cx=zone.width//2
+        # The exterior's slim service pipe and couplings feed the arm pivot.
         if zone.height>48:
+            px=cx-4
+            z.rectangle((px,0,px+4,zone.height-1),fill=0)
+            z.line((px+1,0,px+1,zone.height-1),fill=5)
+            for y in range(8,zone.height,32):
+                z.rectangle((px-1,y,px+5,y+3),fill=5);z.point((px,y+1),fill=6)
             y=zone.height//2
-            z.line((cx-5,y,cx+3,y+8,cx-2,y+18),fill=0,width=5)
-            z.line((cx-5,y,cx+3,y+8,cx-2,y+18),fill=5)
-            for ax,ay in ((cx-5,y),(cx+3,y+8),(cx-2,y+18)):
+            z.line((px+1,y,cx+3,y+8,cx-2,y+18),fill=0,width=5)
+            z.line((px+1,y,cx+3,y+8,cx-2,y+18),fill=5)
+            for ax,ay in ((px+1,y),(cx+3,y+8),(cx-2,y+18)):
                 z.ellipse((ax-2,ay-2,ax+2,ay+2),fill=0,outline=5)
-        for dy in range(1,min(20,zone.height-4)):
-            w=min(cx-2,dy//3+1)
-            for x in range(cx-w,cx+w+1):
-                if (x+dy)%2==0:z.point((x,dy+3),fill=5)
-        z.rectangle((cx-3,1,cx+3,3),fill=0)
-        z.line((cx-3,3,cx+3,3),fill=9);z.line((cx-2,3,cx+2,3),fill=10)
+        if zone.height>48:
+            for dy in range(1,min(20,zone.height-4)):
+                w=min(cx-2,dy//3+1)
+                for x in range(cx-w,cx+w+1):
+                    if (x+dy)%2==0:z.point((x,dy+3),fill=5)
+            z.rectangle((cx-3,1,cx+3,3),fill=0)
+            z.line((cx-3,3,cx+3,3),fill=9);z.line((cx-2,3,cx+2,3),fill=10)
         background.paste(zone,(left,top))
     # Third-level resources can reuse first-level-only sprite cells.
     protected=set(range(32))|{32,33,34,48,49}
-    for x,y,w,h in ((0,56,24,16),(0,96,24,32),(32,96,32,32),
+    for x,y,w,h in ((0,56,24,16),(0,96,24,32),(32,96,32,16),
                      (64,96,18,12),(64,112,18,12),(96,96,24,16),(112,112,8,16)):
         for yy in range(y//8,(y+h+7)//8):
             for xx in range(x//8,(x+w+7)//8):protected.add(yy*16+xx)
@@ -106,6 +119,7 @@ end
     tiles={background.crop((x*8,y*8,x*8+8,y*8+8)).tobytes() for y in range(24) for x in range(32)}
     occupied=protected|{known[t] for t in tiles if t in known}
     free=[i for i in range(256) if i not in occupied]
+    print("Third background tiles:",len(tiles),"new",len(tiles-set(known)),"free",len(free))
     for key in sorted(tiles):
         if key not in known:
             assert free,"Third-level background tile capacity exceeded"

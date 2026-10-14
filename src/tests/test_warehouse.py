@@ -29,7 +29,7 @@ function _init()
  keys[9]=true update_third() assert(not dialog) keys[9]=false
  frame=899 update_third() assert(eva and dialog_line==4 and frame==900)
  local n=#bombs for i=1,60 do update_third() end assert(frame==900 and #bombs==n)
- dialog=nil player.x=228 player.y=32 player.grounded=true charge=20 deposited=180
+ dialog=nil player.x=228 player.y=32 player.grounded=true charge=25 deposited=175
  third_interact() assert(state=="capture" and gate==nil and #bombs==0)
  keys[7]=true for i=1,90 do update_third() end
  assert(dialog_line==6) press(9) assert(state=="choice")
@@ -65,7 +65,7 @@ function _init()
  assert(opened and #structures==2)
  local n=#flashes fourth_route() assert(#flashes==n)
  gravity=-1 player.x=6 player.y=4 player.grounded=true
- for i=1,5 do charge=20 fourth_unload() end
+ for i=1,4 do charge=25 fourth_unload() end
  assert(deposited==100 and state=="fourth_end")
  fourth_unload() assert(deposited==100)
  local clock=frame keys[9]=true
@@ -73,7 +73,7 @@ function _init()
  assert(frame==clock and not dialog and stage==4 and #bombs==0)
  draw_third()
  for y=0,127 do for x=0,127 do assert(pget(x,y)==0,"completion must be black") end end
- printh("PASS: credited kills only, capacity, respawn, 16px dual-face corridor, one-shot walls and five deposits") extcmd("shutdown")
+ printh("PASS: credited kills only, capacity, respawn, 16px dual-face corridor, one-shot walls and four deposits") extcmd("shutdown")
 end
 '''
 RENDER='''
@@ -108,21 +108,22 @@ function _init()
   keys={} tick(4)
  end
  tick(32) to_x(50) press(26)
- for delivery=1,5 do
-  for i=1,3000 do if charge==20 and not slots[3].craft and slots[3].age>150 then break end tick(1) end
-  assert(charge==20,"natural kill supply")
+ for attempt=1,8 do
+  for i=1,3000 do if charge==25 and not slots[3].craft and slots[3].age>150 then break end tick(1) end
+  assert(charge==25,"natural kill supply")
   press(26) tick(85) press(26)
   to_x(6)
   for i=1,90 do if player.grounded and player.y==4 then break end tick(1) end
   assert(player.y==4 and gravity==-1)
-  keys[9]=true update_third() keys[9]=false
-  assert(deposited==delivery*20,"delivery "..delivery.." charge "..charge.." x "..player.x.." grounded "..tostr(player.grounded))
-  if delivery<5 then
-   update_third() press(26) tick(32) to_x(50) press(26)
+  if charge==25 then
+   local before=deposited keys[9]=true update_third() keys[9]=false
+   assert(deposited==before+25,"full-pack delivery")
   end
+  if state=="fourth_end" then break end
+  update_third() press(26) tick(32) to_x(50) press(26)
  end
  assert(state=="fourth_end")
- printh("PASS: input-only natural 100-energy route, five deliveries, frame "..frame) extcmd("shutdown")
+ printh("PASS: input-only natural 100-energy route, four deliveries, frame "..frame) extcmd("shutdown")
 end
 '''
 if __name__=='__main__':

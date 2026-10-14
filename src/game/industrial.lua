@@ -19,6 +19,7 @@ function industrial_scene(page,height)
 end
 
 function industrial_slab(b,moving)
+ if b.hidden then return end
  palt(0,false)
  if b.w==4 then
   for x=0,3 do sspr(16,16+x,1,1,b.x+(b.flip and 3-x or x),b.y,1,b.h) end
