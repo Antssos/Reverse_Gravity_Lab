@@ -40,7 +40,7 @@ function start_third(seed)
  cam_x=0 cam_y=64
  if not bridge_age then music(0,0,7) end bridge_age=nil
  quad_phase(slots[1].craft,0)
- exit_floor=platforms[3] warehouse_talk(1,3)
+ exit_floor=platforms[3] warehouse_talk(3,3)
 end
 
 function quad_phase(c,clock)
@@ -330,6 +330,7 @@ function update_third()
  step_projectiles(batteries,false) step_projectiles(bombs,true)
  -- Damage is always processed before the door interaction in the same frame.
  if edge then third_interact() end
+ if state!="play" then return end
  for b in all(flashes) do b.life=max(0,b.life-1) if b.life<=0 and not b.scar then del(flashes,b) end end
  step_particles(sparks,0.08)
 end

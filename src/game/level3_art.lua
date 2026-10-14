@@ -45,7 +45,9 @@ function third_art_world()
  end
  palt()
  for f in all(flashes) do
-  if f.life>0 then blast(f.x,f.y,max(1,14-(12-f.life)))
+  if f.life>0 then
+   if state=="capture" and not eva then blast(f.x,f.y,42-(40-f.life)*0.8)
+   else blast(f.x,f.y,max(1,14-(12-f.life))) end
   else palt(0,false) palt(15,true) spr(196,f.x-16,f.y-8,4,2) palt() end
  end
  for p in all(sparks) do pset(p.x,p.y,p.life>8 and 7 or p.life>4 and 10 or 9) end

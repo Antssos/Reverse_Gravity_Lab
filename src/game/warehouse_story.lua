@@ -19,7 +19,6 @@ function warehouse_advance(edge)
   dialog_line+=1
   if dialog_line>dialog_last then
    dialog=nil
-   if state=="capture" and dialog_line==7 then state="choice" choice_ready=false choice=nil end
   end
  end
  return true
@@ -27,21 +26,27 @@ function warehouse_advance(edge)
 end
 function warehouse_capture()
  if stage!=3 or state!="play" then return end
- state="capture" bombs={} batteries={} flashes={} cam_x=0 cam_y=0
+ state="capture"
+ eva=eva or {x=100,y=52,w=10,h=6,dir=1}
+ capture_x=(eva.x<cam_x or eva.x+eva.w>cam_x+128) and mid(0,eva.x-59,128) or cam_x
  warehouse_talk(9)
- music(-1,300)
 end
 function warehouse_scene(edge)
  if state=="capture" then
-  if #flashes==0 then
-   eva=eva or exit_floor
-   cam_x=mid(0,eva.x-56,128)
+  cam_x=mid(cam_x-4,capture_x,cam_x+4)
+  if cam_x!=capture_x then return end
+  if eva then
+   if dialog_line!=7 then warehouse_talk(6) return end
+   flashes={}
    third_explosion(eva) eva=nil
+   flashes[1].life=40 sfx(60,3)
+   music(-1)
    del(platforms,exit_floor) gate=nil rebuild_third_solids()
   else
    flashes[1].life-=1
    if flashes[1].life==0 then
-    flashes={{x=236,y=56,life=0,scar=true}} warehouse_talk(6)
+    flashes={{x=236,y=56,life=0,scar=true}}
+    state="choice" choice_ready=false choice=nil music(7,1500,7)
    end
   end
   step_particles(sparks,0.08)

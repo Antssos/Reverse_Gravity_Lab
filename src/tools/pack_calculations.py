@@ -2,7 +2,7 @@
 import re,json
 
 LEX=re.compile(r'--[^\n]*|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|0x[\da-fA-F.]+|\d+(?:\.\d*)?|\.\d+|[A-Za-z_]\w*|!=|<=|>=|==|\+=|-=|\*=|/=|%=|\^=|[^\s]')
-GLOBALS=set('dialog_last choice_ready f_before p_before choice bridge_age state stage frame gravity charge deposited cam_x cam_y flip_cooldown lab_time dialog_age dialog_line milestones accident_age crack_x roof_blast_width fade delivery_wait deposit_notice tutorial_page brief_age brief_page'.split())
+GLOBALS=set('next_port message tutorial reverse_origin_x reverse_origin_y title_entry_x title_entry_y robot_entry_x robot_entry_y death_line fail_reason lab_reason jump_before flip_before interact_before reverse_before collection_guidance delivery_unlocked tutorial_cached facing_left capture_x dialog_last choice_ready f_before p_before choice bridge_age state stage frame gravity charge deposited cam_x cam_y flip_cooldown lab_time dialog_age dialog_line milestones accident_age crack_x roof_blast_width fade delivery_wait deposit_notice tutorial_page brief_age brief_page'.split())
 GLOBAL_TABLES=set('solid_cache checkpoint shredder exit_floor break_walls fog warehouse_pages dialog flashes player level lab third gate movers slots ports recycler eva batteries bombs structures platforms walls types pits sparks debris smoke drone'.split())
 PURE={'min','max','mid','abs','flr','ceil','sin','cos','sqrt','sgn','rnd'}
 PRECEDENCE={'or':1,'and':2,'==':3,'!=':3,'<':3,'>':3,'<=':3,'>=':3,'+':4,'-':4,'*':5,'/':5,'%':5,'^':6}

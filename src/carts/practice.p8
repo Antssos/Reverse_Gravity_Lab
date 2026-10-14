@@ -352,10 +352,10 @@ z37()
 if (state=="dead") return
 if z3("2|0|frame;0|36;4|%|2;0|1;4|==|2")then
 z27(z23(rnd()),ports[next_port])
-next_port=3-next_port
+z2("2|0|next_port?0|3;~0120d;4|-|2")
 end
 z106(batteries,false)
-if z3("2|0|charge;0|25;4|>=|2;5|1|2;1|1;4|not|1",v11)then
+if z3("2|0|charge;0|25;4|>=|2;5|1|2;2|0|v11;4|not|1")then
 v11=true z5(_ENV,"tutorial:sdelivery|v16:1")
 f_before=stat(28,9)player.vx=0
 return
@@ -379,7 +379,7 @@ local lit=v14>0
 z3("0|6;1|1;4|+|2;0|4;1|2~00e0917~01d0d5~01d0b1|3;4|rectfill|5;0|20~02e0d3~02e11pset|3",recycler.x,recycler.y,z3("1|1;5|1|1;0|7;5|0|1;0|11",lit))
 if (lit) z3("0|6;1|1;4|+|2;0|8;1|2~00e0917~01d0b1|3;0|11;4|line|5",recycler.x,recycler.y,z3("2|recycler|y;0|8;4|+|2;2|0|frame;0|3;4|%|2;4|+|2"))
 if not tutorial and z38()and state=="play" then
-if z3("1|1;5|1|3;2|0|charge;0|25;4|>=|2",v12)then
+if z3("2|0|v12;5|1|3;2|0|charge;0|25;4|>=|2")then
 z3("0|Press F: Deliver;1|1;0|-15;1|2;4|+|2;0|11;4|z58|4",z3("2|recycler|x;~00d0bw;0|2;4|/|2;4|+|2;0|32;4|-|2"),recycler.y)
 end
 local progress="["..deposited.."/"..100 .."]"
@@ -387,7 +387,7 @@ z3("1|1;1|2;0|-8;1|3;4|+|2;0|6;4|z58|4",progress,z3("2|recycler|x;~00d0bw;0|2;4|
 end
 end
 function z41()
-local side=z3("1|1;5|1|3;0|0;0|10;4|-|2;5|0|3;2|player|w~01c08+|2",v23)
+local side=z3("2|0|v23;5|1|3;0|0;0|10;4|-|2;5|0|3;2|player|w~01c08+|2")
 local tx=z3("0|12;2|player|x;1|1;4|+|2;0|192;0|12;4|-|2;4|mid|3",side)
 if z3("2|0|state;0|accident;4|==|2;5|1|3;2|0|v0;0|150;4|>~01a13270;4|<|2")then
 tx=cam_x+64
@@ -417,8 +417,8 @@ end
 function z47()
 z2("2|0|v0?2|0|v0;0|1;4|+|2`2|0|frame?~00a09~01e0a")
 local t=v0
-if (t==270) v1=62+cam_x v2=100+cam_y
-if (t==450) v3=player.x+8-cam_x v4=player.y-cam_y-25 v5=player.x-cam_x v6=player.y-cam_y
+if (t==270) z2("2|0|v1?0|62;2|0|cam_x;4|+|2`2|0|v2?0|100~01d09y;4|+|2")
+if (t==450) z2("2|0|v3?2|player|x;0|8;4|+|2;2|0|cam_x;4|-|2`2|0|v4~02c0ay~02209y;4|-|2;0|25~02d0c5~0590c~04f156~04f1b")
 if t==180 then music(7,1200,7)end
 if t==90 then
 for i=1,12 do
@@ -487,7 +487,7 @@ end
 function z51()
 if z3("2|0|stage;0|1;4|>|2;5|1|3;2|player|immune;0|0~0200b5;2|0|frame;0|4;4|%|2;0|2;4|>=|2")then return end
 local pose=z50()
-if z3("2|player|vx;4|abs|1;0|0.1;4|>|2")then v23=player.vx<0 end
+if z3("2|player|vx;4|abs|1;0|0.1;4|>|2")then z2("2|0|v23?2|player|vx;0|0;4|<|2")end
 local id=(z4("idle:0|land:8|launch:10|rise:12|fall:14|apex:32"))[pose]
 if (pose=="run") id=2+z3("2|player|tread;4|flr|1")%3*2
 if z3("2|0|state;0|accident;4|==|2;5|1|3;2|0|v0;0|270;4|>=|2")then
@@ -510,7 +510,7 @@ for h in all(pits)do z52(h)end
 pal(1,z3("2|0|fade;0|0;4|>|2;5|1|1;0|0;5|0|1;0|1"))z40()
 for i=1,2 do
 local p=ports[i] local phase=z3("2|0|frame;0|1;4|-|2;0|36;4|%|2")
-z13(z3("1|1;0|3;1|2;4|-|2;4|==|2;5|1|3;1|3;0|6;4|<|2;5|1|1;0|emitter_fire;5|0~0150didle",i,next_port,phase),z3("2|1|x;1|2;0|1;4|==|2;5|1|1;0|13;5|0|1;0|2;4|-|2",p,i),p.y-8,i==2)
+z13(z3("1|1;0|3;2|0|next_port;4|-|2;4|==|2;5|1|3;1|2;0|6;4|<|2;5|1|1;0|emitter_fire;5|0~0150didle",i,phase),z3("2|1|x;1|2;0|1;4|==|2;5|1|1;0|13;5|0|1;0|2;4|-|2",p,i),p.y-8,i==2)
 end
 end
 function draw_charge()
@@ -524,7 +524,7 @@ function z54(action,ready)
 if z15(9,"v8")and ready!=false then action()end
 end
 function z55()
-z3("4|camera|0;0|0;4|cls|1;0|WALL-E;0|52;0|35;0|8;4|z58|4;1|1;1|2;0|54~0190d0|F: Restart;0|44;0|77;0|7~02308",v20,z3("0|64;1|1;4|#|1;0|2;4|*|2;4|-|2",v20))
+z3("4|camera|0;0|0;4|cls|1;0|WALL-E;0|52;0|35;0|8;4|z58|4;1|1;1|2;0|54~0190d0|F: Restart;0|44;0|77;0|7~02308",v20,z3("0|64;2|0|v20;4|#|1;0|2;4|*|2;4|-|2"))
 end
 function _draw()
 if (stage>=3) z113()return
@@ -565,7 +565,7 @@ end
 function z56()
 if z15(9,"f_before")then
 v16+=1
-local count=z3("1|1;0|intro;4|==|2;5|1|1;0|6;5|0|1;0|3",tutorial)
+local count=z3("2|0|tutorial;0|intro;4|==|2;5|1|1;0|6;5|0|1;0|3")
 if v16>count then
 if (tutorial=="delivery") v12=true
 tutorial=nil v8=stat(28,9)v10=stat(28,44)
@@ -573,7 +573,7 @@ end
 end
 end
 function z57()
-local page=z3("2|0|v16;1|1;0|delivery;4|==|2;5|1|1;0|6;5|0|1;0|0;4|+|2",tutorial)
+local page=z3("2|0|v16;2|0|tutorial;0|delivery;4|==|2;5|1|1;0|6;5|0|1;0|0;4|+|2")
 z45(tutorial_pages[page])
 if page==4 then
 z3("0|63;0|94;0|72;0|103;0|5;4|rectfill|5;~026176;4|rect|5;0|64;0|102;0|71~00b090;4|line|5;0|A;0|66;0|96;0|7;4|z58|4;0|85;0|94;0|94;~08519~02615~0850d86;~07a0893~00b09~0850dD;0|88;~0851363;0|106~02108115;~10b18~02711~10c1314;0|87~00b09~0870dSPACE;0|66;0|108;~08c0eJump;~0e8099~01e0c")
@@ -645,8 +645,8 @@ z46(line)
 if line==3 then z64(62,100,0.7,0,8,true)end
 else
 local u=t-270 local blend=z3("0|1;1|1;0|30;4|/|2;4|min|2",u)
-local wx=z3("1|1;5|0|3;2|player|x;0|8;4|+|2;0|1;1|2;4|-|2;4|*|2~029161~01f094|+|2",v1,blend)
-local wy=z3("1|1;5|0|3;2|player|y;0|25;4|-|2;0|1;1|2;4|-|2;4|*|2~02a171~020094|+|2",v2,blend)
+local wx=z3("2|0|v1;5|0|3;2|player|x;0|8;4|+|2;0|1;1|1;4|-|2;4|*|2~029161|1;4|*|2;4|+|2",blend)
+local wy=z3("2|0|v2;5|0|3;2|player|y;0|25;4|-|2;0|1;1|1;4|-|2;4|*|2~02a171|1;4|*|2;4|+|2",blend)
 local c=u<10 and 8 or(z3("1|1;0|20;4|<|2;5|1|1;0|9;5|0|1;0|10",u))
 z64(wx-cam_x,wy-cam_y,z3("0|0.7;0|0.3;1|1;4|*|2;4|+|2",blend),z66(t),c,true)
 end
@@ -666,8 +666,8 @@ local dt=z3("0|0;1|1;0|450;4|-|2;4|max|2",t)
 local angle=1+z3("0|1;1|1;0|65;4|/|2;4|min|2",dt)
 local scale=1+z3("0|1;1|1;0|65;4|/|2;4|min|2",dt)*1.65
 local blend=z3("0|1;1|1;0|65;4|/|2;4|min|2",dt)
-local cy=z3("1|1;5|0|1;0|45;0|1;1|2;4|-|2;4|*|2;0|26;1~00f094|+|2",v4,blend)
-local cx=z3("1|1;5|0|1;0|64;0|1;1|2;4|-|2;4|*|2;0|64;1~00f094|+|2",v3,blend)
+local cy=z3("2|0|v4;5|0|1;0|45;0|1;1|1;4|-|2;4|*|2;0|26;1|1;4|*|2;4|+|2",blend)
+local cx=z3("2|0|v3;5|0|1;0|64;0|1;1|1;4|-|2;4|*|2;0|64;1|1;4|*|2;4|+|2",blend)
 if dt<65 then
 z64(cx,cy,scale,angle,10,false)
 local rx,ry=z68(t)
@@ -744,7 +744,7 @@ v20=death_lines[z3("0|3;4|rnd|1;4|flr|1")+1] z8(21)
 end
 function lab_move()
 z100(z72(),false)
-if z3("2|player|vx;4|abs|1;0|0.1;4|>|2")then v23=player.vx<0 end
+if z3("2|player|vx;4|abs|1;0|0.1;4|>|2")then z2("2|0|v23?2|player|vx;0|0;4|<|2")end
 lab_camera()
 z18(lab.pits)
 end
@@ -784,7 +784,7 @@ if not has_device and z22(player,lab.device)then
 has_device=true z8(20)
 end
 if z3("2|0|frame;0|18;4|%|2;0|1;4|==|2")then
-z27(z23(rnd()),lab.ports[next_port])sfx(z3("1|1;0|1;4|==|2;5|1|1;0|19;5|0|1;0|22",next_port),3)next_port=3-next_port
+z27(z23(rnd()),lab.ports[next_port])sfx(z3("2|0|next_port;0|1;4|==|2;5|1|1;0|19;5|0|1;0|22"),3)z2("2|0|next_port?0|3;~0120d;4|-|2")
 end
 z106(batteries,false)
 z29(sparks,0)
@@ -866,30 +866,32 @@ function z81(edge)
 if dialog then
 if edge then
 v19+=1
-if v19>dialog_last then
-dialog=nil
-if z3("2|0|state;0|capture;4|==|2;5|1|3;2|0|v19;0|7;4|==|2")then state="choice" choice_ready=false choice=nil end
-end
+if (v19>dialog_last) dialog=nil
 end
 return true
 end
 end
 function z82()
 if z3("2|0|stage;0|3;4|!=|2;5|0|3;2|0|state;0|play;4|!=|2")then return end
-z5(_ENV,"state:scapture|bombs:e|batteries:e|flashes:e|cam_x:0|cam_y:0")
+state="capture"
+eva=eva or z4("x:100|y:52|w:10|h:6|dir:1")
+z2("2|0|capture_x?2|eva|x;2|0|cam_x;4|<|2;5|0|7;~01e0aeva|w;4|+|2~02c0b0|128;4|+|2;4|>|2;5|1|6;0|0~03c090|59;4|-|2~02f09mid|3;5|0|1~04d0a")
 z80(9)
-music(-1,300)
 end
 function z83(edge)
 if state=="capture" then
-if z3("1|flashes;4|#|1;0|0;4|==|2")then
-eva=eva or exit_floor
-z2("2|0|cam_x?0|0;2|eva|x;0|56;4|-|2;0|128;4|mid|3")
+z2("2|0|cam_x?~00a09;0|4;4|-|2;2|0|capture_x;~02210+|2;4|mid|3")
+if (cam_x!=capture_x) return
+if eva then
+if (v19!=7) z80(6)return
+flashes={}
 z90(eva)eva=nil
+flashes[1].life=40 sfx(60,3)
+music(-1)
 del(platforms,exit_floor)gate=nil z97()
 else
 flashes[1].life-=1
-if (flashes[1].life==0) flashes={z4("x:236|y:56|life:0|scar:t")}z80(6)
+if (flashes[1].life==0) flashes={z4("x:236|y:56|life:0|scar:t")} state="choice" choice_ready=false choice=nil music(7,1500,7)
 end
 z29(sparks,0.08)
 elseif state=="choice" then
@@ -1003,7 +1005,9 @@ if z3("2|1|age;0|8;4|%|2;0|4;4|<|2",b)then z3("0|2;1|1;4|+|2;0|4;1|2~00e098;4|ps
 end
 palt()
 for f in all(flashes)do
-if f.life>0 then z12(9+z3("0|3;0|12;2|1|life;4|-|2;0|3;4|/|2;4|flr|1;4|min|2",f),f.x-16,f.y-16)
+if f.life>0 then
+if z3("2|0|state;0|capture;4|==|2;5|1|2;1|eva;4|not|1")then z48(f.x,f.y,z3("0|42;0|40;2|1|life;4|-|2;0|0.8;4|*|2;4|-|2",f))
+else z12(9+z3("0|3;0|12;2|1|life;4|-|2;0|3;4|/|2;4|flr|1;4|min|2",f),f.x-16,f.y-16)end
 else z3("0|0;0|1;4|not|1;4|palt|2;0|15;0~0181596;0|-16;1|1;4|+|2;0|-8;1|2~00f094;0|2;4|spr|5~03e080",f.x,f.y)end
 end
 for p in all(sparks)do pset(p.x,p.y,z3("2|1|life;0|8;4|>|2;5|1|1;0|7;5|0|5;~0230b4~0230f10;5|0|1;0|9",p))end
@@ -1034,7 +1038,7 @@ gate=z4("x:228|y:28|w:16|h:20")
 z5(_ENV,"cam_x:0|cam_y:64")
 if not bridge_age then z93()music(0,0,7)end bridge_age=nil
 z95(slots[1].craft,0)
-exit_floor=platforms[3] z80(1,3)
+exit_floor=platforms[3] z80(3,3)
 end
 function z95(c,clock)
 local phase=z3("1|1;0|60;4|+|2;0|456;4|%|2",clock)
@@ -1296,6 +1300,7 @@ if stage==4 then z87()end
 z107()
 z106(batteries,false)z106(bombs,true)
 if edge then z111()end
+if (state!="play") return
 for b in all(flashes)do z2("2|1|life?0|0;~00d08;0|1;4|-|2;4|max|2",b)if z3("2|1|life;0|0;4|<=|2;5|1|2;2|1|scar;4|not|1",b)then del(flashes,b)end end
 z29(sparks,0.08)
 end

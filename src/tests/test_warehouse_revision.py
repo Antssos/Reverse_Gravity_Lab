@@ -10,11 +10,12 @@ function _init()
  warehouse_capture()
  assert(state=="capture" and dialog_line==9 and eva and gate)
  keys[9]=true update_third() keys[9]=false update_third() for i=1,12 do update_third() end
- assert(dialog_line==6 and not eva and not gate)
- assert(cam_x==0 and cam_y==0 and #flashes==1 and flashes[1].scar)
+ assert(dialog_line==6 and eva and gate)
+ assert(cam_x==0 and cam_y==64 and #flashes==0)
  for i=1,120 do update_third() end
- assert(dialog_line==6 and not eva and frame==0)
+ assert(dialog_line==6 and eva and frame==0)
  keys[9]=true update_third() keys[9]=false update_third()
+ for i=1,41 do update_third() end
  assert(state=="choice") keys[7]=true update_third() keys[7]=false
  assert(stage==3 and choice==2) keys[9]=true update_third() keys[9]=false
  assert(stage==4 and player.x==228 and player.y==32)
