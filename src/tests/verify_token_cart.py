@@ -6,7 +6,7 @@ sys.path.insert(0,str(ROOT/'src/tools'))
 import test_level3 as third_tests
 from pack_fields import pack as pack_fields
 
-cart=(TMP/'game-build.p8').read_text()
+cart=(TMP/'game-build.p8').read_text(encoding='utf-8')
 lua,rest=cart.split('__lua__\n')[1].split('__gfx__',1)
 symbols=json.loads((TMP/'game-symbols.json').read_text())
 reverse={v:k for k,v in symbols.items()}
@@ -20,8 +20,9 @@ def translate(code):
     pieces=re.split(r'("(?:\\.|[^"\\])*")',code)
     return ''.join(p if i%2 else pattern.sub(lambda m:symbols[m[0]],p) for i,p in enumerate(pieces))
 
-third_names=set('third_explosion third_aircraft third_art_world draw_boxes load_third_resources start_third quad_phase new_quad rebuild_third_solids third_transport third_flip move_on_solids third_move third_fail third_hurt launch_bomb destroy_craft craft_list step_projectiles aircraft_update eva_step eva_update near third_interact update_third draw_third records'.split())
-common=set('calculation_reference calculation_value read_calculation evaluate_calculation calculate compute record assign effect edge_key hit_solid patrol dialog_rows new_player player_input player_animation spawn_battery touch choose_type integrate integrate_y fill_box overlap draw_plan records third_flip move_on_solids step_projectiles decode_frame unpack_text motif ui_text robot robot_pose draw_crusher crusher_box industrial_slab draw_asset _update _draw'.split())
+warehouse_names=set("warehouse_panel warehouse_talk warehouse_advance warehouse_capture warehouse_scene warehouse_overlay warehouse_enter_boss start_fourth fourth_quad fourth_route fourth_fog fourth_unload".split())
+third_names=warehouse_names|set('third_explosion third_aircraft third_art_world draw_boxes load_third_resources start_third quad_phase new_quad rebuild_third_solids third_transport third_flip move_on_solids third_move third_fail third_hurt launch_bomb destroy_craft craft_list step_projectiles aircraft_update eva_step eva_update near third_interact update_third draw_third records'.split())
+common=set('calculation_reference calculation_value read_calculation evaluate_calculation calculate compute record assign effect edge_key hit_solid patrol dialog_rows new_player player_input player_animation spawn_battery touch choose_type integrate integrate_y fill_box overlap draw_plan records third_flip move_on_solids step_projectiles decode_frame unpack_text unpack_pixels motif ui_text robot robot_pose draw_crusher crusher_box industrial_slab draw_asset _update _draw'.split())
 
 def trim(mode):
     blocks=re.split(r'(?=function \w+\()',lua);out=[blocks[0]]
@@ -39,7 +40,7 @@ def trim(mode):
 def run(name,fixture,mode='third',timeout=45):
     p=TMP/(name+'.p8')
     code=trim(mode)+translate(fixture)+'\n'
-    p.write_text(cart.split('__lua__\n')[0]+'__lua__\n'+code+'__gfx__'+rest)
+    p.write_text(cart.split('__lua__\n')[0]+'__lua__\n'+code+'__gfx__'+rest,encoding='utf-8')
     try:
         r=subprocess.run([str(ROOT/'pico-8/pico8.exe'),'-x',str(p)],cwd=TMP,capture_output=True,timeout=timeout)
         log=(r.stdout+r.stderr).decode(errors='replace')
@@ -93,7 +94,7 @@ end
             else:
                 for key,value in oldnames.items():init=re.sub(r'\b'+key+r'\b',value,init)
             p=TMP/(label+'-pixel-'+name+'.p8')
-            p.write_text(cart.split('__lua__\n')[0]+'__lua__\n'+code+init+'__gfx__'+art)
+            p.write_text(cart.split('__lua__\n')[0]+'__lua__\n'+code+init+'__gfx__'+art,encoding='utf-8')
             r=subprocess.run([str(ROOT/'pico-8/pico8.exe'),'-x',str(p)],cwd=TMP,capture_output=True,timeout=30)
             log=(r.stdout+r.stderr).decode(errors='replace');(TMP/(label+'-pixel-'+name+'.log')).write_text(log)
             rows=re.findall(r'PIX:([0-9a-f]{128})',log)
@@ -114,6 +115,10 @@ if __name__=='__main__':
  assert(stage==3) printh("PASS: second-level completion enters third in the same cartridge") extcmd("shutdown")
 end
 ''','full')
+    elif args.case=='warehouse':
+        from test_warehouse import STORY,RULES,PRELUDE,RENDER,NATURAL
+        for name,fixture in [('story',STORY),('rules',RULES),('render',RENDER),('natural',NATURAL)]:
+            run('packed-warehouse-'+name,PRELUDE+fixture,'third',timeout=120)
     elif args.case=='story':
         run('packed-story',"""function _init()
  local real=stat local key=false

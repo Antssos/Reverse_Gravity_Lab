@@ -16,7 +16,7 @@ def shared():
     first = (SRC / 'game/level1.lua').read_text(encoding='utf-8-sig')
     names = ['new_player', 'player_input', 'player_animation', 'spawn_battery',
              'touch', 'choose_type', 'integrate', 'integrate_y', 'fill_box',
-             'charge_bars', 'draw_charge','robot_pose','burst','step_particles','crusher_box','draw_crusher']
+             'ui_text','charge_bars', 'draw_charge','robot_pose','burst','step_particles','crusher_box','draw_crusher']
     parts = [first[:first.index('ports=')]]
     for name in names:
         start = first.index('function ' + name + '(')
@@ -46,7 +46,8 @@ def audio():
 
 def build():
     data, mapping, _ = audio()
-    code = shared() + '\n' + (SRC/'game/industrial.lua').read_text() + '\n' + (SRC/'game/level3_art.lua').read_text() + '\n' + (SRC / 'game/level3.lua').read_text(encoding='utf-8')
+    from bake_warehouse_dialogue import bake as dialogue_art
+    code = (SRC/'game/resource_decode.lua').read_text()+'\n'+shared() + '\n' + (SRC/'game/industrial.lua').read_text() + '\n' + (SRC/'game/level3_art.lua').read_text() + '\n' +dialogue_art()+'\n'+(SRC/'game/warehouse_story.lua').read_text()+'\n'+(SRC/'game/level4.lua').read_text()+'\n'+(SRC / 'game/level3.lua').read_text(encoding='utf-8')
     for old, new in mapping.items():
         code = re.sub(r'\bsfx\(' + str(old) + r',', f'sfx({new},', code)
     art=(SRC/'data/level3_art.p8data').read_text()

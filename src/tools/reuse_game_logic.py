@@ -47,7 +47,7 @@ def pack(first,second,third,briefing):
     second=second.replace('lab_batteries()','step_projectiles(batteries,false)')
     if 'function step_projectiles(' not in third:third+='\nfunction step_projectiles() end\n'
     third=replace_function(third,'step_projectiles','''function step_projectiles(list,harm)
- local roof=stage==3 local laboratory=stage==2
+ local roof=stage>=3 local laboratory=stage==2
  local solids=roof and solid_cache or laboratory and lab_solids() or {}
  local dt=1/level.substeps local g=level.battery_g*(stage==1 and 1 or gravity)
  for b in all(list) do
@@ -70,7 +70,7 @@ def pack(first,second,third,briefing):
    end
    if harm then
     for c in all(craft_list()) do
-     if (c!=b.owner or b.age>6) and touch(b,c) then destroy_craft(c) removed=true break end
+     if (c!=b.owner or b.age>6) and touch(b,c) then destroy_craft(c,b.counter) removed=true break end
     end
    end
    if roof then
@@ -140,7 +140,6 @@ end
     second=second.replace('lab_flip()','third_flip()')
     third=third.replace(' if flip_cooldown>0 then return end',
         ' if flip_cooldown>0 or stage==2 and not has_device then return false end')
-    third=re.sub(r'(gravity=-gravity flip_cooldown=30 player.grounded=false sfx\([^\n]+\))',r'\1 return true',third)
     for label,code in (('first',first),('second',second),('third',third)):
         code=re.sub(r'\bsfx\(([^()\n]+),3\)',r'effect(\1)',code)
         if label=='first':first=code
@@ -151,7 +150,7 @@ end
     helpers='''
 third_effects=split("59,60,61,19,20,62,22,63")
 function effect(id)
- sfx(stage==3 and third_effects[id-15] or id,3)
+ sfx(stage>=3 and third_effects[id-15] or id,3)
 end
 function edge_key(key,field)
  local down=stat(28,key) local edge=down and not _ENV[field]

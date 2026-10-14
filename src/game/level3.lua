@@ -9,7 +9,7 @@ function start_third(seed)
  local gap=third.gap local fixed=third.fixed_width local moving=third.moving_width
  local birth_y=third.birth_y local low_y=third.low_y
  srand(seed or 31415)
- state="play" stage=3 frame=0 gravity=1 charge=0 deposited=0
+ state="play" stage=3 frame=0 gravity=1 charge=0 deposited=0 third.target=200
  batteries={} bombs={} flashes={} sparks={} radio=nil
  player=new_player(third.birth_x+6,birth_y-level.robot_size) player.immune=0
  jump_before=false flip_before=false f_before=true p_before=false
@@ -38,6 +38,7 @@ function start_third(seed)
  cam_x=0 cam_y=64
  music(0,0,7)
  quad_phase(slots[1].craft,0)
+ exit_floor=platforms[3] warehouse_talk(1,3)
 end
 
 function quad_phase(c,clock)
@@ -48,6 +49,7 @@ function quad_phase(c,clock)
 end
 
 function new_quad(i)
+ if stage==4 and i>=3 then return fourth_quad(i) end
  if i==1 then
   return {x=third.birth_x+4,y=third.left_drone_y,w=12,h=6,axis="x",lo=third.birth_x+4,hi=204,dir=1}
  end
@@ -111,6 +113,8 @@ end
 function third_flip()
  if flip_cooldown>0 then return end
  gravity=-gravity flip_cooldown=30 player.grounded=false sfx(18,3)
+ for b in all(bombs or {}) do b.counter=true end
+ return true
 end
 
 function third_move()
@@ -131,10 +135,10 @@ function third_move()
   for b in all(solids) do
    if p.x<b.x+b.w and p.x+p.w>b.x then
     if p.vy>=0 and not b.ceiling_only and oy+p.h<=max(b.y,b.old_y or b.y)+0.01 and p.y+p.h>=b.y then
-     p.y=b.y-p.h p.vy=0 p.grounded=gravity==1
+     p.y=b.y-p.h p.vy=0 p.grounded=p.grounded or gravity==1
      if p.grounded and not landed then p.ride=b.is_mover and b or nil landed=true end
     elseif p.vy<=0 and oy>=min(b.y,b.old_y or b.y)+b.h-0.01 and p.y<=b.y+b.h then
-     p.y=b.y+b.h p.vy=0 p.grounded=gravity==-1
+     p.y=b.y+b.h p.vy=0 p.grounded=p.grounded or gravity==-1
      if p.grounded and not landed then p.ride=b.is_mover and b or nil landed=true end
     end
    end
@@ -163,15 +167,17 @@ function launch_bomb(c)
  -- The shared battery constructor supplies mass, launch energy and dimensions.
  local b=spawn_battery(1,{x=c.x+c.w/2,y=c.y+c.h+6,dir=c.launch_dir or c.dir})
  if c.axis=="y" then b.x=c.x-b.w-2 b.y=c.y+c.h/2-b.h/2 end
+ if c.vertical_fire then b.x=c.x+(c.w-b.w)/2 b.y=c.y+c.h+2 b.vy=abs(b.vx) b.vx=0 end
+ b.counter=gravity<0
  del(batteries,b) b.owner=c b.life=360 b.age=0 add(bombs,b)
 end
 
-function destroy_craft(c)
+function destroy_craft(c,credited)
  if eva==c then return end
  for s in all(slots) do
   if s.craft==c then
    s.craft=nil s.age=300
-   if state=="play" then charge=min(level.capacity,charge+5) end
+   if state=="play" and (stage==3 or credited) then charge=min(level.capacity,charge+5) end
    third_explosion(c)
    return
   end
@@ -204,7 +210,7 @@ function step_projectiles(list,harm)
    end
    if harm then
     for c in all(craft_list()) do
-     if (c!=b.owner or b.age>6) and touch(b,c) then destroy_craft(c) removed=true break end
+     if (c!=b.owner or b.age>6) and touch(b,c) then destroy_craft(c,b.counter) removed=true break end
     end
    end
    for s in all(solids) do if overlap(b,s) then removed=true break end end
@@ -222,14 +228,14 @@ function third_dialog(lines)
 end
 
 function aircraft_update()
- if frame==885 then radio={text="eva approaching",life=60,x=78,y=48} end
- for i=1,2 do
+ if stage==3 and frame==885 then radio={text="eva approaching",life=60,x=78,y=48} end
+ for i=1,#slots do
   local s=slots[i] local c=s.craft
   if c then
    local axis=c.axis
-   if axis=="x" then quad_phase(c,movers[3].clock)
+   if axis=="x" and i==1 then quad_phase(c,movers[3].clock)
    else
-    c[axis]+=c.dir*0.45
+    c[axis]+=c.dir*(c.speed or 0.45)
     if c[axis]<c.lo then c[axis]=c.lo c.dir=1 end
     if c[axis]>c.hi then c[axis]=c.hi c.dir=-1 end
    end
@@ -248,9 +254,9 @@ function aircraft_update()
    if s.craft and frame>=s.next then launch_bomb(c) s.next=frame+60 end
   end
  end
- if frame==900 then
+ if stage==3 and frame==900 then
   eva={x=third.eva_lo,y=third.eva_y,w=10,h=6,dir=1,next=frame+third.eva_interval}
-  third_dialog({"eva: batteries incoming","collect 20. f: deliver","200 opens the high gate"})
+  warehouse_talk(4,5)
  end
  if eva then
   eva_update()
@@ -297,21 +303,19 @@ end
 
 function third_interact()
  if state!="play" then return end
+ if stage==4 then fourth_unload() return end
  if near(gate) and player.grounded and charge==20 then
   charge=0 deposited=min(third.target,deposited+20) sfx(23,3)
- elseif near(gate) and player.grounded and deposited>=third.target then
-  state="end" bombs={} batteries={} music(-1,400)
+  if deposited>=third.target then warehouse_capture() end
  end
 end
 
 function update_third()
  local f=stat(28,9) local edge=f and not f_before f_before=f
- if btnp(5) then start_third() return end
+ if btnp(5) then if stage>=4 then start_fourth(true) else start_third() end return end
+ if warehouse_advance(edge) then return end
+ if state=="capture" or state=="choice" or state=="summon" then warehouse_scene() return end
  if state!="play" then return end
- if dialog then
-  if edge then dialog_line+=1 if dialog_line>#dialog then dialog=nil end end
-  return
- end
  -- PICO-8 numbers wrap after 32767; keep all absolute fire deadlines coherent.
  if frame==30000 then
   frame=15000
@@ -322,7 +326,9 @@ function update_third()
  if radio then radio.life-=1 if radio.life<=0 then radio=nil end end
  local w=stat(28,26) if w and not flip_before then third_flip() end flip_before=w
  local p=stat(28,19) if p and not p_before then deposited=third.target end p_before=p
- third_transport() third_move() aircraft_update()
+ third_transport() third_move()
+ if stage==4 then fourth_route() end
+ aircraft_update()
  step_projectiles(batteries,false) step_projectiles(bombs,true)
  -- Damage is always processed before the door interaction in the same frame.
  if edge then third_interact() end
@@ -332,24 +338,28 @@ end
 
 function draw_third()
  camera() pal() cls(0)
- if state=="end" then cls(0) print("end",58,60,7) return end
+ if state=="boss_entry" or state=="normal_end" then warehouse_overlay() return end
  camera(cam_x,cam_y)
  third_art_world()
+ if stage==4 then fourth_fog() end
  for s in all(slots) do
   if not s.craft and s.age<=30 then print("!",s==slots[1] and 20 or 228,20,8)
   elseif s.craft and s.next-frame<=15 then print("!",s.craft.x,s.craft.y-6,10) end
  end
  if radio then print(radio.text,radio.x,radio.y,7) end
- if near(gate) then
-  print(deposited.."/200",gate.x-8,gate.y-14,7)
-  print(charge==20 and "f: deliver 20" or deposited>=200 and "f: exit" or "need 20 cells",gate.x-20,gate.y-7,7)
+ if gate and near(gate) then
+  print(deposited.."/"..third.target,gate.x-8,gate.y-14,7)
+  print(charge==20 and "f: deliver 20" or deposited>=third.target and "f: exit" or "need 20 cells",gate.x-20,gate.y-7,7)
   print("w: reverse",player.x-8,player.y-8,7)
  end
  camera() draw_charge()
- if dialog then rectfill(2,36,125,70,1) print(dialog[dialog_line],6,42,7) print("f: next",6,60,7) end
+ warehouse_overlay()
  if state=="dead" then rectfill(2,45,125,76,1) print(fail_reason,6,52,8) print("x: restart",6,66,7) end
 end
 
-function _init() poke(0x5f2d,1) start_third() end
+function _init()
+ poke(0x5f2d,1) start_third()
+ if stat(6)=="level4" then checkpoint={x=228,y=28,charge=0,gravity=1} start_fourth(false) end
+end
 function _update() update_third() end
 function _draw() draw_third() end

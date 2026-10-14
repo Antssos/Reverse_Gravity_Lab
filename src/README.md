@@ -1,15 +1,16 @@
 # 源码与试玩入口
 
-正式 P8 已接入三关：前两关保留工业美术，第三关使用矩形占位。第三关新增美术保留在独立预览。
+正式 P8 已接入四关，复用现有工业美术、角色、无人机和头像。第三关新增对白与 A/D 分支，第四关沿用仓库地图，完成反杀供电后进入实验室等待场景；Boss 战规则尚待确定。
 
 ## 双击启动
 
 | 入口 | 内容 |
 |---|---|
-| [run_game.cmd](run_game.cmd) | 三关正式 P8 卡带 |
+| [run_game.cmd](run_game.cmd) | 四关正式 P8 卡带 |
 | [preview_level3_logic.cmd](preview_level3_logic.cmd) | 正式卡带第三关逻辑试玩 |
 | [preview_level2.cmd](preview_level2.cmd) | 第二关独立试玩 |
 | [preview_level3.cmd](preview_level3.cmd) | 第三关独立试玩 |
+| [preview_level4.cmd](preview_level4.cmd) | 第四关独立试玩，入口 0 格 |
 | [preview_cinematic.cmd](preview_cinematic.cmd) | 过场预览 |
 | [preview_map.cmd](preview_map.cmd) | 历史地图预览 |
 
@@ -17,7 +18,7 @@
 
 | 目录 | 内容 |
 |---|---|
-| `game/` | 三关玩法、过场、工业绘制和对白逻辑 |
+| `game/` | 四关玩法、过场、工业绘制和对白逻辑 |
 | `data/` | 美术、音频、机器人数据、对白及标题/教学烘焙数据 |
 | `tools/` | 构建、素材烘焙、截图导出和卡带检查脚本 |
 | `tests/` | Python 原生测试与 Lua 测试夹具 |
@@ -38,7 +39,7 @@ python src/tools/build_level3.py
 
 输出分别为 `src/carts/practice.p8`、`level2_preview.p8`、`level3_preview.p8`。正式入口使用 P8；PNG 导出仍受压缩容量限制，`practice.p8.png` 保留旧的第一、二关版本。
 
-三关逻辑卡带为 8191/8192 token。构建默认应用复用与缓存优化，超限时保留已有正式 P8。验证详情见 [三关逻辑单卡带](docs/token-optimization-2026-10-14.md)。
+四关正式卡带为 8191/8192 token、64086/65535 字符。构建默认应用复用与缓存优化，超限时保留已有正式 P8。本轮流程和验证见 [第三、四关说明](docs/第三四关流程.md)；此前压缩记录见 [三关逻辑单卡带](docs/token-optimization-2026-10-14.md)。
 
 `build_game.py` 会烘焙工业图块。机器人、头像、标题和教学素材的专项工具位于 `tools/`，仅在修改对应素材时运行。
 

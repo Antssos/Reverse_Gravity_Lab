@@ -1,0 +1,53 @@
+-- The fourth level opens the reserved warehouse corridors.
+function start_fourth(retry)
+ local entry=checkpoint
+ start_third()
+ stage=4 third.target=100 eva=nil dialog=nil radio=nil
+ charge=entry.charge gravity=entry.gravity player.x=entry.x player.y=entry.y
+ player.vx=0 player.vy=0 player.grounded=false player.ride=nil
+ gate={x=5,y=8,w=18,h=20} del(platforms,exit_floor)
+ add(platforms,{x=4,y=0,w=20,h=4,ceiling_only=true})
+ walls[3].y=184 walls[3].h=8 walls[3].w=256 del(walls,walls[4])
+ slots={{age=0,next=60},{age=0,next=90},{age=0,next=150},{age=0,next=120}}
+ for i=1,4 do slots[i].craft=new_quad(i) end
+ quad_phase(slots[1].craft,movers[3].clock)
+ structures[2].h=22
+ add(structures,{x=76,y=168,w=4,h=16})
+ break_walls={structures[3],structures[2],structures[#structures]}
+ opened=false fog={} scene_age=0 rebuild_third_solids() fourth_route()
+ if not retry then warehouse_talk(7,7) end
+ cam_x=flr(mid(0,player.x-56,128)) cam_y=flr(mid(0,player.y-56,64))
+end
+function fourth_quad(i)
+ if i==3 then return {x=7,y=4,w=12,h=6,axis="y",lo=4,hi=166,dir=1,speed=0.3,vertical_fire=true} end
+ return {x=104,y=94,w=12,h=6,axis="x",lo=96,hi=204,dir=1,speed=0.45}
+end
+function fourth_route()
+ if not opened and player.x<=152 and player.y>=168 then
+  opened=true
+  for wall in all(break_walls) do third_explosion(wall) del(structures,wall) end
+  rebuild_third_solids()
+ end
+ local cx=flr((player.x+8)/8) local cy=flr((player.y+8)/8)
+ for y=max(0,cy-3),min(23,cy+3) do
+  for x=max(0,cx-3),min(31,cx+3) do
+   if abs(x-cx)+abs(y-cy)<=4 then fog[y*32+x]=true end
+  end
+ end
+end
+function fourth_fog()
+ for y=flr(cam_y/8),min(23,flr((cam_y+127)/8)) do for x=flr(cam_x/8),min(31,flr((cam_x+127)/8)) do
+  if (x<3 or x>=27 or y>=21) and not fog[y*32+x] then
+   rectfill(x*8,y*8,x*8+7,y*8+7,0)
+  end
+ end end
+end
+function fourth_unload()
+ if state!="play" then return end
+ if near(gate) and player.grounded and gravity<0 and charge==20 then
+  charge=0 deposited+=20 sfx(23,3)
+  if deposited>=100 then
+   state="summon" scene_age=0 bombs={} batteries={} music(-1,300)
+  end
+ end
+end

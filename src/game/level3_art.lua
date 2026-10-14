@@ -10,7 +10,8 @@ function third_aircraft(c)
   sspr(96,96,16,24,flr(c.x)-3,flr(c.y)-7,16,24,c.dir<0)
  else
   -- Twice the first-level drone, with non-damaging rotors around its body.
-  sspr(64,frame%4<2 and 96 or 112,18,12,flr(c.x+c.w/2)-18,flr(c.y+c.h/2)-12,36,24,c.dir<0)
+  local size=c.vertical_fire and 1 or 2
+  sspr(64,frame%4<2 and 96 or 112,18,12,flr(c.x+c.w/2)-9*size,flr(c.y+c.h/2)-6*size,18*size,12*size,c.dir<0)
  end
  palt()
 end
@@ -36,7 +37,7 @@ function third_art_world()
  for b in all(walls) do fill_box(b,5) end
  draw_crusher({x=shredder.x-1,y=shredder.y,w=shredder.w+2,h=shredder.h})
  palt(0,false)
- sspr(0,96,24,28,gate.x,gate.y,gate.w,gate.h)
+ if gate then sspr(0,96,24,28,gate.x,gate.y,gate.w,gate.h) end
  palt(15,true)
  for b in all(batteries) do sspr((b.value-1)*8,56,b.w,b.h,b.x,b.y,b.w,b.h) end
  for b in all(bombs) do
@@ -51,5 +52,11 @@ function third_art_world()
  end
  for p in all(sparks) do pset(p.x,p.y,p.life>8 and 7 or p.life>4 and 10 or 9) end
  for c in all(craft_list()) do third_aircraft(c) end
+ if state=="capture" and eva then
+  for i=1,3 do
+   pal(9,8) palt(0,false) palt(15,true)
+   spr(0,max(eva.x+12,min(256,280+i*18-scene_age*2)),eva.y+8+(i-1)*8,2,2) palt() pal(9,9)
+  end
+ end
  if player.immune==0 or frame%4<2 then third_robot() end
 end

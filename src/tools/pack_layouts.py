@@ -7,6 +7,7 @@ def bake():
     before=HEADER+shared()+(ROOT/'src/game/level3.lua').read_text()
     after='\n'+'0'*128+'\n'
     fixture='''
+function warehouse_talk() end
 function render_lab_briefing() end
 function _init()
  local keys=split("x,y,w,h,dir,axis,lo,hi,speed,wait,hold,clock,ceiling_only,is_mover,launch_dir",",",false)
@@ -77,7 +78,7 @@ def pack(first,second,third):
     for name in ('shredder','gate'):
         third=re.sub(r' '+name+r'=\{[^\n]+\}', ' '+name+'=record('+json.dumps(data['third_'+name])+')',third)
     a=third.index('function new_quad(');b=third.index('function rebuild_third_solids(',a)
-    third=third[:a]+'function new_quad(i)\n return record(i==1 and '+json.dumps(data['third_quad1'])+' or '+json.dumps(data['third_quad2'])+')\nend\n'+third[b:]
+    third=third[:a]+'function new_quad(i)\n if stage==4 and i>=3 then return fourth_quad(i) end\n return record(i==1 and '+json.dumps(data['third_quad1'])+' or '+json.dumps(data['third_quad2'])+')\nend\n'+third[b:]
     a=second.index('function lab_layout()');b=second.index('function lab_camera()',a)
     scalars='|'.join(k[7:]+':'+v for k,v in data.items() if k.startswith('scalar_'))
     replacement='function lab_layout()\n platform_gap=28 assign(lab,'+json.dumps(scalars)+')\n'

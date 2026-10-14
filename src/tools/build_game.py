@@ -10,6 +10,7 @@ from bake_motifs import bake as bake_motifs
 from short_if import pack as short_if
 from reuse_aliases import pack as reuse_aliases
 from inline_config import pack as inline_config
+from pack_pixels import helpers as pixel_helpers,compact as compact_pixels
 from pack_level3_resources import build as third_resources
 from pack_draw_templates import pack as pack_draw_templates
 from pack_layouts import pack as pack_layouts
@@ -54,6 +55,7 @@ function unpack_text(data)
  return data
 end
 function decode_frame(data,dest,size,delta)
+ if sub(data,1,1)=="!" then data=unpack_pixels(data) end
  data=unpack_text(data)
  local pos=0
  if not delta then memset(dest,0,size) end
@@ -94,8 +96,8 @@ single_cart='--single-cart' in sys.argv
 logic_level3='--logic-level3' in sys.argv
 include_third=split_levels or single_cart
 if single_cart:
-    first=first.replace('function _update()\n','function _update()\n if stage==3 then update_third() return end\n')
-    first=first.replace('function _draw()\n','function _draw()\n if stage==3 then draw_third() return end\n')
+    first=first.replace('function _update()\n','function _update()\n if stage>=3 then update_third() return end\n')
+    first=first.replace('function _draw()\n','function _draw()\n if stage>=3 then draw_third() return end\n')
 if include_third:
     first=first.replace(' elseif stat(6)=="level2" then',' elseif stat(6)=="level3" then\n  start_third()\n elseif stat(6)=="level2" then')
 # Disabled legacy exit helpers and unused industrial lettering options stay in source.
@@ -185,7 +187,7 @@ if third_art and not logic_level3:
     third_art=third_art[:a]+third_art[b:]
     third_art=third_art.replace('third_robot()','robot()').replace('map(0,0,0,0,32,24)','map(48,0,0,0,32,24)')
     first=first.replace('spr(id,flr(p.x),flr(p.y),2,2,facing_left,stage==2 and gravity<0)',
-        'local flip=facing_left if stage==3 then flip=p.vx<0 end\n spr(id,flr(p.x),flr(p.y),2,2,flip,stage>1 and gravity<0)')
+        'local flip=facing_left if stage>=3 then flip=p.vx<0 end\n spr(id,flr(p.x),flr(p.y),2,2,flip,stage>1 and gravity<0)')
 if third_art:
     third=third.replace(' music(0,0,7)',' load_third_resources() music(0,0,7)')
 third=third.replace('function draw_third()\n','function draw_third()\n camera() pal()\n')
@@ -268,6 +270,9 @@ def delta_frames(name):
         return encoded
     return name+'={'+','.join('"'+compress(f)+'"' for f in packed)+'}\n'
 
+from bake_warehouse_dialogue import bake as dialogue_art
+from reuse_game_logic import pack_dialogue
+warehouse=dialogue_art()+'\n'+pack_dialogue((src/'game/warehouse_story.lua').read_text(),'warehouse_pages')+'\n'+(src/'game/level4.lua').read_text()
 briefing=(src/'data/lab_dialogue_data.lua').read_text()
 logic_helpers='''function dialog_rows(data)
  local out={}
@@ -309,8 +314,8 @@ end""")
 first,second,motif_helpers=bake_motifs(first,second)
 industrial=(src/'game/industrial.lua').read_text()
 industrial=industrial[:industrial.index('function industrial_lamp(')]+'function industrial_lamp(x,y) motif(19,x-12,y-2) end\n'+industrial[industrial.index('function industrial_scene('):]
-lua='\n'.join([unpack_helper,logic_helpers,motif_helpers,assets,first,industrial,delta_frames('title_frames'),delta_frames('tutorial_frames'),cinematic,second,
- briefing,(src/'game/lab_dialogue.lua').read_text(),third_art,third])
+lua='\n'.join([pixel_helpers(first+motif_helpers+warehouse+third_art+delta_frames('title_frames')+delta_frames('tutorial_frames')),unpack_helper,logic_helpers,motif_helpers,assets,first,industrial,delta_frames('title_frames'),delta_frames('tutorial_frames'),cinematic,second,
+ briefing,(src/'game/lab_dialogue.lua').read_text(),warehouse,third_art,third])
 lua=inline_config(reuse_aliases(lua))
 if '--draw-templates' in sys.argv:
     lua,plans=pack_draw_templates(lua)
@@ -359,6 +364,7 @@ short={n:f'z{i}' for i,n in enumerate(names)}
 pattern=re.compile(r'\b('+ '|'.join(map(re.escape,short))+r')\b')
 chunks=re.split(r'("(?:\\.|[^"\\])*")',lua)
 lua=''.join(re.sub(r'4\|('+'|'.join(map(re.escape,short))+r')\|',lambda m:'4|'+short[m[1]]+'|',chunk) if i%2 else pattern.sub(lambda m:short[m[0]],chunk) for i,chunk in enumerate(chunks))
+lua=compact_pixels(lua,'decode_frame')
 from pack_level3_resources import compress
 for name in ('calculate','compute','draw_plan'):
     alias=short.get(name,name)
@@ -417,8 +423,8 @@ function _init()
  extcmd("shutdown")
 end
 '''
-(tmp/'industrial-capture.p8').write_text(head+fixture_lua(lua,capture)+'\n'+art+'\n'+audio)
+(tmp/'industrial-capture.p8').write_text(head+fixture_lua(lua,capture)+'\n'+art+'\n'+audio,encoding='utf-8')
 for name,age in [('explosion',100),('reverse',360),('fade',435),('spin',480),('title',555)]:
     shot=capture.replace('start_round() deposited=40 player.x=80','start_round() tutorial=nil deposited=100 begin_accident()\n for i=1,'+str(age)+' do update_accident() end').replace('"screen.txt"','"'+name+'.txt"')
-    (tmp/(name+'-capture.p8')).write_text(head+fixture_lua(lua,shot)+'\n'+art+'\n'+audio)
+    (tmp/(name+'-capture.p8')).write_text(head+fixture_lua(lua,shot)+'\n'+art+'\n'+audio,encoding='utf-8')
 print(f'Built game and native regression/capture carts: {tokens}/8192 tokens, {characters}/65535 characters.')
