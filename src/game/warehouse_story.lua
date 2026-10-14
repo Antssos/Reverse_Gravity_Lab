@@ -37,7 +37,7 @@ function warehouse_scene()
   cam_x=128 cam_y=0
   if scene_age>=90 then warehouse_talk(6,6) end
  elseif state=="choice" then
-  local a=stat(28,4) local d=stat(28,7)
+  local a,d=stat(28,4),stat(28,7)
   if not a and not d then choice_ready=true end
   if choice_ready and (a or d) then
    if a then state="normal_end" music(-1,300)

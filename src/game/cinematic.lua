@@ -187,7 +187,7 @@ function title_lab()
   line(x+19,108,x+19,127,5)
  end
  rectfill(39,117,91,126,0) rect(39,117,91,126,13)
- print("x: continue",44,120,7)
+ print("f: continue",44,120,7)
 end
 
 function cache_titles()

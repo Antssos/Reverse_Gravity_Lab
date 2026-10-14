@@ -38,7 +38,7 @@ function start_third(seed)
  blades={shredder,{x=4,y=0,w=248,h=4},{x=4,y=188,w=248,h=4}}
  gate={x=228,y=third.right_y-20,w=16,h=20}
  cam_x=0 cam_y=64
- music(0,0,7)
+ if not bridge_age then music(0,0,7) end bridge_age=nil
  quad_phase(slots[1].craft,0)
  exit_floor=platforms[3] warehouse_talk(1,3)
 end
@@ -304,7 +304,7 @@ end
 
 function update_third()
  local edge=f_pressed("f_before")
- if btnp(5) then if stage>=4 then start_fourth(true) else start_third() end return end
+ if state=="dead" and edge then if stage>=4 then start_fourth(true) else start_third() end return end
  if stage==3 and key_pressed(19,"p_before") then warehouse_capture() return end
  if warehouse_advance(edge) then return end
  if state=="capture" or state=="choice" then warehouse_scene() return end

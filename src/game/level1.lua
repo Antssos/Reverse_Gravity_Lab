@@ -280,9 +280,8 @@ function _update()
  end
  p_before=p_down
  if tutorial then update_tutorial() return end
- if state=="dead" then
-  if btnp(5) then start_round() end
-  return
+ if state=="dead" or state=="title" then
+  menu_continue(state=="dead" and start_round or start_lab) return
  end
  if drone then update_drone() end
  if state=="delivery_wait" then
@@ -292,11 +291,6 @@ function _update()
   return
  end
  if state=="approach" then update_approach() return end
- if state=="title" then
-  frame+=1
-  if btnp(5) then start_lab() end
-  return
- end
  if state=="accident" then update_accident() return end
  if state!="play" then return end
  frame+=1 player.immune=max(0,player.immune-1)
@@ -501,7 +495,7 @@ function robot()
  if pose=="run" then id=2+flr(p.tread)%3*2 end
  if state=="accident" and accident_age>=270 then
   local angle=reverse_angle(accident_age)
-  local ca=cos(angle) local sa=sin(angle)
+  local ca,sa=cos(angle),sin(angle)
   for y=-11,11 do for x=-11,11 do
    local sx=flr(x*ca+y*sa+8)
    local sy=flr(-x*sa+y*ca+8)
@@ -597,11 +591,14 @@ function draw_charge()
  end
 end
 
+function menu_continue(action,ready)
+ if f_pressed("interact_before") and ready!=false then action() end
+end
 function draw_death()
  camera() cls(0)
  ui_text("WALL-E",52,35,8)
  ui_text(death_line,64-#death_line*2,54,8)
- ui_text("X: Restart",44,77,7)
+ ui_text("F: Restart",44,77,7)
 end
 function _draw()
  if state=="lab" or state=="lab_dead" or state=="lab_clear" then draw_lab() return end

@@ -15,20 +15,21 @@ pattern=re.compile(r'\b('+'|'.join(map(re.escape,symbols))+r')\b')
 def translate(code):
     code=re.sub(r'\bthird_solids\(\)','solid_cache',code)
     code=re.sub(r'integrate\((\w+),0,',r'integrate(\1,',code)
-    code=code.replace('lab_flip()','third_flip()')
+    code=re.sub(r'\blab_fire\((\w+),(\d+)\)',r'spawn_battery(\1,lab.ports[\2])',code)
+    code=code.replace('lab_flip()','third_flip()').replace('fourth_unload()','third_interact()').replace('check_crushers()','check_blades(pits)')
     code=pack_fields(code)
     pieces=re.split(r'("(?:\\.|[^"\\])*")',code)
     return ''.join(p if i%2 else pattern.sub(lambda m:symbols[m[0]],p) for i,p in enumerate(pieces))
 
 warehouse_names=set("draw_portrait dialogue_page draw_speech warehouse_talk warehouse_advance warehouse_capture warehouse_scene warehouse_overlay start_fourth fourth_quad fourth_route fourth_fog fourth_unload".split())
 third_names=warehouse_names|set('third_explosion third_aircraft third_art_world draw_boxes load_third_resources start_third quad_phase new_quad rebuild_third_solids third_transport third_flip move_on_solids third_move third_fail launch_bomb destroy_craft craft_list step_projectiles aircraft_update eva_step eva_update near third_interact update_third draw_third records'.split())
-common=set('die draw_death key_pressed draw_portrait dialogue_page draw_speech contact_hurt check_blades f_pressed calculation_reference calculation_value read_calculation evaluate_calculation calculate compute record assign effect edge_key hit_solid patrol dialog_rows new_player player_input player_animation spawn_battery touch choose_type integrate integrate_y fill_box overlap draw_plan records third_flip move_on_solids step_projectiles decode_frame unpack_text unpack_pixels motif ui_text robot robot_pose draw_crusher crusher_box industrial_lamp industrial_slab draw_asset _update _draw'.split())
+common=set('menu_continue die draw_death key_pressed draw_portrait dialogue_page draw_speech contact_hurt check_blades f_pressed calculation_reference calculation_value read_calculation evaluate_calculation calculate compute record assign effect edge_key hit_solid patrol dialog_rows new_player player_input player_animation spawn_battery touch choose_type integrate integrate_y fill_box overlap draw_plan records third_flip move_on_solids step_projectiles decode_frame unpack_text unpack_pixels motif ui_text robot robot_pose draw_crusher crusher_box industrial_lamp industrial_slab draw_asset _update _draw'.split())
 
 def trim(mode):
     blocks=re.split(r'(?=function \w+\()',lua);out=[blocks[0]]
     for block in blocks[1:]:
         name=re.match(r'function (\w+)',block)[1];original=reverse.get(name,name)
-        keep=mode=='full' or original in common or (mode=='third' and original in third_names|{'draw_charge'}) or (mode=='first' and original not in third_names)
+        keep=mode=='full' or (mode=='menus' and original not in {'robot_turn','reverse_text'}) or original in common or (mode=='third' and original in third_names|{'draw_charge'}) or (mode=='first' and original not in third_names)
         if original=='_init':keep=False
         if keep:out.append(block)
         else:
@@ -109,12 +110,7 @@ if __name__=='__main__':
     elif args.case=='smoke':smoke()
     elif args.case=='pixels':pixels()
     elif args.case=='transition':
-        run('packed-transition','''function _init()
- start_round() tutorial=nil state="title" btnp=function() return true end
- _update() state="lab_clear" brief_page=nil _update()
- assert(stage==3) printh("PASS: second-level completion enters third in the same cartridge") extcmd("shutdown")
-end
-''','full')
+        import test_f_transition
     elif args.case=='warehouse':
         from test_warehouse import STORY,RULES,PRELUDE,RENDER,NATURAL
         for name,fixture in [('story',STORY),('rules',RULES),('render',RENDER),('natural',NATURAL)]:
@@ -124,7 +120,7 @@ end
  local real=stat local key=false
  stat=function(n,k) if n==28 then return k==9 and key end return real(n,k) end
  btnp=function() return false end
- start_round() tutorial=nil delivery_unlocked=true player.x=recycler.x player.y=92 charge=20 deposited=80
+ start_round() tutorial=nil delivery_unlocked=true player.x=recycler.x player.y=92 charge=25 deposited=75
  deposit() assert(state=="delivery_wait") _draw()
  assert(pget(0,72)==8 and pget(127,127)==8)
  begin_accident()

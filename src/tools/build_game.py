@@ -27,6 +27,7 @@ if '--logic-level3' in sys.argv or '--single-cart' in sys.argv:
 if '--draw-templates' in sys.argv and '--calculation-plans' not in sys.argv:
     sys.argv.append('--calculation-plans')
 subprocess.run([sys.executable,str(src/'tools/build_industrial.py')],check=True)
+subprocess.run([sys.executable,str(src/'tools/bake_titles.py')],check=True)
 if '--single-cart' in sys.argv and '--logic-level3' not in sys.argv:
     subprocess.run([sys.executable,str(src/'tools/build_level3.py')],check=True)
     artpath=src/'data/art.p8data'
@@ -135,7 +136,7 @@ second=second.replace(' lab_robot() camera()', ' robot() camera()')
 second=second.replace(' lab_hint="space: jump to device"','')
 second_original=second
 if include_third:
-    second=second.replace('if btnp(5) then state="third" end','if btnp(5) then start_third() end')
+    second=second.replace('then state="third" end','then start_third() end')
 third=(src/'game/level3.lua').read_text()
 third=third[:third.index('function _init()')]
 third_art=(src/'game/level3_art.lua').read_text() if (src/'game/level3_art.lua').exists() else ''
@@ -282,6 +283,10 @@ end
 if '--reuse-logic' in sys.argv:
     first,second,third,briefing,logic_helpers=reuse_logic(first,second,third,briefing)
     first=replace_function(first,'f_pressed','')
+    first=replace_function(first,'check_crushers','').replace('check_crushers()','check_blades(pits)')
+    warehouse=replace_function(warehouse,'fourth_unload','')
+    second=replace_function(second,'lab_fire','')
+    second=second.replace('lab_fire(choose_type(rnd()),next_port)','spawn_battery(choose_type(rnd()),lab.ports[next_port]) sfx(next_port==1 and 19 or 22,3)')
     logic_helpers=replace_function(logic_helpers,'edge_key','')
     a=cinematic.index('function init_reverse()')
     b=cinematic.index('function reverse_text(',a)
@@ -289,7 +294,7 @@ if '--reuse-logic' in sys.argv:
     cinematic=cinematic[:a]+'function init_reverse()\n reverse_pixels=dialog_rows("'+reverse_data+'")\nend\n'+cinematic[b:]
 if single_cart:
     first=re.sub(r' if state=="third" then\n.*?\n end\n','',first,flags=re.S)
-first=first.replace(' local full=mid(0,flr(charge*5/level.capacity),5)\n','').replace('i<=full and 11 or 5','i<=charge/4 and 11 or 5')
+first=first.replace(' local full=mid(0,flr(charge*5/level.capacity),5)\n','').replace('i<=full and 11 or 5','i<=charge/'+format(int(re.search(r'capacity=(\d+)',(src/'game/level1.lua').read_text())[1])/5,'g')+' and 11 or 5')
 assets=assets.replace('local size=a>=80 and a<=92 and 2 or 1','local size=a<100 and 2 or 1').replace(' if a<=86 then palt(0,false) end\n','')
 first=replace_function(first,'workshop',"""function workshop()
  industrial_scene(0,144)

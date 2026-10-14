@@ -25,7 +25,7 @@ def arguments(text):
 
 def pack(code):
     # Only known globals are batched. Local scalar assignments keep Lua scope.
-    globals=set('state stage frame gravity charge deposited batteries bombs flashes radio jump_before flip_before f_before p_before flip_cooldown dialog eva cam_x cam_y has_device reverse_before interact_before lab_time death_line facing_left dialog_queue drone brief_page tutorial sparks next_port dialog_age dialog_line milestones accident_age crack_x roof_blast_width debris smoke fade tutorial_page delivery_unlocked tutorial_cached'.split())
+    globals=set('bridge_age state stage frame gravity charge deposited batteries bombs flashes radio jump_before flip_before f_before p_before flip_cooldown dialog eva cam_x cam_y has_device reverse_before interact_before lab_time death_line facing_left dialog_queue drone brief_page tutorial sparks next_port dialog_age dialog_line milestones accident_age crack_x roof_blast_width debris smoke fade tutorial_page delivery_unlocked tutorial_cached'.split())
     literal=r'(?:"(?:\\.|[^"\\])*"|-?(?:\d+(?:\.\d*)?|\.\d+)(?![\w.])|true\b|false\b|nil\b|\{\})'
     assignment=re.compile(r'(?<![\w.])(?P<name>[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)?)\s*=\s*(?P<value>'+literal+r')(?=\s|$)')
     out=[];position=0
@@ -86,6 +86,7 @@ def pack(code):
                         for field,value in zip(fields,values):
                             literal=re.fullmatch(r'-?(?:\d+(?:\.\d*)?|\.\d+)|true|false|nil',value)
                             if literal:v={'true':'t','false':'f','nil':'n'}.get(value,value)
+                            elif re.fullmatch(r'"[A-Za-z0-9_ ]*"',value):v='s'+value[1:-1]
                             else:
                                 dynamic.append(value);v='$'+str(len(dynamic))
                             encoded.append(field[1]+':'+v)

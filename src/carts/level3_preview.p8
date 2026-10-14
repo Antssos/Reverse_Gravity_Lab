@@ -70,6 +70,9 @@ end
 death_lines={"was destroyed.","was chopped up.","was shredded to bits."}
 
 
+function menu_continue(action,ready)
+ if f_pressed("interact_before") and ready!=false then action() end
+end
 function die()
  if state=="dead" then return end
  death_line=death_lines[flr(rnd(3))+1]
@@ -81,7 +84,7 @@ function draw_death()
  camera() cls(0)
  ui_text("WALL-E",52,35,8)
  ui_text(death_line,64-#death_line*2,54,8)
- ui_text("X: Restart",44,77,7)
+ ui_text("F: Restart",44,77,7)
 end
 function new_player(x,y)
  return {x=x,y=y,w=level.robot_size,h=level.robot_size,vx=0,vy=0,grounded=true,tread=0,jump_age=0,land_age=0,immune=0}
@@ -389,7 +392,7 @@ function warehouse_scene()
   cam_x=128 cam_y=0
   if scene_age>=90 then warehouse_talk(6,6) end
  elseif state=="choice" then
-  local a=stat(28,4) local d=stat(28,7)
+  local a,d=stat(28,4),stat(28,7)
   if not a and not d then choice_ready=true end
   if choice_ready and (a or d) then
    if a then state="normal_end" music(-1,300)
@@ -509,7 +512,7 @@ function start_third(seed)
  blades={shredder,{x=4,y=0,w=248,h=4},{x=4,y=188,w=248,h=4}}
  gate={x=228,y=third.right_y-20,w=16,h=20}
  cam_x=0 cam_y=64
- music(0,0,7)
+ if not bridge_age then music(0,0,7) end bridge_age=nil
  quad_phase(slots[1].craft,0)
  exit_floor=platforms[3] warehouse_talk(1,3)
 end
@@ -775,7 +778,7 @@ end
 
 function update_third()
  local edge=f_pressed("f_before")
- if btnp(5) then if stage>=4 then start_fourth(true) else start_third() end return end
+ if state=="dead" and edge then if stage>=4 then start_fourth(true) else start_third() end return end
  if stage==3 and key_pressed(19,"p_before") then warehouse_capture() return end
  if warehouse_advance(edge) then return end
  if state=="capture" or state=="choice" then warehouse_scene() return end

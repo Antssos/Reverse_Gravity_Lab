@@ -172,11 +172,14 @@ function industrial_pod(p,inverted)
  sspr(0,96,24,28,p.x,p.y,24,28,false,inverted)
  palt()
 end
+function menu_continue(action,ready)
+ if f_pressed("interact_before") and ready!=false then action() end
+end
 function draw_death()
  camera() cls(0)
  ui_text("WALL-E",52,35,8)
  ui_text(death_line,64-#death_line*2,54,8)
- ui_text("X: Restart",44,77,7)
+ ui_text("F: Restart",44,77,7)
 end
 function draw_portrait(portrait)
  local w=portrait==0 and 16 or 32
@@ -473,21 +476,31 @@ function lab_unload()
  if charge==0 then return end
  deposited=min(lab.target,deposited+charge) charge=0
  sfx(23,3)
- if deposited>=lab.target then state="lab_clear" end
+ if deposited>=lab.target then lab_complete() end
 end
 
+bridge_text="After escaping the Gravity Lab,\nWALL-E faces an open-air depot.\nOnce the final gate is powered,\n        freedom awaits.        \n But Channel 42 is back on air.\n"
+function lab_complete()
+ state="lab_clear" bridge_age=0 brief_page=nil deposited=lab.target charge=0
+ music(-1,1500)
+end
 function update_lab()
  local p_down=stat(28,19)
  if state=="lab" and p_down and not p_before then
-  brief_page=nil deposited=lab.target charge=0 state="lab_clear"
+  lab_complete()
   sfx(23,3) p_before=true return
  end
  p_before=p_down
  if brief_page then update_lab_briefing() return end
  if state=="lab_dead" then
-  if btnp(5) then start_lab() end return
+  menu_continue(start_lab) return
  elseif state=="lab_clear" then
-  if btnp(5) then state="third" end return
+  bridge_age=min(450,bridge_age+1)
+  if bridge_age==45 then
+   load_third_resources()
+   music(0,1500,7)
+  end
+  menu_continue(start_third,bridge_age>=450) return
  end
  player.immune=max(0,player.immune-1)
  lab_time+=1 frame+=1 flip_cooldown=max(0,flip_cooldown-1)
@@ -521,9 +534,10 @@ function draw_lab()
  if state=="lab_dead" then
   draw_death() return
  elseif state=="lab_clear" then
-  cls(0) print("lab charged",42,45,10)
-  print(deposited.."/"..lab.target,50,60,11)
-  print("x: continue",42,80,7) return
+  cls(0)
+  print(sub(bridge_text,1,mid(32,flr(bridge_age/90+1)*32,160)),2,34,7)
+  if bridge_age>=450 then ui_text("F: Continue",42,100,7) end
+  return
  end
  pal(2,133,1) pal(3,134,1)
  camera(flr(cam_x),flr(cam_y)) industrial_scene(1,lab.height)
@@ -602,6 +616,8 @@ function draw_lab_briefing()
  if p[4]!=3 then ui_text("F: Next",96,121,6) end
 end
 
+function load_third_resources() end
+function start_third() state="third" end
 function _init()
  poke(0x5f2d,1) start_lab() music(7,0,7)
 end
