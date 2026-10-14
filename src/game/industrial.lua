@@ -22,7 +22,7 @@ function industrial_slab(b,moving)
  palt(0,false) palt(15,true)
  for x=b.x,b.x+b.w-1,8 do
   local w=min(8,b.x+b.w-x)
-  sspr(96,16,w,8,x,b.y,w,8)
+  sspr(16,16,w,4,x,b.y,w,b.h)
  end
  palt()
  if moving then

@@ -53,7 +53,7 @@ end
     q.line((1,12,0,17),fill=6);q.line((14,12,15,17),fill=6)
     q.point((0,18),fill=7);q.point((15,18),fill=7)
     q.line((6,22,9,22),fill=12);q.point((7,23),fill=7)
-    im.paste(actor,(96,96))
+    im.paste(actor.transpose(Image.Transpose.ROTATE_270),(96,96))
     # Bomb is visibly different from a yellow battery; original 6x9 footprint.
     bomb=Image.new('P',(8,16),15);q=ImageDraw.Draw(bomb)
     q.line((2,0,3,1),fill=9);q.point((2,0),fill=10)
@@ -62,7 +62,8 @@ end
     q.rectangle((1,3,4,6),fill=0)
     q.line((1,7,4,7),fill=6);q.point((2,4),fill=8)
     q.line((2,6,3,6),fill=9);q.point((3,8),fill=5)
-    im.paste(bomb,(112,96))
+    im.paste(bomb,(112,112))
+    assert im.crop((96,96,120,112)).tobytes()==actor.transpose(Image.Transpose.ROTATE_270).tobytes(),"EVA overlaps another actor"
     gff,oldmap=tail.split('__map__\n');maptext,label=oldmap.split('__label__\n')
     source=[[int(row[i:i+2],16) for i in range(0,len(row),2)] for row in maptext.strip().splitlines()]
     maps=[[0]*128 for _ in range(32)]

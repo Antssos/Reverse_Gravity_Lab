@@ -63,7 +63,7 @@ def pack(first,second,third,briefing):
     third_explosion(b) sfx(17,3) del(list,b) break
    end
    if not removed and touch(player,b) then
-    if harm then third_hurt() removed=true
+    if harm then contact_hurt() removed=true
     elseif charge<level.capacity then
      charge=min(level.capacity,charge+b.value) removed=true picked=true sfx(16,3)
     end

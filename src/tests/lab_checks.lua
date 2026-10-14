@@ -102,7 +102,7 @@ function _init()
  assert(lab.platforms[6].x==58 and lab.platforms[4].x+lab.fixed_width==136)
  assert(lab.device.x+lab.device.w/2==98 and lab.device.y+lab.device.h/2==40)
  start_lab() player.x=80 player.y=6 lab_move()
- assert(state=="lab_dead" and lab_reason=="was shredded")
+ assert(state=="lab_dead" and lab_reason=="walle destroyed")
  start_lab()
  player.x=80 player.y=lab.platforms[1].y-16 keys={} frame=298 tick(2)
  for b in all(batteries) do assert(not b.rest,"no periodic starter supply") end

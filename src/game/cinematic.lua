@@ -13,26 +13,19 @@ function init_reverse()
    if sub(g[y],x,x)=="1" then add(reverse_pixels,{(i-1)*6+x-1,y-1}) end
   end end
  end
+ for y=0,6 do if y!=4 then add(reverse_pixels,{43,y}) end end
 end
 
 function reverse_text(cx,cy,scale,angle,c,shout,industrial)
  local ca=cos(angle) local sa=sin(angle)
  for p in all(reverse_pixels) do
-  local shear=industrial and (3-p[2])*0.65 or 0
+  if p[1]<43 or shout then
+   local shear=industrial and (3-p[2])*0.65 or 0
   local dx=(p[1]-20+shear)*scale local dy=(p[2]-3)*scale
   local x=cx+dx*ca-dy*sa local y=cy+dx*sa+dy*ca
   local stroke=industrial and scale-0.3 or scale-1
   rectfill(x,y,x+max(0,stroke),y+max(0,scale-1),c)
  end
- if shout then
-  local dx=23*scale
-  for y=-3,3 do
-   if y!=1 then
-    local px=cx+dx*ca-y*scale*sa
-    local py=cy+dx*sa+y*scale*ca
-    rectfill(px,py,px+max(0,scale-1),py+max(0,scale-1),c)
-   end
-  end
  end
 end
 

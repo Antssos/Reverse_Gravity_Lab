@@ -34,6 +34,7 @@ function start_third(seed)
  {x=136,y=third.height-third.wall,w=third.width-136,h=third.wall}}
  rebuild_third_solids()
  shredder={x=168,y=low_y-4,w=48,h=4}
+ blades={shredder,{x=4,y=0,w=248,h=4},{x=4,y=188,w=248,h=4}}
  gate={x=228,y=third.right_y-20,w=16,h=20}
  cam_x=0 cam_y=64
  music(0,0,7)
@@ -66,10 +67,6 @@ end
 
 function third_solids() return solid_cache end
 
-function overlap(a,b)
- return a.x<b.x+b.w and a.x+a.w>b.x and a.y<b.y+b.h and a.y+a.h>b.y
-end
-
 function third_transport()
  local start_x=movers[1].x local start_dir=movers[1].dir
  local player_x=player.x local horizontal_blocked=false local horizontal_rider=false
@@ -97,7 +94,7 @@ function third_transport()
    m[m.axis]=old m.dir=old_dir
   elseif rider then
    player.vy=0
-   if player.y<0 or player.y+player.h>third.height then third_fail("crushed out of map") end
+
   end
   if not blocked and m.dir!=old_dir then m.wait=m.hold or 0 end
   if not blocked then m.clock=((m.clock or 0)+1)%456 end
@@ -147,20 +144,12 @@ function third_move()
  player_animation(old_x,was)
  -- Integer camera coordinates prevent half-pixel scrolling from looking like frame loss.
  cam_x=flr(mid(0,p.x+8-64,128)) cam_y=flr(mid(0,p.y+8-64,64))
- if overlap(p,shredder) then third_fail("shredded") end
- if p.y<0 or p.y+p.h>192 then third_fail("lost in space") end
+ check_blades(blades)
 end
 
 function third_fail(reason)
  if state!="play" then return end
  state="dead" fail_reason=reason music(-1,200) sfx(21,3)
-end
-
-function third_hurt()
- if state!="play" or player.immune>0 then return end
- charge-=3
- if charge<0 then third_fail("walle destroyed")
- else player.immune=30 sfx(21,3) end
 end
 
 function launch_bomb(c)
@@ -205,7 +194,7 @@ function step_projectiles(list,harm)
    end
    -- Direct hit resolution precedes map destruction; no splash damage.
    if touch(player,b) then
-    if harm then third_hurt() removed=true
+    if harm then contact_hurt() removed=true
     elseif charge<level.capacity then charge=min(level.capacity,charge+b.value) removed=true sfx(16,3) end
    end
    if harm then
@@ -264,7 +253,7 @@ function aircraft_update()
    if s.craft and touch(eva,s.craft) then destroy_craft(s.craft) end
   end
  end
- for c in all(craft_list()) do if c!=eva and touch(c,player) then third_hurt() end end
+ for c in all(craft_list()) do if c!=eva and touch(c,player) then contact_hurt() end end
 end
 
 function eva_step(tx,ty)

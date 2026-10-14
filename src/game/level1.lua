@@ -9,14 +9,39 @@ level.jump=sqrt(2*level.player_g*(level.jump_height+0.05))
 types={{mass=1,value=1,w=6,h=9},{mass=2,value=2,w=7,h=11},
  {mass=4,value=3,w=8,h=13}}
 -- Read buffered taps as well as held state, so sub-frame F presses are retained.
-function f_pressed(field)
+function key_pressed(key,field)
  local tapped=false
- while stat(30) do
-  local key=stat(31) tapped=tapped or key=="f" or key=="F"
+ if key==9 then
+  while stat(30) do
+   local ch=stat(31) tapped=tapped or ch=="f" or ch=="F"
+  end
  end
- local down=stat(28,9)
+ local down=stat(28,key)
  local edge=(down or tapped) and not _ENV[field]
  _ENV[field]=down return edge
+end
+function f_pressed(field) return key_pressed(9,field) end
+
+function overlap(a,b)
+ return a.x<b.x+b.w and a.x+a.w>b.x and a.y<b.y+b.h and a.y+a.h>b.y
+end
+
+function contact_hurt()
+ if state!="play" and state!="lab" or player.immune>0 then return end
+ charge-=3
+ if charge<0 then
+  if stage==2 then lab_fail("walle destroyed") else third_fail("walle destroyed") end
+ else player.immune=30 sfx(21,3) end
+end
+function check_blades(list)
+ for h in all(list) do
+  if overlap(player,crusher_box(h)) then
+   contact_hurt()
+   player.y=gravity>0 and h.y-player.h or h.y+(h.h or 8)
+   player.vy=-gravity*level.jump player.ride=nil player.grounded=false
+   return
+  end
+ end
 end
 
 ports={{x=16,y=26,dir=1},{x=176,y=36,dir=-1}}
@@ -353,16 +378,21 @@ function draw_drone()
 end
 
 -- The final warning is the only first-level story dialogue.
+function draw_portrait(portrait)
+ local w=portrait==0 and 16 or 32
+ palt(0,false) palt(15,true)
+ sspr(portrait,portrait==0 and 0 or 96,w,w,4,84,32,32) palt()
+end
 function draw_speech(speaker,text,c,portrait)
  rectfill(0,72,127,127,0) rect(0,72,127,127,c)
  ui_text(speaker,41,78,c)
- if portrait then
-  local w=portrait==0 and 16 or 32
-  palt(0,false) palt(15,true)
-  sspr(portrait,portrait==0 and 0 or 96,w,w,4,84,32,32) palt()
- end
+ if portrait then draw_portrait(portrait) end
  local y=89
  for row in all(split(text,"\n",false)) do ui_text(row,41,y,7) y+=7 end
+end
+function dialogue_page(page)
+ draw_speech(page[1],page[2],page[3],page[4])
+ ui_text("F: Next",96,121,6)
 end
 function draw_dialog(line)
  draw_speech("Dr.Red",({"God, there's a\nfucking bomb here--","Oh no!\nThe Gravity Lab!",""})[line or 1],8,96)
@@ -465,6 +495,7 @@ end
 
 -- Prebaked exact copies of the former per-pixel renderer.
 function robot()
+ if stage>1 and player.immune>0 and frame%4>=2 then return end
  local p=player local pose=robot_pose()
  if abs(p.vx)>0.1 then facing_left=p.vx<0 end
  local id=({idle=0,land=8,launch=10,rise=12,fall=14,apex=32})[pose]
@@ -638,37 +669,27 @@ function drone_portrait(x,y)
  palt(0,false) sspr(96,96,32,32,x,y,32,32) palt()
 end
 
+tutorial_pages={
+ {"Dr.Red","Hey.",8,96},{"Dr.Red","WALL-E!",8,96},
+ {"Dr.Red","Move it. Or do you\nwant to end up in\nthat shredder?",8,96},
+ {"Dr.Red","Use",8,96},
+ {"Dr.Red","Go collect those\nscrap batteries.",8,96},{"Dr.Red","Move, move!",8,96},
+ {"Dr.Red","Got them all, huh?",8,96},
+ {"Dr.Red","Take them to the\ncharging station.",8,96},
+ {"Dr.Red","Press F to deliver\nat the station.",8,96}}
 function draw_tutorial()
- rectfill(0,72,127,127,0) rect(0,72,127,127,8)
- line(1,74,126,74,5) drone_portrait(4,83)
- ui_text("Dr.red",41,78,8)
- local page=tutorial_page
- if tutorial=="intro" then
-  local lines={
-   {"Hey."},{"WALL-E!"},
-   {"Move it. Or do you","want to end up in","that shredder?"},
-   {"Use"},{"Go collect those","scrap batteries."},
-   {"Move, move!"}}
-  for i=1,#lines[page] do ui_text(lines[page][i],41,89+(i-1)*7,7) end
-  if page==4 then
-   tutorial_key("A",63,94) tutorial_key("D",85,94)
-   tutorial_key("SPACE",63,106) ui_text("Jump",94,109,7)
-  elseif page==5 then
-   palt(0,false) palt(15,true) sspr(8,56,7,11,111,104,7,11) palt()
-  end
- else
-  if page==1 then ui_text("Got them all, huh?",41,89,7)
-  elseif page==2 then
-   ui_text("Take them to the",41,89,7)
-   ui_text("charging station.",41,96,7)
-   palt(0,false) sspr(0,96,24,28,97,104,12,14) palt()
-  else
-   ui_text("Press F to deliver",41,89,7)
-   ui_text("at the station.",41,96,7)
-   tutorial_key("F",75,105)
-  end
+ local page=tutorial_page+(tutorial=="delivery" and 6 or 0)
+ dialogue_page(tutorial_pages[page])
+ if page==4 then
+  rectfill(63,94,72,103,5) rect(63,94,72,103,6) line(64,102,71,102,0) ui_text("A",66,96,7)
+  rectfill(85,94,94,103,5) rect(85,94,94,103,6) line(86,102,93,102,0) ui_text("D",88,96,7)
+  rectfill(63,106,88,115,5) rect(63,106,88,115,6) line(64,114,87,114,0) ui_text("SPACE",66,108,7)
+  ui_text("Jump",94,109,7)
+ elseif page==5 then
+  palt(0,false) palt(15,true) sspr(8,56,7,11,111,104,7,11) palt()
+ elseif page==8 then
+  palt(0,false) sspr(0,96,24,28,97,104,12,14) palt()
  end
- ui_text("F: Next",96,121,6)
 end
 
 -- Mixed-case 3x5 text at the native four-pixel character advance.

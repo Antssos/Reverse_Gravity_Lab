@@ -9,9 +9,9 @@ function start_lab()
  reverse_before=false jump_before=false interact_before=false p_before=stat(28,19)
  charge=0 deposited=0 batteries={} sparks={} next_port=1
  death_line=nil
- player=new_player(80,lab.platforms[1].y-16)
+ player=new_player(80,lab.platforms[1].y-16) player.immune=0
  lab.lift={x=182-lab.platform_width,y=(lab.vertical_top+lab.vertical_bottom)/2,w=lab.platform_width,h=4}
- lab.pits={{x=10,w=60,y=lab.height-8},{x=122,w=60,y=lab.height-8},{x=50,y=0,w=92,h=8}}
+ lab.pits={{x=8,w=176,y=lab.height-8,h=8},{x=8,y=0,w=176,h=8}}
  facing_left=false dialog=nil dialog_queue={} drone=nil
  lab_camera()
  brief_page=1 interact_before=stat(28,9) render_lab_briefing()
@@ -105,11 +105,7 @@ function lab_move()
  player_animation(old_x,landed)
  if abs(p.vx)>0.1 then facing_left=p.vx<0 end
  lab_camera()
- for h in all(lab.pits) do
-  if touch(p,crusher_box(h)) then lab_fail("was shredded") return end
- end
- if p.y+p.h>=lab.height then lab_fail("fell out of the lab") end
- if p.y<=0 then lab_fail("fell into the upper abyss") end
+ check_blades(lab.pits)
 end
 
 function lab_fire(kind,side)
@@ -156,6 +152,7 @@ function update_lab()
  elseif state=="lab_clear" then
   if btnp(5) then state="third" end return
  end
+ player.immune=max(0,player.immune-1)
  lab_time+=1 frame+=1 flip_cooldown=max(0,flip_cooldown-1)
  lab_transport()
  local reverse_down=stat(28,26)
@@ -196,15 +193,14 @@ function draw_lab()
  end
  pal(2,133,1) pal(3,134,1)
  camera(flr(cam_x),flr(cam_y)) industrial_scene(1,lab.height)
+ for h in all(lab.pits) do draw_crusher(h) end
  circfill(98,40,23,0) circ(98,40,23,9)
  circfill(98,40,16,2) circ(98,40,16,10)
  line(87,40,109,40,9) line(98,29,98,51,9)
  circfill(98,40,5,0)
  industrial_lamp(86,104) industrial_lamp(160,11)
- rectfill(50,0,141,7,0)
  for i,b in ipairs(lab.platforms) do industrial_slab(b,i==3) end
  industrial_slab(lab.lift,true)
- for h in all(lab.pits) do draw_crusher(h) end
  if not has_device then
   local d=lab.device
   palt(0,false) sspr(120,48,8,10,d.x,d.y,8,10) palt()

@@ -16,7 +16,7 @@ def shared():
     first = (SRC / 'game/level1.lua').read_text(encoding='utf-8-sig')
     names = ['new_player', 'player_input', 'player_animation', 'spawn_battery',
              'touch', 'choose_type', 'integrate', 'integrate_y', 'fill_box',
-             'ui_text','charge_bars', 'draw_charge','robot_pose','burst','step_particles','crusher_box','draw_crusher']
+             'draw_speech','dialogue_page','ui_text','charge_bars', 'draw_charge','robot_pose','burst','step_particles','crusher_box','draw_crusher']
     parts = [first[:first.index('ports=')]]
     for name in names:
         start = first.index('function ' + name + '(')

@@ -7,10 +7,10 @@ end
 function third_aircraft(c)
  palt(0,false) palt(15,true)
  if c==eva then
-  sspr(96,96,16,24,flr(c.x)-3,flr(c.y)-7,16,24,c.dir<0)
+  sspr(96,96,24,16,flr(c.x+c.w/2)-12,flr(c.y+c.h/2)-8,24,16,c.dir<0)
  else
   -- Twice the first-level drone, with non-damaging rotors around its body.
-  local size=c.vertical_fire and 1 or 2
+  local size=1
   sspr(64,frame%4<2 and 96 or 112,18,12,flr(c.x+c.w/2)-9*size,flr(c.y+c.h/2)-6*size,18*size,12*size,c.dir<0)
  end
  palt()
@@ -28,6 +28,7 @@ end
 function third_art_world()
  pal(2,133,1) pal(3,134,1)
  palt(0,false) map(0,0,0,0,32,24) palt()
+ for h in all(blades) do draw_crusher(h) end
  for b in all(platforms) do industrial_slab(b,false) end
  for b in all(movers) do industrial_slab(b,true) end
  for b in all(structures) do
@@ -35,13 +36,12 @@ function third_art_world()
   for y=b.y+3,b.y+b.h-1,16 do pset(b.x,y,6) end
  end
  for b in all(walls) do fill_box(b,5) end
- draw_crusher({x=shredder.x-1,y=shredder.y,w=shredder.w+2,h=shredder.h})
  palt(0,false)
  if gate then sspr(0,96,24,28,gate.x,gate.y,gate.w,gate.h) end
  palt(15,true)
  for b in all(batteries) do sspr((b.value-1)*8,56,b.w,b.h,b.x,b.y,b.w,b.h) end
  for b in all(bombs) do
-  sspr(112,96,b.w,b.h,b.x,b.y,b.w,b.h)
+  sspr(112,112,b.w,b.h,b.x,b.y,b.w,b.h)
   if b.age%8<4 then pset(b.x+2,b.y+4,8) end
  end
  palt()

@@ -14,7 +14,7 @@ from pack_pixels import helpers as pixel_helpers,compact as compact_pixels
 from pack_level3_resources import build as third_resources
 from pack_draw_templates import pack as pack_draw_templates
 from pack_layouts import pack as pack_layouts
-from reuse_game_logic import pack as reuse_logic
+from reuse_game_logic import pack as reuse_logic,replace_function
 from pack_ui_font import bake as bake_ui_font
 from pack_calculations import pack as pack_calculations
 ROOT=Path(__file__).resolve().parents[2]
@@ -78,6 +78,7 @@ reverse_glyphs={'r':['11110','10001','10001','11110','10100','10010','10001'],
 's':['01111','10000','10000','01110','00001','00001','11110']}
 points=''.join(f'{(i*6+x)*8+y:03x}' for i,ch in enumerate('reverse')
  for y,row in enumerate(reverse_glyphs[ch]) for x,bit in enumerate(row) if bit=='1')
+points+=''.join(f'{43*8+y:03x}' for y in range(7) if y!=4)
 cinematic='function init_reverse()\n reverse_pixels={}\n local data="'+points+'"\n for i=1,#data,3 do\n local p=tonum("0x"..sub(data,i,i+2))\n add(reverse_pixels,{flr(p/8),p%8})\n end\nend\n'+cinematic[cinematic.index('function reverse_text'):]
 assets=(src/'data/assets.lua').read_text(encoding='utf-8-sig')
 used={'emitter_fire','emitter_idle',
@@ -103,17 +104,13 @@ if include_third:
 # Disabled legacy exit helpers and unused industrial lettering options stay in source.
 first=first[:first.index('function image(')]+first[first.index('function robot_pose()'):]
 first=first.replace('a[1]%16','a%16').replace('a[1]/16','a/16')
-first=first[:first.index('function tutorial_key(')]+"""function draw_tutorial()
- local key=tutorial_page+(tutorial=="delivery" and 6 or 0)
- if tutorial_cached!=key then
-  decode_frame(tutorial_frames[1],0xc000,3584)
-  if key!=1 then decode_frame(tutorial_frames[key],0xc000,3584,true) end
-  tutorial_cached=key
- end
- memcpy(0x6000+72*64,0xc000,3584)
-end
-"""+first[first.index('function ui_text('):]
-
+from reuse_game_logic import pack_dialogue
+first=pack_dialogue(first,'tutorial_pages')
+pages=re.search(r'tutorial_pages=dialog_rows\("(?:\\.|[^"\\])*"\)',first)[0]
+first=first.replace(pages,'')
+for unused in ('tutorial_key','drone_portrait'):
+    first=replace_function(first,unused,'')
+first=first.replace('function ui_text(',pages+'\nfunction ui_text(')
 first=re.sub(r'function charge_bars\(n\).*?\nend\n','',first,flags=re.S)
 first=first.replace('charge_bars(charge)','mid(0,flr(charge*5/level.capacity),5)')
 first=first.replace(' text=tostr(text)\n','')
@@ -272,7 +269,8 @@ def delta_frames(name):
 
 from bake_warehouse_dialogue import bake as dialogue_art
 from reuse_game_logic import pack_dialogue
-warehouse=dialogue_art()+'\n'+pack_dialogue((src/'game/warehouse_story.lua').read_text(),'warehouse_pages')+'\n'+(src/'game/level4.lua').read_text()
+first=replace_function(first,'draw_portrait',dialogue_art())
+warehouse=pack_dialogue((src/'game/warehouse_story.lua').read_text(),'warehouse_pages')+'\n'+(src/'game/level4.lua').read_text()
 briefing=(src/'data/lab_dialogue_data.lua').read_text()
 logic_helpers='''function dialog_rows(data)
  local out={}
@@ -282,24 +280,14 @@ end
 ''' if '--reuse-logic' not in sys.argv else ''
 if '--reuse-logic' in sys.argv:
     first,second,third,briefing,logic_helpers=reuse_logic(first,second,third,briefing)
+    first=replace_function(first,'f_pressed','')
+    logic_helpers=replace_function(logic_helpers,'edge_key','')
     a=cinematic.index('function init_reverse()')
     b=cinematic.index('function reverse_text(',a)
     reverse_data=';'.join(str(int(points[i:i+3],16)//8)+'|'+str(int(points[i:i+3],16)%8) for i in range(0,len(points),3))
     cinematic=cinematic[:a]+'function init_reverse()\n reverse_pixels=dialog_rows("'+reverse_data+'")\nend\n'+cinematic[b:]
 if single_cart:
     first=re.sub(r' if state=="third" then\n.*?\n end\n','',first,flags=re.S)
-# Native word bitmaps share the RAM sheet used by the robot's turning poses.
-a=cinematic.index('function init_reverse()');b=cinematic.index('function dim_workshop()',a)
-cinematic=cinematic[:a]+"""function init_reverse() end
-function reverse_text(cx,cy,scale,angle,c,shout)
- local turn=flr(angle*4)%4
- local id=(shout and 27 or 25)+turn%2
- local ox=turn%2==0 and (turn==0 and 20 or 23) or 3
- local oy=turn%2==0 and 3 or (turn==1 and 23 or 20)
- pal(7,c) motif(id,cx-ox*scale,cy-oy*scale,scale,turn>=2) pal(7,7)
-end
-"""+cinematic[b:]
-from reuse_game_logic import replace_function
 first=first.replace(' local full=mid(0,flr(charge*5/level.capacity),5)\n','').replace('i<=full and 11 or 5','i<=charge/4 and 11 or 5')
 assets=assets.replace('local size=a>=80 and a<=92 and 2 or 1','local size=a<100 and 2 or 1').replace(' if a<=86 then palt(0,false) end\n','')
 first=replace_function(first,'workshop',"""function workshop()
@@ -314,8 +302,20 @@ end""")
 first,second,motif_helpers=bake_motifs(first,second)
 industrial=(src/'game/industrial.lua').read_text()
 industrial=industrial[:industrial.index('function industrial_lamp(')]+'function industrial_lamp(x,y) motif(19,x-12,y-2) end\n'+industrial[industrial.index('function industrial_scene('):]
-lua='\n'.join([pixel_helpers(first+motif_helpers+warehouse+third_art+delta_frames('title_frames')+delta_frames('tutorial_frames')),unpack_helper,logic_helpers,motif_helpers,assets,first,industrial,delta_frames('title_frames'),delta_frames('tutorial_frames'),cinematic,second,
+lua='\n'.join([pixel_helpers(first+motif_helpers+warehouse+third_art+delta_frames('title_frames')),unpack_helper,logic_helpers,motif_helpers,assets,first,industrial,delta_frames('title_frames'),cinematic,second,
  briefing,(src/'game/lab_dialogue.lua').read_text(),warehouse,third_art,third])
+lua=re.sub(r'\bf_pressed\(', 'key_pressed(9,',lua)
+lua=re.sub(r'\bedge_key\(', 'key_pressed(',lua)
+a=lua.index('  local angle=reverse_angle(accident_age)',lua.index('function robot()'))
+b=lua.index('  return',a)
+turn=lua[a:b]
+lua=lua[:a]+'  robot_turn(p)\n'+lua[b:]+'\nfunction robot_turn(p)\n'+turn+'end\n'
+hot={}
+for name in ('robot_turn','reverse_text'):
+    a=lua.index('function '+name+'(')
+    m=re.search(r'\nfunction ',lua[a+1:]);b=a+1+m.start() if m else len(lua)
+    hot[name]=lua[a:b]
+    lua=lua[:a]+'function '+name+'() end\n'+lua[b:]
 lua=inline_config(reuse_aliases(lua))
 if '--draw-templates' in sys.argv:
     lua,plans=pack_draw_templates(lua)
@@ -349,8 +349,10 @@ if '--calculation-plans' in sys.argv:
     for name,original in protected.items():
         lua=lua.replace('function '+name+'(a,b) return nil end\n',original)
     print('Shared calculation programs:',calculations)
+for name,body in hot.items():
+    lua=re.sub(r'function '+name+r'\(\)\s*end\b',lambda m:inline_config(reuse_aliases(body)),lua)
 lua=lua.replace('state=="lab" or state=="lab_dead" or state=="lab_clear"','sub(state,1,3)=="lab"')
-lua=lua.replace(' stage=1',' stage=1 tutorial_cached=nil')
+
 lua='\n'.join(line.strip() for line in lua.splitlines() if line.strip() and not line.lstrip().startswith('--'))
 chunks=re.split(r'("(?:\\.|[^"\\])*")',lua)
 lua=''.join(chunk if i%2 else re.sub(r'[ \t]*([=,{}()+*/<>])[ \t]*',r'\1',chunk) for i,chunk in enumerate(chunks))

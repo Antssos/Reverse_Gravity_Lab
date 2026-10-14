@@ -16,21 +16,14 @@ gfx, tail = body.split('__gff__\n')
 atlas = Image.new('P', (128, 128))
 atlas.putdata([int(c, 16) for row in gfx.strip().splitlines() for c in row])
 d = ImageDraw.Draw(atlas)
-# Shared gray slab face and hovering deck, unused upper-sheet cells.
-for x in (96, 104, 112, 120):
-    d.rectangle((x, 16, x+7, 31), fill=0)
-    d.rectangle((x, 17, x+7, 19), fill=5)
-    d.line((x, 16, x+7, 16), fill=6)
-    d.line((x, 19, x+7, 19), fill=0)
-    d.line((x, 20, x+7, 20), fill=5)
-    d.point((x+1, 18), fill=0)
-    d.point((x+6, 18), fill=6)
-    d.line((x+1, 23, x+6, 23), fill=5)
-    if x>=104:
-        d.rectangle((x+2, 21, x+4, 22), fill=5)
-        d.line((x+2, 23, x+4, 23), fill=12)
-        d.line((x+3, 24, x+3, 27), fill=12)
-        d.point((x+3, 24), fill=7)
+# A dedicated unused pose cell keeps slabs out of the robot's rise/fall pixels.
+from robot_frames import restore
+restore(atlas)
+d = ImageDraw.Draw(atlas)
+d.rectangle((16,16,23,23),fill=0)
+d.rectangle((16,17,23,19),fill=5)
+d.line((16,16,23,16),fill=6)
+d.line((16,19,23,19),fill=0)
 # Black lacquer, green fluorescent chamber: shared first-level recycler + lab pod.
 d.rectangle((0, 96, 23, 127), fill=0)
 d.rectangle((1, 98, 22, 121), fill=5)
@@ -126,8 +119,9 @@ for x,y,w,h in [(0,32,48,8),(32,40,16,16),(0,40,16,16),
                  (0,96,24,32),(32,96,32,16),(64,96,64,32),(120,48,8,16)]:
     for yy in range(y//8,(y+h+7)//8):
         for xx in range(x//8,(x+w+7)//8): used.add(yy*16+xx)
-# Wall and ceiling assets are baked into maps; no runtime reads these two cells.
-used-={66,67}
+# Wall, corner and ceiling assets are baked into maps; no runtime reads these two cells.
+used-={66,67,68}
+used.add(34)
 free=[i for i in range(1,256) if i not in used]
 tiles={}; maps=[[0]*128 for _ in range(32)]
 for page,im in enumerate(images):

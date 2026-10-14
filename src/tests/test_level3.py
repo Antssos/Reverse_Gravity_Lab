@@ -187,11 +187,11 @@ function _init()
  start_third() charge=19
  local b=spawn_battery(3,{x=player.x+8,y=player.y+8,dir=1})
  step_projectiles(batteries,false) check(charge==20 and #batteries==0,"19 clamps to 20")
- charge=3 third_hurt() check(charge==0 and state=="play","3 to 0 survives")
- third_hurt() check(state=="play" and charge==0,"immunity")
- player.immune=0 charge=2 third_hurt() check(state=="dead","2 dies")
- start_third() charge=0 third_hurt() check(state=="dead","zero dies")
- start_third() charge=3 third_hurt()
+ charge=3 contact_hurt() check(charge==0 and state=="play","3 to 0 survives")
+ contact_hurt() check(state=="play" and charge==0,"immunity")
+ player.immune=0 charge=2 contact_hurt() check(state=="dead","2 dies")
+ start_third() charge=0 contact_hurt() check(state=="dead","zero dies")
+ start_third() charge=3 contact_hurt()
  for i=1,29 do keys={} update_third() end
  check(player.immune==1,"29 immune ticks")
  keys={} update_third() check(player.immune==0,"one second immunity expires")
@@ -241,7 +241,7 @@ function _init()
   destroy_craft(slots[2].craft)
   check(charge==min(20,initial+10),"each enemy slot awards independently")
  end
- start_third() local defeated=slots[1].craft charge=0 third_hurt() destroy_craft(defeated)
+ start_third() local defeated=slots[1].craft charge=0 contact_hurt() destroy_craft(defeated)
  check(state=="dead" and charge==-3,"kill reward cannot reverse fatal damage")
  start_third() local a=slots[1].craft destroy_craft(a)
  for i=1,299 do frame+=1 aircraft_update() end
@@ -256,7 +256,7 @@ function _init()
  start_third() radio={text="test",life=30,x=20,y=20} keys={} tick(1)
  check(frame==1 and radio.life==29,"ordinary radio does not pause")
  start_third() deposited=200 player.x=gate.x player.y=52-16 player.grounded=true
- third_hurt() third_interact() check(state=="dead","fatal before gate")
+ contact_hurt() third_interact() check(state=="dead","fatal before gate")
  start_third() charge=20 player.x=gate.x player.y=gate.y+gate.h player.grounded=true
  third_interact() check(charge==0 and deposited==20 and state=="play","green terminal accepts delivery")
  deposited=200 third_interact() check(state=="end","green terminal is also exit")
@@ -384,7 +384,7 @@ function _init()
  for i=1,40 do third_move() end
  check(state=="play" and player.grounded and player.y==4,"inverted player lands safely under exit ceiling")
  start_third() player.x=173 player.y=145 player.grounded=false third_move()
- check(state=="dead" and fail_reason=="shredded","shredder is lethal")
+ check(state=="dead" and fail_reason=="walle destroyed","empty-pack shredder contact is lethal")
  start_third() player.x=90 player.y=170 player.grounded=false
  for i=1,30 do if state=="play" then third_move() end end
  check(state=="dead" and fail_reason=="lost in space","floor opening is lethal")

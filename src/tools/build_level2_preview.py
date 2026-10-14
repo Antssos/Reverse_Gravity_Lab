@@ -3,7 +3,7 @@ import re
 root=Path(__file__).resolve().parents[2];src=root/'src'
 first=(src/'game/level1.lua').read_text(encoding='utf-8-sig')
 parts=[]
-for name in ['new_player','player_input','player_animation','spawn_battery','step_particles','fill_box','touch','choose_type','integrate','integrate_y','burst','robot_pose','charge_bars','draw_charge','ui_text','crusher_box','draw_crusher']:
+for name in ['draw_portrait','draw_speech','dialogue_page','new_player','player_input','player_animation','spawn_battery','step_particles','fill_box','touch','choose_type','integrate','integrate_y','burst','robot_pose','charge_bars','draw_charge','ui_text','crusher_box','draw_crusher']:
  start=first.index('function '+name+'(')
  match=re.search(r'\nfunction ',first[start+1:])
  end=start+1+match.start() if match else len(first)
