@@ -182,10 +182,7 @@ end
 function draw_lab()
  camera() pal()
  if state=="lab_dead" then
-  cls(0) ui_text("WALL-E",52,30,8)
-  ui_text(death_line,64-#death_line*2,49,8)
-  print(lab_reason,64-#lab_reason*2,63,6)
-  print("x: restart",40,83,7) return
+  draw_death() return
  elseif state=="lab_clear" then
   cls(0) print("lab charged",42,45,10)
   print(deposited.."/"..lab.target,50,60,11)
@@ -198,7 +195,7 @@ function draw_lab()
  circfill(98,40,16,2) circ(98,40,16,10)
  line(87,40,109,40,9) line(98,29,98,51,9)
  circfill(98,40,5,0)
- industrial_lamp(86,104) industrial_lamp(160,11)
+ industrial_lamp(86,98) industrial_lamp(160,10)
  fill_box(lab.walls[3],5)
  for i,b in ipairs(lab.platforms) do industrial_slab(b,i==3) end
  for i=4,5 do industrial_slab(lab.walls[i]) end

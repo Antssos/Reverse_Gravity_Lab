@@ -76,7 +76,7 @@ end
 for i,key in ipairs(split(keys,",",false))do out[key]=values[i] end
 end
 pixel_alphabet=" !#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]^_`abcdefghijklmnopqrstuvwxyz{|}~█▒🐱░✽●♥☉웃⌂😐♪◆…★⧗ˇ∧❎▤▥あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをんっゃゅょアイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲンッャュョ◜◝"
-pixel_pairs="00~0101801050820090207f004800a034030501106600ca0700~0dff90120b0f15c02151~1141~818~170e1d16192241e0a15~1a1f24132~5261283a3~4a91b0253142f1a27135~25f9~1c325aa~9fb~23292c3453c1c~e1264~6ad0~3394f8292272f626~767~93c2d~1e68941b2a9af6f9f~334364757a96a6cae~f2~448596f72787f83a4af383e5455858895a3aacf4445494d5869a5daf5f72d738a99d2f4~5~62e363f46565763798fd1d4dddefa~83747667486879cbabfd3dcdffd3c4e5c5d656e84a7a9adb1b3d8e2eef84c5e77898ca8bec3e6ef7e97acb2b4c6d5d6ea~72b3d6c6d989b9dc4c8e3f34b677b8dabaeb7b8c5d7d9e4e8ecfbfc~97c7d8e9eb5b6b9bcc9cdcee5e9~a~f3b5bc7dbebfe~c~d6b8bbbbdcbcce7ed~b~e~~"
+pixel_pairs="00~01018012005080209f0038050400a0704600~060d90a03070ff110b0c0f12c0158~2181~11~5117e00e1d22a15~141916f11a2~5261b0711324413~1f25324a9f~23a915a9~1c35c126c231a2a~d042f23972c~4~6a27292a6~1e285f92e1f~6282b~f92c346f93a3afd~~376e~43587~942f3f4464757a9a235355596e7fa6caf368858896a5f4383e464d57636984aadaf5fd~41b2e37545666787999bfd1fa45494f738386878f95de2d333647485d5e748aaccfd2d8e6f7~867a8b1badcdddf~54c77899da4a7a9adc3c4d3d4d5e3eaeef62b4e5c656c8c9798b3f83c3d6d7b7c9b9cbec8ced6e9fbfc~6~77e8b8dabaeb4b7c6ccd7d9e2~c3b4b7d8eb5b8bcc5c9e5e8ecef~f5bb2b6b9c7cddbe4ed~9~a~d6b9ebbbdcbe7ebfe~b~e~~"
 function z6(data)
 if not pixel_lookup then
 pixel_lookup={}for i=1,#pixel_alphabet do pixel_lookup[ord(pixel_alphabet,i)]=i-1 end
@@ -118,7 +118,7 @@ return out
 end
 motif_frames=z11("83|32|24|8;0|111|24|8;0|119|24|8;24|111|24|8;0|47|128|8;0|55|128|8;0|63|128|8;0|71|128|8;47|0|32|32;79|0|32|32;0|79|32|32;32|79|32|32;0|127|1|1;1|127|1|1;2|127|1|1;3|127|1|1;47|32|18|12;65|32|18|12;64|79|25|25;0|0|47|47")
 function z12(id,x,y,width,height)
-if (not motifs_ready) decode_frame("!!<●ッ<<<<<<<●█.^%6ノep %pロる!l)つN,1N<▒q%.⧗,p' pe<!$)U),8)<▥N<▒█<<jN,BNま▥█<@を!u'B|B)な▥せ◝!◝Q<<)=∧♥∧=)p▥キま◝U<ハ).T♪T.)クを_をな▥)<ヌ)./さ*/.)そッかッp▥N<な)9TさOT9)jキほキつゆnゆ<p)6/f)f/6)▒キニキつせかせ<ク)⌂*6◝> 😐るナく◝$っをよpる,き ◝<(◝2(く 😐▤◝3くきりをよp▤,き ◝%(ナ(く ░!z?ほ{*Zラf3Rv!ょ43/ん)ん/S*y⌂'(よ ◝<V?!ょ?◆7Q◝)ET)6ET'G48ejっ,ふ ほ[/!ヘ)E★/]&/☉*B◝B∧)!t?❎キpめT)TNAs&:/Bq0(◜ロふヤを,`D`よ=Y=3e8j◝7,ふ へb❎&😐!])▥キヌAめTゆG0 あ56◝4<き❎さね`と░jる![Wj▥めなbUN/)&/め<o4Rア<░◝3,v,8=8D`とあ> IJP+<=◝Lさv,8D!フ',8jりE◝SWp◝B<U&ク&U&@/@/itMヌを<<<まiち><<<<<X%yネあ2%●<▤さ た ⌂ .🐱 g@るあhH●<▤,%Y6Y6!''YそロEO)~a/イ+◝!+<●AC&C: .は4A~♪'し77イM▒[▒Mつ[つ&5+C+C!''+%5&<pし9>MUKにUMクKにそAz%z%!''MA<なし}Kp5*' + '*5p!>KjAG; さ4j◝Fあv8◝],(🐱 .[e☉ QRカe3!◝*@C+!す'ゃ❎'ヌ>[>j+MU>[>UM+:NCナゃ▤)ハdそ5▒d▒5<<<jゅ2/@O◝!O<<<ハゅ♥/<<<<ゅウ'1G%6リゅョ?!M/xムH^g%Vi.A!FF![[!tt#GWw⌂%%:**:00: .H~MW!##!((!22!''4AGhR⌂%%:**:00: ..#6D~❎W!##!((!22!''MAGフwSFOX00:%HZDし5J!##!((!22!''A~'て~◝P●!tt!VOU !◝'2!22!(L:[す(3☉[◝9x18IフうX00:%H.ZSせ[CSW◜X00:%H.4S2◝5{フrX00:%woHそあHそ,>☉Hそe+CセM< ⌂HそりセM<!7)セM<GH★ク<<<▥▤!7)<<<I%C●)_)!MKな0 0!MKま 0!6/<<<ヌ 0!TF!ウ'!_>o0Pを!T?!…/まゆ<<<{&1q&.ほ▥pるり@り!dAp◝O&<Uh A(<{*8あ*Qュっ`よ=j▤D⧗je!か@!◝#/つ█n█&◝!のせむあ&R◝$◝7きf`ホ▤D`f⧗マ!2W!u/そsか█&まのN]Nむ◆)%2:)1I0PむSl(I5Hてきへ=!ナ?のEQ7!にMS# ▤◝Y!ナJ !8'jめ]め<ミ█☉)Rk56く◝Fpe<3!⧗L!m7を<▒◝)x)%a:l.モpス▤ヲ!6bなs<<<G0%あ01な<<◝^!=U ~m#!77!77!77!77<<<ま/●&!MKこ%CN,o%(レセYJセ|$!]/ゃ NセzT!ぬ;◝,◝5F◝Vえ$G7.qちC86◝,8ˇ5EK7◝,dMゅら'!TM!ぬK!fKゅき/!$F!]K!ナWゅんN:@w:Jう◆L%(gi◝&;p◝VルM!VK!◝ (<kネC9G$.◝!▥あ◝RZCEム;<kC♥U▥あwy☉)HGK*G Bま<ロ,",0xe000,8192)motifs_ready=true
+if (not motifs_ready) decode_frame("! ;いモ;;;;;;;いt-^%3ヘSc %c◝(ヌ!i*せQ+/Q;ア♥%-あ+c( cS;!$*_*+8*;☉Q;アt;;█Q+AQテ☉t;?を!⌂(AxA*…☉し◝R◝N;;*7{✽{7*c☉わテ◝4;マ*-TmT-*カをbを…☉*;ん*-0s)0-*😐モきモc☉Q;…*:TsMT:*█わみわせほgほ;c*30o*o03*アわフわせしきし;カ*▥)3◝? ♪ヌ◝/そ◝%ぬをにcヌ+な ◝<&◝.&そ ♪ュヤそなめをにcュ+な ツ&◝/&そ ▒!l=みw)W◝'◆H8V!よ<.0ト*ト0O)🐱▥(&に ◝<[=!よ=★>JヲFT*3FT(G<NG2Aチ~0!ム*Fれ(*Tt|)8◝C{*!{=くわcz'tT*0BtT;O,Dコ◝(キラをs7.ユ78h,D,`く'♪!サ*☉わんG,/▒f.f+!つIア☉ほん't'z't`;▥)kj;あ◝.+N.sH7り7S!9=F&>😐☉zテ0?'0`Q'Q_';pIEら;7cSsるSV+OiEほもcちS▤+.…☉░Dkョ☉c;;◝6░lEい;;;;s!}Lうd+@;;😐&1&1!((&1#;せ⧗ス@;;😐 Bl'l4 -てl;C#Jhe ◆+◝9+せsSV#V#!((H<O◝F&CうAルSおsまSノsオ+.3u#uG --:#3█☉░は%DW+ンESつ+ンエSV3@3G -EW█ゃ░ム ◝4+3&- : -&ほ░%&◝OSH!q?DB;んミ{Kん)(&()カR!K0RうB463s#▥2-C▤8◝:SME`+YWSMEDS3:F▒Qvソ3ヤぬl+おぬ[+😐;;め░✽ 8sよsい;;も░◝!&…;;;░へ3ま%!R6CxJ♥%3ツ◝7ナZ◝8 @w~%O%]w)●C)mk%F◝)I!##!&&!99!((GnW^%%4))4,,4 -E<H⧗gI!##!&&!99!((%5'GtN^%%4))4,,4 -EWH⧗◝ABFrM!99!$RBG/W▥%%4))4,,4 -EO9と^◝Fm░)mv)rD+4=❎4,,4)%qdま●'5dエ◝-や0(⧗レa!99!$$5Bミ▒●BF◝)a!99!$$%B⧗>ま⧗ma!99!iTネR;ネR;%lネR;#uGE😐+1ネR;OE😐░ AhE😐SネRと;;;;c| Ac;;◝(!@@+あ8h%3ッ+9 ^%3◝Q+ ^5 …;;◝5+ ^%Nw23C2N{!⌂Qh%8♥%Jツュc;;ぬ!り=!▤0…を;█j9;O2]し◝5cs◝(.?ぬ![?!~0カょTし;_さQB!ˇ@!き0せtgt;?ゅしB;U'k◝%ちなo7😐ぬHfofHす!aZ!サ0😐zきt;jQeQj∧*D94*3C,D▥5]ロな◆h*-◆セ!aI!サ0O?Jfちさ!◝&ゆ !◝/(█ょeょ;_ゅtw*Nh5-そ◝5cぬゃ!웃L!9>を;カ◝!░*%X4i3ヨc◝5ち█+!✽`…z;;;G,%░,/…;;░@Dv -C, v Av Av Aテ;;め+.SO%3◝4s.p%W2SにSに!9?マT😐04, ░エDC%EC,8Aミ#RネサT!の6◝8ナP◝_タ$!◝A>◝8▒T54◝,%X|?AvかD|す8C%N|,J∧0&∧x3p%Ew,8∧*k^すD7!◝6#Fタ◝*Fq@1G웃3◝C░…D|)/∧K✽?☉◝`rI%FとK;c◝Eニ@GRJマ☉dRD;c◝EよR!◝&<!JD!>>;;カ",0xe000,8192)motifs_ready=true
 local p=motif_frames[id] width=width or p[3]
 poke(0x5f54,0xe0)z3("0|0;0|1;4|not|1;4|palt|2;0|15;0~018121|1;1|2;1|3;1|4;1|5;1|6;1|3;1|7;4|sspr|8~032080",p[1],p[2],width,p[4],x,y,height or p[4])poke(0x5f54,0)
 end
@@ -163,7 +163,7 @@ function z17()
 if z3("2|0|state;0|play;4|!=|2;5|1|3;~01e0clab~01d0a0|3;2|player|immune;0|0;4|>|2")then return end
 charge-=10
 if charge<0 then
-if stage==1 then z22()elseif stage==2 then lab_fail("walle destroyed")else z101("walle destroyed")end
+if stage==1 then z22()elseif stage==2 then lab_fail("walle destroyed")else z102("walle destroyed")end
 else player.immune=30 z8(21)end
 end
 function z18(list)
@@ -175,9 +175,9 @@ return true
 end
 end
 end
+death_lines={"was destroyed.","was chopped up.","was shredded to bits."}
 ports=z14("x:16|y:26|dir:1;x:176|y:36|dir:-1")
 pits=z14("x:40|y:113|w:24|h:8;x:128|y:113|w:24|h:8")
-death_lines={"was destroyed.","was chopped up.","was shredded to bits."}
 function z19(h)
 return z4("!x:$1|y:$2|w:$3|h:$4",h.x+1,h.y or 113,h.w-2,h.h or 8)
 end
@@ -200,7 +200,7 @@ if stat(6)=="cinematic" then
 z5(_ENV,"tutorial:n|v12:t")v11=true
 deposited=100 z32()
 elseif stat(6)=="level3" then
-z93()
+z94()
 elseif stat(6)=="level2" then
 start_lab()music(7,0,7)
 end
@@ -218,8 +218,8 @@ z5(_ENV,"state:splay|v20:n|dialog:n|v0:0|crack_x:44|v24:104|debris:e|smoke:e|fad
 v1=nil v2=nil
 z5(_ENV,"tutorial:sintro|v16:1|v12:f")
 v11=false f_before=stat(28,9)
-z62()
-z69()
+z63()
+z70()
 music(0,300,7)
 end
 function z23(a,b)
@@ -327,8 +327,8 @@ z27(old_x,was_grounded)
 z37()
 end
 function _update()
-if (stage>=3) z111()return
-if z3("2|0|state;0|lab;4|==|2;5|0|3;~01d0f_dead~0221eclear;4|==|2")then z74()return end
+if (stage>=3) z112()return
+if z3("2|0|state;0|lab;4|==|2;5|0|3;~01d0f_dead~0221eclear;4|==|2")then z75()return end
 local p_down=stat(28,19)
 if z3("2|0|state;0|play;4|==|2;5|1|1;1|1;5|1|2;1|2;4|not|1",p_down,p_before)then
 z5(_ENV,"tutorial:n|deposited:100|charge:0|dialog:n")
@@ -336,7 +336,7 @@ z2("2|player|x?2|recycler|x;~00d0bw;0|2;4|/|2;4|+|2;~03509~01b0e-|2`~01b09y?0|10
 z33()z37()p_before=true return
 end
 p_before=p_down
-if (tutorial) z55()return
+if (tutorial) z56()return
 if state=="dead" then
 if btnp(5)then start_round()end
 return
@@ -363,7 +363,7 @@ if z3("2|0|frame;0|36;4|%|2;0|1;4|==|2")then
 z28(z24(rnd()),ports[next_port])
 next_port=3-next_port
 end
-z105(batteries,false)
+z106(batteries,false)
 if z3("2|0|charge;0|25;4|>=|2;5|1|2;1|1;4|not|1",v11)then
 v11=true z5(_ENV,"tutorial:sdelivery|v16:1")
 f_before=stat(28,9)player.vx=0
@@ -383,16 +383,16 @@ z8(16)
 if deposited>=100  then z32()end
 end
 function z41()
-z61(recycler,false)
+z62(recycler,false)
 local lit=v14>0
 z3("0|6;1|1;4|+|2;0|4;1|2~00e0917~01d0d5~01d0b1|3;4|rectfill|5;0|20~02e0d3~02e11pset|3",recycler.x,recycler.y,z3("1|1;5|1|1;0|7;5|0|1;0|11",lit))
 if (lit) z3("0|6;1|1;4|+|2;0|8;1|2~00e0917~01d0b1|3;0|11;4|line|5",recycler.x,recycler.y,z3("2|recycler|y;0|8;4|+|2;2|0|frame;0|3;4|%|2;4|+|2"))
 if not tutorial and z39()and state=="play" then
 if z3("1|1;5|1|3;2|0|charge;0|25;4|>=|2",v12)then
-z3("0|Press F: Deliver;1|1;0|-15;1|2;4|+|2;0|11;4|z57|4",z3("2|recycler|x;~00d0bw;0|2;4|/|2;4|+|2;0|32;4|-|2"),recycler.y)
+z3("0|Press F: Deliver;1|1;0|-15;1|2;4|+|2;0|11;4|z58|4",z3("2|recycler|x;~00d0bw;0|2;4|/|2;4|+|2;0|32;4|-|2"),recycler.y)
 end
 local progress="["..deposited.."/"..100 .."]"
-z3("1|1;1|2;0|-8;1|3;4|+|2;0|6;4|z57|4",progress,z3("2|recycler|x;~00d0bw;0|2;4|/|2;4|+|2;1|1;4|#|1;0|2;4|*|2;4|-|2",progress),recycler.y)
+z3("1|1;1|2;0|-8;1|3;4|+|2;0|6;4|z58|4",progress,z3("2|recycler|x;~00d0bw;0|2;4|/|2;4|+|2;1|1;4|#|1;0|2;4|*|2;4|-|2",progress),recycler.y)
 end
 end
 function z42()
@@ -407,18 +407,18 @@ z2("2|drone|x?~00a09;1|1;~00e0a4|-|2;0|0.16;4|*|2;4|+|2`~02308y~03b09y;1|2~03b09
 end
 function z43()z12(z3("2|0|frame;0|4;4|%|2;0|2;4|<|2;5|1|1;0|17;5|0|1;0|18"),z3("2|drone|x;2|0|cam_x;4|-|2;4|flr|1")-9,z3("2|drone|y;2|0|cam_y;4|-|2;4|flr|1")-6)end
 function z44(portrait)
-if (not warehouse_portraits) decode_frame("! <<,,りり<<<<a5オ5a&,}&<<ヌNらNU.5◝>5.& ★,S*PM そ9チ!み;イおN}NU35るJ5S*P⧗ そろ9え!VW#T3T#NU25オ=オ5^*ル> カつ09♥!ょbJ,M#G0OD Zつ*%3%9Z 3)ン)9!])2hEu'#5+1t9t1+5#&#お(す#おG0Rラ ♪9◝@ ♪9◜!d; ひ!1/p2F#◆0B⧗◝@-!u?152'◝#$25^0Rk+Zは Z7H え iO'!ぬ?J2t9t^>1き 67. ☉b.aF#◆$8😐Eひ)9◝D☉46◝$もふEシ49$2z2G*wGrH+%🐱%6g♥!2;F4uT#h2█^∧ る%🐱-!アC~l7!uN0もRう▥ ゆ9ゆ や て*カ ト!ょA3+M 5◝$5 M+3&.x0(◝>!ょU=ュI*yg ◝99Z!ょ)8ひ=&<<U2h#◝B#!mLS0C♪ ミ9♥!m?A'S06ヨv0vタ0D%!]N~ュ/!u>B5ソ5x*.QA#A#の3h2U}5J5◆*fU@ j&5Iぬ.He&D)りD!V?!❎?!(4ゃ░'",0xc000,2048)warehouse_portraits=true
+if (not warehouse_portraits) decode_frame("! ;;++めめ;;;;X5ふ5X'+q';;んQむQ_-5◝?5-' つ+O)]R 😐:れ!え6うかQqQ_.5ヌI5O)]あ 😐イ:お![Z#T.T#Q_95ふ7ふ5^)◝D@ へせ,:✽!よ`I+R#G,MH Wせ)%.%:W .*メ*:!e*9jF⌂(#51/웃:웃/15#'#か&ス#かG,N◝' m:◝M m:ル!r6 と!/0c9P#★,Aあ◝M2!⌂=/59(◝9$95^,Nh1Wて W>E お dM(!の=I9웃:웃^@/な 3>- |`-XP#★$8♪Fと*:◝P|<3◝%ひキFク<:$9l9G)kGけE1%●%3Y✽!96P<⌂T#j9t^{ ヌ%●2!サD⧗i>!⌂Q,ひN❎☉ ほ:ほ ▤ ウ)へ オ!よB.1R 5◝%5 R1.'-v,&◝?!よ_7ハC)🐱Y ノ:W!よ*8と7';;_9j#◝C#!aLO,Dm ◝!:✽!a=B(O,3ヒこ,こシ,H%!eQ⧗ハ0!⌂@A5ら5v)-JB#B#さ.j9_q5I5★)o_? █'5Cの-ES'H*めH![=!く=!&<ミ▒(",0xc000,2048)warehouse_portraits=true
 poke(0x5f54,0xc0)z3("0|0;0|1;4|not|1;4|palt|2;0|15;0~018121|1;0|0;0|32;0|32;0|4;0|84~0130b4|sspr|8~037080",z3("1|1;0|0;4|==|2;5|~011085|0|5;1|1;0|64~0201032;5|0|1;0|64",portrait))poke(0x5f54,0)
 end
 function z45(speaker,text,c,portrait)
-z3("0|0;0|72;0|127;0|127;0|0;4|rectfill|5;~026151|1;4|rect|5;1|2;0|41;0|78;1|1;4|z57|4",c,speaker)
+z3("0|0;0|72;0|127;0|127;0|0;4|rectfill|5;~026151|1;4|rect|5;1|2;0|41;0|78;1|1;4|z58|4",c,speaker)
 if portrait then z44(portrait)end
 local y=89
-for row in all(split(text,"\n",false))do z57(row,41,y,7)y+=7 end
+for row in all(split(text,"\n",false))do z58(row,41,y,7)y+=7 end
 end
 function z46(page)
 z45(page[1],page[2],page[3],page[4])
-z3("0|F: Next;0|96;0|121;0|6;4|z57|4")
+z3("0|F: Next;0|96;0|121;0|6;4|z58|4")
 end
 function z47(line)
 z45("Dr.Red",({"God, there's a\nfucking bomb here--","Oh no!\nThe Gravity Lab!",""})[line or 1],8,96)
@@ -500,7 +500,7 @@ if z3("2|player|vx;4|abs|1;0|0.1;4|>|2")then v23=player.vx<0 end
 local id=(z4("idle:0|land:8|launch:10|rise:12|fall:14|apex:32"))[pose]
 if (pose=="run") id=2+z3("2|player|tread;4|flr|1")%3*2
 if z3("2|0|state;0|accident;4|==|2;5|1|3;2|0|v0;0|270;4|>=|2")then
-z113(player)
+z114(player)
 return
 end
 z3("0|0;0|1;4|not|1;4|palt|2;0|15;0~01811")
@@ -514,7 +514,7 @@ z12((h.w==24 and 0 or 4)+z3("2|0|frame;0|18;4|/|2;2|1|x;0|96;4|/|2;4|+|2;0|1;4|%
 end
 end
 function z54()
-z59(0,144)
+z60(0,144)
 for h in all(pits)do z53(h)end
 pal(1,z3("2|0|fade;0|0;4|>|2;5|1|1;0|0;5|0|1;0|1"))z41()
 for i=1,2 do
@@ -529,17 +529,20 @@ local x=z3("0|5;1|1;0|1;4|-|2;0|9;4|*|2;4|+|2",i)
 z3("1|1;0|4;0|6;1|1;4|+|2;0|8;1|2;4|rectfill|5",x,z3("1|1;2|0|charge;0|4;4|/|2;4|<=|2;5|1|1;0|11;5|0|1;0|5",i))
 end
 end
+function z55()
+z3("4|camera|0;0|0;4|cls|1;0|WALL-E;0|52;0|35;0|8;4|z58|4;1|1;1|2;0|54~0190d0|X: Restart;0|44;0|77;0|7~02308",v20,z3("0|64;1|1;4|#|1;0|2;4|*|2;4|-|2",v20))
+end
 function _draw()
-if (stage>=3) z112()return
-if z3("2|0|state;0|lab;4|==|2;5|0|3;~01d0f_dead~0221eclear;4|==|2")then z75()return end
+if (stage>=3) z113()return
+if z3("2|0|state;0|lab;4|==|2;5|0|3;~01d0f_dead~0221eclear;4|==|2")then z76()return end
 z3("0|2;0|133;0|1;4|pal|3;0|3;0|134~0160c")
-if (state=="dead") z3("4|camera|0;0|0;4|cls|1;0|WALL-E;0|52;0|35;0|8;4|z57|4;1|1;1|2;0|54~0190d0|X: Restart;0|44;0|77;0|7~02308",v20,z3("0|64;1|1;4|#|1;0|2;4|*|2;4|-|2",v20)) return
-if (state=="title") camera()z68(555)return
+if (state=="dead") z55()return
+if (state=="title") camera()z69(555)return
 if z3("2|0|state;0|accident;4|==|2;5|1|3;2|0|v0;0|450;4|>=|2")then
-camera()z68(v0)return
+camera()z69(v0)return
 end
 local shake=state=="accident" and v0>=90 and v0<115 and(z3("2|0|frame;0|3;4|%|2;0|1;4|-|2"))or 0
-if state=="accident" then z64()end
+if state=="accident" then z65()end
 camera(z3("2|0|cam_x;4|flr|1;1|1;4|+|2",shake),flr(cam_y))
 z54()
 z3("0|0;0|1;4|not|1;4|palt|2;0|15;0~01811")
@@ -558,14 +561,14 @@ z3("4|camera|0;4|pal|0;0|2;0|133;0|1;4|pal|3;0|3;0|134~0160c")
 z43()
 draw_charge()
 if state=="play" then
-if tutorial then z56()end
+if tutorial then z57()end
 elseif z3("2|0|state;0|v13;4|==|2;5|0|3;~01d0capproach;4|==|2")then
 z47()
 elseif state=="accident" then
-z66()
+z67()
 end
 end
-function z55()
+function z56()
 if z15(9,"f_before")then
 v16+=1
 local count=z3("1|1;0|intro;4|==|2;5|1|1;0|6;5|0|1;0|3",tutorial)
@@ -575,11 +578,11 @@ tutorial=nil v8=stat(28,9)v10=stat(28,44)
 end
 end
 end
-function z56()
+function z57()
 local page=z3("2|0|v16;1|1;0|delivery;4|==|2;5|1|1;0|6;5|0|1;0|0;4|+|2",tutorial)
 z46(tutorial_pages[page])
 if page==4 then
-z3("0|63;0|94;0|72;0|103;0|5;4|rectfill|5;~026176;4|rect|5;0|64;0|102;0|71~00b090;4|line|5;0|A;0|66;0|96;0|7;4|z57|4;0|85;0|94;0|94;~08519~02615~0850d86;~07a0893~00b09~0850dD;0|88;~0851363;0|106~02108115;~10b18~02711~10c1314;0|87~00b09~0870dSPACE;0|66;0|108;~08c0eJump;~0e8099~01e0c")
+z3("0|63;0|94;0|72;0|103;0|5;4|rectfill|5;~026176;4|rect|5;0|64;0|102;0|71~00b090;4|line|5;0|A;0|66;0|96;0|7;4|z58|4;0|85;0|94;0|94;~08519~02615~0850d86;~07a0893~00b09~0850dD;0|88;~0851363;0|106~02108115;~10b18~02711~10c1314;0|87~00b09~0870dSPACE;0|66;0|108;~08c0eJump;~0e8099~01e0c")
 elseif page==5 then
 z3("0|0;0|1;4|not|1;4|palt|2;0|15;0~018148;0|56;0|7;0|11;0|111;0|104~0150a4|sspr|8~039080")
 elseif page==8 then
@@ -587,12 +590,12 @@ z3("0|0;0|1;4|not|1;4|palt|2;0|0;0|96;0|24;0|28;0|97;0|104;0|12;0|14;4|sspr|8~03
 end
 end
 tutorial_pages=z11("Dr.Red|Hey.|8|96;Dr.Red|WALL-E!|8|96;Dr.Red|Move it. Or do you\nwant to end up in\nthat shredder?|8|96;Dr.Red|Use|8|96;Dr.Red|Go collect those\nscrap batteries.|8|96;Dr.Red|Move, move!|8|96;Dr.Red|Got them all, huh?|8|96;Dr.Red|Take them to the\ncharging station.|8|96;Dr.Red|Press F to deliver\nat the station.|8|96")
-function z57(text,x,y,c)
-if (not ui_font_ready) decode_frame("!!- - 5,,,,!''!##!$$!''8* * *(*6& &B& +: ..&6+ 0 5 +:0 と * % &60![?3 웃 ( l![/# # z (:;1⧗:&.f + * &I% ョ ( T つ* z!テ/( ( M!♪/3!わ/^*.る6+ - + %!F@☉%Bテ!す? - -☉01q*.q;QI' I& xK8k/ q*H:51リ O ∧ O!ノ/!,'# ( す た ち!F?!V'!}7(E웃)!}'# ☉)%^U6は 0!l'65:K1o0BI* I&1I7BH 0 Eや;!F7G& あ0BI-.=!ャKE◝?'(!3/!F7^0Bq)1き!aK!ャ7!6) iョ)!◝57エiけ/!や)☉0.o; H☉A1◝6:A1こ'B◝( % + -:& o7.xにQk0.. ☉%1る![W9:F ◆)1k%1q+.Is.♪:4.oNB= # ア #!8Kウ~l/iコ'チ ( j- 웃 ( ヘEd/9:$Q◆46てI(6◝ ☉&6a 3 ★!◝S/Eヲ'6 (Eぬ?I0 a {5wh6~_)( z d 1 3 z #!★/!u'^0 . ( ★ 2:V(ュ!2? し◝')!#'X* ラ %!◝%#E-@!('2:O6kKB} ★!9?!## *!#?⌂% q- は!(?!メ'i>7~レ'(E /E◝ '!み'( X> q0 ◝1 1 9 G★Zo%HI%HI%HI%HI%HI%HI%HI%HI%HI%%' ",0x5600,0x800)ui_font_ready=true
+function z58(text,x,y,c)
+if (not ui_font_ready) decode_frame("!!2 2 5++++!((!##!$$!((8) ) )&)3' 'A' 14 --'31 , 5 14, ユ ) % '3,!~=. ˇ & i!~0# # l &46/あ4'-o 1 ) 'C% ◝0 & T せ) l!エ0& & R!m0.!チ0^)-ヌ31 2 1 %!P?|%Aエ!ス= 2 2|,/♥)-♥6JC( C' vK8h0 ♥)E45/ナ M { M!ヘ0!+(# & ス u ろ!P=![(!q>&Fˇ*!q(# |*%^_3て ,!i(354K/p,AC) C'/C>AE , F▤6!P>G' ░,AC2-7!◝$KF◝K(&!.0!P>^,A♥*/な!XK!◝$>!3* d◝0*!◝1>るdた0!▤*|,-p6 E|B/ン4B/∧(A◝@ % 1 24' p>-vねJh,-- |%/ヌ!~Z:4P ★*/h%/♥1-Cz-m4<-pQA7 # サ #!8Kは⧗i0dワ(れ & █2 ˇ & ◜Fr0:4$J★<3ウC&3ニ|'3X . つ!◝20Fソ(3 &Fの=C, X w5kj3⧗b*& l r / . l #!つ0!⌂(^, - & つ 94[&ハ!9= や◝>*!#(U) ◝' %!ツ#F2?!&(94M3hKAq つ!:=!## )!#=▥% ♥2 て!&=!ま(d@>⧗ャ(&F 0Fニ(!え(& U@ ♥, ◝& / : GつWp%EC%EC%EC%EC%EC%EC%EC%EC%EC%%( ",0x5600,0x800)ui_font_ready=true
 print("\014"..text.."\015",x,y,c)
 end
-function z58(x,y)z12(19,x-12,y-2)end
-function z59(page,height)
+function z59(x,y)z12(19,x-12,y-2)end
+function z60(page,height)
 z3("0|0;4|cls|1;0|0;0|1;4|not|1;4|palt|2")
 map(page*24,0,0,0,24,z3("1|1;0|8;4|/|2;4|ceil|1",height))
 if cam_y<0 then
@@ -600,7 +603,7 @@ for y=-432,-144,144 do map(0,0,0,y,24,18)end
 end
 palt()
 end
-function z60(b,moving)
+function z61(b,moving)
 if (b.hidden) return
 palt(0,false)
 if b.w==4 then
@@ -616,45 +619,45 @@ z3("0|-1;1|1;4|+|2;0|4;1|2~00e09~01c0e5~01c0d5;4|rectfill|5;1|1;0|6~0230b1|1;1|3
 end
 end
 end
-function z61(p,inverted)
+function z62(p,inverted)
 z3("0|0;0|1;4|not|1;4|palt|2;0|0;0|96;0|24;0|28;1|1;1|2~0120b~03a0c1|3;4|sspr|10~048080",p.x,p.y,inverted)
 end
-title_frames={"! ,,,,!''!##!MMQ;!>>!VV!Vro*d^%(░ なふp@- ハ@&@ふ=く!ワ)k0(❎ ュ!$)I%.を ほ へ?へ@へく'8リR?と7RK◝% R7f@へく)8◝AR7へ7RK◝= 8+8⧗R+8❎Rケ =/8ケ8⧗R◝A8⧗f5!#;LQ◝+#け;n;1ほ;|L ら#けL けL,スら;n;2ニ;|Lス けLらL,n1];nI*.◝1コg!$? n◝;, _1_;_◝3n;(n;_マソ ∧+:*(a-ヤ!に)]L_L9n;#|;_L#J1TJ:+1`リ-Rハ+K8サR&8ケ&8◝*8ケろR%8◝:8ノf;な%;Rノf&8}&R◝)Rツf 8◝:8サf7な*;RノR}!ょ?]J/;_L +け;◝+#けL, ら; ニL#n;nL TJ∧;]LJら;◝+#ニL, けれけL#ニれT+_;];+ けれ ス!ょ'ほも_◝;(ニL J∧◝0J#ほも ら;_◝;,#ほれ#]◝3(ほL +]マJL#ほれ2◝0n;]k'B._L8❎れ+E🐱/け3マn;_L,.け(_;a❎;J _; J;3けan;_;,=n |#n か(] ]L+#∧ソT;_ n |(_ か;n か, ]#;|#]#か2T#]れオ/#∧;]G*H4ネR!み) /L ほ ❎L#/ nL(] E◝I'!∧/| ∧ ❎;] ❎LQ_L スnL(|L2❎;∧L_L#ス_~す'_L/#ス]L(nX0 さ@へ!2) も/(ヒも1◝03サ#も2ヒも#サ ;,◝./1ヒ◝.1マ6サ#も1ヒ◝.#サ#;, T,しQ7,6L◆ワ6kヘ.ュ ◝[!K)⌂もQ◝Rk*6ハ@@/!/),X Bq .I%%:%HI%HI%HI%HI%HI%HI 8ふりりり!''!(#█2█^ .I%%:*%あ-y- j* 3*●% D ( ●- ( s せ*( j**r D v マ!ぬr#&6O & ヒ◝J:-V(& せ&▥)>4▥s* *4█ ◝O4!#7せ&め4>め;eP█/め&◝Q/s>4◝U/!ウ/▥せ4█ N/X- ==f=ケ#そ4#=モ=D8ちと`C>`8ンと=(&p*&= ツ=YR!わ)C5e%█ & %G-B== 3*!Y)わ & s2ス|2X0.わ!や'E['Lc5e:J k&ルキ#_,6_#)!ヲ$P5こ&◝6)#/,, /#)1:&.e#Y#◝0!ホ(き8!◝?Lめ!ホ#C&e:&8,`D8ンへ3き:&6}s#◝$3モ#s &!◝'>c&E|#) A:&.= f 8!6@%>iO)89o5Pえ#SJ%C S5OOC$`YZのkN(.!('EシWe{$%(/ A|#G$%(%Eレ//A#z#A!$K!ツ2T#&|)(- :2yG5 RD%░Z`%Sに8o+Z◝4>6>★#しや/:06Hねf=!か@かめO4sz N(/(Nz!V/~◝+#P5%5C5IタQ.T+T#&∧uッT+か)/X5(ヤ(A/A(z&!◝*)=f!チ?)/X58a>★し8'%8g8 8%381418%D:;.y=YZ%D(RC3*6 34⧗%😐+S;6B#|し◝(;#hEョ'- F|-imFN& )#&m/m&#)!9'9T(E◝N…im/6] ^5y=!ム?d/{5Qヨふ 3*f ░Diナ…v 3%3 R%35=~◝#A!웃' &Y/Y!#/!웃'_(b:+Pロ 8D%Dう%3:5yh )G5BqA k5B=Y*S5BH#サ#ん!たW6A & & b(AG+Z= ねV-!ル?!웃/b:+6◝Tケ&!웃>h9b(&*%b!◝ Fz!◝/KzGぬQコく!|)%*&>R*&>ゅ-#sT+6& A#* A!$'!ち#ゆ#+#ゆ!ツ> {l1q+🐱♥ヤ O S+%6:KHy*3:+ZC#◝A!かU6h *% Ai◝PA3EリJ!ひ#S'Pミ!メ# ゆT+n.*4#&Tし./&:t%g`8ツ😐よ-=!チ)!''S% 😐=よ`8おoL..%=%Sエ1こ█wxエ8◜よ =f!ちL)/ッT+わ.N(&!リ)し◝Iˇゅア'!ら$4;X;QBE◝57わ6h8Gˇ8ケ=Y6:の.oホ6🐱EニrE♪7!か/iウFわ) &.◝JG'PSえw☉'♥x%%:'R◝  3 コg!░4◝,ねL!ャv >S4Rm=8Dセ1?#&セd/!ャム◝HぬO!ひヘO4x'Z2⌂へ♪:'テ8'o%P@!ちAこ5(ヌ!n?sIら1RO4ゆo 8` 😐D 😐D!やA:*(あ◝GZ  3&3&!''!##!((!7?/ Nc D C)/) )>C c=sO C#) せ せ )#X01` 3 =Y!/)!ヲ)}0E░'=D!/) !ム' Nh の bX'(は むI'(は,1b bN#b)(b!d?!|) A)G 8=%kFR0-(&(0( 3&(&(&( 30(*●-*!z@dX0Qk-(B!F?!ヘ7!FF!(…!◝=# ]#]G .I%%:**:%HDf`0`0!''!##!((!FWXMwG%%@r(jV(jV!77(j●z!(Lm,(&G .I%%:% a (@33 D!77!$$!$>( マ G%6o%%:**:*%た &B% !l7!>>!VV!VN( Y き8=4!V;!$$!22!2b( Y'░!V@!>>!VV!VJ!チチ!…ˇ#ヒヒヒもG0y◝) J!…;3%6;,,,(;{*Pオ ( ね $!…;1%⌂-(ネ!VA.* &2%k%Qネ $ ネ 9 キ%g%9%g*9*9%g 9 9*ろ ん!_A=* &#4o%Qケ%N!★?#+3+X&.k%.f !9?!l/3;:&Rn ( 3 l!…; %a;1+=!9tJ1;!3Fx5QH◆%ByxKV^&P; X_6レSˇ こT w g*!ム?JE◝''こ-(pSせ.HXrQまゃ⧗;>iら'!$Kゃ◝%$O","! ,,,,!''!##!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$B/!#72;,=/BJ1✽1✽1+ :%%+.+6✽1✽I08◝2 웃!m)!''+ +3+6+S-(◆*1◝D ハ '3モv 웃%お!ち?!ウ/X'1ヨg+3リj  ◝<!や@!◝(7!d'9!メl=/q# ◆' よ*!''ちEV@.;E|#!##!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!##B"}
-function z62()
+title_frames={"! ++++!((!##!RRJ6!@@![[![けp)r^%&▒ …キc?2 マ?'?キ7そ!ム*h,&く ハ!$*C%-を み ◆=◆?◆そ(8ナN=ユ>NKツ N>o?◆そ*8◝BN>◆>NK◝= 818あN18くNっ 708っ8あN◝B8あo5!#6LJッ#た6g6/み6xL む#たL たL+ゃむ6g69フ6xLゃ たLむL+g/e6gC)-◝&ワY!$= g◝;+ b/b6bヤg6&g6bセら {14)&X2ラ!ね*eLbL:g6#x6bL#I/TI41/fナ2Nマ1K8ホN'8っ'8◝38っイN%8◝,8ヘo6…%6Nヘo'8q'NヲNタo 8◝,8ホo>…)6NヘNq!よ=eI06bL 1た6ッ#たL+ む6 フL#g6gL TI{6eLIむ6ッ#フL+ たケたL#フケT1b6e61 たケ ゃ!よ(みひb◝;&フL I{◝+I#みひ む6b◝;+#みケ#eヤ&みL 1eセIL#みケ9◝+g6eh(A-bL8くケ1F●0た.セg6bL+-た&b6Xく6I b6 I6.たXg6b6+7g x#g き&e eL1#{らT6b g x&b き6g き+ e#6x#e#き9T#eケふ0#{6eG)E<ロN!え* 0L み くL#0 gL&e F◝-(!{0x { く6e くLJbL ゃgL&xL9く6{LbL#ゃb⧗ス(bL0#ゃeL&gU, s?◆!9* ひ0&もひ/◝+.ホ#ひ9もひ#ホ 6+◝*0/も◝*/セ3ホ#ひ/も◝*#ホ#6+ T+やJ>+3L★ム3h◜-ハ ◝Z!K*▥ひJ◝Yh)3マ??0!0*+U A♥ -C%%4%EC%EC%EC%EC%EC%EC 8キめめめ!((!&#t9t^ -C%%4)%░2🐱2 █) .)い% H & い2 & z し)& █))け H こ セ!のけ#'3M ' も◝H42[&' し'☉*@<☉z) )<t ◝W<!#>し'ょ<@ょ6S]t0ょ'◝N0z@<◝40!は0☉し<t Q0U2 77o7っ#😐<#7ヨ7H8ろユfD@f8メユ7&'c)'7 タ7VN!チ*D5S%t ' %G2A77 .)!V*チ ' z9ゃx9U,-チ!▤(F~(Ln5S4I h'◝Dわ#b+3b#*!ソ$]5∧'ン*#0++ 0#*/4'-S#V#◝+!◝ &な8!◝KLょ!◝ #D'S4'8+fH8メ◆.な4'3qz#◝%.ヨ#z '!◝>@n'Fx#* B4'-7 o 8!3?%@dM*8:p5]お#OI%D O5MMD$fVWさhQ&-!&(FクZSw$%&0 Bx#G$%&%Fャ00B#l#B!$K!タ9T#'x*&2 49🐱G5 NH%▒Wf%Oね8p1Wレ@3@つ#や▤04,3Eりo7!き?きょM<zl Q&0&Ql![0⧗ッ#]5%5D5CシJ-T1T#'{⌂モT1き*0U5&ラ&B0B&l'!◝3*7o!れ=*0U58X@つや8(%8Y8 8%.8/</8%H46-🐱7VW%H&ND.)3 .<あ%♪1O63A#xや◝@6#jF◝0(2 Px2daPQ' *#'a0a'#*!:(:T&F◝V}da03e ^5🐱7!す=r0w5Jヒキ .)o ▒Hd◝/}こ .%. N%.57⧗◝9B!ˇ( 'V0V!#0!ˇ(b&`41]◝( 8H%H❎%.45🐱j *G5A♥B h5A7V)O5AE#ホ#ト!uZ3B ' ' `&BG1W7 り[2!◝D=!ˇ0`413◝Oっ'!ˇ@j:`&')%`!ニPl!◝#KlGのJワそ!x*%)'@N)'@◝72#zT13' B#) B!$(!ろ#ほ#1#ほ!タ@ wi/♥1●✽ラ M O1%34KE🐱).41WD#◝B!き_3j )% Bd◝LB.FナI!と#O(]◝!!ま# ほT1g-)<#'Tや-0'4웃%Yf8タ♪に27!れ*!((O% ♪7にf8かpL--%7%Oる/∧tkvる8ルに 7o!ろL*0モT1チ-Q&'!ナ*や◝-ゆ◝7サ(!む$<6U6JAF◝1>チ3j8Gゆ8っ7V34さ-p◝ 3●FフけFm>!き0dはPチ* '-◝HG(]Oおk|(✽v%%4(Nニ . ワY!▒<◝8りL!◝$こ @O<Na78Hネ/=#'ネr0!◝$す◝^のM!と◜M<v(W9▥◆m4(エ8(p%]?!ろB∧5&ん!g=zCむ/NM<ほp 8f ♪H ♪H!▤B4)&░◝6W  .'.'!((!##!&&!>=0 Qn H D*0* *@D n7zM D#* し し *#U,/f . 7V!0*!ソ*q,F▒(7H!0* !す( Qj さ `U(&て ゅC(&て+/` `Q#`*&`!r=!x* B*G 87%hPN,2&'&,& .'&'&'& .,&)い2)!l?rU,Jh2&A!P=!◜>!PP!&}!◝=# e#eG -C%%4))4%EHof,f,!((!##!&&!PZURkG%%?け&█[&█[!>>&█いl!&La+&'G -C%%4% X &?.. H!>>!$$!$@& セ G%3p%%4))4)%u 'A% !i>!@@![[![Q& V な87<![6!$$!99!9`& V(▒![?!@@![[![I!れれ!}ゆ#もももひG,🐱ヲ I!}6.%36+++&6w)]ふ & り $!}6/%▥2&ロ![B-) '9%h%Jロ $ ロ : わ%Y%:%Y):):%Y : :)イ ト!bB7) '#<p%Jっ%Q!つ=#1.1U'-h%-o !:=!i0.64'Ng & . i!}6 %X6/17!:웃I/6!.Pv5JE★%A🐱vK[^']6 Ub3ャOゆ ∧T k Y)!す=IF◝>(∧2&cOし-EUけJテミあ6@dむ(!$Kミツ$M","! ++++!((!##!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$A0!#>96+70AI/y/y/1 4%%1-13y/yC,8◝. ˇ!a*!((1 1.131O2&★)/◝P マ (.ヨこ ˇ%か!ろ=!は0U(/ヒY1.ナ█  ◝<!▤?!◝@>!r(:!まi70♥# ★( に)!((ろF[?-6Fx#!##!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!##A"}
+function z63()
 reverse_pixels=z11("0|0;1|0;2|0;3|0;0|1;4|1;0|2;4|2;0|3;1|3;2|3;3|3;0|4;2|4;0|5;3|5;0|6;4|6;6|0;7|0;8|0;9|0;10|0;6|1;6|2;6|3;7|3;8|3;9|3;6|4;6|5;6|6;7|6;8|6;9|6;10|6;12|0;16|0;12|1;16|1;12|2;16|2;12|3;16|3;12|4;16|4;13|5;15|5;14|6;18|0;19|0;20|0;21|0;22|0;18|1;18|2;18|3;19|3;20|3;21|3;18|4;18|5;18|6;19|6;20|6;21|6;22|6;24|0;25|0;26|0;27|0;24|1;28|1;24|2;28|2;24|3;25|3;26|3;27|3;24|4;26|4;24|5;27|5;24|6;28|6;31|0;32|0;33|0;34|0;30|1;30|2;31|3;32|3;33|3;34|4;34|5;30|6;31|6;32|6;33|6;36|0;37|0;38|0;39|0;40|0;36|1;36|2;36|3;37|3;38|3;39|3;36|4;36|5;36|6;37|6;38|6;39|6;40|6;43|0;43|1;43|2;43|3;43|5;43|6")
 end
-function z63(cx,cy,scale,angle,c,shout)
+function z64(cx,cy,scale,angle,c,shout)
 local ca=cos(angle)local sa=sin(angle)
 for p in all(reverse_pixels)do
 if (p[1]<43 or shout) local dx=(p[1]-20)*scale local dy=(p[2]-3)*scale local x=cx+dx*ca-dy*sa local y=cy+dx*sa+dy*ca rectfill(x,y,x+max(0,scale-1),y+max(0,scale-1),c)
 end
 end
-function z64()
+function z65()
 local f=fade
 if (f<=0) return
 z3("0|5;1|1;4|pal|2;0|13;1|2~0110b6;1|3~0210c;0|0~0100b2~0100f4;1|4~0100b3~0200f9;1|5~0500c0;1|6~0110b7;1|7~01008",z3("1|1;0|2;4|>=|2;5|1|1;0|0;5|0|1;0|1",f),z3("1|1;0|2;4|>=|2;5|1|1;0|0;5|0|1;0|5",f),z3("1|1;0|3;4|>=|2;5|1|1;0|0;5|0|1;0|5",f),z3("1|1;0|4;4|>=|2;5|1|1;0|0;5|0|1;0|1",f),z3("1|1;0|4;4|>=|2;5|1|1;0|0;5|0|1;0|4",f),z3("1|1;0|5;4|>=|2;5|1|1;0|0;5|0|1;0|9",f),z3("1|1;0|5;4|>=|2;5|1|1;0|0;5|0|1;0|6",f))
 end
-function z65(t)
+function z66(t)
 local u=z3("0|0;1|1;0|270;4|-|2;4|max|2",t)
 if u<60 then return z3("0|0.5;1|1;0|60;4|/|2;4|*|2",u)end
 if (u<120) return 0.5
 return z3("0|0.5;0|0.5;0|1;1|1;0|120;4|-|2;0|60;4|/|2;4|min|2;4|*|2;4|+|2",u)
 end
-function z66()
+function z67()
 local t=v0
 if t<270 then
 local line=z3("1|1;0|90;4|/|2;4|flr|1",t)+1
 z47(line)
-if line==3 then z63(62,100,0.7,0,8,true)end
+if line==3 then z64(62,100,0.7,0,8,true)end
 else
 local u=t-270 local blend=z3("0|1;1|1;0|30;4|/|2;4|min|2",u)
 local wx=z3("1|1;5|0|3;2|player|x;0|8;4|+|2;0|1;1|2;4|-|2;4|*|2~029161~01f094|+|2",v1,blend)
 local wy=z3("1|1;5|0|3;2|player|y;0|25;4|-|2;0|1;1|2;4|-|2;4|*|2~02a171~020094|+|2",v2,blend)
 local c=u<10 and 8 or(z3("1|1;0|20;4|<|2;5|1|1;0|9;5|0|1;0|10",u))
-z63(wx-cam_x,wy-cam_y,z3("0|0.7;0|0.3;1|1;4|*|2;4|+|2",blend),z65(t),c,true)
+z64(wx-cam_x,wy-cam_y,z3("0|0.7;0|0.3;1|1;4|*|2;4|+|2",blend),z66(t),c,true)
 end
 end
-function z67(t)
+function z68(t)
 local dt=z3("0|0;1|1;0|450;4|-|2;4|max|2",t)
 local settle=z3("0|1;1|1;0|20;4|/|2;4|min|2",dt)
 local left=z3("0|1;0|0;1|1;0|20;4|-|2;0|45;4|/|2;4|max|2;4|min|2",dt)
@@ -662,7 +665,7 @@ local sx=v5 or 56
 local sy=v6 or 70
 return sx+(16-sx)*left,sy+(66-sy)*settle,left
 end
-function z68(t)
+function z69(t)
 if (t>=515) memcpy(0x6000,z3("1|1;0|545;4|>=|2;5|1|1;0|0xa000;5|0|1;0|0x8000",t),0x2000) return
 cls(0)
 local dt=z3("0|0;1|1;0|450;4|-|2;4|max|2",t)
@@ -672,14 +675,14 @@ local blend=z3("0|1;1|1;0|65;4|/|2;4|min|2",dt)
 local cy=z3("1|1;5|0|1;0|45;0|1;1|2;4|-|2;4|*|2;0|26;1~00f094|+|2",v4,blend)
 local cx=z3("1|1;5|0|1;0|64;0|1;1|2;4|-|2;4|*|2;0|64;1~00f094|+|2",v3,blend)
 if dt<65 then
-z63(cx,cy,scale,angle,10,false)
-local rx,ry=z67(t)
+z64(cx,cy,scale,angle,10,false)
+local rx,ry=z68(t)
 z3("0|0;0|1;4|not|1;4|palt|2;0|15;0~018140;1|1;1|2;0|2;0|2;4|spr|5~025080",rx,ry)
 else
 memcpy(0x6000,z3("1|1;0|545;4|>=|2;5|1|1;0|0xa000;5|0|1;0|0x8000",t),0x2000)
 end
 end
-function z69()
+function z70()
 decode_frame(title_frames[1],0x8000,0x2000)
 memcpy(0xa000,0x8000,0x2000)
 decode_frame(title_frames[2],0xa000,0x2000,true)
@@ -701,7 +704,7 @@ end
 lab=z4("width:192|target:100|q14:25|seconds:180|q15:18|lift_travel:28|q11:32|q12:40")
 function start_lab()
 if (third_resources_ready) reload(0,0,0x3000)third_resources_ready=nil
-z70()
+z71()
 z5(_ENV,"state:slab|tutorial:n|stage:2|frame:0|lab_time:0|gravity:1|has_device:f|v7:0|v9:f|v10:f|v8:f")p_before=stat(28,19)
 z5(_ENV,"charge:0|deposited:0|batteries:e|sparks:e|next_port:1|v20:n")
 player=z25(80,lab.platforms[1].y-16)player.immune=0
@@ -709,9 +712,9 @@ lab.lift=z4("x:150|y:98|w:32|h:4")
 lab.pits=z14("x:8|y:217|w:176|h:8;x:8|y:0|w:176|h:8")
 z5(_ENV,"v23:f|dialog:n|dialog_queue:e|drone:n")
 lab_camera()
-v18=1 v8=stat(28,9)z76()
+v18=1 v8=stat(28,9)z77()
 end
-function z70()
+function z71()
 platform_gap=28 z5(lab,"height:225|lift_top:92|lift_bottom:120|q9:64|q10:132")
 lab.platforms=z14("x:70|y:204|w:52|h:4;x:10|y:176|w:40|h:4;x:64|y:148|w:32|h:4;x:96|y:64|w:40|h:4;x:8|y:0|w:50|h:8;x:58|y:92|w:40|h:4;x:10|y:120|w:40|h:4;x:136|y:0|w:48|h:8")
 lab.walls=z14("x:0|y:0|w:8|h:225;x:184|y:0|w:8|h:225;x:70|y:208|w:52|h:17;x:70|y:204|w:4|h:21;x:118|y:204|w:4|h:21|flip:t")
@@ -722,7 +725,7 @@ end
 function lab_camera()
 z2("2|0|cam_x?0|0;2|player|x;0|8;4|+|2;0|64;4|-|2;0|192;0|128;4|-|2;4|mid|3`~04808y~0480ey~0480d72;4|-|2;2|lab|height~04f14")
 end
-function z71()
+function z72()
 local out={}
 for b in all(lab.walls)do add(out,b)end
 for b in all(lab.platforms)do add(out,b)end
@@ -746,68 +749,68 @@ state="lab_dead" v22=reason
 v20=death_lines[z3("0|3;4|rnd|1;4|flr|1")+1] z8(21)
 end
 function lab_move()
-z99(z71(),false)
+z100(z72(),false)
 if z3("2|player|vx;4|abs|1;0|0.1;4|>|2")then v23=player.vx<0 end
 lab_camera()
 z18(lab.pits)
 end
-function z72(kind,side)
+function z73(kind,side)
 z8(z3("1|1;0|1;4|==|2;5|1|1;0|19;5|0|1;0|22",side))return z28(kind,lab.ports[side])
 end
-function z73()
+function z74()
 if gravity>=0 or not player.q0 or not z23(player,lab.pod)then return end
 if (charge==0) return
 z2("2|0|deposited?0|100;~0140d;2|0|charge;4|+|2;4|min|2`~0190a?0|0")
 z8(23)
 if (deposited>=100 ) state="lab_clear"
 end
-function z74()
+function z75()
 local p_down=stat(28,19)
 if z3("2|0|state;0|lab;4|==|2;5|1|1;1|1;5|1|2;1|2;4|not|1",p_down,p_before)then
 z5(_ENV,"v18:n|deposited:100|charge:0|state:slab_clear")
 z8(23)p_before=true return
 end
 p_before=p_down
-if (v18) z77()return
+if (v18) z78()return
 if state=="lab_dead" then
 if btnp(5)then start_lab()end return
 elseif state=="lab_clear" then
-if btnp(5)then z93()end return
+if btnp(5)then z94()end return
 end
 z2("2|player|immune?0|0;~0140f;0|1;4|-|2;4|max|2`2|0|lab_time?~00d0c;0|1;4|+|2`2|0|frame?~00a09~01e0fv7?0|0;2|0|v7~06612")
 lab_transport()
-if z15(26,"v9")then z98()end
+if z15(26,"v9")then z99()end
 lab_move()
 if (state!="lab") return
 if not has_device and z23(player,lab.device)then
 has_device=true z8(20)
 end
 if z3("2|0|frame;0|18;4|%|2;0|1;4|==|2")then
-z72(z24(rnd()),next_port)next_port=3-next_port
+z73(z24(rnd()),next_port)next_port=3-next_port
 end
-z105(batteries,false)
+z106(batteries,false)
 z30(sparks,0)
-if z15(9,"v8")then z73()end
+if z15(9,"v8")then z74()end
 if z3("2|0|state;0|lab;4|==|2;5|1|5;2|0|lab_time;0|180;0|30;4|*|2;4|>=|2")then lab_fail("time expired")end
 end
-function z75()
+function z76()
 camera()pal()
 if state=="lab_dead" then
-z3("0|0;4|cls|1;0|WALL-E;0|52;0|30;0|8;4|z57|4;1|1;1|2;0|49~0190f3;1|4;0|63;0|6;4|print|4;0|x: restart;0|40;0|83;0|7~0250a",v20,z3("0|64;1|1;4|#|1;0|2;4|*|2;4|-|2",v20),v22,z3("0|64;1|1;4|#|1;0|2;4|*|2;4|-|2",v22))return
+z55()return
 elseif state=="lab_clear" then
 z3("0|0;4|cls|1;0|lab charged;0|42;0|45;0|10;4|print|4;1|1;0|50;0|60;0|11~01d0b0|x: continue~0440880;0|7~0260a",deposited.."/"..100)return
 end
-z3("0|2;0|133;0|1;4|pal|3;0|3;0|134~0160d1|1;1|2;4|camera|2",flr(cam_x),flr(cam_y))z59(1,lab.height)
+z3("0|2;0|133;0|1;4|pal|3;0|3;0|134~0160d1|1;1|2;4|camera|2",flr(cam_x),flr(cam_y))z60(1,lab.height)
 for h in all(lab.pits)do z53(h)end
 z12(20,75,17)
-z58(86,104)z58(160,11)
+z59(86,98)z59(160,10)
 z31(lab.walls[3],5)
-for i,b in ipairs(lab.platforms)do z60(b,i==3)end
-for i=4,5 do z60(lab.walls[i])end
-z60(lab.lift,true)
+for i,b in ipairs(lab.platforms)do z61(b,i==3)end
+for i=4,5 do z61(lab.walls[i])end
+z61(lab.lift,true)
 if (not has_device) local d=lab.device z3("0|0;0|1;4|not|1;4|palt|2;0|120;0|48;0|8;0|10;1|1;1|2~0110a4|sspr|8~037080",d.x,d.y)
 local pod=lab.pod
-z61(pod,true)
+z62(pod,true)
 if z23(player,pod)then z3("0|f: unload;1|1;0|12;1|2;4|+|2;0|11;4|print|4",pod.x,pod.y)end
 if z23(player,lab.device)then z3("0|w: reverse;0|-12;1|1;4|+|2;0|-8;1|2~00f097;4|print|4",lab.device.x,lab.device.y)end
 z3("1|1;1|2;0|4;1|3;4|+|2;1|4;4|+|2;0|10;4|print|4",deposited.."/"..100,pod.x,pod.y,pod.h)
@@ -823,24 +826,24 @@ for p in all(sparks)do pset(p.x,p.y,p.c)end
 z52()camera()draw_charge()
 local seconds=z3("0|0;0|180;2|0|lab_time;0|30;4|/|2;4|-|2;4|ceil|1;4|max|2")
 print(seconds.."s",98,3,z3("1|1;0|10;4|<=|2;5|1|1;0|8;5|0|1;0|7",seconds))
-if v18 then z78()end
+if v18 then z79()end
 end
 lab_pages=z11("WALLE|Gravity sensor error!\nWhere am I?|10|0|0;Eva|Your sensor is fine.\nThe blast scrambled\nthe lab force field.|12|0|64;WALLE|How do I get back\nto work?|10|0|0;Eva|Forget scrap work.\nYou can escape this\njunkyard. Go find...|12|0|64;Eva|He is coming! Listen\non radio port 42.\nI sent you the key.|12|0|64;SIGNAL|[Radio static]|6|3|64;Dr.Red|The lab is a mess!\nFind the gravity\nsensor. W reverses\ngravity once found.|8|1|96;Dr.Red|Then restore power.\nCollect batteries,\nreturn here upside\ndown and press F.|8|2|96;SIGNAL|[Radio static]|6|3|64")
-function z76()
+function z77()
 v17=0
 if lab_pages[v18][4]==3 then sfx(4,3)end
 end
-function z77()
+function z78()
 v17+=1
 local edge=z15(9,"v8")local radio=lab_pages[v18][4]==3
 if z3("1|1;5|1|3;2|0|v17;0|45;4|>=|2;5|0|4;1|1;4|not|1;5|1|1;1|2",radio,edge)then
 v18+=1
 if v18>#lab_pages then
 v18=nil v10=stat(28,44)v9=stat(28,26)
-else z76()end
+else z77()end
 end
 end
-function z78()
+function z79()
 local p=lab_pages[v18]
 z45(p[1],p[2],p[3],p[4]!=3 and p[5])
 if p[4]==1 then
@@ -853,13 +856,13 @@ local y=z3("0|74;2|0|v17;0|7;4|*|2;1|1;0|13;4|*|2;4|+|2;0|44;4|%~01108",i)
 z3("0|2;1|1;0|125;1|1;1|2;4|line|5",y,z3("1|1;0|2;4|%|2;0|0;4|==|2;5|1|1;0|5;5|0|1;0|0",i))
 end
 end
-if p[4]!=3 then z3("0|F: Next;0|96;0|121;0|6;4|z57|4")end
+if p[4]!=3 then z3("0|F: Next;0|96;0|121;0|6;4|z58|4")end
 end
 warehouse_pages=z11("Dr.Red|Damn it, WALLE!\nYou wrecked my lab!|8|96|0;Dr.Red|Drones! Bomb that\nscrap heap!|8|96|1;Dr.Red|Reverse gravity to\nsend bombs back.\nDestroy a drone:\n+5 energy.|8|96|1;Eva|WALLE! Batteries\nincoming!|12|64|2;Eva|Charge the bay at\nthe top right to\nopen the warehouse\ndoor!|12|64|3;Eva|Don't worry about me.\nTake the gravity\ndevice. Get out!|12|64|0;WALLE|We leave together!\nHer blast opened a\nright-hand tunnel.\nPower the left bay.|10|0|0")
-function z79(first,last)
+function z80(first,last)
 dialog=warehouse_pages v19=first dialog_last=last f_before=stat(28,9)
 end
-function z80(edge)
+function z81(edge)
 if (not dialog) return false
 if edge then
 v19+=1
@@ -870,20 +873,20 @@ end
 end
 return true
 end
-function z81()
+function z82()
 if z3("2|0|stage;0|3;4|!=|2;5|0|3;2|0|state;0|play;4|!=|2")then return end
 state="capture" scene_age=0 z5(_ENV,"dialog:n|radio:n|bombs:e|batteries:e")
-del(platforms,exit_floor)gate=nil z96()
-z89(z4("x:228|y:48|w:24|h:4"),true)
+del(platforms,exit_floor)gate=nil z97()
+z90(z4("x:228|y:48|w:24|h:4"),true)
 if not eva then eva=z4("x:206|y:52|w:10|h:6|dir:1")end
 music(-1,300)
 end
-function z82()
+function z83()
 scene_age+=1
 if z3("2|0|state;0|capture;4|==|2;5|1|2;1|1;4|not|1",dialog)then
 z2("2|eva|x?2|eva|x;0|0;0|2;4|-|2;0|224;~01c08~01409;4|mid|3;4|+|2`2|eva|y?2|eva|y;0|0;0|1~0300962;~01b08~013081~0430e")
 z5(_ENV,"cam_x:128|cam_y:0")
-if scene_age>=90 then z79(6,6)end
+if scene_age>=90 then z80(6,6)end
 elseif state=="choice" then
 local a=stat(28,4)local d=stat(28,7)
 if (not a and not d) choice_ready=true
@@ -891,12 +894,12 @@ if choice_ready and(a or d)then
 if a then state="normal_end" music(-1,300)
 else
 checkpoint=z4("!x:$1|y:$2|charge:$3|gravity:$4",player.x,player.y,charge,gravity)
-z84(false)
+z85(false)
 end
 end
 end
 end
-function z83()
+function z84()
 if dialog then
 local page=dialog[v19]
 z46(page)
@@ -912,9 +915,9 @@ elseif state=="normal_end" then
 z3("4|camera|0;0|0;4|cls|1;0|normal end;0|44;0|55;0|7;4|print|4;0|the truth leaves the warehouse;0|7;0|69;0|6~0380a")
 end
 end
-function z84(retry)
+function z85(retry)
 local entry=checkpoint
-z93()
+z94()
 stage=4 third.target=100 z5(_ENV,"eva:n|dialog:n|radio:n")
 charge=entry.charge gravity=entry.gravity player.x=entry.x player.y=entry.y
 z5(player,"vx:0|vy:0|q0:f|ride:n")
@@ -922,24 +925,24 @@ walls[5]=nil walls[6]=nil
 gate=z4("x:5|y:8|w:18|h:20")del(platforms,exit_floor)
 walls[3].y=184 walls[3].h=8 walls[3].w=256 del(walls,walls[4])
 slots={z4("age:0|next:60"),z4("age:0|next:90"),z4("age:0|next:150"),z4("age:0|next:120")}
-for i=1,4 do slots[i].craft=z95(i)end
-z94(slots[1].craft,movers[3].clock)
+for i=1,4 do slots[i].craft=z96(i)end
+z95(slots[1].craft,movers[3].clock)
 structures[2].h=22
 add(structures,z4("x:76|y:168|w:4|h:16"))
 break_walls={structures[3],structures[2],structures[#structures]}
-opened=false fog={}scene_age=0 z96()z86()
-if not retry then z79(7,7)end
+opened=false fog={}scene_age=0 z97()z87()
+if not retry then z80(7,7)end
 z2("2|0|cam_x?0|0;2|player|x;0|56;4|-|2;0|128;4|mid|3;4|flr|1`~03a08y~03a0ey~03a0e64~03910")
 end
-function z85(i)
+function z86(i)
 if i==3 then return z4("!x:7|y:4|w:12|h:6|axis:$1|lo:4|hi:166|dir:1|speed:0.3|vertical_fire:t","y")end
 return z4("!x:104|y:94|w:12|h:6|axis:$1|lo:96|hi:204|dir:1|speed:0.45","x")
 end
-function z86()
+function z87()
 if z3("1|1;4|not|1;5|1|3;2|player|x;0|152;4|<=|2~01e10y;0|168;4|>=|2",opened)then
 opened=true
-for wall in all(break_walls)do z89(wall,true)del(structures,wall)end
-z96()
+for wall in all(break_walls)do z90(wall,true)del(structures,wall)end
+z97()
 end
 local cx,cy=z3("2|player|x;0|8;4|+|2;0|8;4|/|2;4|flr|1"),z3("2|player|y;0|8;4|+|2;0|8;4|/|2;4|flr|1")
 for y=z3("0|0;1|1;0|3;4|-|2;4|max|2",cy),z3("0|23;1|1;0|3;4|+|2;4|min|2",cy)do
@@ -948,7 +951,7 @@ if z3("1|1;1|2;4|-|2;4|abs|1;1|3;1|4~0160f4|+|2;0|4;4|<=|2",x,cx,y,cy)then fog[y
 end
 end
 end
-function z87()
+function z88()
 if (stage==3) z3("0|4;0|0;0|23;0|191;0|5;4|rectfill|5;0|220;0|52;0|251~0281b4;0|150;0|75;0|187~02714140;0|168;0|21~02918") return
 for y=z3("2|0|cam_y;0|8;4|/|2;4|flr|1"),z3("0|23;2|0|cam_y;0|127;4|+|2;0|8;4|/|2;4|flr|1;4|min|2")do for x=z3("2|0|cam_x;0|8;4|/|2;4|flr|1"),z3("0|31;2|0|cam_x;0|127;4|+|2;0|8;4|/|2;4|flr|1;4|min|2")do
 if(x<3 or x>=27 or y>=21 or x<10 and y>18)and not fog[y*32+x] then
@@ -956,12 +959,12 @@ rectfill(x*8,y*8,z3("1|1;0|8;4|*|2;0|7;4|+|2",x),z3("1|1;0|8;4|*|2;0|7;4|+|2",y)
 end
 end end
 end
-function z88()z110()end
-function z89(b,scar)
+function z89()z111()end
+function z90(b,scar)
 add(flashes,z4("!x:$1|y:$2|life:12|scar:$3",z3("2|1|x;2|1|w;0|2;4|/|2;4|+|2",b),z3("2|1|y;2|1|h;0|2;4|/|2;4|+|2",b),scar))
 z29(b)
 end
-function z90(c)
+function z91(c)
 z3("0|0;0|1;4|not|1;4|palt|2;0|15;0~01811")
 if c==eva then
 for i=1,3 do
@@ -974,11 +977,12 @@ z3("0|64;1|1;0|18;0|12;1|2;1|3~0120d4;4|sspr|9",z3("2|0|frame;0|4;4|%|2;0|2;4|<|
 end
 palt()
 end
-function z91()
+function z92()
 z3("0|2;0|133;0|1;4|pal|3;0|3;0|134~0160f0;0|1;4|not~01808t|2")map(48,0,0,0,32,24)palt()
-z87()
+z59(40,152)z59(240,90)
+z88()
 for h in all(blades)do z53(h)end
-for b in all(solid_cache)do z60(b,b.q20)end
+for b in all(solid_cache)do z61(b,b.q20)end
 palt(0,false)
 if gate then z3("0|0;0|96;0|24;0|28;1|1;1|2;1|3;1|4;4|sspr|8",gate.x,gate.y,gate.w,gate.h)end
 palt(15,true)
@@ -993,7 +997,7 @@ if f.life>0 then z12(9+z3("0|3;0|12;2|1|life;4|-|2;0|3;4|/|2;4|flr|1;4|min|2",f)
 else z3("0|0;0|1;4|not|1;4|palt|2;0|15;0~0181596;0|-16;1|1;4|+|2;0|-8;1|2~00f094;0|2;4|spr|5~03e080",f.x,f.y)end
 end
 for p in all(sparks)do pset(p.x,p.y,z3("2|1|life;0|8;4|>|2;5|1|1;0|7;5|0|5;~0230b4~0230f10;5|0|1;0|9",p))end
-for c in all(z104())do z90(c)end
+for c in all(z105())do z91(c)end
 if z3("2|0|state;0|capture;4|==|2;5|1|1;1|eva")then
 for i=1,3 do
 z3("0|9;0|8;4|pal|2;0|0;0|1;4|not|1;4|palt|2;0|15;0~018140;1|1;1|2;0|2;0|2;4|spr|5~025080;0|9;0|9~06608",z3("2|eva|x;0|12;4|+|2;0|256;0|280;1|1;0|18;4|*|~021081|2;0|2~01409-|2;4|min|2;4|max|2",i,scene_age),z3("2|eva|y;0|8;4|+|2;1|1;0|1;4|-|2;0|8;4|*|2;4|+|2",i))
@@ -1001,49 +1005,49 @@ end
 end
 if z3("2|player|immune;0|0;4|==|2;5|0|5;2|0|frame;0|4;4|%|2;0|2;4|<|2")then z52()end
 end
-function z92()
-if (not third_resources_ready) decode_frame("!!,,,,!''!##!$$!$$!$$!$$!$$!$$!$$!$$!$$!##A#4F*&*+いO+い*う&-&みW*う-0*v- Z!1' :-C#たX-(◝Nu&!み4k-1R 3 #1#19 ツ2Oろ2r2C1ね1(!わ4'S-H🐱&*う*+>い*う!すˇ4🐱#I4.8 S-Bネ*^-Qふ9 9 d4c!ヘ)カ &#)*?*!3'(&-G-w█21^-R🐱 ヨ!ウ)2c C C &#ヨ Z D#Z)7st!◝(Ku&V&V& Au9&え&ねAえ&2*J, Z Z &2A &(C!''!#@X .. D0# D D # 3 3 D!K;%&,,% '%'C& c'%)&(&(&) )!9'%'%:%Hb7&)&(b!()🐱#`!]'=D Y>!メ'BU@ #░#🐱#Y#H# ♪ Y ♪ H!★'!l/x4B.░ ◝( w !ぬ)A#A 7 E*Wx#(◝1% C$&% $C &N & N&(%$!#'X> I%1♪!u'>?)&#4$!d' %' &7)&%&'b)7%&%,,C c'&':lBヤ 7& &(C7&7bEF'C)&)G(6=IT.R0#Y B#.W3BS…6.=Eャ'S'(◝M'&!🐱'X$B░#6◜!か/3 x✽QoJQk+6よ7A5h7&%&!け'!▤/に)に7$)[)7s7s7s[ホ$)7s[)★)7N^ .ひ)t)[ホ'7)7)7)7'7,,0-W*r+0+0*r*+>+m+O0-0& b+W&2%Fしと/ GタBa!ア4J0#!ノ) ▒ 626262926h▒+ 3&⌂d1ク*あ41◝2&カ,.ミ!(//@ & &U& の,=&#G*.B/&(◝-AY,=+>Jゃ5/,& bVA(%-%![J Y0j@ !(N%-%お,.FXL6k*1♪#3⧗8k*Zツ&み&!'',% g P,4 C&C %█iロ?!''!#;%,- P % P&,%メ&u%,J5✽0J5+-█JエJ52%J50z+W52&,-:'6メ X… は のC 4-%,-#%#-#% -█- D#%2%- %-C(%2%,-4 -&V%-&% %-,%-%み%-:58コ 1 4 d 31 #てq5wC%!◝/73#D19(3 D S5B.d#1#P#=!9' み.B◆+ サ';';'7G+6ユ'れl !◝C;1 4PO!た'3 ね #P#:5Q⧗ 717%$N:+ と4-%7 )7N:+1と^%.< E])%F&#b:KyY#:+y(.%G' x0...1={%Qこ'(⧗∧?!.)Eん'919!メ7SLQH#q'(=-'F)- 7 )!ひKF7!l?1BE1'!く'BG* f8そ 1#しa'# YE77v!/' # 1>.😐ト:5Bて#B .%4S'(`(!$'% 4!TAfqM.は#*#%30SN8I'8て3 #1*#3#.1!わ#^'8f3G'てコ%#&#%F& & &~🐱'4(&%&c- $)す9- lイ'-l)7 A%7;ワ ')$!テ)コB%.=H#d# #PW131#む*P!◝#U-% c-9-(い(-!◝'),. W 4 v#P M 1*#{◝8(8dxれ1ab FA A !.@ う#1#ツ(3ち*{+Bっ %1C-c- %⌂+.トY+%-7M7&!웃'&#&V &X+♥G@1⧗!]'-%34!t/I+1◝D-フ-)-%b#%A &,2%Vb え% む *9uAJu!♥)のd!6'せ1*#&3 #うB1 {◝.8🐱13*3▒0> オ#ろ(g✽0DC0#D%エ> v#/G>HU7-%,,う*WP え&Z g e%,%-P-D-0!░)!に)カ*F+u&W&?%5% )4?c) : 8R?D,0-P-v-0%ね%,,い*て&え*0C5 D5C Z g,Wゃホ'v-04u4,,%X- }Ya8ラ>◝?#'U*mdF21ソU@*#s2P(*O #3#웃#★#)U*m#PF21웃#j@ P#Dむ2#◝H})O(&4+R P `,い4-4X*Bk-6`-&C-0JAJ +* hJ%; C?4)c? %)4 %?% )S5(⧗4!とK#10#PW!と'た(%(3#S/6🐱#5U0m!ょ':/6ト-c#d>212#d>ソ&2GN H1cう412ワ2お2 タ&252 イ+0いE7'!ワ)049⌂LBて-0GぬBト オv+い*G&PY24Eえ/12#う4ソ+2ろ 9 91#P#1# 2むソg2O!やA04r4-CG@B◝F241^&PV2s!ねTV*Oろ (*∧+お21ア9h9★9a69ヨ9,ン 6ヨ9a92qヌ(ひ%r (た(た!3/h9 たラ#さ◝&# ◝&◝73,1o-8モ:5.◝20-/@'m',9✽&✽ む(* b8◝C0ˇc?@ˇC ◝Xcˇ&み -9-&u -/@hU,a> +>+>J *+O8ンろ?cˇ@?c/◝-c◝-&P&%9% c&-/&O[v+みJ#い2u A -%&4G6(は4& 4&(!/' c-%#^ˇ(は4F4 A#A% -!F'-&%&-4#A A,v+-+VJ>い2cゅア/!か'!ひV!//!わ?ゃさ'#31%4{ B83P# ^'Q◝4PD:'8.%D1%1 D!テ?Ch#!ち'F &み% &D A & A#む% -&4 4#b,G+ I$ H &:@wん> !ち?!ス>P&:l8は4F!>'%&% 4#A#&,オ0+'0-'F'-+?J'F'^きQk#681웃CW 3E*?6セ-'0 *+*+*+て+0+W-*%- & >+,◝-C&?+@F'F'J?+-'-+ET/G4.◝Z♥4 &(&E'/g+d&J-+&+*+0ト0+0&:す(= S/Bク%ラ#,a웃0う94◝Hレ/#1%# 3#5D# vEャ;F4F% の~◝L' &*+⌂ゆ.x+w#ラ#a,a웃r>(!.l!◝GJ:LB=お(921(g( #2b^◝/(`-(+>◝W◝E/!//!FF!$$!$$!$$!$$!$$!$$!$$!$$!$$!7?る,Mね8Oぬ8{%8テ?,ふ.😐,#3え3モさカ◝7☉%1てS0 . ,웃,き.0.=,M38▤お,カ9♥,A!u;Mイ)●す4や+ミ/つzU5+#✽5G06さe6e😐eHJ.69 Y #へっZ9,6g B*96e~エ)!_'#▒ &@+ +@&%◝1z!ワ'UアタM(7+ JM4b &Et/イ)'&@✽'*つ[M+0(%/7z◝9&+(7#✽5!◝KF●)$A[>なM+*5#%*7Mン&+3✽:'6サ%●@*,`.っse`C3d(8B★!フ?♥+,.タA,,U)$●Oま#&>0&*/749!ニ'1%Y&+,.+m,,#U)'▒rつr@2+5&*/UWY+M[-@ +*Wむ !_?%X'8.て,m.h,m.い(3{& ❎い>JK@$-'U*0/タ:)Qx&1っhっい4g#と,`e6y#.`y=,ye(d!すˇ!ナ@4g#よ,`っ9◝6,y9,(う(3つ+0c!す?$^>Q░>Z#く,=Z◝6ろル9,お#{0Bル,`クee469%#へ,たム웃#▒+@C(D%た(D%D0Om,😐ク,C9(♥◝`◝E'DHD c=fe9v# #▒K お-D%9Og(9D0Oい,ふッさ.C9^◝:(I&1. 62🐱`e9 Y!や)9&d+ d&2!◝&)!♥;▒)ロ$*+5&!♥J`Z e9 D#%!え'9 O お ろ(3 D(g ◝,◝&' 30Oア,░◝G.2 D*4 30#3.ケ 3ZcZ S5yP C お gV>^5H◝#$K@ひ)U&!9KD)% & W5'#&+@&4 X+ ░ (!9FS+ ◝@,3Q696,オ.=,=2⌂+.y=.}Hネ.}9,:+(コ+*W%カ-Zr*04W4 mrイM&K5 5@&4S+ f#h &#Z[れ'4';U4 ^5.んcF!★' W!チ)@+MU&-K$-&$4 $)G5BR!◝/' $L+ぬX58◝T+O-4A#c J>rソ0-4h%04@5イ'F>-す%!|),y😐#♪😐W▤8 ヤ,な+ 9S5 8>2D(9O2d92P#♥D4h,.=P(,ふ.░,=,C😐#BD😐ve8お!え7(D(P#3 3!|@タ ミ✽j'NX&Bこ?Q=*U▤!エ79 !やˇ*!♪'h%rま)に)▒&(c{&C^/H2✽>W*+>0-4 &#%rハ)$)j&3&!ね#>+!と'#&%い>+O:&(ト:♪(.&✽<⌂-Bョ▤9!ヘˇr b ミG).◆-6こ)CルcY のi░)4G-(a0Y▒モ8",0,0x2000,true)third_resources_ready=true
-decode_frame("! $) / 0-? 7!#?}:* シ 7 @ 0- %) 40-*%7!K)^%BR1#B.3#21#1(1m!77!$$!22!66!==!==!==!フm6#Q (#Q:●.❎ 7 5~F) 🐱 ▒@@@@@5 # 🐱 B=}%=} 6=a H= P= (=g =9 Q.3 B.3 8.2%.c .G56f # ◜ a= }89%83 .o0P●K # S%1ま@- X*8◝!@&!MM!tt (W Q(6 Q(1 9(6 9(1 =(6 o ..(1!にO!1$x0.q- x-HI0H7!2?!1V!.##^' fE5'a=63a=( ,.63,I%% (!2M![#!2(!(?N5&N* ;'5&;'!##!tA!V#!tl!l)X@8ひ%7?2')5?2'&/?!…N!F/![F!3◝8iく;E◝ tiく3!#'!('iく6!B;E◝%)9=639=( a.63aiチ'!#K!2F![#!2(!((!.◝8i◝=O…- …-: BB+K5 7!'':%Qテ!2A#,☉* こ0w:-dG0%⌂&w{0.◝)@5 0![/!Q(!たM!♥$!]T!mV!tF!コK!K'%@!…)!''{K(◝M@-!ノ':ウヤ2.3.q% ◝*?G?1は!ん?{41あ✽1ト:% o .I% xA ◆Ww%Eん/6 o .I…Cこ0 k✽w:C8◆5w⌂[ ,^TZ1.=1qWQI% q>8I% I0*:*%:-*:'+◆U8😐Eさ>Eひ>E◝K…Eテl!Y…!ヲl!エM!''!##!#)E▤;Eレ)2,1!レAiQ[!u;!◝Eˇiノ#i◝CTE3$!っCしち;:エO◆えCIJ6こ0yI?.こ*♪w!웃KE◝*ウ~◝4◝+ゃョˇ◝_さ#!##!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!FFa-K'&?K'& @'&+@'◝WQ##*1-%'%/%5% *-i♪#3017'/%0)/%/)74T%'/5!にK}01';' 0;5 l-!ヲK6'1';/ 7;/ @;/ -K'!mK(&1",0x3100,0x1200)
+function z93()
+if (not third_resources_ready) decode_frame("!!++++!((!##!$$!$$!$$!$$!$$!$$!$$!$$!$$!##B#<P)')1)けM1Z1,My#'え,@❎2,)こ2 W!え( 42WquDn/|2Et!ス0#' %2%21 I@Zyけ1,)yZP'えZ)❎2@こ2%(O2E● @1@,M!b(1@I#!ム@<$D(FM0 '!◜>M1a^28ル2, 2Dけ)❎',)へn(%(4*J▒ .]#/&,&u!ムy](G2-♪,# り .2#.# H,#5#,#%#5I!◝2?⌂' ゅ 'え 2' B⌂'お'お'まnP+!◝ 0D'#' '9B '&D!((!#?U -- V)!9(!((. H,_?  F{*!す0 *'*'&'&'* *!お(%(%4%E`>!ね(`!&67V4 -●# H%Fo*%*D(']'* ' >&'&>&(G53と<4%]*&>|%3◝A&U -E '#4i87-,#A●#-7. . H7 .%7V <C% C=JC%/ト!⌂(@=Fa(i!R*.!>>A . 7●_?%Fu(Fエ04(AX* >' '.*'*#<#F.0*#)GK/モ)=)4)&C%3E(%j>'(%*'* ^(-っGB/C(/● m る m!き> m!ろ*&=G1/ト E#へ.k# vy/●-f-レEfA7m7m7A7,97m7-7-7m▒-7k◝.!#*웃Q~◝ $*>Qね++,2コ1❎@I)1@1a1M121/)Z'9%P⧗ゃ0Z2こ)1MけM1),2,' `1Z'&<P+5,R,R15,Rコ+▥Z&fOう-カ)8V X.nへせ(%V ![= 0?B#ゆ' B⌂+A' やm0+?&'0ゆB#j![B).)]H%#/_*). w)-ヲ&'DB#n+7'#G)/J` %2%!◝&07'#U)-qV42k4)&ヲ ふ' ふ+4セJに< n'%+% ^%/◝'@%V# #'@ ふ_1.'█) . . / /こ/ _ :へ:n:3:]#.ZYWa:/)Zu3a:❎_%こ%Hえ O◝#Aキ%'% ] %+'/2 %#!る(2U@/ま&2 D'&D2%#!3(@ら2%IM1+9' 2#2^5%★i8-r .#%!✽B)1)y2D1)%2+#`%'2 'Gは3E+2 ◝)(i!す> >L(6(>G1&ユ%iケ(>% 2D+ B)1@ID2!ろ0!J=OK 8 m / A,C1/ヤ 2<2> *~4B3◝$ D2>%ね%+ 2%2DP%え%2+'4K8み>!タ* /C1/8● O'Ap13f(&% !7(U(J7%X8ん /<r<▥1-CK-- #]#X!ャ0#q/ ★1🐱8A!-* 64(/ツ<!}* -#X8X😐 /P]u<F (#/#r#/G`/て-Aオ%/q,#A/▒%</q,9A/A]nD/-w%/◆+❎.%.R./P/<!お*!ˇ(w1&X-❎!ˇK^1W.( ZG&Jp%3♪X❎#ょ#]<r# H#]#ア%る!:0レ!す=웃_>2*~<!@=%Ef&/,k+A,E#え#]B/#]#r#/ .!@*!:?え#.シ%/@%9 /#❎G%&N/,`w Aキ2さ % ね 'dA(2 ' 2D2+`O5A8!◝#>945Aち%9/9イU)D&か&:& S.+:&え</ .,!:@/こ!urX,+:Xは#.2Ge&◝:w6-7%:2 '[IFˇ(n!P(y&j!MB'. UPAオ/ さア%◝Tや◝1(V#/.I #.)< #.'#.)QU%8▒408CZ3オ?i?1)++:Vメsa'#B @'#B+ B#DB&<21B6(i2%++ ◝X 1,/1 '?')B6)'?j6B?'#'6![(!✽(1'#D'1MZ21` U5&7◝,& か.Y # Y .M か4=-f!る6&.◝7✽(!g(9. .%!ソ0&◝-1Y ◝'-VMま&. H HG A… Y&H]#O'])!V0.웃 &u& Y%#W& @&さ!3=n' <+1@!◝U*!ソ<< %++1')y.)U5Wわ!✽IM!30%45DE 'D1 Z% Z ,%2nZ4っJ◝:<6 UWJC%3ラO1% Z2,B#% <++%#D)1<^5/▒#n#1d◝L(K_ uM#/.4◝]8CをAオ YDu H@9/&./H#9:ら%YD9#,V Y .%H :%イコイjYシ':は: ^'A-:H).@9/D)#9.I%YM9:H%OB3E . ./ /%イ9rイ9えYシ え:.か9/う1%9&.:&!◝#0aV#:ら :&:M9:D. .9/aH /#w>🐱さ)!れ0,%'@1 `<Z2,% %'4Z&h5Jm&u uV . U5W2:&OZ3ヒけ)1 B[d◝2*Fあ6!✽(コら@2,5,lU◝1&C -オ0,50R=1:5?R0R?ふ,1+:,<,)1)BD2,2,%#!むK@1コ2@1@',0?0#<=0?0 U Ak='?R015=:5,0R0,'ョ <'=+:け%@1#nG?AhD&ハ%.,/).%.&8s <ヒN%<X8S%<X.)H/ふ .,. HX)#+ん1,n Y #]<FワI@1コIM1@0'&ョ0&%ョ0'#%ョB&<74_&て=% <=?=ノ2.1,ノ,-ゅ ' めさ ' ゅ '#B#G -C%%'#'*i*+へ21 4コ/ウ2シ,1Y2W2SH2W2%P<PG -C% +.</G'Aそ]サ:j#/$アB$/<ゅ<ゅ<ゅ<❎G,8ウc4K3に:9メ.5!ニ*◝! '#さ#O -て#'&'+り,2=I=I?15?R?5,='お' `yBV🐱 オr'1 Ir 1.こ21%2< @1+~M'(2=15=1,=5,0,5?5#n < '&M!れ(u45-X,& か,9#!すZ_j?(P'[ 2' B 2 ' P<2'%#'9て🐱d 0' さI 1)#@ ノZ<G5🐱9ウM-/#)#.# . . .<!す?#I46A7DYD:&か&:%uz%Z!◝#Z◝S◝2(!00!PP!$$!$$!$$!$$!$$!$$!$$!$$!$$!>=ヌち♪り8Mの◆v%8ウ=+キ-♪+7H♪#ヨsへち|%/●#w,&-+ˇ+な-,-7ち♪#8ュか+へ:✽ち!⌂?Rう*いス<▤,&j0せl_51#y5_'&`!ね*)S3S♪SEI-&お .◆ぬW:+3Y A):3+V41Aレ+ .+: :+.Q-&:へ .NちおY✽ A:%Y3V # !b=う*('?y()せ~)I5&'0>lノ'1&>#y5'&< !は0い*$B~@…)y5#')>Rメ'1O,kI,ヒYO2&8ぬzちfJa.8Aつ!の=😐0+:=1ゆZ<++_*$いMテ> *K51%'0><:!m(/%▤?0+:^2/qまsらs9ち73Y#NSj&Y✽-/+ :D⌂N!◝I(uU>-E+7ウ+a-j+a-9V &n.NS◆nD:JS-/E+&j!VK!く6う❎█❎'&!く(ア*_RK<(*}Q?Kう*^28X9U2A∧*🐱DW#に+fぬ:ン+🐱Y+あ!あ6 428fウF9*'#151 %0😐*5}らのy?*O2E4_-んS+.):# #◆+uすˇ+pl3ルカち-▒+ヨSイs7oS!{6う*▤c▤*う0せIいQ(zG)Aぬ+cウ-あ!{*zR#4)8ュ+▒◝6-な!り>nW O)k}$K?と*c0カ1う*,5(#'1▥,&◝J+.J3:3+ふ-7S7て+ハめ:ロ-★,3ンS3.J3 3+HB!e6cシ6(<(6C,AX+YW+./🐱-/HE#%-f!r*…シのh,8ニう(P@2ス%!a#x 0!⌂>█(*2@?*▤*U, ヒ8か!9<QU)k_も!l=テ*ね*v%NL+f-ヤ!T<;;0;█ノ4%E^)k?…8",0,0x2000,true)third_resources_ready=true
+decode_frame("! $* 0 ,2= >!#=q4) ク > ? ,2 %* <,2)%>!K*^%AN/#A-.#9/#/&/a!>>!$$!99!33!77!77!77!◝)a3#J &#J4い-く > 5⧗P* ● ア?????5 # ● A7q%7q 37X E7 ]7 &7Y 7: J-. A-. 8-9%-n -G53o # ル X7 q8:%8. -p,]いK # O%/テ?2 U)8◝R?'!RR!웃웃 &Z J&3 J&/ :&3 :&/ 7&3 p --&/!ねM!/$v,-♥2 v2EC,E>!9=!/[!-##^( oF5(X73.X7& +-3.+C%% &!9R!~#!9&!&=Q5'Q) 6(5'6(!##!웃B![#!웃i!i*U?8と%>=9(*5=9('0=!}Q!P0!~P!.◝Gdそ6Fニ웃dそ.!#(!&(dそ3!A6Fツ*:73.:7& X-3.Xdれ(!#K!9P!~#!9&!&&!-◝Gd◝=M}2 }24 AA1K5 >!((4%Jエ!9B#+|) ∧,k42rG,%▥'kw,-ヲ?5 ,!~0!J&!uR!✽$!eT!a[!웃P!ワK!K(%?!}*!((wK&◝J?2!ヘ(4はラ9-.-♥% ◝3=G=/て!ト=w</░y/オ4% p -C% vB ★Zk%Fト03 p -C}D∧, hyk4D8★5k▥~ +^TW/-7/♥ZJC% ♥@8C% C,)4)%42)4(1★_8♪Fs@Fと@F◝I}Fエi!V}!ソi!るR!((!##!#*Fュ6Fャ*9+/!ャBdJ~!⌂6!◝Qゆdヘ#d◝[TF.$!ぬDやろ64るM★おDCI3∧,🐱C=-∧)mk!ˇKF◝3は⧗レッミ◝0ゆ◝Es#!##!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!PPX2K('=K(' ?('1?(◝SJ##)/2%(%0%5% )2dm#.,/>(0%,*0%0*><T%(05!ねKq,/(6( ,65 i2!ソK3(/(60 >60 ?60 2K(!aK&'/",0x3100,0x1200)
 end
 third=z4("width:256|height:192|gap:28|q13:32|q12:40|target:200|wall:4|left_inset:24|birth_x:24|birth_width:56|birth_wall_x:76|left_floor_width:80|birth_y:146|low_y:164|ceiling_width:56|mover_lo:112|mover_hi:184|lower_lo:112|lower_hi:184|upper_mover_y:0|lower_mover_y:122|right_x:216|right_y:48|left_drone_y:80|right_drone_x:164|right_drone_lo:0|right_drone_hi:154|eva_y:52|eva_lo:28|eva_hi:206|eva_interval:30")
-function z93(seed)
+function z94(seed)
 srand(seed or 31415)
 z5(_ENV,"state:splay|stage:3|frame:0|gravity:1|charge:0|deposited:0")third.target=200
 z5(_ENV,"batteries:e|bombs:e|flashes:e|sparks:e|radio:n")
 player=z25(24+6,146 -16)
 z5(_ENV,"v10:f|flip_before:f|f_before:t|p_before:f|v7:0|dialog:n|eva:n")
 slots={z4("age:0|next:60"),z4("age:0|next:90")}
-for i=1,2 do slots[i].craft=z95(i)end
+for i=1,2 do slots[i].craft=z96(i)end
 platforms=z14("x:24|y:146|w:56|h:4;x:136|y:164|w:32|h:4;x:216|y:48|w:40|h:4;x:24|y:0|w:56|h:4|q19:t;x:216|y:0|w:40|h:4|q19:t;x:4|y:0|w:20|h:4|q19:t")
 movers=z14("x:112|y:0|w:32|h:4|dir:1|axis:sx|lo:112|hi:184|speed:1|q19:t|q20:t;x:112|y:122|w:32|h:4|dir:1|axis:sx|lo:112|hi:184|speed:1|q20:t;x:80|y:168|w:32|h:4|dir:-1|axis:sy|lo:0|hi:168|speed:1|wait:60|hold:60|clock:0|q20:t")
 structures=z14("x:24|y:4|w:4|h:142;x:76|y:146|w:4|h:42|flip:t;x:136|y:164|w:4|h:24;x:216|y:48|w:4|h:120")
 walls=z14("x:0|y:0|w:4|h:192;x:252|y:0|w:4|h:192;x:0|y:188|w:80|h:4;x:136|y:188|w:120|h:4;x:24|y:150|w:52|h:38|hidden:t;x:140|y:168|w:112|h:20|hidden:t")
-z96()
+z97()
 shredder=z4("x:168|y:164|w:48|h:4")
 blades={shredder,z4("x:4|y:0|w:248|h:4"),z4("x:4|y:188|w:248|h:4")}
 gate=z4("x:228|y:28|w:16|h:20")
 z5(_ENV,"cam_x:0|cam_y:64")
-z92()music(0,0,7)
-z94(slots[1].craft,0)
-exit_floor=platforms[3] z79(1,3)
+z93()music(0,0,7)
+z95(slots[1].craft,0)
+exit_floor=platforms[3] z80(1,3)
 end
-function z94(c,clock)
+function z95(c,clock)
 local phase=z3("1|1;0|60;4|+|2;0|456;4|%|2",clock)
 z2("2|1|dir?1|2;0|228;4|<|2;5|1|1;0|1;5|0|3;0|0;0|1;4|-|2",c,phase)
 local travel=z3("1|1;0|228;4|<|2;5|1|1;1|1;5|0|3;0|456;1|1;4|-|2",phase)
 z2("2|1|x?2|1|lo;2|1|hi;2|1|lo;4|-|2;1|2;4|*|2;0|228;4|/|2;4|+|2",c,travel)
 end
-function z95(i)
-if z3("2|0|stage;0|4;4|==|2;5|1|3;1|1;0|3;4|>=|2",i)then return z85(i)end
+function z96(i)
+if z3("2|0|stage;0|4;4|==|2;5|1|3;1|1;0|3;4|>=|2",i)then return z86(i)end
 return z4(i==1 and "x:28|y:80|w:12|h:6|dir:1|axis:sx|lo:28|hi:204" or "x:164|y:0|w:12|h:6|dir:1|axis:sy|lo:0|hi:154|q18:-1")
 end
-function z96()
+function z97()
 solid_cache={}
 for group in all({platforms,movers,structures,walls})do
 for b in all(group)do add(solid_cache,b)end
 end
 end
-function z97()
+function z98()
 local start_x,start_dir=movers[1].x,movers[1].dir
 local player_x,horizontal_blocked,horizontal_rider=player.x,false,false
 for m in all(movers)do
@@ -1079,13 +1083,13 @@ movers[1].dir=start_dir movers[2].dir=start_dir
 if (horizontal_rider) player.x=player_x
 end
 end
-function z98()
+function z99()
 if z3("2|0|v7;0|0;4|>|2;5|0|6;2|0|stage;0|2;4|==|2;5|1|2;1|1;4|not|1",has_device)then return false end
 z2("2|0|gravity?0|0;~0100b;4|-|2`2|0|v7?0|30`2|player|q0?0|1;4|not|1")z8(61)
 for b in all(bombs or{})do b.counter=true end
 return true
 end
-function z99(solids,rooftop)
+function z100(solids,rooftop)
 local was,old_x=player.q0,player.x
 z26(gravity)
 local dt=1/4  local tolerance=z3("1|1;5|1|1;0|0.01;5|0|1;0|0",rooftop)
@@ -1116,42 +1120,42 @@ end
 end
 z27(old_x,was)
 end
-function z100()
-z99(solid_cache,true)
+function z101()
+z100(solid_cache,true)
 z2("2|0|cam_x?0|0;2|player|x;0|8;4|+|2;0|64;4|-|2;0|128;4|mid|3;4|flr|1`~04408y~0440ey~0441864~04310")
 z18(blades)
 end
-function z101(reason)
+function z102(reason)
 if (state!="play") return
-state="dead" v21=reason music(-1,200)z8(62)
+v21=reason z22()z8(62)
 end
-function z102(c)
+function z103(c)
 local b=z28(1,z4("!x:$1|y:$2|dir:$3",z3("2|1|x;2|1|w;0|2;4|/|2;4|+|2",c),z3("2|1|y;2|1|h;4|+|2;0|6;4|+|2",c),z3("2|1|q18;5|0|1;2|1|dir",c)))
 if c.axis=="y" then z2("2|1|x?2|2|x;2|1|w;4|-|2;0|2;4|-|2`2|1|y?2|2|y;2|2|h;0|2;4|/|2;4|+|2;2|1~0160f-|2",b,c)end
 if c.vertical_fire then z2("2|1|x?2|2|x;2|2|w;2|1|w;4|-|2;0|2;4|/|2;4|+|2`2|1|y?2|2|y;2|2|h;4|+~02809~02208vy?2|1|vx;4|abs|1`2|1|vx?0|0",b,c)end
 z2("2|1|counter?2|0|gravity;0|0;4|<|2",b)
 del(batteries,b)b.owner=c z5(b,"life:360|age:0")add(bombs,b)
 end
-function z103(c,credited)
+function z104(c,credited)
 if (eva==c) return
 for s in all(slots)do
 if s.craft==c then
 z5(s,"craft:n|age:300")
 if z3("2|0|state;0|play;4|==|2;5|1|5;2|0|stage;0|3~01b0a0|1;1|1",credited)then z2("2|0|charge?0|25;~0100a;0|5;4|+|2;4|min|2")end
-z89(c)
+z90(c)
 return
 end
 end
 end
-function z104()
+function z105()
 local out={}
 for s in all(slots)do if s.craft then add(out,s.craft)end end
 if eva then add(out,eva)end
 return out
 end
-function z105(list,harm)
+function z106(list,harm)
 local roof=stage>=3 local laboratory=stage==2
-local solids=roof and solid_cache or laboratory and z71()or{}
+local solids=roof and solid_cache or laboratory and z72()or{}
 local dt=1/4  local g=z3("0|0.012;2|0|stage;0|1;4|==|2;5|1|1;0|1;5|0|1;2|0|gravity;4|*|2")
 for b in all(list)do
 if roof then z2("2|1|life?~00908;5|0|1;0|600;0|1;4|-|2`2|1|age?2|1|ag~0260a~02408+|2",b)end
@@ -1163,7 +1167,7 @@ if laboratory then removed=z9(b,solids,nil,true)end
 end
 if z3("1|1;5|1|21;2|2|y;2|2|h;4|+|2;2|lab|height;4|>=|2;5|0|5~02c130|0;4|<~023083;2|2|x;0|8;4|<~0390dx;2|2|w~03909184;4|>|2",laboratory,b)then removed=true end
 if harm and eva and z23(b,eva)then
-z89(b)z8(17)del(list,b)break
+z90(b)z8(17)del(list,b)break
 end
 if not removed and z23(player,b)then
 if harm then z17()removed=true
@@ -1172,8 +1176,8 @@ z2("2|0|charge?0|25;~0100a;2|1|value;4|+|2;4|min|2",b)removed=true picked=true z
 end
 end
 if harm then
-for c in all(z104())do
-if(c!=b.owner or b.age>6)and z23(b,c)then z103(c,b.counter)removed=true break end
+for c in all(z105())do
+if(c!=b.owner or b.age>6)and z23(b,c)then z104(c,b.counter)removed=true break end
 end
 end
 if roof then
@@ -1184,19 +1188,19 @@ end
 if removed then
 if z3("1|1;5|0|3;2|0|stage;0|1;4|==|2",laboratory)then
 if not picked then z29(b)end
-elseif harm then z89(b)z8(17)end
+elseif harm then z90(b)z8(17)end
 del(list,b)break
 end
 end
 end
 end
-function z106()
+function z107()
 if z3("2|0|stage;0|3;4|==|2;5|1|3;2|0|frame;0|885;4|==|2")then radio=z4("!text:$1|life:60|x:78|y:48","eva approaching")end
 for i=1,#slots do
 local s=slots[i] local c=s.craft
 if c then
 local axis=c.axis
-if z3("1|1;0|x;4|==|2;5|1|3;1|2;0|1;4|==|2",axis,i)then z94(c,movers[3].clock)
+if z3("1|1;0|x;4|==|2;5|1|3;1|2;0|1;4|==|2",axis,i)then z95(c,movers[3].clock)
 else
 z2("3|1|2?3|1|2;2|1|dir;2|1|speed;5|0|1;0|0.45;4|*|2;4|+|2",c,axis)
 if z3("3|1|2;2|1|lo;4|<|2",c,axis)then c[axis]=c.lo c.dir=1 end
@@ -1205,31 +1209,31 @@ end
 else
 s.age-=1
 if s.age<=0 then
-s.craft=z95(i)z2("2|1|next?2|0|frame;0|60;4|+|2",s)
-if i==1 then z94(s.craft,movers[3].clock)end
+s.craft=z96(i)z2("2|1|next?2|0|frame;0|60;4|+|2",s)
+if i==1 then z95(s.craft,movers[3].clock)end
 end
 end
 c=s.craft
 if c then
 for solid in all(solid_cache)do
-if z16(c,solid)then z103(c)z8(60)break end
+if z16(c,solid)then z104(c)z8(60)break end
 end
-if z3("2|1|craft;5|1|3;2|0|frame;2|1|next;4|>=|2",s)then z102(c)z2("2|1|next?2|0|frame;0|60;4|+|2",s)end
+if z3("2|1|craft;5|1|3;2|0|frame;2|1|next;4|>=|2",s)then z103(c)z2("2|1|next?2|0|frame;0|60;4|+|2",s)end
 end
 end
 if z3("2|0|stage;0|3;4|==|2;5|1|3;2|0|frame;0|900;4|==|2")then
 eva=z4("!x:28|y:52|w:10|h:6|dir:1|next:$1",frame+30)
-z79(4,5)
+z80(4,5)
 end
 if eva then
-z108()
+z109()
 for s in all(slots)do
-if s.craft and z23(eva,s.craft)then z103(s.craft)end
+if s.craft and z23(eva,s.craft)then z104(s.craft)end
 end
 end
-for c in all(z104())do if c!=eva and z23(c,player)then z17()end end
+for c in all(z105())do if c!=eva and z23(c,player)then z17()end end
 end
-function z107(tx,ty)
+function z108(tx,ty)
 local dx=tx-eva.x
 local d=z3("0|1;1|1;1|1;4|*|2;4|sqrt|1;4|max|2",dx)local step=min(1.2,d)
 local next=z4("!x:$1|y:$2|w:$3|h:$4",z3("2|eva|x;1|1;1|2;4|/|2;1|3;4|*|2;4|+|2",dx,d,step),eva.y,eva.w,eva.h)
@@ -1240,8 +1244,8 @@ if z9(next,solid_cache)or not crossing and z16(next,sweep)then eva.q21=true retu
 eva.x=next.x eva.q21=false
 return z3("1|1;4|abs|1;0|1.3;4|<|2",dx)
 end
-function z108()
-if z107(z3("2|eva|dir;0|1;4|==|2;5|1|1;0|206;5|0|1;0|28"),52)then
+function z109()
+if z108(z3("2|eva|dir;0|1;4|==|2;5|1|1;0|206;5|0|1;0|28"),52)then
 z2("2|eva|dir?0|0;~00e09;4|-|2")
 end
 if z3("2|0|frame;2|eva|next;4|>=|2")then
@@ -1250,25 +1254,25 @@ z28(kind,z4("!x:$1|y:$2|dir:1",z3("2|eva|x;2|eva|w;4|+|2;0|4;4|+|2"),z3("2|eva|y
 z2("2|eva|next?2|0|frame;0|30;4|+|2")
 end
 end
-function z109(b)
+function z110(b)
 return z3("2|player|x;0|8;4|+|2;2|1|x;4|-|2;2|1|w;0|2;4|/|2;4|-|2;4|abs|1;0|26;4|<|2;5|1|12;~05109y~0510fy~0510bh~05123",b)
 end
-function z110()
+function z111()
 if (state!="play") return
-if z109(gate)and player.q0 and charge==25  and(z3("2|0|stage;0|3;4|==|2;5|0|3;2|0|gravity;0|0;4|<|2"))then
+if z110(gate)and player.q0 and charge==25  and(z3("2|0|stage;0|3;4|==|2;5|0|3;2|0|gravity;0|0;4|<|2"))then
 z2("2|0|charge?0|0`2|0|deposited?2|third|target;~01d0d;0|25;4|+|2;4|min|2")z8(63)
 if z3("2|0|deposited;2|third|target;4|>=|2")then
-if stage==3 then z81()
+if stage==3 then z82()
 else z5(_ENV,"state:sfourth_end|dialog:n|radio:n|bombs:e|batteries:e")music(-1)end
 end
 end
 end
-function z111()
+function z112()
 local edge=z15(9,"f_before")
-if btnp(5)then if stage>=4 then z84(true)else z93()end return end
-if stage==3 and z15(19,"p_before")then z81()return end
-if z80(edge)then return end
-if z3("2|0|state;0|capture;4|==|2;5|0|3;~0210dhoic~02008")then z82()return end
+if btnp(5)then if stage>=4 then z85(true)else z94()end return end
+if stage==3 and z15(19,"p_before")then z82()return end
+if z81(edge)then return end
+if z3("2|0|state;0|capture;4|==|2;5|0|3;~0210dhoic~02008")then z83()return end
 if (state!="play") return
 if frame==30000 then
 frame=15000
@@ -1277,35 +1281,35 @@ if eva then z2("2|eva|next?~00b0a;0|15000;4|-|2")end
 end
 z2("2|0|frame?~00a09;0|1;4|+|2`2|0|v7?0|0;2|0|v7;0|1;4|-|2;4|max|2`2|player|immune?0|0;~0140f~03612")
 if radio then radio.life-=1 if radio.life<=0 then radio=nil end end
-if z15(26,"flip_before")then z98()end
-z97()z100()
-if stage==4 then z86()end
-z106()
-z105(batteries,false)z105(bombs,true)
-if edge then z110()end
+if z15(26,"flip_before")then z99()end
+z98()z101()
+if stage==4 then z87()end
+z107()
+z106(batteries,false)z106(bombs,true)
+if edge then z111()end
 for b in all(flashes)do z2("2|1|life?0|0;~00d08;0|1;4|-|2;4|max|2",b)if z3("2|1|life;0|0;4|<=|2;5|1|2;2|1|scar;4|not|1",b)then del(flashes,b)end end
 z30(sparks,0.08)
 end
-function z112()
+function z113()
 z3("4|camera|0;4|pal|0;~013130|0;4|cls|1")
+if (state=="dead") z55()return
 if (state=="fourth_end") return
-if (state=="normal_end") z83()return
+if (state=="normal_end") z84()return
 camera(cam_x,cam_y)
-z91()
+z92()
 for s in all(slots)do
 if z3("2|1|craft;4|not|1;5|1|3;2|1|age;0|30;4|<=|2",s)then print("!",s==slots[1] and 20 or 228,20,8)
 elseif z3("2|1|craft;5|1|5;2|1|next;2|0|frame;4|-|2;0|15;4|<=|2",s)then z3("0|!;1|1;0|-6;1|2;4|+|2;0|10;4|print|4",s.craft.x,s.craft.y)end
 end
 if radio then print(radio.text,radio.x,radio.y,7)end
-if gate and z109(gate)then
+if gate and z110(gate)then
 z3("1|1;0|-8;1|2;4|+|2;0|-14;1|3~010097;4|print|4;1|4;0|-20~0320e7~031190|w: reverse~06b085~0390a8;1|6~03914",deposited.."/"..third.target,gate.x,gate.y,z3("2|0|charge;0|25;4|==|2;5|1|1;0|f: deliver 25;5|0|5;2|0|deposited;2|third|target;4|>~0400fexit;5|0|1;0|need 25 cells"),player.x,player.y)
 end
 camera()draw_charge()
-z83()
-if state=="dead" then z3("0|2;0|45;0|125;0|76;0|1;4|rectfill|5;1|1;0|6;0|52;0|8;4|print|4;0|x: restart;0|6;0|66;0|7~0240a",v21)end
+z84()
 end
-function z113(p)
-local angle=z65(v0)
+function z114(p)
+local angle=z66(v0)
 local ca=cos(angle)local sa=sin(angle)
 for y=-11,11 do for x=-11,11 do
 local sx=flr(x*ca+y*sa+8)
@@ -1449,30 +1453,30 @@ __gff__
 0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001010101010100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
 0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
 __map__
-2324252526272523262425252624252726232525262425232324252526279e9f26242525262425272623252526242523e75a6a2526279e9f26242525262425272623252526242524252526279e9f2623000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
-28292a2a2b2c2a282d292a2a2d292e2c2d282a2a2d292a284d476363a08da1a24a4763634a47a38d4a4d63634a47634df3cf3363a08da1a24a4763634a47a38d4a4d63634a4763476363a08da1a24a4d000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
-2f3233343536343738393a333b32333c353d343a38393a3d624763634a4ba4a54a4763634a47634b4a6263634a476362eb9a9c634a4ba4a54a4763634a47634b4a6263634a47634763634a4ba4a54a62000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
-3e3f42424344423e433f4242433f4246433e4242433f423e3e3f42424344a6a7433f4242433f4246433e4242433f423efc5d8a424344a6a7433f4242433f4246433e4242433f423f42424344a6a7433e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
-234748494a4b48234a4748494a47484c4a2348494a474823234748494a4ba8a94a4748494a47484c4a2348494a474823e75c6c494a4ba8a94a4748494a47484c4a2348494a47484748494a4ba8a94a23000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
-4d4e4f5253564f4d574e4f52574e5e5f574d4f52574e4f4d4d4e4f525356aaab574e4f52574e5e5f574d4f52574e4f4df3cb32525356aaab574e4f52574e5e5f574d4f52574e4f4e4f525356aaab574d000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
-622425252627256226242525262425272662252526242562622425252627acad26242525262425272662252526242562eb5b75252627acad2624252526242527266225252624252425252639e541dbed000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
-3e4763634a4b633e4a4763634a47634b4a6667634a47633e3e47ae674a4bafb04a4763634a47634b4a3e63634a47633efc5d8a674a4bafb04a4763634a47634b4a3e63634a476347ae674a3a7f3c7859000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
-234763634a4b63234a4763634a47634b4a6e73744a4763232347b173b24bb3b44a4763634a47634b4a2363634a476323e75c6c73b24bb3b44a4763634a47634b4a2363634a476347b173b23a7e3d7764000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
-4d3f42427576424d433f4242433f7b7c434d427d7e3f424d4d3f4242b5b6b7b8433f4242433f7b7c434d4242433f424df3cb3242b5b6b7b8433f4242433f7b7c434d4242433f423f4242b5f68b409b69000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
-624748494a4b48624a4748494a47484c4a6248838447486262474849b9babbbc4a4748494a47484c4a6248494a474862eb5b7549b9babbbc4a4748494a47484c4a6248494a4748474849b9287d355593000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
-3e4e4f5257854f3e574e4f52574e4f86573e4f87884e4f3e3e4e4f52bdbebfc3574e4f52574e4f86573e4f52574e4f3efc608a52bdbebfc3574e4f52574e4f86573e4f52574e4f4e4f52bd2a7f367859000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
-2324252526272523262425252624252726232525262425232324252526279e9f26242525262425272623252526242523e7966b2526279e9f262425252624252726232525262425242525263a7d357464000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
-898a8b8b8c8d634d8e8a8b8b8f8a90914a4d63928f8a8b894d476363a08da1a24a4763634a47a38d4a4d63634a47634df39d2963a08da1a24a4763634a47a38d4a4d63634a4763476363a0f788375469000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
-939393939495969798939393939393949596979893939393624763634a4ba4a54a4763634a47634b4a6263634a476362eb6175634a4ba4a54a4763634a47634b4a6263634a47634763634a3a7d355593000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
-999a9b9b9c9596979c9a9b9b9c9a9b9d9596979b9c9a9b993e3f42424344a6a7433f4242433f4246433e4242433f423efc5d8a424344a6a7433f4242433f4246433e4242433f423f4242433a89f57859000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
-234748494a4b48234a4748494a47484c4a2348494a474823234748494a4ba8a94a4748494a47484c4a2348494a474823e75c6c494a4ba8a94a4748494a47484c4a2348494a47484748494a3a7d34ef64000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
-4d4e4f5253564f4d574e4f52574e5e5f574d4f52574e4f4d4d4e4f525356aaab574e4f52574e5e5f574d4f52574e4f4df3cb32525356aaab574e4f52574e5e5f574d4f52574e4f4e4f5253f7883b5469000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
-000000000000000000000000000000000000000000000000622425252627acad26242525262425272662252526242562eb5b75e4df38e645e3d325252624252726622525262425242525263a7d355593000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
-0000000000000000000000000000000000000000000000003e4763634a4bafb04a4763634a47634b4a3e63634a47633efc5d8a7d7d2e5090979263634a47634b4a3e63634a47634763634a3a7f367859000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
-000000000000000000000000000000000000000000000000234763634a4bb3b44a4763634a47634b4a2363634a476323e75c6c7d7d2d658e979263634a47634b4a2363634a47634763634a3a7d357464000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
-0000000000000000000000000000000000000000000000004d3f42427576b7b8433f4242433f7b7c434d4242433f424df3cb3287872b875898684242433f7b7c43f47d6d6f6c947d7d6d6ff788375469000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
-000000000000000000000000000000000000000000000000624748494a4bbbbc4a4748494a47484c4a6248494a474862eb5b757d7d2c7a8c979248494a47484c4aec7d6d7932947d7d6d793a7d355593000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
-0000000000000000000000000000000000000000000000003e4e4f525785bfc3574e4f52574e4f86573e4f52574e4f3efc5d8a83842f518f99914f52574e4f8657fb836e66769585836e663a7f367859000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+2324252526272523262425252624252726232525262425232324252526279e9f262425252624252726232525262425237d35552526279e9f26242525262425272623252526242524252526279e9f2623000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+28292a2a2b2c2a282d292a2a2d292e2c2d282a2a2d292a284d476363a08da1a24a4763634a47a38d4a4d63634a47634d87926663a08da1a24a4763634a47a38d4a4d63634a4763476363a08da1a24a4d000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+2f3233343536343738393a333b32333c353d343a38393a3d624763634a4ba4a54a4763634a47634b4a6263634a4763627f5485634a4ba4a54a4763634a47634b4a6263634a47634763634a4ba4a54a62000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+3e3f42424344423e433f4242433f4246433e4242433f423e3e3f42424344a6a7433f4242433f4246433e4242433f423edb8991424344a6a7433f4242433f4246433e4242433f423f42424344a6a7433e000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+234748494a4b48234a4748494a47484c4a2348494a474823234748494a4ba8a94a4748494a47484c4a2348494a4748237d3659494a4ba8a94a4748494a47484c4a2348494a47484748494a4ba8a94a23000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+4d4e4f5253564f4d574e4f52574e5e5f574d4f52574e4f4d4d4e4f525356aaab574e4f52574e5e5f574d4f52574e4f4d878c65525356aaab574e4f52574e5e5f574d4f52574e4f4e4f525356aaab574d000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+622425252627256226242525262425272662252526242562622425252627acad262425252624252726622525262425627f3732252627acad26242525262425272662252526242524252526387a517783000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+3e4763634a4b633e4a4763634a47634b4a6667634a47633e3e47ae674a4bafb04a4763634a47634b4a3e63634a47633ecf3a8f674a4bafb04a4763634a47634b4a3e63634a476347ae674a41973c939d000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+234763634a4b63234a4763634a47634b4a6e73744a4763232347b173b24bb3b44a4763634a47634b4a2363634a4763237d365973b24bb3b44a4763634a47634b4a2363634a476347b173b23d60372c5c000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+4d3f42427576424d433f4242433f7b7c434d427d7e3f424d4d3f4242b5b6b7b8433f4242433f7b7c434d4242433f424d878c6542b5b6b7b8433f4242433f7b7c434d4242433f423f4242b58a60372e5a000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+624748494a4b48624a4748494a47484c4a6248838447486262474849b9babbbc4a4748494a47484c4a6248494a4748627f373249b9babbbc4a4748494a47484c4a6248494a4748474849b92860372d33000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+3e4e4f5257854f3e574e4f52574e4f86573e4f87884e4f3e3e4e4f52bdbebfc3574e4f52574e4f86573e4f52574e4f3ed33b8f52bdbebfc3574e4f52574e4f86573e4f52574e4f4e4f52bd2b973c939d000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+2324252526272523262425252624252726232525262425232324252526279e9f262425252624252726232525262425237e29582526279e9f262425252624252726232525262425242525263d60372c5c000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+898a8b8b8c8d634d8e8a8b8b8f8a90914a4d63928f8a8b894d476363a08da1a24a4763634a47a38d4a4d63634a47634d878e2a63a08da1a24a4763634a47a38d4a4d63634a4763476363a08b60372e5a000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+939393939495969798939393939393949596979893939393624763634a4ba4a54a4763634a47634b4a6263634a4763627f4532634a4ba4a54a4763634a47634b4a6263634a47634763634a3d60372d33000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+999a9b9b9c9596979c9a9b9b9c9a9b9d9596979b9c9a9b993e3f42424344a6a7433f4242433f4246433e4242433f423ecf3a8f424344a6a7433f4242433f4246433e4242433f423f424243419c88939d000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+234748494a4b48234a4748494a47484c4a2348494a474823234748494a4ba8a94a4748494a47484c4a2348494a4748237d3659494a4ba8a94a4748494a47484c4a2348494a47484748494a3d6034845c000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+4d4e4f5253564f4d574e4f52574e5e5f574d4f52574e4f4d4d4e4f525356aaab574e4f52574e5e5f574d4f52574e4f4d878c65525356aaab574e4f52574e5e5f574d4f52574e4f4e4f52538b60402e5a000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+000000000000000000000000000000000000000000000000622425252627acad262425252624252726622525262425627f37327876397950757425252624252726622525262425242525263d60372d33000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+0000000000000000000000000000000000000000000000003e4763634a4bafb04a4763634a47634b4a3e63634a47633ecf3a8f6d969693968f6c63634a47634b4a3e63634a47634763634a41973c939d000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+000000000000000000000000000000000000000000000000234763634a4bb3b44a4763634a47634b4a2363634a4763237d36596960602c5d596a63634a47634b4a2363634a47634763634a3d60372c5c000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+0000000000000000000000000000000000000000000000004d3f42427576b7b8433f4242433f7b7c434d4242433f424d878c656960602e5b65684242433f7b7c43612e5b656960602e5b658b60372e5a000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+000000000000000000000000000000000000000000000000624748494a4bbbbc4a4748494a47484c4a6248494a4748627f37326960602d2f326a48494a47484c4a642d2f326960602d2f323d60372d33000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+0000000000000000000000000000000000000000000000003e4e4f525785bfc3574e4f52574e4f86573e4f52574e4f3ecf3a8f6e99949a95906b4f52574e4f8657cb9898906f989b98989041973c939d000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
 0000000000000000000000000000000000000000000000002324252526279e9f262425252624252726232525262425230000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
 0000000000000000000000000000000000000000000000004d476363a08da1a24a4763634a47a38d4a4d63634a47634d0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
 000000000000000000000000000000000000000000000000624763634a4ba4a5d3e3e4e3e4e3e4e54a6263634a4763620000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000

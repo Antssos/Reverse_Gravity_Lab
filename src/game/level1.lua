@@ -44,9 +44,10 @@ function check_blades(list)
  end
 end
 
+death_lines={"was destroyed.","was chopped up.","was shredded to bits."}
+
 ports={{x=16,y=26,dir=1},{x=176,y=36,dir=-1}}
 pits={{x=40,y=113,w=24,h=8},{x=128,y=113,w=24,h=8}}
-death_lines={"was destroyed.","was chopped up.","was shredded to bits."}
 
 -- Shared by the renderer and collision, so danger follows the visible drums.
 function crusher_box(h)
@@ -596,16 +597,16 @@ function draw_charge()
  end
 end
 
+function draw_death()
+ camera() cls(0)
+ ui_text("WALL-E",52,35,8)
+ ui_text(death_line,64-#death_line*2,54,8)
+ ui_text("X: Restart",44,77,7)
+end
 function _draw()
  if state=="lab" or state=="lab_dead" or state=="lab_clear" then draw_lab() return end
  pal(2,133,1) pal(3,134,1)
- if state=="dead" then
-  camera() cls(0)
-  ui_text("WALL-E",52,35,8)
-  ui_text(death_line,64-#death_line*2,54,8)
-  ui_text("X: Restart",44,77,7)
-  return
- end
+ if state=="dead" then draw_death() return end
  if state=="title" then camera() reverse_title(555) return end
  if state=="accident" and accident_age>=450 then
   camera() reverse_title(accident_age) return

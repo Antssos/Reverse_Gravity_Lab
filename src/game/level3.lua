@@ -150,7 +150,7 @@ end
 
 function third_fail(reason)
  if state!="play" then return end
- state="dead" fail_reason=reason music(-1,200) sfx(21,3)
+ fail_reason=reason die() sfx(21,3)
 end
 
 function launch_bomb(c)
@@ -330,6 +330,7 @@ end
 
 function draw_third()
  camera() pal() cls(0)
+ if state=="dead" then draw_death() return end
  if state=="fourth_end" then return end
  if state=="normal_end" then warehouse_overlay() return end
  camera(cam_x,cam_y)
@@ -346,7 +347,6 @@ function draw_third()
  end
  camera() draw_charge()
  warehouse_overlay()
- if state=="dead" then rectfill(2,45,125,76,1) print(fail_reason,6,52,8) print("x: restart",6,66,7) end
 end
 
 function _init()

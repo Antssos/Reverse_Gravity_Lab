@@ -19,7 +19,7 @@ def bake(first,second):
  items.append((25,25,'industrial_lamp(12,2)'))
  items.append((47,47,'circfill(23,23,23,0) circ(23,23,23,9) circfill(23,23,16,2) circ(23,23,16,10) line(12,23,34,23,9) line(23,12,23,34,9) circfill(23,23,5,0)'))
  source='\n'.join(function(raw,n) for n in ('crusher_box','draw_crusher','draw_drone','update_accident','draw_accident','blast','step_particles','integrate','integrate_y','update_camera'))+'\n'+function(industrial,'industrial_lamp')+'\n'
- init='function _init()\n'
+ init='function _init() srand(31415)\n'
  for index,(w,h,body) in enumerate(items):
   cw,ch=(96,96) if 8<=index<12 else (w,h)
   init+=f'cls(15) {body}\nprinth("ITEM:{index}")\nfor y=0,{ch-1} do local row="" for x=0,{cw-1} do row..=sub("0123456789abcdef",pget(x,y)+1,pget(x,y)+1) end printh("ROW:"..row) end\n'
