@@ -62,7 +62,7 @@ function decode_frame(data,dest,size,delta)
  if not delta then memset(dest,0,size) end
  for i=1,#data,2 do
   local byte=tonum("0x"..sub(data,i,i+1))
-  local count=flr(byte/16)+1 local c=byte%16
+  local count,c=flr(byte/16)+1,byte%16
   for j=1,count do
    local addr=dest+flr(pos/2)
    poke(addr,bxor(peek(addr),shl(c,pos%2*4))) pos+=1

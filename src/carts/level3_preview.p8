@@ -356,37 +356,46 @@ warehouse_pages={
  {"Eva","WALLE! Batteries\nincoming!",12,64,2},
  {"Eva","Charge the bay at\nthe top right to\nopen the warehouse\ndoor!",12,64,3},
  {"Eva","Don't worry about me.\nTake the gravity\ndevice. Get out!",12,64,0},
- {"WALLE","We leave together!\nHer blast opened a\nright-hand tunnel.\nPower the left bay.",10,0,0}}
+ {"WALLE","We leave together!\nHer blast opened a\nright-hand tunnel.\nPower the left bay.",10,0,0},
+ {"Dr.Red","You damn thing.\nTry this!",8,96,0}}
 
 function warehouse_talk(first,last)
- dialog=warehouse_pages dialog_line=first dialog_last=last f_before=stat(28,9)
+ dialog=warehouse_pages dialog_line=first dialog_last=last or first f_before=stat(28,9)
 end
 function warehouse_advance(edge)
  if not dialog then return false end
  if edge then
   dialog_line+=1
-  if dialog_line>(dialog_last or #dialog) then
-   dialog=nil dialog_last=nil
-   if state=="capture" then state="choice" choice_ready=false choice=nil end
+  if dialog_line>dialog_last then
+   dialog=nil
+   if state=="capture" and dialog_line==7 then state="choice" choice_ready=false choice=nil end
   end
  end
  return true
 end
 function warehouse_capture()
  if stage!=3 or state!="play" then return end
- state="capture" radio=nil bombs={} batteries={} eva=nil cam_x=128 cam_y=0
- del(platforms,exit_floor) gate=nil rebuild_third_solids()
- third_explosion({x=224,y=54,w=24,h=4},true)
- warehouse_talk(6,6)
+ state="capture" radio=nil bombs={} batteries={} flashes={} cam_x=0 cam_y=0
+ warehouse_talk(8)
  music(-1,300)
 end
 function warehouse_scene(edge)
- if state=="choice" then
+ if state=="capture" then
+  if #flashes==0 then
+   eva=nil cam_x=128 cam_y=0
+   del(platforms,exit_floor) gate=nil rebuild_third_solids()
+   third_explosion({x=224,y=54,w=24,h=4},true)
+  else
+   flashes[1].life-=1
+   if flashes[1].life==0 then warehouse_talk(6) end
+  end
+  step_particles(sparks,0.08)
+ elseif state=="choice" then
   local a,d=stat(28,4),stat(28,7)
   if not a and not d then choice_ready=true end
   if choice_ready and a!=d then choice=a and 1 or 2 end
   if choice_ready and edge and choice then
-   if choice==1 then state="normal_end" music(-1,300)
+   if choice==1 then state="normal_end"
    else
     checkpoint={x=player.x,y=player.y,charge=charge,gravity=gravity}
     start_fourth(false)
@@ -439,7 +448,7 @@ function start_fourth(retry)
  break_walls={structures[3],structures[2]}
  flashes={{x=236,y=56,life=0,scar=true}}
  opened=false fog={} rebuild_third_solids() fourth_route()
- if not retry then warehouse_talk(7,7) end
+ if not retry then warehouse_talk(7) end
  cam_x=flr(mid(0,player.x-56,128)) cam_y=flr(mid(0,player.y-56,64))
 end
 function fourth_quad(i)
@@ -550,8 +559,7 @@ end
 function third_solids() return solid_cache end
 
 function third_transport()
- local start_x,start_dir=movers[1].x,movers[1].dir
- local player_x,horizontal_blocked,horizontal_rider=player.x,false,false
+ local start_x,start_dir,player_x,horizontal_blocked,horizontal_rider=movers[1].x,movers[1].dir,player.x,false,false
  for m in all(movers) do
   m.old_y=m.y
   if (m.wait or 0)>0 then m.wait-=1 m.clock=((m.clock or 0)+1)%456
@@ -615,11 +623,10 @@ function third_move()
    if p.x<b.x+b.w and p.x+p.w>b.x then
     if p.vy>=0 and not b.ceiling_only and oy+p.h<=max(b.y,b.old_y or b.y)+0.01 and p.y+p.h>=b.y then
      p.y=b.y-p.h p.vy=0 p.grounded=p.grounded or gravity==1
-     if p.grounded and not landed then p.ride=b.is_mover and b or nil landed=true end
     elseif p.vy<=0 and oy>=min(b.y,b.old_y or b.y)+b.h-0.01 and p.y<=b.y+b.h then
      p.y=b.y+b.h p.vy=0 p.grounded=p.grounded or gravity==-1
-     if p.grounded and not landed then p.ride=b.is_mover and b or nil landed=true end
     end
+    if p.grounded and not landed then p.ride=b.is_mover and b or nil landed=true end
    end
   end
  end
@@ -637,8 +644,8 @@ end
 function launch_bomb(c)
  -- The shared battery constructor supplies mass, launch energy and dimensions.
  local b=spawn_battery(1,{x=c.x+c.w/2,y=c.y+c.h+6,dir=c.launch_dir or c.dir})
- if c.axis=="y" then b.x=c.x-b.w-2 b.y=c.y+c.h/2-b.h/2 end
- if c.vertical_fire then b.x=c.x+(c.w-b.w)/2 b.y=c.y+c.h+2 b.vy=abs(b.vx) b.vx=0 end
+ if c.vertical_fire then b.x=c.x+(c.w-b.w)/2 b.y=c.y+c.h+2 b.vy=0 b.vx=0
+ elseif c.axis=="y" then b.x=c.x-b.w-2 b.y=c.y+c.h/2-b.h/2 end
  b.counter=gravity<0
  del(batteries,b) b.owner=c b.life=360 b.age=0 add(bombs,b)
 end

@@ -592,7 +592,7 @@ function render_lab_briefing()
 end
 function update_lab_briefing()
  brief_age+=1
- local edge=f_pressed("interact_before") local radio=lab_pages[brief_page][4]==3
+ local edge,radio=f_pressed("interact_before"),lab_pages[brief_page][4]==3
  if (radio and brief_age>=45) or (not radio and edge) then
   brief_page+=1
   if brief_page>#lab_pages then

@@ -27,7 +27,7 @@ function unpack_pixels(data)
  if not pixel_lookup then
   pixel_lookup={} for i=1,#pixel_alphabet do pixel_lookup[ord(pixel_alphabet,i)]=i-1 end
  end
- local out="" local i=3
+ local out,i="",3
  while i<=#data do
   local b=pixel_lookup[ord(data,i)] i+=1
   if b==#pixel_alphabet-1 then b+=pixel_lookup[ord(data,i)] i+=1 end

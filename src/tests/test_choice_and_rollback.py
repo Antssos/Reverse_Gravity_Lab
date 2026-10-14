@@ -5,12 +5,15 @@ run('newchoicecontrols', '''
 keys={} local realstat=stat
 stat=function(n,k) if n==28 then return keys[k] or false end return realstat(n,k) end
 function press(k) keys[k]=true update_third() keys[k]=false update_third() end
+function injury()
+ warehouse_capture() press(9) for i=1,12 do update_third() end assert(dialog_line==6)
+end
 function capture(n)
  draw_third()
  for y=0,127 do local row="" for x=0,127 do row..=sub("0123456789abcdef",pget(x,y)+1,pget(x,y)+1) end printh(row,"newchoice"..n..".txt",y==0) end
 end
 function _init()
- start_third() dialog=nil warehouse_capture() capture(3)
+ start_third() dialog=nil injury() capture(3)
  assert(pget(0,72)==12,"Eva settlement must use the shared cyan dialogue frame")
  keys[4]=true keys[9]=true update_third() keys[9]=false update_third()
  assert(state=="choice" and not choice,"held movement from the dialogue cannot select")
@@ -23,7 +26,7 @@ function _init()
  local clock=frame press(4) assert(state=="choice" and choice==1 and frame==clock)
  capture(1) assert(pget(10,46)==10 and pget(11,47)==10 and pget(68,46)==7)
  press(9) assert(state=="normal_end","F confirms GET OUT")
- keys={} start_third() dialog=nil warehouse_capture() press(9)
+ keys={} start_third() dialog=nil injury() press(9)
  press(7) assert(state=="choice" and stage==3 and choice==2)
  capture(2) assert(pget(10,46)==7 and pget(68,46)==10 and pget(69,47)==10)
  press(4) assert(choice==1 and stage==3) press(7) assert(choice==2)

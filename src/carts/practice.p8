@@ -13,7 +13,7 @@ return out
 end
 function z1(code,vars)
 vars[0]=_ENV
-local stack=code.stack or{}code.stack=stack local n=0 local i=1
+local stack,n,i=code.stack or{},0,1 code.stack=stack
 while i<=#code do
 local step=code[i] local op=step[1]
 if op==0 then n+=1 stack[n]=step[2]
@@ -31,7 +31,7 @@ end
 return stack[n]
 end
 function z2(data,...)
-local vars={...}vars[0]=_ENV local program=calculation_cache[data]
+local vars,program={...},calculation_cache[data] vars[0]=_ENV
 if not program then
 program={}
 for row in all(split(z7(data),"`",false))do
@@ -81,7 +81,7 @@ function z6(data)
 if not pixel_lookup then
 pixel_lookup={}for i=1,#pixel_alphabet do pixel_lookup[ord(pixel_alphabet,i)]=i-1 end
 end
-local out="" local i=3
+local out,i="",3
 while i<=#data do
 local b=pixel_lookup[ord(data,i)] i+=1
 if z3("1|1;1|2;4|#|1;0|1;4|-|2;4|==|2",b,pixel_alphabet)then b+=pixel_lookup[ord(data,i)] i+=1 end
@@ -296,7 +296,7 @@ function z36()
 z2("2|0|cam_x?0|0;2|player|x~00b0aw;0|2;4|/|2;4|+|2;0|64;4|-|2;0|192;0|128;4|-|2;4|mid|3`~05908y?2|0|state;0|accident;4|==|2;5|1|5;~07b0dy;0|70~04e0bn|2;5|0|1;0|0")
 end
 function z37()
-local was_grounded=player.q0 local old_x=player.x
+local was_grounded,old_x=player.q0,player.x
 z25(1)
 local g=0.36
 local dt=1/4
@@ -316,7 +316,7 @@ player.q22=gap
 end
 end
 if player.q22 then
-local h=player.q22 local old=player.x
+local h,old=player.q22,player.x
 z2("2|player|x?2|1|x;~0110a;~011081|w;4|+|2~01d0aw;4|-|2;4|mid|3",h)
 if (player.x!=old) player.vx=0
 end
@@ -544,7 +544,7 @@ z53()
 z3("0|0;0|1;4|not|1;4|palt|2;0|15;0~01811")
 for b in all(batteries)do
 local a=asset["battery_"..b.value]
-local sw=b.w local sh=b.h
+local sw,sh=b.w,b.h
 sspr(z3("1|1;0|16;4|%|2;0|8;4|*|2",a),z3("1|1;0|16;4|/|2;4|flr|1",a)*8,sw,sh,flr(b.x),flr(b.y),b.w,b.h)
 end
 palt()
@@ -623,9 +623,9 @@ function z63()
 reverse_pixels=z11("0|0;1|0;2|0;3|0;0|1;4|1;0|2;4|2;0|3;1|3;2|3;3|3;0|4;2|4;0|5;3|5;0|6;4|6;6|0;7|0;8|0;9|0;10|0;6|1;6|2;6|3;7|3;8|3;9|3;6|4;6|5;6|6;7|6;8|6;9|6;10|6;12|0;16|0;12|1;16|1;12|2;16|2;12|3;16|3;12|4;16|4;13|5;15|5;14|6;18|0;19|0;20|0;21|0;22|0;18|1;18|2;18|3;19|3;20|3;21|3;18|4;18|5;18|6;19|6;20|6;21|6;22|6;24|0;25|0;26|0;27|0;24|1;28|1;24|2;28|2;24|3;25|3;26|3;27|3;24|4;26|4;24|5;27|5;24|6;28|6;31|0;32|0;33|0;34|0;30|1;30|2;31|3;32|3;33|3;34|4;34|5;30|6;31|6;32|6;33|6;36|0;37|0;38|0;39|0;40|0;36|1;36|2;36|3;37|3;38|3;39|3;36|4;36|5;36|6;37|6;38|6;39|6;40|6;43|0;43|1;43|2;43|3;43|5;43|6")
 end
 function z64(cx,cy,scale,angle,c,shout)
-local ca=cos(angle)local sa=sin(angle)
+local ca,sa=cos(angle),sin(angle)
 for p in all(reverse_pixels)do
-if (p[1]<43 or shout) local dx=(p[1]-20)*scale local dy=(p[2]-3)*scale local x=cx+dx*ca-dy*sa local y=cy+dx*sa+dy*ca rectfill(x,y,x+max(0,scale-1),y+max(0,scale-1),c)
+if (p[1]<43 or shout) local dx,dy=(p[1]-20)*scale,(p[2]-3)*scale local x,y=cx+dx*ca-dy*sa,cy+dx*sa+dy*ca rectfill(x,y,x+max(0,scale-1),y+max(0,scale-1),c)
 end
 end
 function z65()
@@ -690,7 +690,7 @@ local pos=0
 if not delta then memset(dest,0,size)end
 for i=1,#data,2 do
 local byte=tonum("0x"..sub(data,i,i+1))
-local count=z3("1|1;0|16;4|/|2;4|flr|1",byte)+1 local c=byte%16
+local count,c=z3("1|1;0|16;4|/|2;4|flr|1",byte)+1,byte%16
 for j=1,count do
 local addr=dest+z3("1|1;0|2;4|/|2;4|flr|1",pos)
 poke(addr,bxor(peek(addr),shl(c,z3("1|1;0|2;4|%|2;0|4;4|*|2",pos))))pos+=1
@@ -837,7 +837,7 @@ if lab_pages[v18][4]==3 then sfx(4,3)end
 end
 function z78()
 v17+=1
-local edge=z15(9,"v8")local radio=lab_pages[v18][4]==3
+local edge,radio=z15(9,"v8"),lab_pages[v18][4]==3
 if z3("1|1;5|1|3;2|0|v17;0|45;4|>=|2;5|0|4;1|1;4|not|1;5|1|1;1|2",radio,edge)then
 v18+=1
 if v18>#lab_pages then
@@ -860,36 +860,44 @@ end
 end
 if p[4]!=3 then z3("0|F: Next;0|96;0|121;0|6;4|z58|4")end
 end
-warehouse_pages=z11("Dr.Red|Damn it, WALLE!\nYou wrecked my lab!|8|96|0;Dr.Red|Drones! Bomb that\nscrap heap!|8|96|1;Dr.Red|Reverse gravity to\nreturn fire.\nDrone down:\n+5 energy.|8|96|1;Eva|WALLE! Batteries\nincoming!|12|64|2;Eva|Charge the bay at\nthe top right to\nopen the warehouse\ndoor!|12|64|3;Eva|Don't worry about me.\nTake the gravity\ndevice. Get out!|12|64|0;WALLE|We leave together!\nHer blast opened a\nright-hand tunnel.\nPower the left bay.|10|0|0")
+warehouse_pages=z11("Dr.Red|Damn it, WALLE!\nYou wrecked my lab!|8|96|0;Dr.Red|Drones! Bomb that\nscrap heap!|8|96|1;Dr.Red|Reverse gravity to\nreturn fire.\nDrone down:\n+5 energy.|8|96|1;Eva|WALLE! Batteries\nincoming!|12|64|2;Eva|Charge the bay at\nthe top right to\nopen the warehouse\ndoor!|12|64|3;Eva|Don't worry about me.\nTake the gravity\ndevice. Get out!|12|64|0;WALLE|We leave together!\nHer blast opened a\nright-hand tunnel.\nPower the left bay.|10|0|0;Dr.Red|You damn thing.\nTry this!|8|96|0")
 function z80(first,last)
-dialog=warehouse_pages v19=first dialog_last=last f_before=stat(28,9)
+dialog=warehouse_pages v19=first dialog_last=last or first f_before=stat(28,9)
 end
 function z81(edge)
 if (not dialog) return false
 if edge then
 v19+=1
-if z3("2|0|v19;1|1;5|0|2;1|2;4|#|1;4|>|2",dialog_last,dialog)then
-dialog=nil dialog_last=nil
-if (state=="capture") state="choice" choice_ready=false choice=nil
+if v19>dialog_last then
+dialog=nil
+if z3("2|0|state;0|capture;4|==|2;5|1|3;2|0|v19;0|7;4|==|2")then state="choice" choice_ready=false choice=nil end
 end
 end
 return true
 end
 function z82()
 if z3("2|0|stage;0|3;4|!=|2;5|0|3;2|0|state;0|play;4|!=|2")then return end
-z5(_ENV,"state:scapture|radio:n|bombs:e|batteries:e|eva:n|cam_x:128|cam_y:0")
-del(platforms,exit_floor)gate=nil z97()
-z90(z4("x:224|y:54|w:24|h:4"),true)
-z80(6,6)
+z5(_ENV,"state:scapture|radio:n|bombs:e|batteries:e|flashes:e|cam_x:0|cam_y:0")
+z80(8)
 music(-1,300)
 end
 function z83(edge)
-if state=="choice" then
+if state=="capture" then
+if z3("1|flashes;4|#|1;0|0;4|==|2")then
+z5(_ENV,"eva:n|cam_x:128|cam_y:0")
+del(platforms,exit_floor)gate=nil z97()
+z90(z4("x:224|y:54|w:24|h:4"),true)
+else
+flashes[1].life-=1
+if flashes[1].life==0 then z80(6)end
+end
+z29(sparks,0.08)
+elseif state=="choice" then
 local a,d=stat(28,4),stat(28,7)
 if (not a and not d) choice_ready=true
 if choice_ready and a!=d then z2("2|0|choice?1|1;5|1|1;0|1;5|0|1;0|2",a)end
 if choice_ready and edge and choice then
-if choice==1 then state="normal_end" music(-1,300)
+if choice==1 then state="normal_end"
 else
 checkpoint=z4("!x:$1|y:$2|charge:$3|gravity:$4",player.x,player.y,charge,gravity)
 z85(false)
@@ -927,7 +935,7 @@ z95(slots[1].craft,movers[3].clock)
 break_walls={structures[3],structures[2]}
 flashes={z4("x:236|y:56|life:0|scar:t")}
 opened=false fog={}z97()z87()
-if not retry then z80(7,7)end
+if not retry then z80(7)end
 z2("2|0|cam_x?0|0;2|player|x;0|56;4|-|2;0|128;4|mid|3;4|flr|1`~03a08y~03a0ey~03a0e64~03910")
 end
 function z86(i)
@@ -1044,8 +1052,7 @@ for b in all(group)do add(solid_cache,b)end
 end
 end
 function z98()
-local start_x,start_dir=movers[1].x,movers[1].dir
-local player_x,horizontal_blocked,horizontal_rider=player.x,false,false
+local start_x,start_dir,player_x,horizontal_blocked,horizontal_rider=movers[1].x,movers[1].dir,player.x,false,false
 for m in all(movers)do
 m.q3=m.y
 if z3("2|1|wait;5|0|1;0|0;0|0;4|>|2",m)then z2("2|1|wait?~00908;0|1;4|-|2`2|1|clock?~00a09;5|0|1;0|0;0|1;4|+|2;0|456;4|%|2",m)
@@ -1106,11 +1113,10 @@ for b in all(solids)do
 if z3("2|player|x;2|1|x;2|1|w;4|+|2;4|<|2;5|1|5;~0290dplayer~028092|1|x;4|>|2",b)then
 if z3("2|player|vy;0|0;4|>=|2;5|1|2;2|1|q19;4|not|1;5|1|11;1|2;~03809h;4|+|2;2|1|y;2|1|q3;5|0|1;2|1|y;4|max|2;1|3;4|+|2;4|<~064085~0490ay~054184|>=|2",b,oy,tolerance)then
 z2("2|player|y?2|1|y;~01109h;4|-|2`~01109vy?0|0~0100aq0?~00c0b;5|0|3;2|0|gravity;0|1;4|==|2",b)
-if z3("1|1;5|1|1;2|player|q0;5|1|2;1|2;4|not|1",rooftop,landed)then z2("2|player|ride?2|1|q20;5|1|1;1|1;5|0|1;0",b)landed=true end
 elseif z3("2|player|vy;0|0;4|<=|2;5|1|11;1|1;2|2|y;2|2|q3;5|0~013094|min|2;2|2|h;4|+|2;1|3;4|-|2;4|>~049085;~06609y~04f0b~034084|<=|2",oy,b,tolerance)then
 z2("2|player|y?2|1|y;2|1|h;4|+|2`~01d09vy?0|0~0100aq0?~00c0b;5|0|5;2|0|gravity;0|0;0|1;4|-|2;4|==|2",b)
-if z3("1|1;5|1|1;2|player|q0;5|1|2;1|2;4|not|1",rooftop,landed)then z2("2|player|ride?2|1|q20;5|1|1;1|1;5|0|1;0",b)landed=true end
 end
+if z3("1|1;5|1|1;2|player|q0;5|1|2;1|2;4|not|1",rooftop,landed)then z2("2|player|ride?2|1|q20;5|1|1;1|1;5|0|1;0",b)landed=true end
 end
 end
 end
@@ -1127,8 +1133,8 @@ v21=reason z21()z8(62)
 end
 function z103(c)
 local b=z27(1,z4("!x:$1|y:$2|dir:$3",z3("2|1|x;2|1|w;0|2;4|/|2;4|+|2",c),z3("2|1|y;2|1|h;4|+|2;0|6;4|+|2",c),z3("2|1|q18;5|0|1;2|1|dir",c)))
-if c.axis=="y" then z2("2|1|x?2|2|x;2|1|w;4|-|2;0|2;4|-|2`2|1|y?2|2|y;2|2|h;0|2;4|/|2;4|+|2;2|1~0160f-|2",b,c)end
-if c.vertical_fire then z2("2|1|x?2|2|x;2|2|w;2|1|w;4|-|2;0|2;4|/|2;4|+|2`2|1|y?2|2|y;2|2|h;4|+~02809~02208vy?2|1|vx;4|abs|1`2|1|vx?0|0",b,c)end
+if c.vertical_fire then z2("2|1|x?2|2|x;2|2|w;2|1|w;4|-|2;0|2;4|/|2;4|+|2`2|1|y?2|2|y;2|2|h;4|+~02809+|2",b,c)z5(b,"vy:0|vx:0")
+elseif c.axis=="y" then z2("2|1|x?2|2|x;2|1|w;4|-|2;0|2;4|-|2`2|1|y?2|2|y;2|2|h;0|2;4|/|2;4|+|2;2|1~0160f-|2",b,c)end
 z2("2|1|counter?2|0|gravity;0|0;4|<|2",b)
 del(batteries,b)b.owner=c z5(b,"life:360|age:0")add(bombs,b)
 end
@@ -1150,13 +1156,13 @@ if eva then add(out,eva)end
 return out
 end
 function z106(list,harm)
-local roof=stage>=3 local laboratory=stage==2
+local roof,laboratory=stage>=3,stage==2
 local solids=roof and solid_cache or laboratory and z72()or{}
-local dt=1/4  local g=z3("0|0.012;2|0|stage;0|1;4|==|2;5|1|1;0|1;5|0|1;2|0|gravity;4|*|2")
+local dt,g=1/4,0.012*(stage==1 and 1 or gravity)
 for b in all(list)do
 if roof then z2("2|1|life?~00908;5|0|1;0|600;0|1;4|-|2`2|1|age?2|1|ag~0260a~02408+|2",b)end
 for i=1,4  do
-local removed=false local picked=false
+local removed,picked=false,false
 if z3("1|1;4|not|1;5|0|2;2|2|rest~01708",laboratory,b)then
 z34(b,g,dt)
 if laboratory then removed=z9(b,solids,nil,true)end

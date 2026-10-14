@@ -17,12 +17,12 @@ function init_reverse()
 end
 
 function reverse_text(cx,cy,scale,angle,c,shout,industrial)
- local ca=cos(angle) local sa=sin(angle)
+ local ca,sa=cos(angle),sin(angle)
  for p in all(reverse_pixels) do
   if p[1]<43 or shout then
    local shear=industrial and (3-p[2])*0.65 or 0
-  local dx=(p[1]-20+shear)*scale local dy=(p[2]-3)*scale
-  local x=cx+dx*ca-dy*sa local y=cy+dx*sa+dy*ca
+  local dx,dy=(p[1]-20+shear)*scale,(p[2]-3)*scale
+  local x,y=cx+dx*ca-dy*sa,cy+dx*sa+dy*ca
   local stroke=industrial and scale-0.3 or scale-1
   rectfill(x,y,x+max(0,stroke),y+max(0,scale-1),c)
  end

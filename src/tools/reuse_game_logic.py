@@ -47,13 +47,13 @@ def pack(first,second,third,briefing):
     second=second.replace('lab_batteries()','step_projectiles(batteries,false)')
     if 'function step_projectiles(' not in third:third+='\nfunction step_projectiles() end\n'
     third=replace_function(third,'step_projectiles','''function step_projectiles(list,harm)
- local roof=stage>=3 local laboratory=stage==2
+ local roof,laboratory=stage>=3,stage==2
  local solids=roof and solid_cache or laboratory and lab_solids() or {}
- local dt=1/level.substeps local g=level.battery_g*(stage==1 and 1 or gravity)
+ local dt,g=1/level.substeps,level.battery_g*(stage==1 and 1 or gravity)
  for b in all(list) do
   if roof then b.life=(b.life or 600)-1 b.age=(b.age or 0)+1 end
   for i=1,level.substeps do
-   local removed=false local picked=false
+   local removed,picked=false,false
    if not laboratory or not b.rest then
     integrate(b,0,g,dt)
     if laboratory then removed=hit_solid(b,solids,nil,true) end

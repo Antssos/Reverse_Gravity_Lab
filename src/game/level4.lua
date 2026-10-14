@@ -14,7 +14,7 @@ function start_fourth(retry)
  break_walls={structures[3],structures[2]}
  flashes={{x=236,y=56,life=0,scar=true}}
  opened=false fog={} rebuild_third_solids() fourth_route()
- if not retry then warehouse_talk(7,7) end
+ if not retry then warehouse_talk(7) end
  cam_x=flr(mid(0,player.x-56,128)) cam_y=flr(mid(0,player.y-56,64))
 end
 function fourth_quad(i)

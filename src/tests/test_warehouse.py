@@ -30,9 +30,10 @@ function _init()
  frame=899 update_third() assert(eva and dialog_line==4 and frame==900)
  local n=#bombs for i=1,60 do update_third() end assert(frame==900 and #bombs==n)
  dialog=nil player.x=228 player.y=32 player.grounded=true charge=25 deposited=175
- third_interact() assert(state=="capture" and gate==nil and #bombs==0)
+ third_interact() assert(state=="capture" and gate and dialog_line==8 and #bombs==0)
  keys[7]=true for i=1,90 do update_third() end
- assert(dialog_line==6) press(9) assert(state=="choice")
+ assert(dialog_line==8) press(9) for i=1,12 do update_third() end
+ assert(dialog_line==6 and not gate) press(9) assert(state=="choice")
  for i=1,10 do update_third() end assert(stage==3 and state=="choice")
  keys[7]=false update_third() keys[7]=true update_third()
  assert(stage==3 and choice==2) press(9)

@@ -10,7 +10,8 @@ function _init()
  for y=108,123 do for x=88,90 do assert(pget(x,y)==5,"exposed pipe below the right wall") end end
  local h=structures[2].h local flip=structures[2].flip
  flashes={{x=100,y=100,life=4}}
- warehouse_capture() assert(flashes[2].x==236 and flashes[2].y==56 and flashes[1].x==100)
+ warehouse_capture() assert(#flashes==0) warehouse_advance(true) warehouse_scene(false)
+ assert(flashes[1].x==236 and flashes[1].y==56)
  checkpoint={x=228,y=32,charge=0,gravity=1} start_fourth(true)
  assert(structures[2].h==h and structures[2].flip==flip and #structures==4)
  assert(#break_walls==2 and break_walls[2]==structures[2])

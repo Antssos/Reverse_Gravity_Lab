@@ -223,7 +223,7 @@ end
 
 function move_player()
  local p=player
- local was_grounded=p.grounded local old_x=p.x
+ local was_grounded,old_x=p.grounded,p.x
  player_input(1)
  local g=level.player_g
  local dt=1/level.substeps
@@ -243,7 +243,7 @@ function move_player()
    end
   end
   if p.falling_pit then
-   local h=p.falling_pit local old=p.x
+   local h,old=p.falling_pit,p.x
    p.x=mid(h.x,p.x,h.x+h.w-p.w)
    if p.x!=old then p.vx=0 end
   end
@@ -569,8 +569,7 @@ function workshop()
  pal(1,fade>0 and 0 or 1)
  draw_recycler()
  for i=1,2 do
-  local p=ports[i]
-  local phase=(frame-1)%level.interval
+  local p=ports[i] local phase=(frame-1)%level.interval
   local name=i==3-next_port and phase<6 and "emitter_fire" or "emitter_idle"
   draw_asset(name,p.x-(i==1 and 13 or 2),p.y-8,i==2)
  end
@@ -619,7 +618,7 @@ function _draw()
  palt(0,false) palt(15,true)
  for b in all(batteries) do
   local a=asset["battery_"..b.value]
-  local sw=b.w local sh=b.h
+  local sw,sh=b.w,b.h
   sspr((a[1]%16)*8,flr(a[1]/16)*8,sw,sh,flr(b.x),flr(b.y),b.w,b.h)
  end
  palt()
