@@ -37,5 +37,5 @@ end
 function draw_collector()
  if not collector then return end
  local saved=drone drone={x=collector.x+3,y=collector.y+3}
- pal(8,10) pal(14,9) draw_drone() pal() drone=saved
+ pal(8,10) pal(14,9) draw_drone() pal(8,8) pal(14,14) drone=saved
 end

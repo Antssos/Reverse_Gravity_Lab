@@ -422,7 +422,7 @@ end
 function draw_collector()
  if not collector then return end
  local saved=drone drone={x=collector.x+3,y=collector.y+3}
- pal(8,10) pal(14,9) draw_drone() pal() drone=saved
+ pal(8,10) pal(14,9) draw_drone() pal(8,8) pal(14,14) drone=saved
 end
 
 -- Fifth-level adapters use the 1014 run fields and shared collection rules.
@@ -829,12 +829,9 @@ function fifth_swarm()
  if state=="boss_blast" or state=="rescue" or state=="true_end" then return end
  local old=drone camera()
  if boss.hit>0 then pal(8,10) end
- for y=-12,12,6 do for x=-12,12,6 do
-  if x*x+y*y<=190 then fifth_swarm_unit(x,y) end
- end end
- for side=-1,1,2 do
-  for i=0,4 do fifth_swarm_unit(side*(18+i*6),-6-i*3) end
-  for i=0,4 do fifth_swarm_unit(side*(24+i*5),-22) end
+ for i=1,60 do
+  local a=i*0.618+frame/900 local r=sqrt(i/60)*26
+  fifth_swarm_unit(cos(a)*r,sin(a)*r)
  end
  pal(8,8) drone=old camera(flr(cam_x),flr(cam_y))
 end
@@ -915,13 +912,12 @@ end
 
 function fifth_hud()
  camera() draw_charge()
- print("DR.RED",2,13,8) print(boss.hp.."/"..boss.max_hp,91,13,7)
- rect(2,20,125,23,5)
- if boss.hp>0 then rectfill(3,21,3+flr(121*boss.hp/boss.max_hp),22,boss.phase==2 and 9 or 8) end
+ print("DR.RED",2,21,8) print(boss.hp.."/"..boss.max_hp,91,21,7)
+ rect(2,15,125,18,5)
+ if boss.hp>0 then rectfill(3,16,3+flr(121*boss.hp/boss.max_hp),17,boss.phase==2 and 9 or 8) end
  if run.pending==4 and state=="play" then
-  local size=8+28*(1+sin(fifth_ui_age/45))/2
-  local y=30+sin(fifth_ui_age/22)*4
-  draw_gift(124-size,y,size) print("e",122-size/2,y+size+3,7)
+  local size=10+2*sin(fifth_ui_age/90)
+  draw_gift(112-size/2,7-size/2,size) print("e",121,5,7)
  end
  if deployed then
   print("shells "..turret.energy.."/"..fifth_config.tank,2,112,11)
