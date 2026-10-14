@@ -2,7 +2,7 @@
 
 2026-10-14，正式卡带 `src/carts/practice.p8` 包含前三关逻辑、美术和音乐。原生计数为 **7118 / 8192 token**，剩余 **1074 token**；Lua 源码为 **64753 / 65535 字符**，剩余 **782 字符**。第四关开发还需要安排字符与资源容量。
 
-双击 `src/run_game.cmd` 从第一关试玩；`src/preview_level3_logic.cmd` 可直接进入正式卡带的第三关。PNG 导出仍报告 `could not compress code`，现有 `practice.p8.png` 是较早的前两关版本。本次交付使用 P8。
+双击 `src/launchers/run_game.cmd` 从第一关试玩；`src/launchers/preview_level3_logic.cmd` 可直接进入正式卡带的第三关。PNG 导出仍报告 `could not compress code`，归档的 `src/carts/archive/practice.p8.png` 是较早的前两关版本。本次交付使用 P8。
 
 ## 本轮修改
 

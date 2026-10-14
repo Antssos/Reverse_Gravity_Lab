@@ -15,3 +15,11 @@ __pycache__/
 /pic
 # Local conversation reference attachments
 /.codex-remote-attachments/
+
+# Local development helpers (kept on disk)
+/src/tests/
+/src/tools/
+
+# Keep one planning document in Git; other planning assets stay local
+/plan/*
+!/plan/游戏策划.md
