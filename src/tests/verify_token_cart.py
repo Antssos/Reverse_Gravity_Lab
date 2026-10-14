@@ -20,7 +20,7 @@ def translate(code):
     pieces=re.split(r'("(?:\\.|[^"\\])*")',code)
     return ''.join(p if i%2 else pattern.sub(lambda m:symbols[m[0]],p) for i,p in enumerate(pieces))
 
-warehouse_names=set("warehouse_panel warehouse_talk warehouse_advance warehouse_capture warehouse_scene warehouse_overlay warehouse_enter_boss start_fourth fourth_quad fourth_route fourth_fog fourth_unload".split())
+warehouse_names=set("warehouse_panel warehouse_talk warehouse_advance warehouse_capture warehouse_scene warehouse_overlay start_fourth fourth_quad fourth_route fourth_fog fourth_unload".split())
 third_names=warehouse_names|set('third_explosion third_aircraft third_art_world draw_boxes load_third_resources start_third quad_phase new_quad rebuild_third_solids third_transport third_flip move_on_solids third_move third_fail third_hurt launch_bomb destroy_craft craft_list step_projectiles aircraft_update eva_step eva_update near third_interact update_third draw_third records'.split())
 common=set('calculation_reference calculation_value read_calculation evaluate_calculation calculate compute record assign effect edge_key hit_solid patrol dialog_rows new_player player_input player_animation spawn_battery touch choose_type integrate integrate_y fill_box overlap draw_plan records third_flip move_on_solids step_projectiles decode_frame unpack_text unpack_pixels motif ui_text robot robot_pose draw_crusher crusher_box industrial_slab draw_asset _update _draw'.split())
 

@@ -6,8 +6,7 @@ warehouse_pages={
  {"Eva","WALLE! Batteries\nincoming!",12,32,2},
  {"Eva","Charge the bay at\nthe top right to\nopen the warehouse\ndoor!",12,32,3},
  {"Eva","Don't worry about me.\nTake the gravity\ndevice. Get out!",12,32,0},
- {"WALLE","We leave together!\nHer blast opened a\nright-hand tunnel.\nPower the left bay.",10,0,0},
- {"Dr.Red","You came back?\nMeet me in the lab!",8,64,0}}
+ {"WALLE","We leave together!\nHer blast opened a\nright-hand tunnel.\nPower the left bay.",10,0,0}}
 
 function warehouse_talk(first,last)
  dialog=warehouse_pages dialog_line=first dialog_last=last f_before=stat(28,9)
@@ -19,14 +18,9 @@ function warehouse_advance(edge)
   if dialog_line>(dialog_last or #dialog) then
    dialog=nil dialog_last=nil
    if state=="capture" then state="choice" choice_ready=false end
-   if state=="summon" then warehouse_enter_boss() end
   end
  end
  return true
-end
-function warehouse_enter_boss()
- if start_lab then start_lab() brief_page=nil stage=5 end
- state="boss_entry"
 end
 function warehouse_capture()
  if stage!=3 or state!="play" then return end
@@ -53,7 +47,7 @@ function warehouse_scene()
     start_fourth(false)
    end
   end
- elseif state=="summon" and scene_age==60 then warehouse_talk(8,8) end
+ end
 end
 function warehouse_overlay()
  if dialog then
@@ -75,14 +69,5 @@ function warehouse_overlay()
   warehouse_panel("WALLE","A: Thanks, Eva. I'll\nexpose the illegal\nexperiments outside.\nD: We leave together.",10,0)
  elseif state=="normal_end" then
   camera() cls(0) print("normal end",44,55,7) print("the truth leaves the warehouse",7,69,6)
- elseif state=="boss_entry" then
-  camera() cls(0)
-  if draw_lab then draw_lab() camera() else
-   palt(0,false) map(32,0,-32,-96,24,29) palt()
-   industrial_slab({x=38,y=108,w=52,h=4},false)
-   palt(0,false) palt(15,true) spr(0,56,92,2,2) palt()
-  end
-  rectfill(96,0,127,9,0) rectfill(0,35,127,84,0) print("gravity lab",42,45,10)
-  print("dr.red awaits",40,61,8) print("boss encounter pending",22,78,6)
  end
 end

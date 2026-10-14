@@ -314,7 +314,7 @@ function update_third()
  local f=stat(28,9) local edge=f and not f_before f_before=f
  if btnp(5) then if stage>=4 then start_fourth(true) else start_third() end return end
  if warehouse_advance(edge) then return end
- if state=="capture" or state=="choice" or state=="summon" then warehouse_scene() return end
+ if state=="capture" or state=="choice" then warehouse_scene() return end
  if state!="play" then return end
  -- PICO-8 numbers wrap after 32767; keep all absolute fire deadlines coherent.
  if frame==30000 then
@@ -338,7 +338,8 @@ end
 
 function draw_third()
  camera() pal() cls(0)
- if state=="boss_entry" or state=="normal_end" then warehouse_overlay() return end
+ if state=="fourth_end" then return end
+ if state=="normal_end" then warehouse_overlay() return end
  camera(cam_x,cam_y)
  third_art_world()
  if stage==4 then fourth_fog() end

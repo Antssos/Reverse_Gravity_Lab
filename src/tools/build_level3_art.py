@@ -70,8 +70,6 @@ end
         for x in range(32):
             at=0 if x==0 else 23 if x==31 else 1+(x-1)%22
             maps[y][x]=source[y][24+at]
-    for y in range(32):
-        for x in range(24):maps[y][32+x]=source[y][24+x]
     pixels='\n'.join(''.join(f'{im.getpixel((x,y)):x}' for x in range(128)) for y in range(128))
     mapdata='\n'.join(''.join(f'{n:02x}' for n in row) for row in maps)
     (SRC/'data/level3_art.p8data').write_text(head+'__gfx__\n'+pixels+'\n__gff__\n'+gff+'__map__\n'+mapdata+'\n__label__\n'+label)

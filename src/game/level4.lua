@@ -47,7 +47,7 @@ function fourth_unload()
  if near(gate) and player.grounded and gravity<0 and charge==20 then
   charge=0 deposited+=20 sfx(23,3)
   if deposited>=100 then
-   state="summon" scene_age=0 bombs={} batteries={} music(-1,300)
+   state="fourth_end" dialog=nil radio=nil bombs={} batteries={} music(-1)
   end
  end
 end

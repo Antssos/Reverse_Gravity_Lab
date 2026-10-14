@@ -66,10 +66,13 @@ function _init()
  local n=#flashes fourth_route() assert(#flashes==n)
  gravity=-1 player.x=6 player.y=4 player.grounded=true
  for i=1,5 do charge=20 fourth_unload() end
- assert(deposited==100 and state=="summon")
+ assert(deposited==100 and state=="fourth_end")
  fourth_unload() assert(deposited==100)
- scene_age=59 warehouse_scene() assert(dialog_line==8)
- warehouse_advance(true) assert(state=="boss_entry")
+ local clock=frame keys[9]=true
+ for i=1,90 do update_third() end
+ assert(frame==clock and not dialog and stage==4 and #bombs==0)
+ draw_third()
+ for y=0,127 do for x=0,127 do assert(pget(x,y)==0,"completion must be black") end end
  printh("PASS: credited kills only, capacity, respawn, 16px dual-face corridor, one-shot walls and five deposits") extcmd("shutdown")
 end
 '''
@@ -85,7 +88,8 @@ function _init()
  assert(peak<1,"fourth frame CPU")
  warehouse_talk(1,3) draw_third() assert(pget(0,72)==8)
  dialog=nil state="normal_end" draw_third()
- state="boss_entry" draw_third()
+ state="fourth_end" draw_third()
+ for y=0,127 do for x=0,127 do assert(pget(x,y)==0) end end
  printh("PASS: fourth steady CPU "..peak..", reused portraits and branch screens") extcmd("shutdown")
 end
 '''
@@ -117,7 +121,7 @@ function _init()
    update_third() press(26) tick(32) to_x(50) press(26)
   end
  end
- assert(state=="summon")
+ assert(state=="fourth_end")
  printh("PASS: input-only natural 100-energy route, five deliveries, frame "..frame) extcmd("shutdown")
 end
 '''
