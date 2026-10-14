@@ -30,7 +30,7 @@ end
 function third_art_world()
  pal(2,133,1) pal(3,134,1)
  palt(0,false) map(0,0,0,0,32,24) palt()
- industrial_lamp(40,152) industrial_lamp(240,90)
+ industrial_lamp(40,152) industrial_lamp(232,97)
  fourth_fog()
  for h in all(blades) do draw_crusher(h) end
  for b in all(solid_cache) do industrial_slab(b,b.is_mover) end
@@ -49,11 +49,5 @@ function third_art_world()
  end
  for p in all(sparks) do pset(p.x,p.y,p.life>8 and 7 or p.life>4 and 10 or 9) end
  for c in all(craft_list()) do third_aircraft(c) end
- if state=="capture" and eva then
-  for i=1,3 do
-   pal(9,8) palt(0,false) palt(15,true)
-   spr(0,max(eva.x+12,min(256,280+i*18-scene_age*2)),eva.y+8+(i-1)*8,2,2) palt() pal(9,9)
-  end
- end
  if player.immune==0 or frame%4<2 then third_robot() end
 end

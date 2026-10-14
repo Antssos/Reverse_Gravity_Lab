@@ -139,7 +139,7 @@ function lab_unload()
  if deposited>=lab.target then lab_complete() end
 end
 
-bridge_text="After escaping the Gravity Lab,\nWALL-E faces an open-air depot.\nOnce the final gate is powered,\n        freedom awaits.        \n But Channel 42 is back on air.\n"
+bridge_text="After escaping the Gravity Lab,\n\nWALL-E faces an open-air depot.\n\nOnce the final gate is powered,\n\n        freedom awaits.        \n\n But Channel 42 is back on air.\n\n"
 function lab_complete()
  state="lab_clear" bridge_age=0 brief_page=nil deposited=lab.target charge=0
  music(-1,1500)
@@ -195,7 +195,7 @@ function draw_lab()
   draw_death() return
  elseif state=="lab_clear" then
   cls(0)
-  print(sub(bridge_text,1,mid(32,flr(bridge_age/90+1)*32,160)),2,34,7)
+  print(sub(bridge_text,1,mid(33,flr(bridge_age/90+1)*33,165)),2,34,7)
   if bridge_age>=450 then ui_text("F: Continue",42,100,7) end
   return
  end

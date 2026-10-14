@@ -44,7 +44,7 @@ function _init()
  state="choice" choice_ready=true keys={} keys[4]=true warehouse_scene()
  assert(state=="normal_end") keys={}
  checkpoint={x=140,y=40,charge=13,gravity=-1} start_fourth(true)
- assert(charge==13 and gravity==-1 and player.x==140 and player.y==40)
+ assert(charge==13 and gravity==-1 and player.x==228 and player.y==32)
  printh("PASS: story pause, Eva entry, capture, held-key filtering and checkpoint reset") extcmd("shutdown")
 end
 '''

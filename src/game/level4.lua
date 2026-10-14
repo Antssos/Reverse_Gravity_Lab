@@ -1,8 +1,8 @@
 -- The fourth level opens the reserved warehouse corridors.
 function start_fourth(retry)
- local entry=checkpoint
+ local entry=checkpoint entry.x=228 entry.y=32
  start_third()
- stage=4 third.target=100 eva=nil dialog=nil radio=nil
+ stage=4 third.target=100 eva=nil dialog=nil radio=nil p_before=stat(28,19)
  charge=entry.charge gravity=entry.gravity player.x=entry.x player.y=entry.y
  player.vx=0 player.vy=0 player.grounded=false player.ride=nil
  walls[5]=nil walls[6]=nil
@@ -14,7 +14,8 @@ function start_fourth(retry)
  structures[2].h=22
  add(structures,{x=76,y=168,w=4,h=16})
  break_walls={structures[3],structures[2],structures[#structures]}
- opened=false fog={} scene_age=0 rebuild_third_solids() fourth_route()
+ flashes={{x=240,y=56,life=0,scar=true}}
+ opened=false fog={} rebuild_third_solids() fourth_route()
  if not retry then warehouse_talk(7,7) end
  cam_x=flr(mid(0,player.x-56,128)) cam_y=flr(mid(0,player.y-56,64))
 end
@@ -48,3 +49,7 @@ function fourth_fog()
  end end
 end
 function fourth_unload() third_interact() end
+
+function fourth_complete()
+ state="fourth_end" deposited=third.target charge=0 dialog=nil radio=nil bombs={} batteries={} music(-1)
+end

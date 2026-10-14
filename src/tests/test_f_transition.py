@@ -53,7 +53,7 @@ function _init()
  for n=0,10 do
   bridge_age=({0,89,90,179,180,269,270,359,360,449,450})[n+1]
   local rows=split(bridge_text,"\\n")
-  cls(0) for i=1,min(5,flr(bridge_age/90)+1) do print(rows[i],2,34+(i-1)*6,7) end
+  cls(0) for i=1,min(5,flr(bridge_age/90)+1) do print(rows[i*2-1],2,34+(i-1)*12,7) end
   if bridge_age>=450 then ui_text("F: Continue",42,100,7) end
   local expected={} for y=0,127 do for x=0,127 do add(expected,pget(x,y)) end end
   draw_lab() local i=1 for y=0,127 do for x=0,127 do assert(pget(x,y)==expected[i],"line timing or removed completion text") i+=1 end end

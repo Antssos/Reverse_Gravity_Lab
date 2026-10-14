@@ -15,7 +15,7 @@ function _init()
  for i=0,767 do fog[i]=true end
  cam_x=0 cam_y=64 draw_third() camera()
  assert(pget(40,88)==10)
- cam_x=128 cam_y=0 draw_third() camera() assert(pget(112,90)==10)
+ cam_x=128 cam_y=0 draw_third() camera() assert(pget(104,97)==10 and pget(104,94)==5)
  camera(0,64) palt(0,false) map(48,0,0,0,32,24) palt() camera()
  assert(pget(22,88)==5 and pget(30,88)==5 and pget(20,118)!=5)
  local blue=0 local purple=0

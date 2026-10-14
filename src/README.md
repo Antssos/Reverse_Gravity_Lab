@@ -39,7 +39,7 @@ python src/tools/build_level3.py
 
 输出分别为 `src/carts/practice.p8`、`level2_preview.p8`、`level3_preview.p8`。正式入口使用 P8；PNG 导出仍受压缩容量限制，`practice.p8.png` 保留旧的第一、二关版本。
 
-四关正式卡带为 8192/8192 token、63780/65535 字符。构建默认应用复用与缓存优化，超限时保留已有正式 P8。本轮流程和验证见 [第三、四关说明](docs/第三四关流程.md)；此前压缩记录见 [三关逻辑单卡带](docs/token-optimization-2026-10-14.md)。
+四关正式卡带为 8172/8192 token、63331/65535 字符。构建默认应用复用与缓存优化，超限时保留已有正式 P8。本轮流程和验证见 [第三、四关说明](docs/第三四关流程.md)；此前压缩记录见 [三关逻辑单卡带](docs/token-optimization-2026-10-14.md)。
 
 `build_game.py` 会烘焙工业图块和标题画面。机器人、头像素材的专项工具位于 `tools/`，仅在修改对应素材时运行。
 
@@ -80,3 +80,5 @@ python src/tools/capture_industrial.py
 本轮回归入口：`tests/test_shared_dialogue_art.py`（对白及连续旋转像素）、`tests/test_blade_damage.py`（搅碎刀伤害）和 `tests/test_dialogue_input.py`（翻页输入）。
 
 继续和死亡重试统一按 F，旧 X 键不再触发。第二关完成后逐行显示五句英文过场，每行间隔 3 秒，15 秒后才出现 F 继续提示；提前按住 F 不会跳过。过场开始淡出第二关音乐，再淡入第三关音乐，进入第三关时保持播放进度。原生回归：`python src/tests/test_f_transition.py`。
+
+第三关完成后直接显示爆炸与 Eva 对白，不播放移动、多人模型演出。第四关固定从原第三关充电仓位置出生与重生，保留右上爆破口废墟；按 P 可跳至第四关交电后的黑屏。过场五行之间留一行空白。

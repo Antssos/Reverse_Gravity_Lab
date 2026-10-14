@@ -24,19 +24,14 @@ function warehouse_advance(edge)
 end
 function warehouse_capture()
  if stage!=3 or state!="play" then return end
- state="capture" scene_age=0 dialog=nil radio=nil bombs={} batteries={}
+ state="capture" radio=nil bombs={} batteries={} eva=nil cam_x=128 cam_y=0
  del(platforms,exit_floor) gate=nil rebuild_third_solids()
- third_explosion({x=228,y=48,w=24,h=4},true)
- if not eva then eva={x=206,y=52,w=10,h=6,dir=1} end
+ third_explosion({x=228,y=48,w=24,h=4},true) flashes[1].y=56
+ warehouse_talk(6,6)
  music(-1,300)
 end
 function warehouse_scene()
- scene_age+=1
- if state=="capture" and not dialog then
-  eva.x+=mid(-2,224-eva.x,2) eva.y+=mid(-1,62-eva.y,1)
-  cam_x=128 cam_y=0
-  if scene_age>=90 then warehouse_talk(6,6) end
- elseif state=="choice" then
+ if state=="choice" then
   local a,d=stat(28,4),stat(28,7)
   if not a and not d then choice_ready=true end
   if choice_ready and (a or d) then

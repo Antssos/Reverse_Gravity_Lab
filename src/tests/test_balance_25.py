@@ -20,7 +20,7 @@ function _init()
  start_third() dialog=nil charge=25 gravity=-1 player.x=194 player.y=151 player.vy=2
  third_move() assert(charge==15 and player.y<shredder.y and player.vy<0)
  for b in all(solid_cache) do assert(not overlap(player,b),"rebound must stay outside sealed rooms and walls") end
- start_third() keys[19]=true update_third() assert(state=="capture" and not gate and not dialog)
+ start_third() keys[19]=true update_third() assert(state=="capture" and not gate and dialog_line==6 and not eva)
  keys[19]=false
  checkpoint={x=228,y=28,charge=25,gravity=1} start_fourth(true)
  assert(#walls==3 and platforms[5].x==4)

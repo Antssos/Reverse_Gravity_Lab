@@ -297,7 +297,7 @@ function third_interact()
   charge=0 deposited=min(third.target,deposited+level.capacity) sfx(23,3)
   if deposited>=third.target then
    if stage==3 then warehouse_capture()
-   else state="fourth_end" dialog=nil radio=nil bombs={} batteries={} music(-1) end
+   else fourth_complete() end
   end
  end
 end
@@ -305,7 +305,10 @@ end
 function update_third()
  local edge=f_pressed("f_before")
  if state=="dead" and edge then if stage>=4 then start_fourth(true) else start_third() end return end
- if stage==3 and key_pressed(19,"p_before") then warehouse_capture() return end
+ if key_pressed(19,"p_before") then
+  if stage==3 then warehouse_capture() elseif state=="play" then fourth_complete() end
+  return
+ end
  if warehouse_advance(edge) then return end
  if state=="capture" or state=="choice" then warehouse_scene() return end
  if state!="play" then return end

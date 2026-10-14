@@ -319,7 +319,7 @@ end
 function third_art_world()
  pal(2,133,1) pal(3,134,1)
  palt(0,false) map(0,0,0,0,32,24) palt()
- industrial_lamp(40,152) industrial_lamp(240,90)
+ industrial_lamp(40,152) industrial_lamp(232,97)
  fourth_fog()
  for h in all(blades) do draw_crusher(h) end
  for b in all(solid_cache) do industrial_slab(b,b.is_mover) end
@@ -338,12 +338,6 @@ function third_art_world()
  end
  for p in all(sparks) do pset(p.x,p.y,p.life>8 and 7 or p.life>4 and 10 or 9) end
  for c in all(craft_list()) do third_aircraft(c) end
- if state=="capture" and eva then
-  for i=1,3 do
-   pal(9,8) palt(0,false) palt(15,true)
-   spr(0,max(eva.x+12,min(256,280+i*18-scene_age*2)),eva.y+8+(i-1)*8,2,2) palt() pal(9,9)
-  end
- end
  if player.immune==0 or frame%4<2 then third_robot() end
 end
 
@@ -379,19 +373,14 @@ function warehouse_advance(edge)
 end
 function warehouse_capture()
  if stage!=3 or state!="play" then return end
- state="capture" scene_age=0 dialog=nil radio=nil bombs={} batteries={}
+ state="capture" radio=nil bombs={} batteries={} eva=nil cam_x=128 cam_y=0
  del(platforms,exit_floor) gate=nil rebuild_third_solids()
- third_explosion({x=228,y=48,w=24,h=4},true)
- if not eva then eva={x=206,y=52,w=10,h=6,dir=1} end
+ third_explosion({x=228,y=48,w=24,h=4},true) flashes[1].y=56
+ warehouse_talk(6,6)
  music(-1,300)
 end
 function warehouse_scene()
- scene_age+=1
- if state=="capture" and not dialog then
-  eva.x+=mid(-2,224-eva.x,2) eva.y+=mid(-1,62-eva.y,1)
-  cam_x=128 cam_y=0
-  if scene_age>=90 then warehouse_talk(6,6) end
- elseif state=="choice" then
+ if state=="choice" then
   local a,d=stat(28,4),stat(28,7)
   if not a and not d then choice_ready=true end
   if choice_ready and (a or d) then
@@ -423,9 +412,9 @@ end
 
 -- The fourth level opens the reserved warehouse corridors.
 function start_fourth(retry)
- local entry=checkpoint
+ local entry=checkpoint entry.x=228 entry.y=32
  start_third()
- stage=4 third.target=100 eva=nil dialog=nil radio=nil
+ stage=4 third.target=100 eva=nil dialog=nil radio=nil p_before=stat(28,19)
  charge=entry.charge gravity=entry.gravity player.x=entry.x player.y=entry.y
  player.vx=0 player.vy=0 player.grounded=false player.ride=nil
  walls[5]=nil walls[6]=nil
@@ -437,7 +426,8 @@ function start_fourth(retry)
  structures[2].h=22
  add(structures,{x=76,y=168,w=4,h=16})
  break_walls={structures[3],structures[2],structures[#structures]}
- opened=false fog={} scene_age=0 rebuild_third_solids() fourth_route()
+ flashes={{x=240,y=56,life=0,scar=true}}
+ opened=false fog={} rebuild_third_solids() fourth_route()
  if not retry then warehouse_talk(7,7) end
  cam_x=flr(mid(0,player.x-56,128)) cam_y=flr(mid(0,player.y-56,64))
 end
@@ -471,6 +461,10 @@ function fourth_fog()
  end end
 end
 function fourth_unload() third_interact() end
+
+function fourth_complete()
+ state="fourth_end" deposited=third.target charge=0 dialog=nil radio=nil bombs={} batteries={} music(-1)
+end
 
 -- Independent third level. Coordinates and collisions use map pixels.
 third={width=256,height=192,gap=28,moving_width=32,fixed_width=40,target=200,
@@ -771,7 +765,7 @@ function third_interact()
   charge=0 deposited=min(third.target,deposited+level.capacity) sfx(63,3)
   if deposited>=third.target then
    if stage==3 then warehouse_capture()
-   else state="fourth_end" dialog=nil radio=nil bombs={} batteries={} music(-1) end
+   else fourth_complete() end
   end
  end
 end
@@ -779,7 +773,10 @@ end
 function update_third()
  local edge=f_pressed("f_before")
  if state=="dead" and edge then if stage>=4 then start_fourth(true) else start_third() end return end
- if stage==3 and key_pressed(19,"p_before") then warehouse_capture() return end
+ if key_pressed(19,"p_before") then
+  if stage==3 then warehouse_capture() elseif state=="play" then fourth_complete() end
+  return
+ end
  if warehouse_advance(edge) then return end
  if state=="capture" or state=="choice" then warehouse_scene() return end
  if state!="play" then return end
