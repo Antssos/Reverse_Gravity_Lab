@@ -67,7 +67,7 @@ function die()
  if state=="dead" then return end
  death_line=death_lines[flr(rnd(3))+1]
  state="dead" player.grounded=false dialog=nil
- music(-1,300)
+ if stage!=4 then music(-1,300) end
 end
 
 function _init()

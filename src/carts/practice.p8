@@ -183,7 +183,7 @@ function z21()
 if (state=="dead") return
 v20=death_lines[z3("0|3;4|rnd|1;4|flr|1")+1]
 state="dead" player.q0=false dialog=nil
-music(-1,300)
+if stage!=4 then music(-1,300)end
 end
 function _init()
 poke(0x5f2d,1)
