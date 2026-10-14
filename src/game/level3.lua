@@ -17,7 +17,7 @@ function start_third(seed)
  slots={{age=0,next=60},{age=0,next=90}}
  for i=1,2 do slots[i].craft=new_quad(i) end
  platforms={{x=third.birth_x,y=birth_y,w=third.birth_width,h=4},
- {x=140,y=low_y,w=28,h=4},
+ {x=136,y=low_y,w=32,h=4},
  {x=third.right_x,y=third.right_y,w=fixed,h=4},
  {x=third.left_inset,y=0,w=third.ceiling_width,h=4,ceiling_only=true},
  {x=third.right_x,y=0,w=fixed,h=4,ceiling_only=true}}
@@ -25,7 +25,7 @@ function start_third(seed)
  {x=third.lower_lo,y=third.lower_mover_y,w=moving,h=4,axis="x",lo=third.lower_lo,hi=third.lower_hi,dir=1,speed=1,is_mover=true},
  {x=80,y=168,w=moving,h=4,axis="y",lo=0,hi=168,dir=-1,speed=1,wait=60,hold=60,clock=0,is_mover=true}}
  structures={{x=third.birth_x,y=4,w=4,h=birth_y-4},
- {x=third.birth_wall_x,y=birth_y,w=4,h=188-birth_y},
+ {x=third.birth_wall_x,y=birth_y,w=4,h=188-birth_y,flip=true},
  {x=136,y=low_y,w=4,h=188-low_y},
  {x=third.right_x,y=third.right_y,w=4,h=low_y+4-third.right_y}}
  walls={{x=0,y=0,w=third.wall,h=third.height},
@@ -60,7 +60,7 @@ end
 
 function rebuild_third_solids()
  solid_cache={}
- for group in all({platforms,movers,structures,walls}) do
+ for group in all({walls,platforms,movers,structures}) do
   for b in all(group) do add(solid_cache,b) end
  end
 end
@@ -68,20 +68,20 @@ end
 function third_solids() return solid_cache end
 
 function third_transport()
- local start_x=movers[1].x local start_dir=movers[1].dir
- local player_x=player.x local horizontal_blocked=false local horizontal_rider=false
+ local start_x,start_dir=movers[1].x,movers[1].dir
+ local player_x,horizontal_blocked,horizontal_rider=player.x,false,false
  for m in all(movers) do
   m.old_y=m.y
   if (m.wait or 0)>0 then m.wait-=1 m.clock=((m.clock or 0)+1)%456
   else
-  local old=m[m.axis] local old_dir=m.dir
+  local old,old_dir=m[m.axis],m.dir
   local rider=player.ride==m or (player.grounded and not player.ride and player.x<m.x+m.w and player.x+player.w>m.x
    and (gravity==1 and abs(player.y+player.h-m.y)<0.1 or gravity==-1 and abs(player.y-m.y-m.h)<0.1)
   )
   m[m.axis]+=m.dir*m.speed
   if m[m.axis]>=m.hi then m[m.axis]=m.hi m.dir=-1 end
   if m[m.axis]<=m.lo then m[m.axis]=m.lo m.dir=1 end
-  local delta=m[m.axis]-old local blocked=false
+  local delta,blocked=m[m.axis]-old,false
   if rider then
    if m.axis=="x" then horizontal_rider=true end
    player[m.axis]+=delta
@@ -115,11 +115,11 @@ function third_flip()
 end
 
 function third_move()
- local p=player local was=p.grounded local old_x=p.x
+ local p=player local was,old_x=p.grounded,p.x
  player_input(gravity)
  local solids=third_solids() local dt=1/level.substeps
  for i=1,level.substeps do
-  local ox=p.x local oy=p.y
+  local ox,oy=p.x,p.y
   p.x+=p.vx*dt
   for b in all(solids) do
    if overlap(p,b) then
@@ -257,7 +257,7 @@ function aircraft_update()
 end
 
 function eva_step(tx,ty)
- local c=eva local dx=tx-c.x local dy=ty-c.y
+ local c=eva local dx,dy=tx-c.x,ty-c.y
  local d=max(1,sqrt(dx*dx+dy*dy)) local step=min(1.2,d)
  local next={x=c.x+dx/d*step,y=c.y+dy/d*step,w=c.w,h=c.h}
  for s in all(third_solids()) do if overlap(next,s) then c.waiting=true return false end end

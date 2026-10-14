@@ -32,10 +32,7 @@ function third_art_world()
  palt(0,false) map(0,0,0,0,32,24) palt()
  fourth_fog()
  for h in all(blades) do draw_crusher(h) end
- for b in all(platforms) do industrial_slab(b,false) end
- for b in all(movers) do industrial_slab(b,true) end
- for b in all(structures) do industrial_slab(b) end
- for b in all(walls) do industrial_slab(b) end
+ for b in all(solid_cache) do industrial_slab(b,b.is_mover) end
  palt(0,false)
  if gate then sspr(0,96,24,28,gate.x,gate.y,gate.w,gate.h) end
  palt(15,true)

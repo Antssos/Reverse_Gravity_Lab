@@ -26,9 +26,9 @@ function lab_layout()
  lab.height=low+21
  lab.platforms={{x=70,y=low,w=52,h=4},{x=10,y=low-platform_gap,w=lab.fixed_width,h=4},
  {x=64,y=low-2*platform_gap,w=lab.platform_width,h=4},
- {x=96,y=instrument,w=lab.fixed_width,h=4},{x=10,y=top,w=lab.fixed_width,h=8},
- {x=58,y=instrument+platform_gap,w=lab.fixed_width,h=4},{x=10,y=lab.lift_bottom,w=lab.fixed_width,h=4},{x=182-lab.fixed_width,y=top,w=lab.fixed_width,h=8}}
- lab.walls={{x=0,y=0,w=8,h=lab.height},{x=184,y=0,w=8,h=lab.height}}
+ {x=96,y=instrument,w=lab.fixed_width,h=4},{x=8,y=top,w=50,h=8},
+ {x=58,y=instrument+platform_gap,w=lab.fixed_width,h=4},{x=10,y=lab.lift_bottom,w=lab.fixed_width,h=4},{x=136,y=top,w=48,h=8}}
+ lab.walls={{x=0,y=0,w=8,h=lab.height},{x=184,y=0,w=8,h=lab.height},{x=70,y=low+4,w=52,h=17},{x=70,y=low,w=4,h=21},{x=118,y=low,w=4,h=21,flip=true}}
  lab.ports={{x=14,y=low,dir=1},{x=178,y=low,dir=-1}}
  lab.vertical_top=instrument
  lab.vertical_bottom=lab.platforms[3].y-16
@@ -51,7 +51,7 @@ end
 
 function lab_transport()
  for m in all({lab.platforms[3]}) do
-  local old=m.x local rider=player.grounded and touch(player,m)
+  local old,rider=m.x,player.grounded and touch(player,m)
   local left=64
   local right=lab.lift.x-lab.platform_width
   m.x=left+flr((right-left)*(1+sin(frame/360))/2)
@@ -199,8 +199,9 @@ function draw_lab()
  line(87,40,109,40,9) line(98,29,98,51,9)
  circfill(98,40,5,0)
  industrial_lamp(86,104) industrial_lamp(160,11)
- industrial_slab({x=70,y=lab.height-17,w=52,h=17})
+ fill_box(lab.walls[3],5)
  for i,b in ipairs(lab.platforms) do industrial_slab(b,i==3) end
+ for i=4,5 do industrial_slab(lab.walls[i]) end
  industrial_slab(lab.lift,true)
  if not has_device then
   local d=lab.device

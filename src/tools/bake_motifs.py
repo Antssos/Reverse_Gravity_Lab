@@ -55,6 +55,7 @@ end
  helper='motif_frames=dialog_rows('+json.dumps(';'.join('|'.join(map(str,p)) for p in positions))+')\n'+helper
  first=replace_function(first,'draw_drone','function draw_drone() motif(frame%4<2 and 17 or 18,flr(drone.x-cam_x)-9,flr(drone.y-cam_y)-6) end')
  first=replace_function(first,'draw_crusher','''function draw_crusher(h)
+ rectfill(h.x,h.y or 113,h.x+h.w-1,(h.y or 113)+(h.h or 8)-1,1)
  for x=h.x,h.x+h.w-1,128 do
   motif((h.w==24 and 0 or 4)+flr((frame/18+h.x/96)%1*4)+1,x,h.y or 113,min(128,h.x+h.w-x),h.h)
  end

@@ -10,7 +10,7 @@ def bake():
 function warehouse_talk() end
 function render_lab_briefing() end
 function _init()
- local keys=split("x,y,w,h,dir,axis,lo,hi,speed,wait,hold,clock,ceiling_only,is_mover,launch_dir",",",false)
+ local keys=split("x,y,w,h,dir,axis,lo,hi,speed,wait,hold,clock,ceiling_only,is_mover,launch_dir,flip",",",false)
  function dump(name,list)
   local rows={}
   for b in all(list) do

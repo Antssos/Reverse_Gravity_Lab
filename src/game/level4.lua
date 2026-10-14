@@ -28,7 +28,7 @@ function fourth_route()
   for wall in all(break_walls) do third_explosion(wall) del(structures,wall) end
   rebuild_third_solids()
  end
- local cx=flr((player.x+8)/8) local cy=flr((player.y+8)/8)
+ local cx,cy=flr((player.x+8)/8),flr((player.y+8)/8)
  for y=max(0,cy-3),min(23,cy+3) do
   for x=max(0,cx-3),min(31,cx+3) do
    if abs(x-cx)+abs(y-cy)<=4 then fog[y*32+x]=true end
@@ -38,11 +38,11 @@ end
 function fourth_fog()
  if stage==3 then
   rectfill(4,0,23,191,5) rectfill(220,52,251,191,5)
-  rectfill(28,150,75,187,5) rectfill(140,168,215,187,5)
+  rectfill(24,150,75,187,5) rectfill(140,168,215,187,5)
   return
  end
  for y=flr(cam_y/8),min(23,flr((cam_y+127)/8)) do for x=flr(cam_x/8),min(31,flr((cam_x+127)/8)) do
-  if (x<3 or x>=27 or y>=21) and not fog[y*32+x] then
+  if (x<3 or x>=27 or y>=21 or x<10 and y>18) and not fog[y*32+x] then
    rectfill(x*8,y*8,x*8+7,y*8+7,5)
   end
  end end

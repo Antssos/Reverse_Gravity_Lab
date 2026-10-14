@@ -71,6 +71,49 @@ end
         for x in range(32):
             at=0 if x==0 else 23 if x==31 else 1+(x-1)%22
             maps[y][x]=source[y][24+at]
+    # Bake both zones once; the existing fog reveals them without runtime branches.
+    background=Image.new('P',(256,192))
+    for y in range(24):
+        for x in range(32):
+            sid=maps[y][x]
+            background.paste(im.crop((sid%16*8,sid//16*8,sid%16*8+8,sid//16*8+8)),(x*8,y*8))
+    for left,top,right,bottom in ((4,0,24,192),(220,52,252,192),(24,150,76,188),(140,168,216,188)):
+        zone=Image.new('P',(right-left,bottom-top),1);z=ImageDraw.Draw(zone)
+        for y in range(0,zone.height,32):
+            z.line((0,y,zone.width-1,y),fill=0)
+        # Reuse the industrial arm's joints and silhouette, without background pipes.
+        cx=zone.width//2
+        if zone.height>48:
+            y=zone.height//2
+            z.line((cx-5,y,cx+3,y+8,cx-2,y+18),fill=0,width=5)
+            z.line((cx-5,y,cx+3,y+8,cx-2,y+18),fill=5)
+            for ax,ay in ((cx-5,y),(cx+3,y+8),(cx-2,y+18)):
+                z.ellipse((ax-2,ay-2,ax+2,ay+2),fill=0,outline=5)
+        for dy in range(1,min(20,zone.height-4)):
+            w=min(cx-2,dy//3+1)
+            for x in range(cx-w,cx+w+1):
+                if (x+dy)%2==0:z.point((x,dy+3),fill=5)
+        z.rectangle((cx-3,1,cx+3,3),fill=0)
+        z.line((cx-3,3,cx+3,3),fill=9);z.line((cx-2,3,cx+2,3),fill=10)
+        background.paste(zone,(left,top))
+    # Third-level resources can reuse first-level-only sprite cells.
+    protected=set(range(32))|{32,33,34,48,49}
+    for x,y,w,h in ((0,56,24,16),(0,96,24,32),(32,96,32,32),
+                     (64,96,18,12),(64,112,18,12),(96,96,24,16),(112,112,8,16)):
+        for yy in range(y//8,(y+h+7)//8):
+            for xx in range(x//8,(x+w+7)//8):protected.add(yy*16+xx)
+    known={im.crop((i%16*8,i//16*8,i%16*8+8,i//16*8+8)).tobytes():i for i in range(256)}
+    tiles={background.crop((x*8,y*8,x*8+8,y*8+8)).tobytes() for y in range(24) for x in range(32)}
+    occupied=protected|{known[t] for t in tiles if t in known}
+    free=[i for i in range(256) if i not in occupied]
+    for key in sorted(tiles):
+        if key not in known:
+            assert free,"Third-level background tile capacity exceeded"
+            sid=free.pop(0);known[key]=sid
+            tile=Image.frombytes('P',(8,8),key)
+            im.paste(tile,(sid%16*8,sid//16*8))
+    for y in range(24):
+        for x in range(32):maps[y][x]=known[background.crop((x*8,y*8,x*8+8,y*8+8)).tobytes()]
     pixels='\n'.join(''.join(f'{im.getpixel((x,y)):x}' for x in range(128)) for y in range(128))
     mapdata='\n'.join(''.join(f'{n:02x}' for n in row) for row in maps)
     (SRC/'data/level3_art.p8data').write_text(head+'__gfx__\n'+pixels+'\n__gff__\n'+gff+'__map__\n'+mapdata+'\n__label__\n'+label)

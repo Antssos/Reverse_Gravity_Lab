@@ -21,7 +21,8 @@ end
 function industrial_slab(b,moving)
  palt(0,false)
  if b.w==4 then
-  for x=0,3 do sspr(16,16+x,1,1,b.x+x,b.y,1,b.h) end
+  for x=0,3 do sspr(16,16+x,1,1,b.x+(b.flip and 3-x or x),b.y,1,b.h) end
+  line(b.x,b.y,b.x+3,b.y,6)
  else
   sspr(16,16,8,4,b.x,b.y,b.w,b.h)
  end
