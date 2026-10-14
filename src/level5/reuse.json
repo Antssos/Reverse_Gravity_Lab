@@ -1,0 +1,47 @@
+{
+  "first_functions": [
+    "touch",
+    "choose_type",
+    "new_player",
+    "player_input",
+    "player_animation",
+    "spawn_battery",
+    "burst",
+    "step_particles",
+    "fill_box",
+    "integrate",
+    "integrate_y",
+    "draw_drone",
+    "draw_portrait",
+    "draw_speech",
+    "dialogue_page",
+    "blast",
+    "robot_pose",
+    "draw_crusher",
+    "draw_charge",
+    "draw_death",
+    "ui_text",
+    "crusher_box",
+    "explosion_start",
+    "draw_explosion"
+  ],
+  "second_functions": [
+    "lab_layout",
+    "lab_camera",
+    "lab_solids",
+    "lab_transport",
+    "lab_move",
+    "lab_robot"
+  ],
+  "source_sha256": {
+    "game/level1.lua": "05606591f6271b597b69b9a344a716037c1ca14c5511affde3b195bd60241a07",
+    "game/level2.lua": "47028fb592976f32e263db2ec9b7d35e56f35e66c631d481b2c5fb0e3c2cec61",
+    "game/progression.lua": "70a41d537f1fdd05df50bd8263c47334d7595e71a4ee667f4fb67cbe062b97af",
+    "data/art.p8data": "d922ac4103f71f403cc6b13841bd0dd070035174fefab9a509e88ba565b5efb3",
+    "data/audio.p8data": "4f7f99f17951beddc2852b6a93c0b1b65e8f6c8ac6278154dcc12c76c5fa2fa7"
+  },
+  "adaptations": [
+    "explosion_start accepts an optional sound id for the original audio bank",
+    "collector distance uses fifth_distance to avoid fixed-point overflow"
+  ]
+}

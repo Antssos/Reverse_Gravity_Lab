@@ -35,3 +35,7 @@ PICO-8 四关游戏。所有启动脚本集中在 [src/launchers/](src/launchers
 `src/tests/` 和 `src/tools/` 保留在本地，已加入 Git 忽略并停止跟踪。新克隆的仓库需要另行复制这两个目录才能构建或运行开发测试。在当前工作区根目录执行 `python src/tools/build_game.py` 可更新正式卡带。
 
 `pico-8/`、`tmp/`、`.tmp/`、`pic/`、本地工具配置和对话附件也按现有忽略规则保留。临时文件归档及恢复清单位于 `tmp/workspace-organization-2026-10-14/`。
+
+## 第五关独立开发
+
+本分支新增 [第五关试玩入口](src/launchers/preview_level5.cmd)，卡带为 `src/carts/level5_preview.p8`。玩法及测试结果见 [第五关说明](src/level5/README.md)，主项目接入接口见 [交接说明](src/level5/INTEGRATION.md)。

@@ -23,3 +23,8 @@ __pycache__/
 # Keep one planning document in Git; other planning assets stay local
 /plan/*
 !/plan/游戏策划.md
+
+# Fifth-level local validation helpers and planning snapshot
+/src/level5/*.py
+!/src/level5/build.py
+/src/level5/planning-snapshot.md
