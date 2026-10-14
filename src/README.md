@@ -62,8 +62,8 @@ python src/tests/test_level3.py --case second
 
 ## 文档与全景
 
-- [第三关说明](../LEVEL3.md)
-- [第三关验证记录](../LEVEL3_VALIDATION.md)
+- [早期第三关说明](docs/archive/LEVEL3.md)
+- [早期第三关验证记录](docs/archive/LEVEL3_VALIDATION.md)
 - [共用物理约定](docs/物理与关卡复用约定.md)
 - [第二关说明](docs/第二关试玩说明.md)
 - [历史开发记录](docs/history.md)
@@ -81,4 +81,4 @@ python src/tools/capture_industrial.py
 
 继续和死亡重试统一按 F，旧 X 键不再触发。第二关完成后逐行显示五句英文过场，每行间隔 3 秒，15 秒后才出现 F 继续提示；提前按住 F 不会跳过。过场开始淡出第二关音乐，再淡入第三关音乐，进入第三关时保持播放进度。原生回归：`python src/tests/test_f_transition.py`。
 
-第三关完成后直接显示爆炸与 Eva 对白，不播放移动、多人模型演出。第四关固定从原第三关充电仓位置出生与重生，保留右上爆破口废墟；按 P 可跳至第四关交电后的黑屏。过场五行之间留一行空白。
+第三关完成后依次显示 Dr.Red 对白、Eva 对白和完整爆炸演出，再进入黑屏选择。第四关固定从原第三关充电仓位置出生与重生，保留右上爆破口废墟；按 P 可跳至第四关交电后的黑屏。过场五行之间留一行空白。

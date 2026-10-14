@@ -13,3 +13,5 @@ __pycache__/
 /teach/codex课程
 .codex
 /pic
+# Local conversation reference attachments
+/.codex-remote-attachments/
