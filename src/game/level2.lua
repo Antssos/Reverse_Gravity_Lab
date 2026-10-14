@@ -199,6 +199,7 @@ function draw_lab()
  line(87,40,109,40,9) line(98,29,98,51,9)
  circfill(98,40,5,0)
  industrial_lamp(86,104) industrial_lamp(160,11)
+ industrial_slab({x=70,y=lab.height-17,w=52,h=17})
  for i,b in ipairs(lab.platforms) do industrial_slab(b,i==3) end
  industrial_slab(lab.lift,true)
  if not has_device then

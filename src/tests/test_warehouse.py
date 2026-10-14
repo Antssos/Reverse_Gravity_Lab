@@ -56,7 +56,7 @@ function _init()
  destroy_craft(c,true) assert(charge==12)
  slots[3].age=1 aircraft_update() assert(slots[3].craft.y==4 and slots[3].craft.dir==1)
  local b={x=100,y=100,w=6,h=9,vx=0,vy=0} bombs={b} third_flip() assert(b.counter and b.vy==0)
- player.x=200 player.y=168 player.vx=0 player.vy=0
+ player.x=144 player.y=168 player.vx=0 player.vy=0
  for g in all({1,-1}) do
   gravity=g
   for i=1,20 do third_move() assert(state=="play" and player.y==168 and player.grounded) end

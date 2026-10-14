@@ -7,11 +7,13 @@ end
 function third_aircraft(c)
  palt(0,false) palt(15,true)
  if c==eva then
+  for i=1,3 do
+   local x=c.x+c.w/2+c.dir*(11+i*2)
+   line(x,c.y+i,x+c.dir*(5+frame%3),c.y+i,12)
+  end
   sspr(96,96,24,16,flr(c.x+c.w/2)-12,flr(c.y+c.h/2)-8,24,16,c.dir<0)
  else
-  -- Twice the first-level drone, with non-damaging rotors around its body.
-  local size=1
-  sspr(64,frame%4<2 and 96 or 112,18,12,flr(c.x+c.w/2)-9*size,flr(c.y+c.h/2)-6*size,18*size,12*size,c.dir<0)
+  sspr(64,frame%4<2 and 96 or 112,18,12,flr(c.x+c.w/2)-9,flr(c.y+c.h/2)-6,18,12,c.dir<0)
  end
  palt()
 end
@@ -28,14 +30,12 @@ end
 function third_art_world()
  pal(2,133,1) pal(3,134,1)
  palt(0,false) map(0,0,0,0,32,24) palt()
+ fourth_fog()
  for h in all(blades) do draw_crusher(h) end
  for b in all(platforms) do industrial_slab(b,false) end
  for b in all(movers) do industrial_slab(b,true) end
- for b in all(structures) do
-  fill_box(b,5) rectfill(b.x+1,b.y,b.x+b.w-2,b.y+b.h-1,0)
-  for y=b.y+3,b.y+b.h-1,16 do pset(b.x,y,6) end
- end
- for b in all(walls) do fill_box(b,5) end
+ for b in all(structures) do industrial_slab(b) end
+ for b in all(walls) do industrial_slab(b) end
  palt(0,false)
  if gate then sspr(0,96,24,28,gate.x,gate.y,gate.w,gate.h) end
  palt(15,true)

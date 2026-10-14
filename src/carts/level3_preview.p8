@@ -60,7 +60,7 @@ function check_blades(list)
  for h in all(list) do
   if overlap(player,crusher_box(h)) then
    contact_hurt()
-   player.y=gravity>0 and h.y-player.h or h.y+(h.h or 8)
+   player.y=(h.y>180 or h.y>0 and gravity>0) and h.y-player.h or h.y+(h.h or 8)
    player.vy=-gravity*level.jump player.ride=nil player.grounded=false
    return
   end
@@ -242,10 +242,11 @@ function industrial_scene(page,height)
 end
 
 function industrial_slab(b,moving)
- palt(0,false) palt(15,true)
- for x=b.x,b.x+b.w-1,8 do
-  local w=min(8,b.x+b.w-x)
-  sspr(16,16,w,4,x,b.y,w,b.h)
+ palt(0,false)
+ if b.w==4 then
+  for x=0,3 do sspr(16,16+x,1,1,b.x+x,b.y,1,b.h) end
+ else
+  sspr(16,16,8,4,b.x,b.y,b.w,b.h)
  end
  palt()
  if moving then
@@ -272,11 +273,13 @@ end
 function third_aircraft(c)
  palt(0,false) palt(15,true)
  if c==eva then
+  for i=1,3 do
+   local x=c.x+c.w/2+c.dir*(11+i*2)
+   line(x,c.y+i,x+c.dir*(5+frame%3),c.y+i,12)
+  end
   sspr(96,96,24,16,flr(c.x+c.w/2)-12,flr(c.y+c.h/2)-8,24,16,c.dir<0)
  else
-  -- Twice the first-level drone, with non-damaging rotors around its body.
-  local size=1
-  sspr(64,frame%4<2 and 96 or 112,18,12,flr(c.x+c.w/2)-9*size,flr(c.y+c.h/2)-6*size,18*size,12*size,c.dir<0)
+  sspr(64,frame%4<2 and 96 or 112,18,12,flr(c.x+c.w/2)-9,flr(c.y+c.h/2)-6,18,12,c.dir<0)
  end
  palt()
 end
@@ -293,14 +296,12 @@ end
 function third_art_world()
  pal(2,133,1) pal(3,134,1)
  palt(0,false) map(0,0,0,0,32,24) palt()
+ fourth_fog()
  for h in all(blades) do draw_crusher(h) end
  for b in all(platforms) do industrial_slab(b,false) end
  for b in all(movers) do industrial_slab(b,true) end
- for b in all(structures) do
-  fill_box(b,5) rectfill(b.x+1,b.y,b.x+b.w-2,b.y+b.h-1,0)
-  for y=b.y+3,b.y+b.h-1,16 do pset(b.x,y,6) end
- end
- for b in all(walls) do fill_box(b,5) end
+ for b in all(structures) do industrial_slab(b) end
+ for b in all(walls) do industrial_slab(b) end
  palt(0,false)
  if gate then sspr(0,96,24,28,gate.x,gate.y,gate.w,gate.h) end
  palt(15,true)
@@ -438,9 +439,14 @@ function fourth_route()
  end
 end
 function fourth_fog()
+ if stage==3 then
+  rectfill(4,0,23,191,5) rectfill(220,52,251,191,5)
+  rectfill(28,150,75,187,5) rectfill(140,168,215,187,5)
+  return
+ end
  for y=flr(cam_y/8),min(23,flr((cam_y+127)/8)) do for x=flr(cam_x/8),min(31,flr((cam_x+127)/8)) do
   if (x<3 or x>=27 or y>=21) and not fog[y*32+x] then
-   rectfill(x*8,y*8,x*8+7,y*8+7,0)
+   rectfill(x*8,y*8,x*8+7,y*8+7,5)
   end
  end end
 end
@@ -473,7 +479,7 @@ function start_third(seed)
  slots={{age=0,next=60},{age=0,next=90}}
  for i=1,2 do slots[i].craft=new_quad(i) end
  platforms={{x=third.birth_x,y=birth_y,w=third.birth_width,h=4},
- {x=140,y=low_y,w=third.right_x-140,h=4},
+ {x=140,y=low_y,w=28,h=4},
  {x=third.right_x,y=third.right_y,w=fixed,h=4},
  {x=third.left_inset,y=0,w=third.ceiling_width,h=4,ceiling_only=true},
  {x=third.right_x,y=0,w=fixed,h=4,ceiling_only=true}}
@@ -489,7 +495,7 @@ function start_third(seed)
  {x=0,y=third.height-third.wall,w=third.left_floor_width,h=third.wall},
  {x=136,y=third.height-third.wall,w=third.width-136,h=third.wall}}
  rebuild_third_solids()
- shredder={x=168,y=low_y-4,w=48,h=4}
+ shredder={x=168,y=low_y,w=48,h=4}
  blades={shredder,{x=4,y=0,w=248,h=4},{x=4,y=188,w=248,h=4}}
  gate={x=228,y=third.right_y-20,w=16,h=20}
  cam_x=0 cam_y=64
@@ -530,7 +536,7 @@ function third_transport()
   m.old_y=m.y
   if (m.wait or 0)>0 then m.wait-=1 m.clock=((m.clock or 0)+1)%456
   else
-  local old=m[m.axis] local old_dir=m.dir m.old_y=m.y
+  local old=m[m.axis] local old_dir=m.dir
   local rider=player.ride==m or (player.grounded and not player.ride and player.x<m.x+m.w and player.x+player.w>m.x
    and (gravity==1 and abs(player.y+player.h-m.y)<0.1 or gravity==-1 and abs(player.y-m.y-m.h)<0.1)
   )
@@ -541,7 +547,7 @@ function third_transport()
   if rider then
    if m.axis=="x" then horizontal_rider=true end
    player[m.axis]+=delta
-   if gravity==1 and player.y<0 then blocked=true end
+   if gravity==1 and player.y<4 then blocked=true old_dir=1 end
    for s in all(third_solids()) do if s!=m and overlap(player,s) then blocked=true break end end
    if blocked then player[m.axis]-=delta end
   elseif overlap(player,m) then blocked=true end
@@ -787,7 +793,6 @@ function draw_third()
  if state=="normal_end" then warehouse_overlay() return end
  camera(cam_x,cam_y)
  third_art_world()
- if stage==4 then fourth_fog() end
  for s in all(slots) do
   if not s.craft and s.age<=30 then print("!",s==slots[1] and 20 or 228,20,8)
   elseif s.craft and s.next-frame<=15 then print("!",s.craft.x,s.craft.y-6,10) end

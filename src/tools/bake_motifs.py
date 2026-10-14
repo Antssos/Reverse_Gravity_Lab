@@ -44,20 +44,19 @@ def bake(first,second):
   tile=Image.new('P',(w,h));tile.putdata([int(c,16) for row in rows for c in row]);sheets[bank].paste(tile,(x,y));positions[index]=(x,y,w,h)
  data=rle(''.join(f'{atlas.getpixel((x,y)):x}' for y in range(128) for x in range(128)))
  helper='''
-function motif(id,x,y,scale,flip)
+function motif(id,x,y,width,height)
  if not motifs_ready then decode_frame("DATA",0xe000,8192) motifs_ready=true end
- local p=motif_frames[id] scale=scale or 1
+ local p=motif_frames[id] width=width or p[3]
  poke(0x5f54,0xe0) palt(0,false) palt(15,true)
- sspr(p[1],p[2],p[3],p[4],x,y,p[3]*scale,p[4]*scale,flip,flip)
+ sspr(p[1],p[2],width,p[4],x,y,width,height or p[4])
  palt() poke(0x5f54,0)
 end
 '''.replace('DATA',data)
  helper='motif_frames=dialog_rows('+json.dumps(';'.join('|'.join(map(str,p)) for p in positions))+')\n'+helper
  first=replace_function(first,'draw_drone','function draw_drone() motif(frame%4<2 and 17 or 18,flr(drone.x-cam_x)-9,flr(drone.y-cam_y)-6) end')
  first=replace_function(first,'draw_crusher','''function draw_crusher(h)
- local group=h.w==24 and 0 or h.w==48 and 12 or h.h==4 and 8 or 4
  for x=h.x,h.x+h.w-1,128 do
-  motif(group+flr((frame/18+h.x/96)%1*4)+1,x,h.y or 113)
+  motif((h.w==24 and 0 or 4)+flr((frame/18+h.x/96)%1*4)+1,x,h.y or 113,min(128,h.x+h.w-x),h.h)
  end
 end''')
  second=second.replace('circfill(98,40,23,0) circ(98,40,23,9)\n circfill(98,40,16,2) circ(98,40,16,10)\n line(87,40,109,40,9) line(98,29,98,51,9)\n circfill(98,40,5,0)','motif(20,75,17)')

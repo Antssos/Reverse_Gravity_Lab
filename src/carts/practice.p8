@@ -117,10 +117,10 @@ for row in all(split(data,";",false))do add(out,split(row,"|"))end
 return out
 end
 motif_frames=z11("47|37|24|8;71|37|24|8;95|0|24|8;72|8|24|8;0|47|128|8;0|55|128|8;0|63|128|8;0|71|128|8;0|79|128|4;0|83|128|4;0|87|128|4;0|91|128|4;72|16|48|4;72|20|48|4;0|95|48|4;0|99|48|4;47|25|18|12;65|25|18|12;47|0|25|25;0|0|47|47")
-function z12(id,x,y,scale,flip)
+function z12(id,x,y,width,height)
 if (not motifs_ready) decode_frame("!!8|ン8セ-88@&:&: ''&:$8ノ😐)😐8❎,47%h-h- ''h♥◝%L~!%~お(え5~8(Lh$h$ ''RCqあL~< t'.!き8v(9-こ$こM!))=$-q◝X(~'!~あ(!.@8vLh-H-M!)>Xqv(~1!~v(!g+-GLR 5@[F8@U(4U8@ ●'+ そ'01!v$iq(ハ6シ!~ ◝,C?か#*7{く{7*🐱+)b.*L?Yr&88q*)J웃J)*e15b!😐(0:%!h-@8あ(ケ!っ&&ぬ!ハ ワH?&P8き*=JvQJ=*T+I(.'(9cHy3- ら*-1Y*Y1-*TA)(!たLSs!ょ-$Xq8v(を ちB=*d*%S⌂[ノv(☉!◝E&◝1&し!ケ テr+!うF めrCq8L(☉!シ&ハ&し!を めr!+❎J`e<G❎*`TQkS%`3iふ(に!ん&◝2&サ!☉ るP+!c😐Iわ:]!);%%0!4ュ- け*ョ3j63T6[=そL9-=- '' $$ && #FF;o5☉0o5な チD]U>x%`◝<6Fノ*91Y)Y19*zコ' け#qF?…1?ョ&! つ1…5d6-T6`b}(R?オひ60*%;'yj@-☉0NくSF4ソw▥/★&サ!★ n_+!はツてW?マOM64j2&ソ?く_!+888j+yき8888(ZNr sKZY$@:◝$: N*lエC_OはpはOうp888xリk◝(LX(ア>Lˇ(アノ8░◆-Tち)ホ(-&)!=!)&へ░%&◝$8░ひ5T+I◜(&▤!)pLc!IG♥8░⧗4Tり!◝OLQ>w(iXLQ>[L-う8◝:░る>pあo(けあN(♥88?V*ユカAQ◝$Q888♥ユ4$88888うやJ$ f1~やクKSえ[iやフせうやあK♥イfOMXk◝#░わIしユゃPイょJ8;◝D3を◝;∧DMワ♪J░☉3ン░ケ>XやヘDセ◝;ム'TB%iやフせEコ4◝1░◝0G>░◝-%◝7◝J4*e#さq(◝Kよ*88888◝K◝,' $1xQkS%`x,▤;,웃k0ぬ`;2GS,▤;,웃jfXx%%0,,0++0!)>CZ█'Z'C $$ && .. ''l9'lNH $$ && .. ''lネ'lけH?♪Q .. #OzA'?かt .. ##Fl'◝.l◝5| mm NQz◝7U ヒせ .. &D0pら]ニ`;%%0,,0++0!);35;ラ◝)]++0%>)cろ>c%%0,,0++0!);ま!;rソ]++0%>)CS.マxラ✽]++0%kT>♥░>♥(Hc>♥L:[イO8!❎>♥おイO8 A*イO8M>ˇG9l◝6ウ .. fJや#B-こ '' $$ && .. ABO/_F6:60!);%%0,,0<<0660%>RRvZ●. .. fUz<'0✽ナM++0%>)%R(R?け◝L .. .. .. $A_F0◝(✽M++0%>;-3☉Zラt .. WW◝J7'ツ!8ck-drょe++0%>>XRv9-9- '' $$ && .. .. .. N✽z◝:ほそ?◝Gt .. ##_Fzめエ .. .. .. #OzいョF88888zヒ.O0+Ie@YGc:)🐱♪なx6&🐱😐Q40CX0●웃E+5E.◝+c2G0*Y;P-🐱!5T!4E!4E!4E!4E!4E!4E!4E!4E!4E!4E!4E!4E!4E!4E!4E!4E!4E!4E!4E!4E!4E!4E!4E!4E!4E!4E!4E!4E!4E!4E!4E!4◝ 88((",0xe000,8192)motifs_ready=true
-local p=motif_frames[id] scale=scale or 1
-poke(0x5f54,0xe0)z3("0|0;0|1;4|not|1;4|palt|2;0|15;0~018121|1;1|2;1|3;1|4;1|5;1|6;1|7;1|8;1|9;1|9;4|sspr|10~03b080",p[1],p[2],p[3],p[4],x,y,p[3]*scale,p[4]*scale,flip)poke(0x5f54,0)
+local p=motif_frames[id] width=width or p[3]
+poke(0x5f54,0xe0)z3("0|0;0|1;4|not|1;4|palt|2;0|15;0~018121|1;1|2;1|3;1|4;1|5;1|6;1|3;1|7;4|sspr|8~032080",p[1],p[2],width,p[4],x,y,height or p[4])poke(0x5f54,0)
 end
 asset={
 emitter_idle=88,
@@ -170,7 +170,7 @@ function z18(list)
 for h in all(list)do
 if z16(player,z19(h))then
 z17()
-z2("2|player|y?2|0|gravity;0|0;4|>|2;5|1|3;2|1|y;~02d09h;4|-|2;5|0|5~01d091|h;5|0|1;0|8;4|+|2`~03309vy?0|0;~0650c4|-|2;2|level|jump;4|*|2",h)z5(player,"ride:n|q0:f")
+z2("2|player|y?2|1|y;0|180;4|>|2;5|0|7;~01808~0160a1|3;2|0|gravit~01c141|y;~05b09h;4|-|2;5|0|5~01d091|h;5|0|1;0|8;4|+|2`~03309vy?0|0~0650d4|-|2;2|level|jump;4|*|2",h)z5(player,"ride:n|q0:f")
 return
 end
 end
@@ -510,9 +510,8 @@ local flip=v23 if stage>=3 then flip=player.vx<0 end
 z3("1|1;1|2;1|3;0|2;0|2;1|4;1|5;4|spr|7;4|palt|0",id,z3("2|player|x;4|flr|1"),z3("2|player|y;4|flr|1"),flip,z3("2|0|stage;0|1;4|>|2;5|1|3;2|0|gravity;0|0;4|<|2"))
 end
 function z52(h)
-local group=z3("2|1|w;0|24;4|==|2;5|1|1;0|0;5|0|5;~0220848~0221012~0230bh;0|~044118;5|0|1;0|4",h)
 for x=h.x,h.x+h.w-1,128 do
-z12(group+z3("2|0|frame;0|18;4|/|2;2|1|x;0|96;4|/|2;4|+|2;0|1;4|%|2;0|4;4|*|2;4|flr|1",h)+1,x,h.y or 113)
+z12((h.w==24 and 0 or 4)+z3("2|0|frame;0|18;4|/|2;2|1|x;0|96;4|/|2;4|+|2;0|1;4|%|2;0|4;4|*|2;4|flr|1",h)+1,x,h.y or 113,z3("0|128;2|1|x;2|1|w;4|+|2;1|2;4|-|2;4|min|2",h,x),h.h)
 end
 end
 function z53()
@@ -603,10 +602,11 @@ end
 palt()
 end
 function z59(b,moving)
-z3("0|0;0|1;4|not|1;4|palt|2;0|15;0~01811")
-for x=b.x,b.x+b.w-1,8 do
-local w=z3("0|8;2|1|x;2|1|w;4|+|2;1|2;4|-|2;4|min|2",b,x)
-z3("0|16;0|16;1|1;0|4;1|2;1|3;1|1;1|4;4|sspr|8",w,x,b.y,b.h)
+palt(0,false)
+if b.w==4 then
+for x=0,3 do z3("0|16;0|16;1|1;4|+|2;0|1;0|1;0|0;1|2;4|+|2~0200b1|3;0|1;1|4;4|sspr|8",x,b.x,b.y,b.h)end
+else
+z3("0|16;0|16;0|8;0|4;1|1;1|2;1|3;1|4;4|sspr|8",b.x,b.y,b.w,b.h)
 end
 palt()
 if moving then
@@ -800,6 +800,7 @@ z3("0|2;0|133;0|1;4|pal|3;0|3;0|134~0160d1|1;1|2;4|camera|2",flr(cam_x),flr(cam_
 for h in all(lab.pits)do z52(h)end
 z12(20,75,17)
 z57(86,104)z57(160,11)
+z59(z4("!x:70|y:$1|w:52|h:17",z3("2|lab|height;0|17;4|-|2")))
 for i,b in ipairs(lab.platforms)do z59(b,i==3)end
 z59(lab.lift,true)
 if (not has_device) local d=lab.device z3("0|0;0|1;4|not|1;4|palt|2;0|120;0|48;0|8;0|10;1|1;1|2~0110a4|sspr|8~037080",d.x,d.y)
@@ -946,9 +947,10 @@ end
 end
 end
 function z86()
+if (stage==3) z3("0|4;0|0;0|23;0|191;0|5;4|rectfill|5;0|220;0|52;0|251~0281b8;0|150;0|75;0|187~02714140;0|168;0|21~02918") return
 for y=z3("2|0|cam_y;0|8;4|/|2;4|flr|1"),z3("0|23;2|0|cam_y;0|127;4|+|2;0|8;4|/|2;4|flr|1;4|min|2")do for x=z3("2|0|cam_x;0|8;4|/|2;4|flr|1"),z3("0|31;2|0|cam_x;0|127;4|+|2;0|8;4|/|2;4|flr|1;4|min|2")do
 if(x<3 or x>=27 or y>=21)and not fog[y*32+x] then
-rectfill(x*8,y*8,z3("1|1;0|8;4|*|2;0|7;4|+|2",x),z3("1|1;0|8;4|*|2;0|7;4|+|2",y),0)
+rectfill(x*8,y*8,z3("1|1;0|8;4|*|2;0|7;4|+|2",x),z3("1|1;0|8;4|*|2;0|7;4|+|2",y),5)
 end
 end end
 end
@@ -966,22 +968,24 @@ end
 function z89(c)
 z3("0|0;0|1;4|not|1;4|palt|2;0|15;0~01811")
 if c==eva then
+for i=1,3 do
+local x=z3("2|1|x;2|1|w;0|2;4|/|2;4|+|2;2|1|dir;0|11;1|2;0|2;4|*~02109~00c0b",c,i)
+z3("1|1;0|0;1|2;4|+|2;1|3~00a094~01c190|12;4|line|5",x,c.y,i,z3("1|1;2|2|dir;0|5;2|0|frame;0|3;4|%|2;4|+|2;4|*~00c08",x,c))
+end
 z3("0|96;0|96;0|24;0|16;1|1;1|2~0120d3;4|sspr|9",z3("2|1|x;2|1|w;0|2;4|/|2;4|+|2;4|flr|1",c)-12,z3("2|1|y;2|1|h;0|2;4|/|2;4|+|2;4|flr|1",c)-8,c.dir<0)
 else
-z3("0|64;1|1;0|18;0|12;1|2;1|3;1|4;1|5;1|6;4|sspr|9",z3("2|0|frame;0|4;4|%|2;0|2;4|<|2;5|1|1;0|96;5|0|1;0|112"),z3("2|1|x;2|1|w;0|2;4|/|2;4|+|2;4|flr|1",c)-9*1,z3("2|1|y;2|1|h;0|2;4|/|2;4|+|2;4|flr|1",c)-6*1,18*1,12*1,c.dir<0)
+z3("0|64;1|1;0|18;0|12;1|2;1|3~0120d4;4|sspr|9",z3("2|0|frame;0|4;4|%|2;0|2;4|<|2;5|1|1;0|96;5|0|1;0|112"),z3("2|1|x;2|1|w;0|2;4|/|2;4|+|2;4|flr|1",c)-9,z3("2|1|y;2|1|h;0|2;4|/|2;4|+|2;4|flr|1",c)-6,c.dir<0)
 end
 palt()
 end
 function z90()
 z3("0|2;0|133;0|1;4|pal|3;0|3;0|134~0160f0;0|1;4|not~01808t|2")map(48,0,0,0,32,24)palt()
+z86()
 for h in all(blades)do z52(h)end
 for b in all(platforms)do z59(b,false)end
 for b in all(movers)do z59(b,true)end
-for b in all(structures)do
-z3("1|1;0|5;4|z31|2;0|1;1|2;4|+|2;1|3;0|-2~0130d4;4|+|2;0|-1;1|3~019095~019090;4|rectfill|5",b,b.x,b.y,b.w,b.h)
-for y=b.y+3,b.y+b.h-1,16 do pset(b.x,y,6)end
-end
-for b in all(walls)do z31(b,5)end
+for b in all(structures)do z59(b)end
+for b in all(walls)do z59(b)end
 palt(0,false)
 if gate then z3("0|0;0|96;0|24;0|28;1|1;1|2;1|3;1|4;4|sspr|8",gate.x,gate.y,gate.w,gate.h)end
 palt(15,true)
@@ -1018,12 +1022,12 @@ player=z25(24+6,146 -16)
 z5(_ENV,"v10:f|flip_before:f|f_before:t|p_before:f|v7:0|dialog:n|eva:n")
 slots={z4("age:0|next:60"),z4("age:0|next:90")}
 for i=1,2 do slots[i].craft=z94(i)end
-platforms=z14("x:24|y:146|w:56|h:4;x:140|y:164|w:76|h:4;x:216|y:48|w:40|h:4;x:24|y:0|w:56|h:4|q19:t;x:216|y:0|w:40|h:4|q19:t")
+platforms=z14("x:24|y:146|w:56|h:4;x:140|y:164|w:28|h:4;x:216|y:48|w:40|h:4;x:24|y:0|w:56|h:4|q19:t;x:216|y:0|w:40|h:4|q19:t")
 movers=z14("x:112|y:0|w:32|h:4|dir:1|axis:sx|lo:112|hi:184|speed:1|q19:t|q20:t;x:112|y:122|w:32|h:4|dir:1|axis:sx|lo:112|hi:184|speed:1|q20:t;x:80|y:168|w:32|h:4|dir:-1|axis:sy|lo:0|hi:168|speed:1|wait:60|hold:60|clock:0|q20:t")
 structures=z14("x:24|y:4|w:4|h:142;x:76|y:146|w:4|h:42;x:136|y:164|w:4|h:24;x:216|y:48|w:4|h:120")
 walls=z14("x:0|y:0|w:4|h:192;x:252|y:0|w:4|h:192;x:0|y:188|w:80|h:4;x:136|y:188|w:120|h:4")
 z95()
-shredder=z4("x:168|y:160|w:48|h:4")
+shredder=z4("x:168|y:164|w:48|h:4")
 blades={shredder,z4("x:4|y:0|w:248|h:4"),z4("x:4|y:188|w:248|h:4")}
 gate=z4("x:228|y:28|w:16|h:20")
 z5(_ENV,"cam_x:0|cam_y:64")
@@ -1054,7 +1058,7 @@ for m in all(movers)do
 m.q3=m.y
 if z3("2|1|wait;5|0|1;0|0;0|0;4|>|2",m)then z2("2|1|wait?~00908;0|1;4|-|2`2|1|clock?~00a09;5|0|1;0|0;0|1;4|+|2;0|456;4|%|2",m)
 else
-local old=m[m.axis] local old_dir=m.dir m.q3=m.y
+local old=m[m.axis] local old_dir=m.dir
 local rider=player.ride==m or(player.q0 and not player.ride and player.x<m.x+m.w and player.x+player.w>m.x
 and(gravity==1 and z3("2|player|y;~00b09h;4|+|2;2|1|y;4|-|2;4|abs|1",m)<0.1 or gravity==-1 and z3("2|player|y;2|1|y;4|-|2;2|1|h;4|-|2;4|abs|1",m)<0.1)
 )
@@ -1063,7 +1067,7 @@ local delta=m[m.axis]-old local blocked=false
 if rider then
 if (m.axis=="x") horizontal_rider=true
 player[m.axis]+=delta
-if z3("2|0|gravity;0|1;4|==|2;5|1|3;2|player|y;0|0;4|<|2")then blocked=true end
+if z3("2|0|gravity;0|1;4|==|2;5|1|3;2|player|y;0|4;4|<|2")then blocked=true old_dir=1 end
 for s in all(solid_cache)do if s!=m and z16(player,s)then blocked=true break end end
 if (blocked) player[m.axis]-=delta
 elseif z16(player,m)then blocked=true end
@@ -1294,7 +1298,6 @@ if (state=="fourth_end") return
 if (state=="normal_end") z82()return
 camera(cam_x,cam_y)
 z90()
-if stage==4 then z86()end
 for s in all(slots)do
 if z3("2|1|craft;4|not|1;5|1|3;2|1|age;0|30;4|<=|2",s)then print("!",s==slots[1] and 20 or 228,20,8)
 elseif z3("2|1|craft;5|1|5;2|1|next;2|0|frame;4|-|2;0|15;4|<=|2",s)then z3("0|!;1|1;0|-6;1|2;4|+|2;0|10;4|print|4",s.craft.x,s.craft.y)end

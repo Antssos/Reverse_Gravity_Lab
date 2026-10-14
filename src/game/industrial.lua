@@ -19,10 +19,11 @@ function industrial_scene(page,height)
 end
 
 function industrial_slab(b,moving)
- palt(0,false) palt(15,true)
- for x=b.x,b.x+b.w-1,8 do
-  local w=min(8,b.x+b.w-x)
-  sspr(16,16,w,4,x,b.y,w,b.h)
+ palt(0,false)
+ if b.w==4 then
+  for x=0,3 do sspr(16,16+x,1,1,b.x+x,b.y,1,b.h) end
+ else
+  sspr(16,16,8,4,b.x,b.y,b.w,b.h)
  end
  palt()
  if moving then

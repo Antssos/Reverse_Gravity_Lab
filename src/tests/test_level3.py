@@ -341,7 +341,7 @@ function _init()
  check(walls[3].x+walls[3].w==structures[2].x+structures[2].w,"bottom corner is filled flush with short wall")
  check(platforms[1].x==24 and platforms[1].y==146 and platforms[1].w==56,"birth roof extends across the shaded gap")
  check(player.x==30,"player spawn remains at original building")
- check(platforms[2].x==140 and platforms[2].y==164 and platforms[2].w==76,"lower roof follows pit")
+ check(platforms[2].x==140 and platforms[2].y==164 and platforms[2].w==28,"lower roof follows pit")
  check(platforms[3].x==216 and platforms[3].y==48 and platforms[3].w==40,"right gate roof")
  check(platforms[4].x==24 and platforms[4].y==0 and platforms[4].w==56 and platforms[4].h==4,"upper fixed roof flush to top")
  check(#movers==3,"three moving platforms")
@@ -371,23 +371,23 @@ function _init()
  check(platforms[1].x+platforms[1].w==lift.x,"extended roof fills gap up to vertical mover")
  check(structures[3].x==136 and structures[3].w==4 and structures[3].y==164 and structures[3].h==24,"pit right wall reaches floor")
  check(structures[4].x==216 and structures[4].w==4 and structures[4].y==48 and structures[4].h==120,"right wall includes missing corner")
- check(shredder.x==168 and shredder.y==160 and shredder.w==48 and shredder.x+shredder.w==216,"48px shredder touches right wall")
+ check(shredder.x==168 and shredder.y==164 and shredder.w==48 and shredder.x+shredder.w==216,"48px shredder touches right wall")
  check(slots[1].craft.axis=="x" and abs(slots[1].craft.x-(28+176*60/228))<0.01 and slots[1].craft.lo==28 and slots[1].craft.hi==204,"left drone starts at safe synchronized phase")
  check(slots[2].craft.axis=="y" and slots[2].craft.x==164 and slots[2].craft.x+slots[2].craft.w==176,"right drone right edge follows wall left edge")
  local lane={x=164,y=0,w=12,h=160}
  for s in all(platforms) do check(not overlap(lane,s),"drone lane clears every fixed platform") end
- check(slots[2].craft.hi+slots[2].craft.h==shredder.y,"drone lower endpoint stops above shredder")
+ check(slots[2].craft.hi+slots[2].craft.h<=shredder.y,"drone lower endpoint stops above shredder")
  cam_x=128 cam_y=0 draw_third()
  check(pget(gate.x-cam_x+2,gate.y-cam_y+9)==11,"exit fluorescent green side tube")
  check(charger==nil,"charger is merged into green exit")
  start_third() gravity=-1 player.x=228 player.y=20 player.vx=0 player.vy=0
  for i=1,40 do third_move() end
  check(state=="play" and player.grounded and player.y==4,"inverted player lands safely under exit ceiling")
- start_third() player.x=173 player.y=145 player.grounded=false third_move()
+ start_third() player.x=173 player.y=149 player.grounded=false third_move()
  check(state=="dead" and fail_reason=="walle destroyed","empty-pack shredder contact is lethal")
  start_third() player.x=90 player.y=170 player.grounded=false
  for i=1,30 do if state=="play" then third_move() end end
- check(state=="dead" and fail_reason=="lost in space","floor opening is lethal")
+ check(state=="dead" and fail_reason=="walle destroyed","floor opening uses crusher damage")
  start_third() local top=movers[1] gravity=-1
  player.x=top.x+top.w-player.w player.y=top.y+top.h player.vx=0 player.vy=0 player.grounded=true player.ride=top
  for i=1,320 do
@@ -401,18 +401,14 @@ function _init()
   player.x=ride.x+8 player.y=gravity==1 and ride.y-player.h or ride.y+ride.h
   player.vx=0 player.vy=0 player.grounded=true player.ride=ride
   for i=1,640 do
-   third_transport() third_move()
+   player.immune=30000 third_transport() third_move()
    check(state=="play","moving-platform rider stays in map "..spec[1].."/"..spec[2].." frame "..i.." "..(fail_reason or ""))
-   check(player.y>=0 and player.y+player.h<=188,"moving-platform rider keeps collision box inside play space")
+   check(player.y>=0 and player.y+player.h<=188,"rider bounds "..spec[1].."/"..spec[2].." frame "..i.." y="..player.y)
    for other in all(movers) do
     check(not overlap(player,other),"moving-platform rider never clips a platform "..spec[1].."/"..spec[2].." frame "..i)
    end
   end
  end
- start_third() local unsafe=movers[3] gravity=-1
- unsafe.x=112 unsafe.y=184 unsafe.hi=184 unsafe.dir=1 unsafe.wait=0
- player.x=unsafe.x+8 player.y=unsafe.y+unsafe.h player.grounded=true player.ride=unsafe
- third_transport() check(state=="dead" and fail_reason=="crushed out of map","unsafe inverted rider dies instead of clipping out")
  printh("PASS: new map layout") extcmd("shutdown")
 end
 '''

@@ -37,7 +37,7 @@ function check_blades(list)
  for h in all(list) do
   if overlap(player,crusher_box(h)) then
    contact_hurt()
-   player.y=gravity>0 and h.y-player.h or h.y+(h.h or 8)
+   player.y=(h.y>180 or h.y>0 and gravity>0) and h.y-player.h or h.y+(h.h or 8)
    player.vy=-gravity*level.jump player.ride=nil player.grounded=false
    return
   end

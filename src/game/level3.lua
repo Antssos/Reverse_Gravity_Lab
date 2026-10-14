@@ -17,7 +17,7 @@ function start_third(seed)
  slots={{age=0,next=60},{age=0,next=90}}
  for i=1,2 do slots[i].craft=new_quad(i) end
  platforms={{x=third.birth_x,y=birth_y,w=third.birth_width,h=4},
- {x=140,y=low_y,w=third.right_x-140,h=4},
+ {x=140,y=low_y,w=28,h=4},
  {x=third.right_x,y=third.right_y,w=fixed,h=4},
  {x=third.left_inset,y=0,w=third.ceiling_width,h=4,ceiling_only=true},
  {x=third.right_x,y=0,w=fixed,h=4,ceiling_only=true}}
@@ -33,7 +33,7 @@ function start_third(seed)
  {x=0,y=third.height-third.wall,w=third.left_floor_width,h=third.wall},
  {x=136,y=third.height-third.wall,w=third.width-136,h=third.wall}}
  rebuild_third_solids()
- shredder={x=168,y=low_y-4,w=48,h=4}
+ shredder={x=168,y=low_y,w=48,h=4}
  blades={shredder,{x=4,y=0,w=248,h=4},{x=4,y=188,w=248,h=4}}
  gate={x=228,y=third.right_y-20,w=16,h=20}
  cam_x=0 cam_y=64
@@ -74,7 +74,7 @@ function third_transport()
   m.old_y=m.y
   if (m.wait or 0)>0 then m.wait-=1 m.clock=((m.clock or 0)+1)%456
   else
-  local old=m[m.axis] local old_dir=m.dir m.old_y=m.y
+  local old=m[m.axis] local old_dir=m.dir
   local rider=player.ride==m or (player.grounded and not player.ride and player.x<m.x+m.w and player.x+player.w>m.x
    and (gravity==1 and abs(player.y+player.h-m.y)<0.1 or gravity==-1 and abs(player.y-m.y-m.h)<0.1)
   )
@@ -85,7 +85,7 @@ function third_transport()
   if rider then
    if m.axis=="x" then horizontal_rider=true end
    player[m.axis]+=delta
-   if gravity==1 and player.y<0 then blocked=true end
+   if gravity==1 and player.y<4 then blocked=true old_dir=1 end
    for s in all(third_solids()) do if s!=m and overlap(player,s) then blocked=true break end end
    if blocked then player[m.axis]-=delta end
   elseif overlap(player,m) then blocked=true end
@@ -331,7 +331,6 @@ function draw_third()
  if state=="normal_end" then warehouse_overlay() return end
  camera(cam_x,cam_y)
  third_art_world()
- if stage==4 then fourth_fog() end
  for s in all(slots) do
   if not s.craft and s.age<=30 then print("!",s==slots[1] and 20 or 228,20,8)
   elseif s.craft and s.next-frame<=15 then print("!",s.craft.x,s.craft.y-6,10) end

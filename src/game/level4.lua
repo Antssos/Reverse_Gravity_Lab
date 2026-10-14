@@ -36,9 +36,14 @@ function fourth_route()
  end
 end
 function fourth_fog()
+ if stage==3 then
+  rectfill(4,0,23,191,5) rectfill(220,52,251,191,5)
+  rectfill(28,150,75,187,5) rectfill(140,168,215,187,5)
+  return
+ end
  for y=flr(cam_y/8),min(23,flr((cam_y+127)/8)) do for x=flr(cam_x/8),min(31,flr((cam_x+127)/8)) do
   if (x<3 or x>=27 or y>=21) and not fog[y*32+x] then
-   rectfill(x*8,y*8,x*8+7,y*8+7,0)
+   rectfill(x*8,y*8,x*8+7,y*8+7,5)
   end
  end end
 end

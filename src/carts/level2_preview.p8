@@ -40,7 +40,7 @@ function check_blades(list)
  for h in all(list) do
   if overlap(player,crusher_box(h)) then
    contact_hurt()
-   player.y=gravity>0 and h.y-player.h or h.y+(h.h or 8)
+   player.y=(h.y>180 or h.y>0 and gravity>0) and h.y-player.h or h.y+(h.h or 8)
    player.vy=-gravity*level.jump player.ride=nil player.grounded=false
    return
   end
@@ -147,10 +147,11 @@ function industrial_scene(page,height)
 end
 
 function industrial_slab(b,moving)
- palt(0,false) palt(15,true)
- for x=b.x,b.x+b.w-1,8 do
-  local w=min(8,b.x+b.w-x)
-  sspr(16,16,w,4,x,b.y,w,b.h)
+ palt(0,false)
+ if b.w==4 then
+  for x=0,3 do sspr(16,16+x,1,1,b.x+x,b.y,1,b.h) end
+ else
+  sspr(16,16,8,4,b.x,b.y,b.w,b.h)
  end
  palt()
  if moving then
@@ -525,6 +526,7 @@ function draw_lab()
  line(87,40,109,40,9) line(98,29,98,51,9)
  circfill(98,40,5,0)
  industrial_lamp(86,104) industrial_lamp(160,11)
+ industrial_slab({x=70,y=lab.height-17,w=52,h=17})
  for i,b in ipairs(lab.platforms) do industrial_slab(b,i==3) end
  industrial_slab(lab.lift,true)
  if not has_device then

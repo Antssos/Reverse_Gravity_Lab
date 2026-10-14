@@ -22,7 +22,11 @@ function _init()
  start_third() dialog=nil charge=20 gravity=-1 player.x=100 player.y=-2
  check_blades(blades) assert(state=="play" and charge==17 and player.y==4 and player.vy>0)
  player.immune=0 player.x=180 player.y=156 gravity=1 check_blades(blades)
- assert(charge==14 and player.y==144 and state=="play")
+ assert(charge==14 and player.y==148 and state=="play")
+ start_third() dialog=nil charge=20 gravity=1 player.x=100 player.y=0
+ check_blades(blades) assert(player.y==4 and state=="play")
+ player.immune=0 gravity=-1 player.y=184 check_blades(blades)
+ assert(player.y==172 and state=="play")
  printh("PASS: third top, bottom and existing blades share bomb damage and safe rebound") extcmd("shutdown")
 end
 ''','third')
