@@ -105,11 +105,12 @@ def scene(height, lab):
 images=[scene(144,False),scene((lab_height+7)//8*8,True)]
 # Capture the static workshop once, keeping crushers, recycler and emitters dynamic.
 import subprocess
+rear=images[0].crop((64,24,128,104)).tobytes()
 native=(src/'game/level1.lua').read_text(encoding='utf-8-sig')
 asset_code=(src/'data/assets.lua').read_text().replace(' local a=asset[name]',' if sub(name,1,7)=="emitter" or name=="fan" or name=="machine" then return end\n local a=asset[name]')
 fixture='function industrial_scene() cls(15) end\nfunction draw_crusher() end\nfunction draw_recycler() end\nfunction _init() fade=0 frame=0 next_port=1\n'
 for cx,cy in ((0,0),(64,0),(0,16),(64,16)):
-    fixture+=f'camera({cx},{cy}) cam_y={cy} workshop()\nfor y=0,127 do local row="" for x=0,127 do row..=sub("0123456789abcdef",pget(x,y)+1,pget(x,y)+1) end printh("BG:"..row) end\n'
+    fixture+=f'camera({cx},{cy}) cam_y={cy} workshop() camera()\nfor y=0,127 do local row="" for x=0,127 do row..=sub("0123456789abcdef",pget(x,y)+1,pget(x,y)+1) end printh("BG:"..row) end\n'
 fixture+='extcmd("shutdown") end\n'
 path=ROOT/'tmp/bake-workshop.p8'
 path.write_text('pico-8 cartridge // http://www.pico-8.com\nversion 43\n__lua__\n'+native+'\n'+asset_code+'\n'+(src/'game/industrial.lua').read_text()+'\n'+fixture+'\n'+art)
@@ -117,6 +118,7 @@ result=subprocess.run([str(ROOT/'pico-8/pico8.exe'),'-x',str(path)],cwd=ROOT/'tm
 log=(result.stdout+result.stderr).decode(errors='replace');rows=re.findall(r'BG:([0-9a-f]{128})',log);assert len(rows)==512,log[-2000:]
 for i,(cx,cy) in enumerate(((0,0),(64,0),(0,16),(64,16))):
     tile=Image.new('P',(128,128));tile.putdata([int(c,16) for row in rows[i*128:(i+1)*128] for c in row]);mask=tile.point(lambda c:255 if c!=15 else 0,'L');images[0].paste(tile,(cx,cy),mask)
+assert images[0].crop((64,24,128,104)).tobytes()==rear,"Camera-offset capture damaged the workshop rear wall"
 # Reserve every region read by the actual cartridge, including portraits and text.
 used=set(range(32))|{32,33,48,49}
 for x,y,w,h in [(0,32,48,8),(32,40,16,16),(0,40,16,16),
@@ -124,6 +126,8 @@ for x,y,w,h in [(0,32,48,8),(32,40,16,16),(0,40,16,16),
                  (0,96,24,32),(32,96,32,16),(64,96,64,32),(120,48,8,16)]:
     for yy in range(y//8,(y+h+7)//8):
         for xx in range(x//8,(x+w+7)//8): used.add(yy*16+xx)
+# Wall and ceiling assets are baked into maps; no runtime reads these two cells.
+used-={66,67}
 free=[i for i in range(1,256) if i not in used]
 tiles={}; maps=[[0]*128 for _ in range(32)]
 for page,im in enumerate(images):

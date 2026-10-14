@@ -8,6 +8,17 @@ level.jump=sqrt(2*level.player_g*(level.jump_height+0.05))
 
 types={{mass=1,value=1,w=6,h=9},{mass=2,value=2,w=7,h=11},
  {mass=4,value=3,w=8,h=13}}
+-- Read buffered taps as well as held state, so sub-frame F presses are retained.
+function f_pressed(field)
+ local tapped=false
+ while stat(30) do
+  local key=stat(31) tapped=tapped or key=="f" or key=="F"
+ end
+ local down=stat(28,9)
+ local edge=(down or tapped) and not _ENV[field]
+ _ENV[field]=down return edge
+end
+
 ports={{x=16,y=26,dir=1},{x=176,y=36,dir=-1}}
 pits={{x=40,w=24},{x=128,w=24}}
 death_lines={"was destroyed.","was chopped up.","was shredded to bits."}
@@ -284,9 +295,7 @@ function _update()
  message=max(0,message-1)
  -- Exit contact is disabled for the first level.
  -- if charge>=level.target and touch(player,door) then finish() end
- local e=stat(28,9)
- if e and not interact_before then deposit() end
- interact_before=e
+ if f_pressed("interact_before") then deposit() end
  deposit_notice=max(0,deposit_notice-1)
 end
 
@@ -609,8 +618,7 @@ end
 
 -- Modal drone briefings: one physical F press advances exactly one page.
 function update_tutorial()
- local f=stat(28,9)
- if f and not f_before then
+ if f_pressed("f_before") then
   tutorial_page+=1
   local count=tutorial=="intro" and 6 or 3
   if tutorial_page>count then
@@ -618,7 +626,6 @@ function update_tutorial()
    tutorial=nil interact_before=stat(28,9) jump_before=stat(28,44)
   end
  end
- f_before=f
 end
 
 function tutorial_key(k,x,y)

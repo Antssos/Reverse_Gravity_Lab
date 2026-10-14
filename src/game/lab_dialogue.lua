@@ -5,14 +5,13 @@ function render_lab_briefing()
 end
 function update_lab_briefing()
  brief_age+=1
- local f=stat(28,9) local radio=lab_pages[brief_page][4]==3
- if (radio and brief_age>=45) or (not radio and f and not interact_before) then
+ local edge=f_pressed("interact_before") local radio=lab_pages[brief_page][4]==3
+ if (radio and brief_age>=45) or (not radio and edge) then
   brief_page+=1
   if brief_page>#lab_pages then
    brief_page=nil jump_before=stat(28,44) reverse_before=stat(28,26)
   else render_lab_briefing() end
  end
- interact_before=f
 end
 function draw_lab_briefing()
  local p=lab_pages[brief_page]

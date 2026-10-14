@@ -170,11 +170,7 @@ function update_lab()
  end
  lab_batteries()
  step_particles(sparks,0)
- local interact_down=stat(28,9)
- if interact_down and not interact_before then
-  lab_unload()
- end
- interact_before=interact_down
+ if f_pressed("interact_before") then lab_unload() end
  if state=="lab" and lab_time>=lab.seconds*30 then lab_fail("time expired") end
 end
 

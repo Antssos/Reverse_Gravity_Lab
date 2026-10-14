@@ -22,7 +22,7 @@ def translate(code):
 
 warehouse_names=set("warehouse_panel warehouse_talk warehouse_advance warehouse_capture warehouse_scene warehouse_overlay start_fourth fourth_quad fourth_route fourth_fog fourth_unload".split())
 third_names=warehouse_names|set('third_explosion third_aircraft third_art_world draw_boxes load_third_resources start_third quad_phase new_quad rebuild_third_solids third_transport third_flip move_on_solids third_move third_fail third_hurt launch_bomb destroy_craft craft_list step_projectiles aircraft_update eva_step eva_update near third_interact update_third draw_third records'.split())
-common=set('calculation_reference calculation_value read_calculation evaluate_calculation calculate compute record assign effect edge_key hit_solid patrol dialog_rows new_player player_input player_animation spawn_battery touch choose_type integrate integrate_y fill_box overlap draw_plan records third_flip move_on_solids step_projectiles decode_frame unpack_text unpack_pixels motif ui_text robot robot_pose draw_crusher crusher_box industrial_slab draw_asset _update _draw'.split())
+common=set('f_pressed calculation_reference calculation_value read_calculation evaluate_calculation calculate compute record assign effect edge_key hit_solid patrol dialog_rows new_player player_input player_animation spawn_battery touch choose_type integrate integrate_y fill_box overlap draw_plan records third_flip move_on_solids step_projectiles decode_frame unpack_text unpack_pixels motif ui_text robot robot_pose draw_crusher crusher_box industrial_slab draw_asset _update _draw'.split())
 
 def trim(mode):
     blocks=re.split(r'(?=function \w+\()',lua);out=[blocks[0]]
@@ -42,7 +42,7 @@ def run(name,fixture,mode='third',timeout=45):
     code=trim(mode)+translate(fixture)+'\n'
     p.write_text(cart.split('__lua__\n')[0]+'__lua__\n'+code+'__gfx__'+rest,encoding='utf-8')
     try:
-        r=subprocess.run([str(ROOT/'pico-8/pico8.exe'),'-x',str(p)],cwd=TMP,capture_output=True,timeout=timeout)
+        r=subprocess.run([str(ROOT/'pico-8/pico8.exe'),'-x',str(p),'-root_path',str(TMP)],cwd=TMP,capture_output=True,timeout=timeout)
         log=(r.stdout+r.stderr).decode(errors='replace')
     except subprocess.TimeoutExpired as exc:log=(exc.stdout or b'').decode(errors='replace')+'\nTIMEOUT'
     (TMP/(name+'.log')).write_text(log)

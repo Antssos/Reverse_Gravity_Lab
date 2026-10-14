@@ -311,7 +311,7 @@ function third_interact()
 end
 
 function update_third()
- local f=stat(28,9) local edge=f and not f_before f_before=f
+ local edge=f_pressed("f_before")
  if btnp(5) then if stage>=4 then start_fourth(true) else start_third() end return end
  if warehouse_advance(edge) then return end
  if state=="capture" or state=="choice" then warehouse_scene() return end
