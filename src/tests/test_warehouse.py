@@ -41,7 +41,10 @@ function _init()
  third_fail("test") start_fourth(true)
  assert(checkpoint==cp and charge==0 and deposited==0 and gravity==cp.gravity and not opened)
  assert(player.x==cp.x and player.y==cp.y and gate.x==5 and #break_walls==2)
- state="choice" choice_ready=true keys={} keys[4]=true warehouse_scene()
+ state="choice" choice_ready=true
+ draw_third()
+ for y=0,31 do for x=0,127 do assert(pget(x,y)==0,"choice must hide the world and HUD") end end
+ keys={} keys[4]=true warehouse_scene()
  assert(state=="normal_end") keys={}
  checkpoint={x=140,y=40,charge=13,gravity=-1} start_fourth(true)
  assert(charge==13 and gravity==-1 and player.x==228 and player.y==32)

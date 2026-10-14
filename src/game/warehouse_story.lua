@@ -44,7 +44,9 @@ function warehouse_scene()
  end
 end
 function warehouse_overlay()
- if dialog then
+ if state=="capture" then
+  print(warehouse_pages[6][2],24,44,7) print("f: continue",42,100,7)
+ elseif dialog then
   local page=dialog[dialog_line]
    dialogue_page(page)
    if page[5]==1 then
@@ -55,7 +57,7 @@ function warehouse_overlay()
     print("top right bay",65,40,11) print("25 / trip   200 total",30,52,7)
    end
  elseif state=="choice" then
-  draw_speech("WALLE","A: Thanks, Eva. I'll\nexpose the illegal\nexperiments outside.\nD: We leave together.",10,0)
+  print("A: Thanks, Eva. I'll\n   expose the illegal\n   experiments outside.\n\nD: We leave together.",12,40,7)
  elseif state=="normal_end" then
   camera() cls(0) print("normal end",44,55,7) print("the truth leaves the warehouse",7,69,6)
  end

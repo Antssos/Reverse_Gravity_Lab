@@ -897,7 +897,9 @@ end
 end
 end
 function z84()
-if dialog then
+if state=="capture" then
+z3("1|1;0|24;0|44;0|7;4|print|4;0|f: continue;0|42;0|100~0270e",warehouse_pages[6][2])
+elseif dialog then
 local page=dialog[v19]
 z45(page)
 if page[5]==1 then
@@ -907,7 +909,7 @@ elseif page[5]==3 and gate then
 z3("0|top right bay;0|65;0|40;0|11;4|print|4;0|25 / trip   200 total;0|30;0|52;0|7~0300a")
 end
 elseif state=="choice" then
-z44("WALLE","A: Thanks, Eva. I'll\nexpose the illegal\nexperiments outside.\nD: We leave together.",10,0)
+z3("1|1;0|12;0|40;0|7;4|print|4","A: Thanks, Eva. I'll\n   expose the illegal\n   experiments outside.\n\nD: We leave together.")
 elseif state=="normal_end" then
 z3("4|camera|0;0|0;4|cls|1;0|normal end;0|44;0|55;0|7;4|print|4;0|the truth leaves the warehouse;0|7;0|69;0|6~0380a")
 end
@@ -1293,7 +1295,7 @@ function z113()
 z3("4|camera|0;4|pal|0;~013130|0;4|cls|1")
 if (state=="dead") z55()return
 if (state=="fourth_end") return
-if (state=="normal_end") z84()return
+if z3("2|0|state;0|normal_end;4|==|2;5|0|3;~0240cchoice~0201baptur~02108")then z84()return end
 camera(cam_x,cam_y)
 z92()
 for s in all(slots)do
