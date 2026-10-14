@@ -39,7 +39,7 @@ python src/tools/build_level3.py
 
 输出分别为 `src/carts/practice.p8`、`level2_preview.p8`、`level3_preview.p8`。正式入口使用 P8；PNG 导出仍受压缩容量限制，`practice.p8.png` 保留旧的第一、二关版本。
 
-四关正式卡带为 8191/8192 token、63697/65535 字符。构建默认应用复用与缓存优化，超限时保留已有正式 P8。本轮流程和验证见 [第三、四关说明](docs/第三四关流程.md)；此前压缩记录见 [三关逻辑单卡带](docs/token-optimization-2026-10-14.md)。
+四关正式卡带为 8192/8192 token、63829/65535 字符。构建默认应用复用与缓存优化，超限时保留已有正式 P8。本轮流程和验证见 [第三、四关说明](docs/第三四关流程.md)；此前压缩记录见 [三关逻辑单卡带](docs/token-optimization-2026-10-14.md)。
 
 `build_game.py` 会烘焙工业图块和标题画面。机器人、头像素材的专项工具位于 `tools/`，仅在修改对应素材时运行。
 

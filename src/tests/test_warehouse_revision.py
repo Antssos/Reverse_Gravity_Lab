@@ -8,10 +8,10 @@ function _init()
  start_third() dialog=nil player.x=80 player.y=80 charge=17 gravity=-1
  eva={x=40,y=52,w=10,h=6,dir=1}
  warehouse_capture()
- assert(state=="capture" and dialog_line==8 and eva and gate)
+ assert(state=="capture" and dialog_line==9 and eva and gate)
  keys[9]=true update_third() keys[9]=false update_third() for i=1,12 do update_third() end
  assert(dialog_line==6 and not eva and not gate)
- assert(cam_x==128 and cam_y==0 and #flashes==1 and flashes[1].scar)
+ assert(cam_x==0 and cam_y==0 and #flashes==1 and flashes[1].scar)
  for i=1,120 do update_third() end
  assert(dialog_line==6 and not eva and frame==0)
  keys[9]=true update_third() keys[9]=false update_third()

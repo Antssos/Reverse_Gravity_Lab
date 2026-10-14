@@ -30,9 +30,9 @@ function _init()
  frame=899 update_third() assert(eva and dialog_line==4 and frame==900)
  local n=#bombs for i=1,60 do update_third() end assert(frame==900 and #bombs==n)
  dialog=nil player.x=228 player.y=32 player.grounded=true charge=25 deposited=175
- third_interact() assert(state=="capture" and gate and dialog_line==8 and #bombs==0)
+ third_interact() assert(state=="capture" and gate and dialog_line==9 and #bombs==0)
  keys[7]=true for i=1,90 do update_third() end
- assert(dialog_line==8) press(9) for i=1,12 do update_third() end
+ assert(dialog_line==9) press(9) for i=1,12 do update_third() end
  assert(dialog_line==6 and not gate) press(9) assert(state=="choice")
  for i=1,10 do update_third() end assert(stage==3 and state=="choice")
  keys[7]=false update_third() keys[7]=true update_third()
@@ -57,8 +57,8 @@ RULES='''
 function _init()
  checkpoint={x=228,y=28,charge=7,gravity=1} start_fourth(true)
  local c=slots[4].craft destroy_craft(c) assert(charge==7 and slots[4].age==300)
- c=slots[3].craft destroy_craft(c,true) assert(charge==12)
- destroy_craft(c,true) assert(charge==12)
+ c=slots[3].craft destroy_craft(c,true) assert(charge==7)
+ destroy_craft(c,true) assert(charge==7)
  slots[3].age=1 aircraft_update() assert(slots[3].craft.y==166 and slots[3].craft.dir==-1)
  local b={x=100,y=100,w=6,h=9,vx=0,vy=0} bombs={b} third_flip() assert(b.counter and b.vy==0)
  player.x=144 player.y=168 player.vx=0 player.vy=0

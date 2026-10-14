@@ -2,8 +2,8 @@
 import re,json
 
 LEX=re.compile(r'--[^\n]*|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|0x[\da-fA-F.]+|\d+(?:\.\d*)?|\.\d+|[A-Za-z_]\w*|!=|<=|>=|==|\+=|-=|\*=|/=|%=|\^=|[^\s]')
-GLOBALS=set('choice bridge_age state stage frame gravity charge deposited cam_x cam_y flip_cooldown lab_time dialog_age dialog_line milestones accident_age crack_x roof_blast_width fade delivery_wait deposit_notice tutorial_page brief_age brief_page'.split())
-GLOBAL_TABLES=set('flashes player level lab third gate movers slots ports recycler eva batteries bombs structures platforms walls types pits sparks debris smoke drone'.split())
+GLOBALS=set('dialog_last choice_ready f_before p_before choice bridge_age state stage frame gravity charge deposited cam_x cam_y flip_cooldown lab_time dialog_age dialog_line milestones accident_age crack_x roof_blast_width fade delivery_wait deposit_notice tutorial_page brief_age brief_page'.split())
+GLOBAL_TABLES=set('solid_cache checkpoint shredder exit_floor break_walls fog warehouse_pages dialog flashes player level lab third gate movers slots ports recycler eva batteries bombs structures platforms walls types pits sparks debris smoke drone'.split())
 PURE={'min','max','mid','abs','flr','ceil','sin','cos','sqrt','sgn','rnd'}
 PRECEDENCE={'or':1,'and':2,'==':3,'!=':3,'<':3,'>':3,'<=':3,'>=':3,'+':4,'-':4,'*':5,'/':5,'%':5,'^':6}
 OPCODES=set()
@@ -234,16 +234,16 @@ function evaluate_calculation(code,vars)
  vars[0]=_ENV
  local stack,n,i=code.stack or {},0,1 code.stack=stack
  while i<=#code do
-  local step=code[i] local op=step[1]
-  if op==0 then n+=1 stack[n]=step[2]
-  elseif op==1 then n+=1 stack[n]=vars[step[2]]
-   if type(step[2])=="string" then stack[n]=_ENV[step[2]] end
-  elseif op==2 then n+=1 stack[n]=(vars[step[2]] or _ENV[step[2]])[step[3]]
-  elseif op==3 then n+=1 stack[n]=(vars[step[2]] or _ENV[step[2]])[vars[step[3]]]
+  local step=code[i] local op,a,b=step[1],step[2],step[3]
+  if op==0 then n+=1 stack[n]=a
+  elseif op==1 then n+=1 stack[n]=vars[a]
+   if type(a)=="string" then stack[n]=_ENV[a] end
+  elseif op==2 then n+=1 stack[n]=(vars[a] or _ENV[a])[b]
+  elseif op==3 then n+=1 stack[n]=(vars[a] or _ENV[a])[vars[b]]
   elseif op==4 then
-   local first=n-step[3]+1
-   local value=step[2](unpack(stack,first,n)) n=first stack[n]=value
-  elseif (not stack[n])==(step[2]==1) then i+=step[3]
+   local first=n-b+1
+   local value=a(unpack(stack,first,n)) n=first stack[n]=value
+  elseif (not stack[n])==(a==1) then i+=b
   else stack[n]=nil n-=1 end
   i+=1
  end
@@ -261,8 +261,7 @@ function calculate(data,...)
  end
  for step in all(program) do
   local target=step[1]
-  local key=target[1]==3 and vars[target[3]] or target[3]
-  local owner=vars[target[2]] or _ENV[target[2]]
+  local key,owner=target[1]==3 and vars[target[3]] or target[3],vars[target[2]] or _ENV[target[2]]
   owner[key]=evaluate_calculation(step[2],vars)
  end
 end

@@ -357,6 +357,7 @@ warehouse_pages={
  {"Eva","Charge the bay at\nthe top right to\nopen the warehouse\ndoor!",12,64,3},
  {"Eva","Don't worry about me.\nTake the gravity\ndevice. Get out!",12,64,0},
  {"WALLE","We leave together!\nHer blast opened a\nright-hand tunnel.\nPower the left bay.",10,0,0},
+ {"Dr.Red","You dare come back?\nWithout her to gather\nscattered batteries,\nyou stand no chance!",8,96,0},
  {"Dr.Red","You damn thing.\nTry this!",8,96,0}}
 
 function warehouse_talk(first,last)
@@ -377,7 +378,7 @@ end
 function warehouse_capture()
  if stage!=3 or state!="play" then return end
  state="capture" bombs={} batteries={} flashes={} cam_x=0 cam_y=0
- warehouse_talk(8)
+ warehouse_talk(9)
  music(-1,300)
 end
 function warehouse_scene(edge)
@@ -402,7 +403,7 @@ function warehouse_scene(edge)
    if choice==1 then state="normal_end"
    else
     checkpoint={x=player.x,y=player.y,charge=charge,gravity=gravity}
-    start_fourth(false)
+    start_fourth()
    end
   end
  end
@@ -452,7 +453,7 @@ function start_fourth(retry)
  break_walls={structures[3],structures[2]}
  flashes={{x=236,y=56,life=0,scar=true}}
  opened=false fog={} rebuild_third_solids() fourth_route()
- if not retry then warehouse_talk(7) end
+ if not retry then warehouse_talk(7,8) end
  cam_x=flr(mid(0,player.x-56,128)) cam_y=flr(mid(0,player.y-56,64))
 end
 function fourth_quad(i)
@@ -660,7 +661,14 @@ function destroy_craft(c,credited)
  for s in all(slots) do
   if s.craft==c then
    s.craft=nil s.age=300
-   if state=="play" and (stage==3 or credited) then charge=min(level.capacity,charge+5) end
+   if stage==3 and state=="play" then charge=min(level.capacity,charge+5)
+   elseif credited then
+     for b in all(bombs) do
+      if b.owner==c then
+       del(bombs,b) b.value=3 b.w=8 b.h=13 add(batteries,b)
+      end
+     end
+   end
    third_explosion(c)
    return
   end

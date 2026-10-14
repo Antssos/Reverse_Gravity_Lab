@@ -165,7 +165,14 @@ function destroy_craft(c,credited)
  for s in all(slots) do
   if s.craft==c then
    s.craft=nil s.age=300
-   if state=="play" and (stage==3 or credited) then charge=min(level.capacity,charge+5) end
+   if stage==3 and state=="play" then charge=min(level.capacity,charge+5)
+   elseif credited then
+     for b in all(bombs) do
+      if b.owner==c then
+       del(bombs,b) b.value=3 b.w=8 b.h=13 add(batteries,b)
+      end
+     end
+   end
    third_explosion(c)
    return
   end

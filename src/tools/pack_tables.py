@@ -100,27 +100,26 @@ def pack(code):
     code=walk(code)
     helpers='''
 function record(keys,...)
- local out={}
- assign(out,keys,...)
- return out
+ return assign({},keys,...)
 end
 function assign(out,keys,...)
  local values={...}
  if #values==0 or sub(keys,1,1)=="!" then
   if sub(keys,1,1)=="!" then keys=sub(keys,2) end
   for row in all(split(keys,"|",false)) do
-   local pair=split(row,":",false) local v=pair[2]
-   if sub(v,1,1)=="$" then v=values[tonum(sub(v,2))]
-   elseif sub(v,1,1)=="s" then v=sub(v,2)
+   local pair=split(row,":",false) local v=pair[2] local tag=sub(v,1,1)
+   if tag=="$" then v=values[tonum(sub(v,2))]
+   elseif tag=="s" then v=sub(v,2)
    elseif v=="t" then v=true
    elseif v=="f" then v=false
    elseif v=="e" then v={}
    else v=tonum(v) end
    out[pair[1]]=v
   end
-  return
+  return out
  end
  for i,key in ipairs(split(keys,",",false)) do out[key]=values[i] end
+ return out
 end
 '''
     return helpers+code

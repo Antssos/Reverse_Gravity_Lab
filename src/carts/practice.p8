@@ -15,16 +15,16 @@ function z1(code,vars)
 vars[0]=_ENV
 local stack,n,i=code.stack or{},0,1 code.stack=stack
 while i<=#code do
-local step=code[i] local op=step[1]
-if op==0 then n+=1 stack[n]=step[2]
-elseif op==1 then n+=1 stack[n]=vars[step[2]]
-if (type(step[2])=="string") stack[n]=_ENV[step[2]]
-elseif op==2 then n+=1 stack[n]=(vars[step[2]] or _ENV[step[2]])[step[3]]
-elseif op==3 then n+=1 stack[n]=(vars[step[2]] or _ENV[step[2]])[vars[step[3]]]
+local step=code[i] local op,a,b=step[1],step[2],step[3]
+if op==0 then n+=1 stack[n]=a
+elseif op==1 then n+=1 stack[n]=vars[a]
+if (type(a)=="string") stack[n]=_ENV[a]
+elseif op==2 then n+=1 stack[n]=(vars[a] or _ENV[a])[b]
+elseif op==3 then n+=1 stack[n]=(vars[a] or _ENV[a])[vars[b]]
 elseif op==4 then
-local first=n-step[3]+1
-local value=step[2](unpack(stack,first,n))n=first stack[n]=value
-elseif(not stack[n])==(step[2]==1)then i+=step[3]
+local first=n-b+1
+local value=a(unpack(stack,first,n))n=first stack[n]=value
+elseif(not stack[n])==(a==1)then i+=b
 else stack[n]=nil n-=1 end
 i+=1
 end
@@ -42,8 +42,7 @@ calculation_cache[data]=program
 end
 for step in all(program)do
 local target=step[1]
-local key=target[1]==3 and vars[target[3]] or target[3]
-local owner=vars[target[2]] or _ENV[target[2]]
+local key,owner=target[1]==3 and vars[target[3]] or target[3],vars[target[2]] or _ENV[target[2]]
 owner[key]=z1(step[2],vars)
 end
 end
@@ -53,27 +52,26 @@ if (not program) program=z0(z7(data))calculation_cache[data]=program
 return z1(program,{...})
 end
 function z4(keys,...)
-local out={}
-z5(out,keys,...)
-return out
+return z5({},keys,...)
 end
 function z5(out,keys,...)
 local values={...}
 if #values==0 or sub(keys,1,1)=="!" then
 if sub(keys,1,1)=="!" then keys=sub(keys,2)end
 for row in all(split(keys,"|",false))do
-local pair=split(row,":",false)local v=pair[2]
-if sub(v,1,1)=="$" then v=values[tonum(sub(v,2))]
-elseif sub(v,1,1)=="s" then v=sub(v,2)
+local pair=split(row,":",false)local v=pair[2] local tag=sub(v,1,1)
+if tag=="$" then v=values[tonum(sub(v,2))]
+elseif tag=="s" then v=sub(v,2)
 elseif v=="t" then v=true
 elseif v=="f" then v=false
 elseif v=="e" then v={}
 else v=tonum(v)end
 out[pair[1]]=v
 end
-return
+return out
 end
 for i,key in ipairs(split(keys,",",false))do out[key]=values[i] end
+return out
 end
 pixel_alphabet=" !#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]^_`abcdefghijklmnopqrstuvwxyz{|}~█▒🐱░✽●♥☉웃⌂😐♪◆…★⧗ˇ∧❎▤▥あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをんっゃゅょアイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲンッャュョ◜◝"
 pixel_pairs="00~01018012005080209f0038040500a070460060~a0900d30ff7011c00c0f120b158~2181~11~51e0171d220ea114195~16f11a2~5261b0137124413~1f25329f~23a4a915a359~c1d026c21c31a~4272a2c~f2394~6af~27292a6~285f8292b~e11e62f92c346f93a3afd~~358767~4375e~2f3f44647a949a5355597f88a5a6caf3233e466e8596f4f52e384d5456576368697984aad1fd~41b374966737899bfdadefa2d454f8386878f95d3333647485d5e748ab1d2d8e6f7~867a8acadbacfdcdddfe34c77899da4a7a9c3c4d4d5eaeef6~52b4e5c656c7b8c9798b3f83c3d6d7c9b9cbec8ced6e9fbfc~6~77e8b8d8eabaeb7c6ccd7d9e2~c3b4b7db4b5b8bcc5c9e5e8ecef~f5bb2b6b9c7cddbe4ed~9~a~d6b9ebbbdcbe7ebfe~b~e~~"
@@ -170,7 +168,7 @@ function z18(list)
 for h in all(list)do
 if z16(player,z19(h))then
 z17()
-z2("2|player|y?2|1|y;0|180;4|>|2;5|0|7;2|0|stage;0|3;4|==|2;5|1|3;1|1;1|2~0150a0|7;~04808~0460a1|3;2|0|gravit~01c141|y;~08b09h;4|-|2;5|0|5~01d091|h;5|0|1;0|8;4|+|2`~03309vy?~0ca0a;2|1|y;4|<~062090|0;2|level|jump~0620b1~0190d",h,shredder)z5(player,"ride:n|q0:f|q22:n")
+z2("2|player|y?2|1|y;0|180;4|>|2;5|0|7;2|0|stage;0|3;4|==|2;5|1|3;1|1;1|shredder~01c0a0|7;~04f08~04d0a1|3;2|0|gravit~01c141|y;~09209h;4|-|2;5|0|5~01d091|h;5|0|1;0|8;4|+|2`~03309vy?~0d10a;2|1|y;4|<~062090|0;2|level|jump~0620b1~0190d",h)z5(player,"ride:n|q0:f|q22:n")
 return true
 end
 end
@@ -329,7 +327,7 @@ function _update()
 if (stage>=3) z112()return
 if z3("2|0|state;0|lab;4|==|2;5|0|3;~01d0f_dead~0221eclear;4|==|2")then z75()return end
 local p_down=stat(28,19)
-if z3("2|0|state;0|play;4|==|2;5|1|1;1|1;5|1|2;1|2;4|not|1",p_down,p_before)then
+if z3("2|0|state;0|play;4|==|2;5|1|1;1|1;5|1|2;2|0|p_before;4|not|1",p_down)then
 z5(_ENV,"tutorial:n|deposited:100|charge:0|dialog:n")
 z2("2|player|x?2|recycler|x;~00d0bw;0|2;4|/|2;4|+|2;~03509~01b0e-|2`~01b09y?0|108~02c0ah;4|-|2")z5(player,"vy:0|q0:t|q22:n")
 z32()z36()p_before=true return
@@ -764,7 +762,7 @@ music(-1,1500)
 end
 function z75()
 local p_down=stat(28,19)
-if z3("2|0|state;0|lab;4|==|2;5|1|1;1|1;5|1|2;1|2;4|not|1",p_down,p_before)then
+if z3("2|0|state;0|lab;4|==|2;5|1|1;1|1;5|1|2;2|0|p_before;4|not|1",p_down)then
 z74()
 z8(23)p_before=true return
 end
@@ -860,7 +858,7 @@ end
 end
 if p[4]!=3 then z3("0|F: Next;0|96;0|121;0|6;4|z58|4")end
 end
-warehouse_pages=z11("Dr.Red|Damn it, WALLE!\nYou wrecked my lab!|8|96|0;Dr.Red|Drones! Bomb that\nscrap heap!|8|96|1;Dr.Red|Reverse gravity to\nreturn fire.\nDrone down:\n+5 energy.|8|96|1;Eva|WALLE! Batteries\nincoming!|12|64|2;Eva|Charge the bay at\nthe top right to\nopen the warehouse\ndoor!|12|64|3;Eva|Don't worry about me.\nTake the gravity\ndevice. Get out!|12|64|0;WALLE|We leave together!\nHer blast opened a\nright-hand tunnel.\nPower the left bay.|10|0|0;Dr.Red|You damn thing.\nTry this!|8|96|0")
+warehouse_pages=z11("Dr.Red|Damn it, WALLE!\nYou wrecked my lab!|8|96|0;Dr.Red|Drones! Bomb that\nscrap heap!|8|96|1;Dr.Red|Reverse gravity to\nreturn fire.\nDrone down:\n+5 energy.|8|96|1;Eva|WALLE! Batteries\nincoming!|12|64|2;Eva|Charge the bay at\nthe top right to\nopen the warehouse\ndoor!|12|64|3;Eva|Don't worry about me.\nTake the gravity\ndevice. Get out!|12|64|0;WALLE|We leave together!\nHer blast opened a\nright-hand tunnel.\nPower the left bay.|10|0|0;Dr.Red|You dare come back?\nWithout her to gather\nscattered batteries,\nyou stand no chance!|8|96|0;Dr.Red|You damn thing.\nTry this!|8|96|0")
 function z80(first,last)
 dialog=warehouse_pages v19=first dialog_last=last or first f_before=stat(28,9)
 end
@@ -879,7 +877,7 @@ end
 function z82()
 if z3("2|0|stage;0|3;4|!=|2;5|0|3;2|0|state;0|play;4|!=|2")then return end
 z5(_ENV,"state:scapture|bombs:e|batteries:e|flashes:e|cam_x:0|cam_y:0")
-z80(8)
+z80(9)
 music(-1,300)
 end
 function z83(edge)
@@ -902,7 +900,7 @@ if edge and choice then
 if choice==1 then state="normal_end"
 else
 checkpoint=z4("!x:$1|y:$2|charge:$3|gravity:$4",player.x,player.y,charge,gravity)
-z85(false)
+z85()
 end
 end
 end
@@ -937,7 +935,7 @@ z95(slots[1].craft,movers[3].clock)
 break_walls={structures[3],structures[2]}
 flashes={z4("x:236|y:56|life:0|scar:t")}
 opened=false fog={}z97()z87()
-if not retry then z80(7)end
+if not retry then z80(7,8)end
 z2("2|0|cam_x?0|0;2|player|x;0|56;4|-|2;0|128;4|mid|3;4|flr|1`~03a08y~03a0ey~03a0e64~03910")
 end
 function z86(i)
@@ -1146,7 +1144,12 @@ if (eva==c) return
 for s in all(slots)do
 if s.craft==c then
 z5(s,"craft:n|age:300")
-if z3("2|0|state;0|play;4|==|2;5|1|5;2|0|stage;0|3~01b0a0|1;1|1",credited)then z2("2|0|charge?0|25;~0100a;0|5;4|+|2;4|min|2")end
+if z3("2|0|stage;0|3;4|==|2;5|1|3;2|0|state;0|play;4|==|2")then z2("2|0|charge?0|25;~0100a;0|5;4|+|2;4|min|2")
+elseif credited then
+for b in all(bombs)do
+if (b.owner==c) del(bombs,b)z5(b,"value:3|w:8|h:13")add(batteries,b)
+end
+end
 z90(c)
 return
 end
