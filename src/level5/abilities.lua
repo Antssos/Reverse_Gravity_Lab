@@ -25,6 +25,7 @@ function fifth_deploy(edge)
 end
 
 function deployed_move()
+ jump_before=stat(28,44)
  player.x=deployed.x+deploy_x player.y=deployed.y+deploy_y
  player.vx=0 player.vy=0 player.grounded=true
 end

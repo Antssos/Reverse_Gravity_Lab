@@ -452,6 +452,7 @@ function fifth_deploy(edge)
 end
 
 function deployed_move()
+ jump_before=stat(28,44)
  player.x=deployed.x+deploy_x player.y=deployed.y+deploy_y
  player.vx=0 player.vy=0 player.grounded=true
 end
@@ -635,7 +636,8 @@ function fifth_reset()
  collector=run.collect and {x=player.x,y=player.y,w=6,h=6} or nil
  reward_open=false reward_choice=nil jump_before=stat(28,44)
  flip_cooldown=0 facing_left=false death_line=nil
- fifth_keys={} for k in all({4,7,8,9,19,22,26}) do fifth_keys[k]=stat(28,k) end
+ fifth_keys={} for k in all({4,7,8,9,19,22,26,44}) do fifth_keys[k]=stat(28,k) end
+ fifth_ui_age=0
  next_port=1 supply_clock=0 bomb_clock=0 attack_clock=0
  lab_camera() music(7,1200,7)
  if not run.seen.fifth_intro then fifth_talk("intro") end
@@ -646,7 +648,7 @@ function fifth_talk(kind)
  local pages={
   intro={{"Dr.Red","Back in my lab?\nYou brought a\nscrap heap to war.",8,96},
    {"WALLE","Eva. I'm here.\nI'll shut him down.",10,0},
-   {"SYSTEM","Charge top-left: F.\nShells fly left.\nW bends their arc.\nE opens your gift.",11,0}},
+   {"SYSTEM","Charge top-left: F.\nS: deploy to aim.\nSPACE: fire shells.\nE opens your gift.",11,0}},
   rescue={{"Eva","You came back...\nYou really came back.",12,64},
    {"WALLE","We leave together.\nNo more quotas.",10,0}}
  }
@@ -727,10 +729,9 @@ function fifth_attacks()
 end
 
 function fifth_turret()
- turret.flash=max(0,turret.flash-1) turret.cooldown=max(0,turret.cooldown-1)
  if turret.energy<=0 or turret.cooldown>0 then return end
  turret.energy-=1 turret.cooldown=fifth_config.shot_interval turret.flash=3
- add(bombs,{x=turret.x-6,y=turret.y+2,w=6,h=9,vx=-1.6,vy=0,life=240,friendly=true})
+ add(bombs,{x=turret.x-16,y=turret.y+2,w=6,h=9,vx=-1.6,vy=0,life=240,friendly=true})
  sfx(22,3)
 end
 
@@ -755,6 +756,8 @@ function fifth_key(k)
 end
 
 function fifth_update()
+ fifth_ui_age+=1
+ local fire=fifth_key(44)
  local a,d=fifth_key(4),fifth_key(7)
  local e,f,s,w,p=fifth_key(8),fifth_key(9),fifth_key(22),fifth_key(26),fifth_key(19)
  if state=="dead" then if f then fifth_reset() end return end
@@ -794,7 +797,9 @@ function fifth_update()
  if w then fifth_flip() end
  lab_move() if state!="play" then return end
  if f then fifth_feed() end
- fifth_turret() if state!="play" then return end
+ turret.flash=max(0,turret.flash-1) turret.cooldown=max(0,turret.cooldown-1)
+ if deployed and fire then fifth_turret() end
+ if state!="play" then return end
  fifth_attacks() if state!="play" then return end
  fifth_projectiles() if state!="play" then return end
  supply_clock+=1
@@ -814,28 +819,37 @@ function _init()
 end
 function _update() fifth_update() end
 
+function fifth_swarm_unit(x,y)
+ local a=frame/100+(x+y)/90
+ x=boss.x+14+x+sin(a)*0.5 y=boss.y+12+y+cos(a)*0.5
+ if x-cam_x<-10 or x-cam_x>138 or y-cam_y<-6 or y-cam_y>134 then return end
+ drone={x=x,y=y} draw_drone()
+end
 function fifth_swarm()
  if state=="boss_blast" or state=="rescue" or state=="true_end" then return end
- local old=drone
- camera()
- for i=1,12 do
-  local a=frame/120+i*0.17
-  drone={x=boss.x+14+(i*7%13-6)*2.4+cos(a)*2,y=boss.y+12+(i*i*5%17-8)*1.4+sin(a)*2}
-  if boss.hit>0 then pal(8,10) end
-  draw_drone() pal(8,8)
+ local old=drone camera()
+ if boss.hit>0 then pal(8,10) end
+ for y=-12,12,6 do for x=-12,12,6 do
+  if x*x+y*y<=190 then fifth_swarm_unit(x,y) end
+ end end
+ for side=-1,1,2 do
+  for i=0,4 do fifth_swarm_unit(side*(18+i*6),-6-i*3) end
+  for i=0,4 do fifth_swarm_unit(side*(24+i*5),-22) end
  end
- drone={x=boss.x+14,y=boss.y+12} draw_drone()
- drone=old camera(flr(cam_x),flr(cam_y))
+ pal(8,8) drone=old camera(flr(cam_x),flr(cam_y))
 end
 
 function fifth_cannon_draw()
  local x,y=turret.x,turret.y
- rectfill(x,y+9,x+23,y+15,5) line(x,y+9,x+23,y+9,6)
- circfill(x+12,y+7,7,0) circ(x+12,y+7,7,turret.energy>0 and 10 or 5)
- rectfill(x-4,y+4,x+12,y+7,5) line(x-4,y+4,x+12,y+4,6)
- rectfill(x+3,y+12,x+20,y+13,0)
- rectfill(x+3,y+12,x+3+flr(17*turret.energy/fifth_config.tank),y+13,11)
- if turret.flash>0 then circfill(x-6,y+5,3,10) end
+ rectfill(x+2,y+11,x+23,y+15,5) line(x+2,y+11,x+23,y+11,6)
+ rectfill(x+5,y+2,x+21,y+11,5) rect(x+5,y+2,x+21,y+11,6)
+ rectfill(x+6,y+3,x+20,y+5,9)
+ circfill(x+17,y+8,3,0) circ(x+17,y+8,3,10) pset(x+17,y+8,7)
+ rectfill(x-10,y+4,x+14,y+8,5) line(x-10,y+4,x+14,y+4,7)
+ line(x-10,y+8,x+14,y+8,0) rectfill(x-12,y+3,x-9,y+9,6)
+ line(x-12,y+4,x-12,y+8,0)
+ for i=0,2 do line(x+5+i*5,y+13,x+7+i*5,y+15,10) end
+ if turret.flash>0 then circfill(x-14,y+6,3,10) end
 end
 
 function fifth_world()
@@ -889,26 +903,30 @@ function fifth_full_map()
   fifth_world() memcpy(0x8000+i*0x2000,0x6000,0x2000)
  end
  cam_x=x cam_y=y camera() cls(0) palt(0,false)
- local scale=96/lab.height local left=(128-lab.width*scale)/2
+ local scale=128/lab.height local left=(128-lab.width*scale)/2
  for i=0,3 do
   local sx,sy=i%2*128,flr(i/2)*128
   local w,h=min(128,lab.width-sx),min(128,lab.height-sy)
   poke(0x5f54,0x80+i*0x20)
-  sspr(0,0,w,h,left+sx*scale,27+sy*scale,w*scale,h*scale)
+  sspr(0,0,w,h,left+sx*scale,sy*scale,w*scale,h*scale)
  end
  poke(0x5f54,0) palt()
- print("s: exit deployment",25,123,6)
 end
 
 function fifth_hud()
- camera()
- rectfill(0,0,127,23,0)
- print("DR.RED",2,0,8) print(boss.hp.."/"..boss.max_hp,91,0,7)
- rect(2,7,125,10,5)
- if boss.hp>0 then rectfill(3,8,3+flr(121*boss.hp/boss.max_hp),9,boss.phase==2 and 9 or 8) end
- camera(0,-12) draw_charge() camera()
- if run.pending==4 then draw_gift(113,14,7+sin(frame/30)) print("e",124,15,7) end
- if not deployed then print("turret "..turret.energy.."/"..fifth_config.tank,2,26,11) end
+ camera() draw_charge()
+ print("DR.RED",2,13,8) print(boss.hp.."/"..boss.max_hp,91,13,7)
+ rect(2,20,125,23,5)
+ if boss.hp>0 then rectfill(3,21,3+flr(121*boss.hp/boss.max_hp),22,boss.phase==2 and 9 or 8) end
+ if run.pending==4 and state=="play" then
+  local size=8+28*(1+sin(fifth_ui_age/45))/2
+  local y=30+sin(fifth_ui_age/22)*4
+  draw_gift(124-size,y,size) print("e",122-size/2,y+size+3,7)
+ end
+ if deployed then
+  print("shells "..turret.energy.."/"..fifth_config.tank,2,112,11)
+  print("space: fire   s: exit",2,121,7)
+ end
 end
 
 function fifth_draw()

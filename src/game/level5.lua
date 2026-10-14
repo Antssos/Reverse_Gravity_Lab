@@ -38,7 +38,8 @@ function fifth_reset()
  collector=run.collect and {x=player.x,y=player.y,w=6,h=6} or nil
  reward_open=false reward_choice=nil jump_before=stat(28,44)
  flip_cooldown=0 facing_left=false death_line=nil
- fifth_keys={} for k in all({4,7,8,9,19,22,26}) do fifth_keys[k]=stat(28,k) end
+ fifth_keys={} for k in all({4,7,8,9,19,22,26,44}) do fifth_keys[k]=stat(28,k) end
+ fifth_ui_age=0
  next_port=1 supply_clock=0 bomb_clock=0 attack_clock=0
  lab_camera() music(7,1200,7)
  if not run.seen.fifth_intro then fifth_talk("intro") end
@@ -49,7 +50,7 @@ function fifth_talk(kind)
  local pages={
   intro={{"Dr.Red","Back in my lab?\nYou brought a\nscrap heap to war.",8,96},
    {"WALLE","Eva. I'm here.\nI'll shut him down.",10,0},
-   {"SYSTEM","Charge top-left: F.\nShells fly left.\nW bends their arc.\nE opens your gift.",11,0}},
+   {"SYSTEM","Charge top-left: F.\nS: deploy to aim.\nSPACE: fire shells.\nE opens your gift.",11,0}},
   rescue={{"Eva","You came back...\nYou really came back.",12,64},
    {"WALLE","We leave together.\nNo more quotas.",10,0}}
  }
@@ -130,10 +131,9 @@ function fifth_attacks()
 end
 
 function fifth_turret()
- turret.flash=max(0,turret.flash-1) turret.cooldown=max(0,turret.cooldown-1)
  if turret.energy<=0 or turret.cooldown>0 then return end
  turret.energy-=1 turret.cooldown=fifth_config.shot_interval turret.flash=3
- add(bombs,{x=turret.x-6,y=turret.y+2,w=6,h=9,vx=-1.6,vy=0,life=240,friendly=true})
+ add(bombs,{x=turret.x-16,y=turret.y+2,w=6,h=9,vx=-1.6,vy=0,life=240,friendly=true})
  sfx(22,3)
 end
 
@@ -158,6 +158,8 @@ function fifth_key(k)
 end
 
 function fifth_update()
+ fifth_ui_age+=1
+ local fire=fifth_key(44)
  local a,d=fifth_key(4),fifth_key(7)
  local e,f,s,w,p=fifth_key(8),fifth_key(9),fifth_key(22),fifth_key(26),fifth_key(19)
  if state=="dead" then if f then fifth_reset() end return end
@@ -197,7 +199,9 @@ function fifth_update()
  if w then fifth_flip() end
  lab_move() if state!="play" then return end
  if f then fifth_feed() end
- fifth_turret() if state!="play" then return end
+ turret.flash=max(0,turret.flash-1) turret.cooldown=max(0,turret.cooldown-1)
+ if deployed and fire then fifth_turret() end
+ if state!="play" then return end
  fifth_attacks() if state!="play" then return end
  fifth_projectiles() if state!="play" then return end
  supply_clock+=1

@@ -1,25 +1,34 @@
+function fifth_swarm_unit(x,y)
+ local a=frame/100+(x+y)/90
+ x=boss.x+14+x+sin(a)*0.5 y=boss.y+12+y+cos(a)*0.5
+ if x-cam_x<-10 or x-cam_x>138 or y-cam_y<-6 or y-cam_y>134 then return end
+ drone={x=x,y=y} draw_drone()
+end
 function fifth_swarm()
  if state=="boss_blast" or state=="rescue" or state=="true_end" then return end
- local old=drone
- camera()
- for i=1,12 do
-  local a=frame/120+i*0.17
-  drone={x=boss.x+14+(i*7%13-6)*2.4+cos(a)*2,y=boss.y+12+(i*i*5%17-8)*1.4+sin(a)*2}
-  if boss.hit>0 then pal(8,10) end
-  draw_drone() pal(8,8)
+ local old=drone camera()
+ if boss.hit>0 then pal(8,10) end
+ for y=-12,12,6 do for x=-12,12,6 do
+  if x*x+y*y<=190 then fifth_swarm_unit(x,y) end
+ end end
+ for side=-1,1,2 do
+  for i=0,4 do fifth_swarm_unit(side*(18+i*6),-6-i*3) end
+  for i=0,4 do fifth_swarm_unit(side*(24+i*5),-22) end
  end
- drone={x=boss.x+14,y=boss.y+12} draw_drone()
- drone=old camera(flr(cam_x),flr(cam_y))
+ pal(8,8) drone=old camera(flr(cam_x),flr(cam_y))
 end
 
 function fifth_cannon_draw()
  local x,y=turret.x,turret.y
- rectfill(x,y+9,x+23,y+15,5) line(x,y+9,x+23,y+9,6)
- circfill(x+12,y+7,7,0) circ(x+12,y+7,7,turret.energy>0 and 10 or 5)
- rectfill(x-4,y+4,x+12,y+7,5) line(x-4,y+4,x+12,y+4,6)
- rectfill(x+3,y+12,x+20,y+13,0)
- rectfill(x+3,y+12,x+3+flr(17*turret.energy/fifth_config.tank),y+13,11)
- if turret.flash>0 then circfill(x-6,y+5,3,10) end
+ rectfill(x+2,y+11,x+23,y+15,5) line(x+2,y+11,x+23,y+11,6)
+ rectfill(x+5,y+2,x+21,y+11,5) rect(x+5,y+2,x+21,y+11,6)
+ rectfill(x+6,y+3,x+20,y+5,9)
+ circfill(x+17,y+8,3,0) circ(x+17,y+8,3,10) pset(x+17,y+8,7)
+ rectfill(x-10,y+4,x+14,y+8,5) line(x-10,y+4,x+14,y+4,7)
+ line(x-10,y+8,x+14,y+8,0) rectfill(x-12,y+3,x-9,y+9,6)
+ line(x-12,y+4,x-12,y+8,0)
+ for i=0,2 do line(x+5+i*5,y+13,x+7+i*5,y+15,10) end
+ if turret.flash>0 then circfill(x-14,y+6,3,10) end
 end
 
 function fifth_world()
@@ -73,26 +82,30 @@ function fifth_full_map()
   fifth_world() memcpy(0x8000+i*0x2000,0x6000,0x2000)
  end
  cam_x=x cam_y=y camera() cls(0) palt(0,false)
- local scale=96/lab.height local left=(128-lab.width*scale)/2
+ local scale=128/lab.height local left=(128-lab.width*scale)/2
  for i=0,3 do
   local sx,sy=i%2*128,flr(i/2)*128
   local w,h=min(128,lab.width-sx),min(128,lab.height-sy)
   poke(0x5f54,0x80+i*0x20)
-  sspr(0,0,w,h,left+sx*scale,27+sy*scale,w*scale,h*scale)
+  sspr(0,0,w,h,left+sx*scale,sy*scale,w*scale,h*scale)
  end
  poke(0x5f54,0) palt()
- print("s: exit deployment",25,123,6)
 end
 
 function fifth_hud()
- camera()
- rectfill(0,0,127,23,0)
- print("DR.RED",2,0,8) print(boss.hp.."/"..boss.max_hp,91,0,7)
- rect(2,7,125,10,5)
- if boss.hp>0 then rectfill(3,8,3+flr(121*boss.hp/boss.max_hp),9,boss.phase==2 and 9 or 8) end
- camera(0,-12) draw_charge() camera()
- if run.pending==4 then draw_gift(113,14,7+sin(frame/30)) print("e",124,15,7) end
- if not deployed then print("turret "..turret.energy.."/"..fifth_config.tank,2,26,11) end
+ camera() draw_charge()
+ print("DR.RED",2,13,8) print(boss.hp.."/"..boss.max_hp,91,13,7)
+ rect(2,20,125,23,5)
+ if boss.hp>0 then rectfill(3,21,3+flr(121*boss.hp/boss.max_hp),22,boss.phase==2 and 9 or 8) end
+ if run.pending==4 and state=="play" then
+  local size=8+28*(1+sin(fifth_ui_age/45))/2
+  local y=30+sin(fifth_ui_age/22)*4
+  draw_gift(124-size,y,size) print("e",122-size/2,y+size+3,7)
+ end
+ if deployed then
+  print("shells "..turret.energy.."/"..fifth_config.tank,2,112,11)
+  print("space: fire   s: exit",2,121,7)
+ end
 end
 
 function fifth_draw()
