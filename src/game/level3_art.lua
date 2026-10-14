@@ -1,3 +1,4 @@
+spark_colors=split("9,9,9,9,10,10,10,10,7,7,7,7")
 -- Artwork only: the existing aircraft body hitboxes and flight routes stay authoritative.
 function third_explosion(b,scar)
  add(flashes,{x=b.x+b.w/2,y=b.y+b.h/2,life=12,scar=scar})
@@ -46,11 +47,11 @@ function third_art_world()
  palt()
  for f in all(flashes) do
   if f.life>0 then
-   if state=="capture" and not eva then blast(f.x,f.y,42-(40-f.life)*0.8)
+   if state=="capture" and not eva then draw_explosion(f.y,160-f.life,8)
    else blast(f.x,f.y,max(1,14-(12-f.life))) end
   else palt(0,false) palt(15,true) spr(196,f.x-16,f.y-8,4,2) palt() end
  end
- for p in all(sparks) do pset(p.x,p.y,p.life>8 and 7 or p.life>4 and 10 or 9) end
+ for p in all(sparks) do pset(p.x,p.y,spark_colors[p.life]) end
  for c in all(craft_list()) do third_aircraft(c) end
  if player.immune==0 or frame%4<2 then third_robot() end
 end

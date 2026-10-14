@@ -90,9 +90,7 @@ def pack(first,second,third):
     second=re.sub(r' lab.pits=\{[^\n]+\}', ' lab.pits=records('+json.dumps(data['lab_pits'])+')',second)
     first='''
 function records(data)
- local out={}
- for row in all(split(data,";",false)) do add(out,record(row)) end
- return out
+ return dialog_rows(data,record)
 end
 '''+first
     return first,second,third

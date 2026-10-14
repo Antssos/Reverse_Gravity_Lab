@@ -274,9 +274,9 @@ from reuse_game_logic import pack_dialogue
 first=replace_function(first,'draw_portrait',dialogue_art())
 warehouse=pack_dialogue((src/'game/warehouse_story.lua').read_text(),'warehouse_pages')+'\n'+(src/'game/level4.lua').read_text()
 briefing=(src/'data/lab_dialogue_data.lua').read_text()
-logic_helpers='''function dialog_rows(data)
+logic_helpers='''function dialog_rows(data,reader)
  local out={}
- for row in all(split(data,";",false)) do add(out,split(row,"|")) end
+ for row in all(split(data,";",false)) do add(out,reader and reader(row) or split(row,"|")) end
  return out
 end
 ''' if '--reuse-logic' not in sys.argv else ''
@@ -345,7 +345,7 @@ lua=re.sub(r'integrate\((\w+),0,',r'integrate(\1,',lua)
 lua=pack_tables(lua)
 if '--calculation-plans' in sys.argv:
     protected={}
-    for name in ('touch','overlap'):
+    for name in ('touch','overlap','step_particles'):
         start=lua.index('function '+name+'(')
         next_function=re.search(r'\nfunction ',lua[start+1:])
         end=start+1+next_function.start()

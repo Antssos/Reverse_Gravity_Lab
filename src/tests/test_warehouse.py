@@ -6,7 +6,7 @@ sys.path.insert(0,str(ROOT/'src/tools'))
 from build_level3 import build,runtime
 PRELUDE='''
 keys={} local realstat=stat
-stat=function(n,k) if n==28 then return keys[k] or false end return realstat(n,k) end
+stat=function(n,k) if n==49 then return -1 end if n==28 then return keys[k] or false end return realstat(n,k) end
 btnp=function() return false end
 function press(key) keys[key]=true update_third() keys[key]=false update_third() end
 '''
@@ -33,7 +33,7 @@ function _init()
  local pending=#bombs third_interact() assert(state=="capture" and gate and dialog_line==10 and #bombs==pending)
  keys[7]=true for i=1,90 do update_third() end
  assert(dialog_line==10) press(9) for i=1,40 do update_third() if dialog then break end end
- assert(dialog_line==7 and gate) press(9) for i=1,40 do update_third() end assert(state=="choice")
+ assert(dialog_line==7 and gate) press(9) for i=1,160 do update_third() end assert(state=="choice")
  for i=1,10 do update_third() end assert(stage==3 and state=="choice")
  keys[7]=false update_third() keys[7]=true update_third()
  assert(stage==3 and choice==2) press(9)

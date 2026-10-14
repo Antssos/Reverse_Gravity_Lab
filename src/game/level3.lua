@@ -189,6 +189,7 @@ end
 function step_projectiles(list,harm)
  local solids=third_solids() local dt=1/level.substeps
  for b in all(list) do
+  local crafts=harm and craft_list()
   b.life=(b.life or 600)-1 b.age=(b.age or 0)+1
   local removed=false
   for j=1,level.substeps do
@@ -204,7 +205,7 @@ function step_projectiles(list,harm)
     elseif charge<level.capacity then charge=min(level.capacity,charge+b.value) removed=true sfx(16,3) end
    end
    if harm then
-    for c in all(craft_list()) do
+    for c in all(crafts) do
      if (c!=b.owner or b.age>6) and touch(b,c) then destroy_craft(c,b.counter) removed=true break end
     end
    end

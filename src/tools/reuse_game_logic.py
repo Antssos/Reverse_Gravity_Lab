@@ -142,6 +142,7 @@ end
         ' if flip_cooldown>0 or stage==2 and not has_device then return false end')
     for label,code in (('first',first),('second',second),('third',third)):
         code=re.sub(r'\bsfx\(([^()\n]+),3\)',r'effect(\1)',code)
+        code=code.replace('effect(60)','sfx(60,3)')
         if label=='first':first=code
         elif label=='second':second=code
         else:third=code
@@ -166,9 +167,9 @@ function patrol(body,speed,inclusive)
  if pos<body.lo or inclusive and pos==body.lo then pos=body.lo body.dir=1 end
  body[axis]=pos
 end
-function dialog_rows(data)
+function dialog_rows(data,reader)
  local out={}
- for row in all(split(data,";",false)) do add(out,split(row,"|")) end
+ for row in all(split(data,";",false)) do add(out,reader and reader(row) or split(row,"|")) end
  return out
 end
 '''

@@ -202,8 +202,9 @@ end
 
 -- Prebaked exact copies of the former per-pixel renderer.
 function burst(b)
+ b.burst_x=b.x+b.w/2 b.burst_y=b.y+b.h/2
  for i=1,6 do
-  add(sparks,{x=b.x+b.w/2,y=b.y+b.h/2,
+  add(sparks,{x=b.burst_x,y=b.burst_y,
    vx=rnd(2)-1,vy=-rnd(2),life=12,c=10})
  end
 end
@@ -287,6 +288,7 @@ function industrial_pod(p,inverted)
  palt()
 end
 
+spark_colors=split("9,9,9,9,10,10,10,10,7,7,7,7")
 -- Artwork only: the existing aircraft body hitboxes and flight routes stay authoritative.
 function third_explosion(b,scar)
  add(flashes,{x=b.x+b.w/2,y=b.y+b.h/2,life=12,scar=scar})
@@ -335,11 +337,11 @@ function third_art_world()
  palt()
  for f in all(flashes) do
   if f.life>0 then
-   if state=="capture" and not eva then blast(f.x,f.y,42-(40-f.life)*0.8)
+   if state=="capture" and not eva then draw_explosion(f.y,160-f.life,8)
    else blast(f.x,f.y,max(1,14-(12-f.life))) end
   else palt(0,false) palt(15,true) spr(196,f.x-16,f.y-8,4,2) palt() end
  end
- for p in all(sparks) do pset(p.x,p.y,p.life>8 and 7 or p.life>4 and 10 or 9) end
+ for p in all(sparks) do pset(p.x,p.y,spark_colors[p.life]) end
  for c in all(craft_list()) do third_aircraft(c) end
  if player.immune==0 or frame%4<2 then third_robot() end
 end
@@ -390,19 +392,22 @@ function warehouse_scene(edge)
   if cam_x!=capture_x then return end
   if eva then
    if dialog_line!=8 then warehouse_talk(7) return end
-   flashes={}
-   third_explosion(eva) eva=nil
-   flashes[1].life=40 sfx(60,3)
+   flashes={eva}
+   eva.x+=eva.w/2 eva.y+=eva.h/2 eva.life=160
+   crack_x=eva.x-24 roof_blast_width=48
+   explosion_start(eva.y+1) eva=nil
    music(-1)
    del(platforms,exit_floor) gate=nil rebuild_third_solids()
   else
-   flashes[1].life-=1
-   if flashes[1].life==0 then
+   local f=flashes[1]
+   if f.life==61 and stat(49)>=0 then return end
+   f.life-=1 step_particles(smoke,0) step_particles(debris,0.12)
+   if f.life==60 then music(7,1500,7) end
+   if f.life==0 then
     flashes={{x=236,y=56,life=0,scar=true}}
-    state="choice" choice_ready=false choice=nil music(7,1500,7)
+    state="choice" choice_ready=false choice=nil
    end
   end
-  step_particles(sparks,0.08)
  elseif state=="choice" then
   local a,d=stat(28,4),stat(28,7)
   if not a and not d then choice_ready=true end
@@ -693,6 +698,7 @@ end
 function step_projectiles(list,harm)
  local solids=third_solids() local dt=1/level.substeps
  for b in all(list) do
+  local crafts=harm and craft_list()
   b.life=(b.life or 600)-1 b.age=(b.age or 0)+1
   local removed=false
   for j=1,level.substeps do
@@ -708,7 +714,7 @@ function step_projectiles(list,harm)
     elseif charge<level.capacity then charge=min(level.capacity,charge+b.value) removed=true sfx(59,3) end
    end
    if harm then
-    for c in all(craft_list()) do
+    for c in all(crafts) do
      if (c!=b.owner or b.age>6) and touch(b,c) then destroy_craft(c,b.counter) removed=true break end
     end
    end

@@ -152,8 +152,9 @@ function fire(kind,side)
 end
 
 function burst(b)
+ b.burst_x=b.x+b.w/2 b.burst_y=b.y+b.h/2
  for i=1,6 do
-  add(sparks,{x=b.x+b.w/2,y=b.y+b.h/2,
+  add(sparks,{x=b.burst_x,y=b.burst_y,
    vx=rnd(2)-1,vy=-rnd(2),life=12,c=10})
  end
 end
@@ -403,15 +404,7 @@ function update_accident()
  end
  if t==180 then music(7,1200,7) end
  if t==90 then
-  for i=1,12 do
-   add(smoke,{x=crack_x+rnd(roof_blast_width),y=18+rnd(8),
-    vx=rnd(0.5)-0.25,vy=-rnd(0.18),life=160,r=8+rnd(7)})
-  end
-  sfx(60,3)
-  for i=1,32 do
-   add(debris,{x=crack_x+rnd(roof_blast_width),y=18,vx=rnd(5)-2.5,
-    vy=rnd(2),life=110,c=i%3==0 and 10 or 5})
-  end
+  explosion_start(18)
  end
  step_particles(smoke,0)
  step_particles(debris,0.12)
@@ -453,20 +446,7 @@ function draw_accident()
    spr(196,x,12,4,2)
   end
   palt()
-  for p in all(smoke) do
-   local radius=p.r+(160-p.life)*0.035
-   local c=p.life>60 and 5 or 1
-   circfill(p.x,p.y,radius,c)
-  end
-  if t<130 then
-   local r=max(1,42-(t-90)*0.8)
-   for x=crack_x+8,crack_x+roof_blast_width-8,20 do
-    blast(x,17,r)
-   end
-  end
-  for p in all(debris) do
-   rectfill(p.x,p.y,p.x+3,p.y+4,p.c)
-  end
+  draw_explosion(17,t-90,20)
  end
 end
 
@@ -685,6 +665,33 @@ function draw_tutorial()
  elseif page==8 then
   palt(0,false) sspr(0,96,24,28,97,104,12,14) palt()
  end
+end
+
+function explosion_start(y)
+ smoke={} debris={}
+  for i=1,12 do
+   add(smoke,{x=crack_x+rnd(roof_blast_width),y=y+rnd(8),
+    vx=rnd(0.5)-0.25,vy=-rnd(0.18),life=160,r=8+rnd(7)})
+  end
+  sfx(60,3)
+  for i=1,32 do
+   add(debris,{x=crack_x+rnd(roof_blast_width),y=y,vx=rnd(5)-2.5,
+    vy=rnd(2),life=110,c=i%3==0 and 10 or 5})
+  end
+end
+function draw_explosion(y,t,spacing)
+  for p in all(smoke) do
+   circfill(p.x,p.y,p.r+(160-p.life)*0.035,p.life>60 and 5 or 1)
+  end
+  if t<40 then
+   local r=max(1,42-t*0.8)
+   for x=crack_x+8,crack_x+roof_blast_width-8,spacing do
+    blast(x,y,r)
+   end
+  end
+  for p in all(debris) do
+   rectfill(p.x,p.y,p.x+3,p.y+4,p.c)
+  end
 end
 
 -- Mixed-case 3x5 text at the native four-pixel character advance.

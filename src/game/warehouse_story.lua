@@ -38,19 +38,22 @@ function warehouse_scene(edge)
   if cam_x!=capture_x then return end
   if eva then
    if dialog_line!=8 then warehouse_talk(7) return end
-   flashes={}
-   third_explosion(eva) eva=nil
-   flashes[1].life=40 sfx(60,3)
+   flashes={eva}
+   eva.x+=eva.w/2 eva.y+=eva.h/2 eva.life=160
+   crack_x=eva.x-24 roof_blast_width=48
+   explosion_start(eva.y+1) eva=nil
    music(-1)
    del(platforms,exit_floor) gate=nil rebuild_third_solids()
   else
-   flashes[1].life-=1
-   if flashes[1].life==0 then
+   local f=flashes[1]
+   if f.life==61 and stat(49)>=0 then return end
+   f.life-=1 step_particles(smoke,0) step_particles(debris,0.12)
+   if f.life==60 then music(7,1500,7) end
+   if f.life==0 then
     flashes={{x=236,y=56,life=0,scar=true}}
-    state="choice" choice_ready=false choice=nil music(7,1500,7)
+    state="choice" choice_ready=false choice=nil
    end
   end
-  step_particles(sparks,0.08)
  elseif state=="choice" then
   local a,d=stat(28,4),stat(28,7)
   if not a and not d then choice_ready=true end

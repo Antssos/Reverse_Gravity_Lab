@@ -51,7 +51,7 @@ def pack(code):
                 values.append(k+':'+value)
             if not any('|' in v or ':' in v for k,v in rows):
                 replacement='assign('+owner+',"'+'|'.join(values)+'")'
-            else:replacement='assign('+owner+',"'+','.join(k for k,v in rows)+'",'+','.join(v for k,v in rows)+')'
+            else:replacement='assign('+owner+',"!'+'|'.join(k+':$'+str(i+1) for i,(k,v) in enumerate(rows))+'",'+','.join(v for k,v in rows)+')'
         out.extend((code[position:m.start()],replacement));position=end
     out.append(code[position:]);code=''.join(out)
     def walk(text):
@@ -104,7 +104,6 @@ function record(keys,...)
 end
 function assign(out,keys,...)
  local values={...}
- if #values==0 or sub(keys,1,1)=="!" then
   if sub(keys,1,1)=="!" then keys=sub(keys,2) end
   for row in all(split(keys,"|",false)) do
    local pair=split(row,":",false) local v=pair[2] local tag=sub(v,1,1)
@@ -116,9 +115,6 @@ function assign(out,keys,...)
    else v=tonum(v) end
    out[pair[1]]=v
   end
-  return out
- end
- for i,key in ipairs(split(keys,",",false)) do out[key]=values[i] end
  return out
 end
 '''

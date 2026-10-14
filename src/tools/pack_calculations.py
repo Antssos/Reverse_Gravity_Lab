@@ -2,8 +2,8 @@
 import re,json
 
 LEX=re.compile(r'--[^\n]*|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|0x[\da-fA-F.]+|\d+(?:\.\d*)?|\.\d+|[A-Za-z_]\w*|!=|<=|>=|==|\+=|-=|\*=|/=|%=|\^=|[^\s]')
-GLOBALS=set('next_port message tutorial reverse_origin_x reverse_origin_y title_entry_x title_entry_y robot_entry_x robot_entry_y death_line fail_reason lab_reason jump_before flip_before interact_before reverse_before collection_guidance delivery_unlocked tutorial_cached facing_left capture_x dialog_last choice_ready f_before p_before choice bridge_age state stage frame gravity charge deposited cam_x cam_y flip_cooldown lab_time dialog_age dialog_line milestones accident_age crack_x roof_blast_width fade delivery_wait deposit_notice tutorial_page brief_age brief_page'.split())
-GLOBAL_TABLES=set('solid_cache checkpoint shredder exit_floor break_walls fog warehouse_pages dialog flashes player level lab third gate movers slots ports recycler eva batteries bombs structures platforms walls types pits sparks debris smoke drone'.split())
+GLOBALS=set('opened has_device next_port message tutorial reverse_origin_x reverse_origin_y title_entry_x title_entry_y robot_entry_x robot_entry_y death_line fail_reason lab_reason jump_before flip_before interact_before reverse_before collection_guidance delivery_unlocked tutorial_cached facing_left capture_x dialog_last choice_ready f_before p_before choice bridge_age state stage frame gravity charge deposited cam_x cam_y flip_cooldown lab_time dialog_age dialog_line milestones accident_age crack_x roof_blast_width fade delivery_wait deposit_notice tutorial_page brief_age brief_page'.split())
+GLOBAL_TABLES=set('spark_colors asset dialog_groups dialog_queue death_lines third_effects solid_cache checkpoint shredder exit_floor break_walls fog warehouse_pages dialog flashes player level lab third gate movers slots ports recycler eva batteries bombs structures platforms walls types pits sparks debris smoke drone'.split())
 PURE={'min','max','mid','abs','flr','ceil','sin','cos','sqrt','sgn','rnd'}
 PRECEDENCE={'or':1,'and':2,'==':3,'!=':3,'<':3,'>':3,'<=':3,'>=':3,'+':4,'-':4,'*':5,'/':5,'%':5,'^':6}
 OPCODES=set()
@@ -223,8 +223,8 @@ calculation_ops={
  ["not"]=function(a) return not a end,["#"]=function(a) return #a end}
 function read_calculation(code)
  local out=dialog_rows(code)
- for step in all(out) do
-  if step[1]==4 then step[2]=calculation_ops[step[2]] or _ENV[step[2]]
+ for s in all(out) do
+  if s[1]==4 then s[2]=calculation_ops[s[2]] or _ENV[s[2]]
 
   end
  end
@@ -232,22 +232,23 @@ function read_calculation(code)
 end
 function evaluate_calculation(code,vars)
  vars[0]=_ENV
- local stack,n,i=code.stack or {},0,1 code.stack=stack
+ local st,n,i=code.st or {},0,1 code.st=st
  while i<=#code do
-  local step=code[i] local op,a,b=step[1],step[2],step[3]
-  if op==0 then n+=1 stack[n]=a
-  elseif op==1 then n+=1 stack[n]=vars[a]
-   if type(a)=="string" then stack[n]=_ENV[a] end
-  elseif op==2 then n+=1 stack[n]=(vars[a] or _ENV[a])[b]
-  elseif op==3 then n+=1 stack[n]=(vars[a] or _ENV[a])[vars[b]]
+  local s=code[i] local op,a,b=s[1],s[2],s[3]
+  if op==0 then n+=1 st[n]=a
+  elseif op==1 then
+   local v=type(a)=="string" and _ENV or vars
+   n+=1 st[n]=v[a]
+  elseif op==2 or op==3 then
+   n+=1 st[n]=(vars[a] or _ENV[a])[op==2 and b or vars[b]]
   elseif op==4 then
    local first=n-b+1
-   local value=a(unpack(stack,first,n)) n=first stack[n]=value
-  elseif (not stack[n])==(a==1) then i+=b
-  else stack[n]=nil n-=1 end
+   local value=a(unpack(st,first,n)) n=first st[n]=value
+  elseif (not st[n])==(a==1) then i+=b
+  else st[n]=nil n-=1 end
   i+=1
  end
- return stack[n]
+ return st[n]
 end
 function calculate(data,...)
  local vars,program={...},calculation_cache[data] vars[0]=_ENV
@@ -259,10 +260,10 @@ function calculate(data,...)
   end
   calculation_cache[data]=program
  end
- for step in all(program) do
-  local target=step[1]
+ for s in all(program) do
+  local target=s[1]
   local key,owner=target[1]==3 and vars[target[3]] or target[3],vars[target[2]] or _ENV[target[2]]
-  owner[key]=evaluate_calculation(step[2],vars)
+  owner[key]=evaluate_calculation(s[2],vars)
  end
 end
 function compute(data,...)

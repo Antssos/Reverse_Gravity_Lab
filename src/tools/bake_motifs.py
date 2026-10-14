@@ -18,7 +18,7 @@ def bake(first,second):
  for phase in (0,2):items.append((18,12,f'frame={phase} drone={{x=9,y=6}} cam_x=0 cam_y=0 draw_drone()'))
  items.append((25,25,'industrial_lamp(12,2)'))
  items.append((47,47,'circfill(23,23,23,0) circ(23,23,23,9) circfill(23,23,16,2) circ(23,23,16,10) line(12,23,34,23,9) line(23,12,23,34,9) circfill(23,23,5,0)'))
- source='\n'.join(function(raw,n) for n in ('crusher_box','draw_crusher','draw_drone','update_accident','draw_accident','blast','step_particles','integrate','integrate_y','update_camera'))+'\n'+function(industrial,'industrial_lamp')+'\n'
+ source='\n'.join(function(raw,n) for n in ('crusher_box','draw_crusher','draw_drone','update_accident','draw_accident','blast','step_particles','integrate','integrate_y','update_camera','explosion_start','draw_explosion'))+'\n'+function(industrial,'industrial_lamp')+'\n'
  init='function _init() srand(31415)\n'
  for index,(w,h,body) in enumerate(items):
   cw,ch=(96,96) if 8<=index<12 else (w,h)

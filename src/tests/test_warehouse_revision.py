@@ -3,7 +3,7 @@ from verify_token_cart import run
 
 run('warehouseentryfix', '''
 keys={} local realstat=stat
-stat=function(n,k) if n==28 then return keys[k] or false end return realstat(n,k) end
+stat=function(n,k) if n==49 then return -1 end if n==28 then return keys[k] or false end return realstat(n,k) end
 function _init()
  start_third() dialog=nil player.x=80 player.y=80 charge=17 gravity=-1
  eva={x=40,y=52,w=10,h=6,dir=1}
@@ -15,7 +15,7 @@ function _init()
  for i=1,120 do update_third() end
  assert(dialog_line==7 and eva and frame==0)
  keys[9]=true update_third() keys[9]=false update_third()
- for i=1,41 do update_third() end
+ for i=1,161 do update_third() end
  assert(state=="choice") keys[7]=true update_third() keys[7]=false
  assert(stage==3 and choice==2) keys[9]=true update_third() keys[9]=false
  assert(stage==4 and player.x==228 and player.y==32)

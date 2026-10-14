@@ -2,9 +2,13 @@
 from verify_token_cart import run
 
 run('capturesnapshot', """
-keys={} local realstat=stat
-stat=function(n,k) if n==28 then return keys[k] or false end return realstat(n,k) end
+keys={} local realstat=stat local audio_busy=false
+stat=function(n,k) if n==49 then return audio_busy and 60 or -1 end if n==28 then return keys[k] or false end return realstat(n,k) end
 local stops=0 local fades=0 music=function(n,ms) if n==-1 then stops+=1 elseif n==7 and ms==1500 then fades+=1 end end
+function shot(name)
+ draw_third()
+ for y=0,127 do local row="" for x=0,127 do row..=sub("0123456789abcdef",pget(x,y)+1,pget(x,y)+1) end printh(row,name..".txt",y==0) end
+end
 function setup(ex)
  start_third() dialog=nil cam_x=128 cam_y=0 player.x=228 player.y=32
  eva={x=ex,y=52,w=10,h=6,dir=-1}
@@ -37,16 +41,25 @@ function _init()
   else assert(cam_x==0 and ticks>1,"offscreen Eva requires camera pan") end
   for i=1,10 do update_third() assert(eva and dialog_line==7) end
   keys[9]=true update_third() keys[9]=false update_third()
-  assert(not eva and stops==oldstops+1 and flashes[1].life==40 and flashes[1].x==ex+5 and flashes[1].y==55)
-  local realblast=blast local radius=0
-  blast=function(x,y,r) radius=r realblast(x,y,r) end
-  draw_third() assert(radius==42,"same initial super explosion radius as level one") blast=realblast
-  for i=1,39 do update_third() assert(state=="capture" and not dialog and flashes[1].life==40-i) end
-  local f=fades update_third()
-  assert(state=="choice" and fades==f+1 and flashes[1].scar and not choice,"black choice and lab music fade only after the full 40-frame explosion")
+  assert(not eva and stops==oldstops+1 and flashes[1].life==160 and flashes[1].x==ex+5 and flashes[1].y==55)
+  local realblast=blast local radius=0 local bursts=0
+  blast=function(x,y,r) radius=r bursts+=1 realblast(x,y,r) end
+  draw_third() assert(radius==42 and bursts==5,"five overlapping original level-one explosions") blast=realblast
+  local f=fades
+  for i=1,99 do update_third() assert(state=="capture" and not dialog and flashes[1].life==160-i and fades==f) end
+  assert(smoke[1].life==61 and #smoke>=6) shot("smokegray")
+  audio_busy=true for i=1,20 do update_third() end
+  assert(flashes[1].life==61 and smoke[1].life==61 and fades==f,"wait for explosion sound before blue smoke and music")
+  audio_busy=false update_third()
+  assert(flashes[1].life==60 and smoke[1].life==60 and fades==f+1,"music starts on gray-to-blue transition")
+  local d=debris debris={} camera(cam_x,cam_y) cls(0) draw_explosion(flashes[1].y,100,8) camera() debris=d local gray,blue=0,0
+  for y=0,127 do for x=0,127 do if pget(x,y)==5 then gray+=1 elseif pget(x,y)==1 then blue+=1 end end end
+  assert(gray==0 and blue>0,"smoke actually turns deep blue") shot("smokeblue")
+  for i=1,59 do update_third() assert(state=="capture" and #smoke>0) end
+  update_third() assert(state=="choice" and fades==f+1 and flashes[1].scar and #smoke==0 and not choice,"black only after all smoke expires, no music restart")
   assert(player.x==px and player.y==py)
  end
- printh("PASS: live scene pause, conditional pan, Eva dialogue before full level-one super blast, black choice and music timing")
+ printh("PASS: live scene pause, conditional pan, Eva dialogue before full blast and gray/blue smoke, audio gate, music transition and black choice")
  extcmd("shutdown")
 end
 """, 'third')
