@@ -66,9 +66,11 @@ function _init()
   assert(tail>0 and nose==0,"Eva exhaust stays behind the tail in both orientations")
  end
  start_third() dialog=nil slots={} player.x=228 player.y=32 radio={text="eva approaching",x=40,y=40,life=60}
- local white=0 print=function(t,x,y,c) if c==7 then white+=1 end end
- draw_third() assert(white==0,"no white world hints in level three")
- printh("PASS: original platform physics and W edges, lower drone birth/respawn, both jet directions and no third-level white hints")
+ local white=0 local progress=""
+ print=function(t,x,y,c) if c==7 then white+=1 progress=t assert(x==gate.x-8 and y==gate.y-14,"progress stays above bay") end end
+ deposited=75 draw_third() assert(white==1 and progress=="75/200","only collection progress near third-level bay")
+ white=0 player.x=30 player.y=130 draw_third() assert(white==0,"hide progress away from bay")
+ printh("PASS: original platform physics and W edges, lower drone birth/respawn, both jet directions and only bay collection progress")
  extcmd("shutdown")
 end
 ''', 'third')

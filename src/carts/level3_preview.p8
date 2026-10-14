@@ -375,7 +375,7 @@ function warehouse_advance(edge)
 end
 function warehouse_capture()
  if stage!=3 or state!="play" then return end
- state="capture" radio=nil bombs={} batteries={} flashes={} cam_x=0 cam_y=0
+ state="capture" bombs={} batteries={} flashes={} cam_x=0 cam_y=0
  warehouse_talk(8)
  music(-1,300)
 end
@@ -410,7 +410,7 @@ function warehouse_overlay()
    if page[5]==1 then
     palt(0,false) palt(15,true)
     sspr(64,96,18,12,90,96,36,24) sspr(112,112,6,9,118,110,6,9) palt()
-   elseif page[5]==2 then spr(112,100,48)
+   elseif page[5]==2 then spr(112,110,108)
    end
  elseif state=="choice" then
   ui_text("YOUR CHOICE ?",38,24,7)
@@ -436,7 +436,7 @@ end
 function start_fourth(retry)
  local entry=checkpoint entry.x=228 entry.y=32
  start_third()
- stage=4 third.target=100 eva=nil dialog=nil radio=nil p_before=stat(28,19)
+ stage=4 third.target=100 eva=nil dialog=nil p_before=stat(28,19)
  charge=entry.charge gravity=entry.gravity player.x=entry.x player.y=entry.y
  player.vx=0 player.vy=0 player.grounded=false player.ride=nil
  walls[5]=nil walls[6]=nil
@@ -485,7 +485,7 @@ end
 function fourth_unload() third_interact() end
 
 function fourth_complete()
- state="fourth_end" deposited=third.target charge=0 dialog=nil radio=nil bombs={} batteries={} music(-1)
+ state="fourth_end" deposited=third.target charge=0 dialog=nil bombs={} batteries={} music(-1)
 end
 
 -- Independent third level. Coordinates and collisions use map pixels.
@@ -500,7 +500,7 @@ function start_third(seed)
  local birth_y=third.birth_y local low_y=third.low_y
  srand(seed or 31415)
  state="play" stage=3 frame=0 gravity=1 charge=0 deposited=0 third.target=200
- batteries={} bombs={} flashes={} sparks={} radio=nil
+ batteries={} bombs={} flashes={} sparks={}
  player=new_player(third.birth_x+6,birth_y-level.robot_size) player.immune=0
  jump_before=false flip_before=false f_before=true p_before=false
  flip_cooldown=0 dialog=nil eva=nil
@@ -706,7 +706,6 @@ function third_dialog(lines)
 end
 
 function aircraft_update()
- if stage==3 and frame==885 then radio={text="eva approaching",life=60,x=78,y=48} end
  for i=1,#slots do
   local s=slots[i] local c=s.craft
   if c then
@@ -807,7 +806,6 @@ function update_third()
   if eva then eva.next-=15000 end
  end
  frame+=1 flip_cooldown=max(0,flip_cooldown-1) player.immune=max(0,player.immune-1)
- if radio then radio.life-=1 if radio.life<=0 then radio=nil end end
  local w=stat(28,26) if w and not flip_before then third_flip() end flip_before=w
  third_transport() third_move()
  if stage==4 then fourth_route() end
@@ -830,10 +828,12 @@ function draw_third()
   if not s.craft and s.age<=30 then print("!",s==slots[1] and 20 or 228,20,8)
   elseif s.craft and s.next-frame<=15 then print("!",s.craft.x,s.craft.y-6,10) end
  end
- if stage==4 and gate and near(gate) then
+ if gate and near(gate) then
   print(deposited.."/"..third.target,gate.x-8,gate.y-14,7)
+  if stage==4 then
   print(charge==level.capacity and "f: deliver 25" or deposited>=third.target and "f: exit" or "need 25 cells",gate.x-20,gate.y-7,7)
   print("w: reverse",player.x-8,player.y-8,7)
+  end
  end
  camera() draw_charge()
  warehouse_overlay()

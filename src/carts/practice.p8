@@ -877,7 +877,7 @@ return true
 end
 function z82()
 if z3("2|0|stage;0|3;4|!=|2;5|0|3;2|0|state;0|play;4|!=|2")then return end
-z5(_ENV,"state:scapture|radio:n|bombs:e|batteries:e|flashes:e|cam_x:0|cam_y:0")
+z5(_ENV,"state:scapture|bombs:e|batteries:e|flashes:e|cam_x:0|cam_y:0")
 z80(8)
 music(-1,300)
 end
@@ -911,7 +911,7 @@ local page=dialog[v19]
 z45(page)
 if page[5]==1 then
 z3("0|0;0|1;4|not|1;4|palt|2;0|15;0~0181464;0|96;0|18;0|12;0|90~0140836;0|24;4|sspr|8;0|112;0|112;0|6;0|9;0|118;0|110~01409~031094|palt|0")
-elseif page[5]==2 then z3("0|112;0|100;0|48;4|spr|3")
+elseif page[5]==2 then z3("0|112;0|110;0|108;4|spr|3")
 end
 elseif state=="choice" then
 z3("0|YOUR CHOICE ?;0|38;0|24;0|7;4|z58|4;0|10;0|46;0|60;0|82;0|7;4|rect|5;0|11;0|47;0|59;0|81~0211068~04208118~0431569~04308117~04415GET OUT;0|22;0|6~04308~0a608RETURN~05d08~01f11Press;0|2;0|103~01e0f23;0|101;0|29;0|109;~0800fA;0|25~03e1531~03e0937~03e16D;0|33~03e131|1;0|39~0591580~0590986~05916F;0|8~0d516to choose;0|88~02312","to select,")
@@ -923,7 +923,7 @@ end
 function z85(retry)
 local entry=checkpoint z5(entry,"x:228|y:32")
 z94()
-stage=4 third.target=100 z5(_ENV,"eva:n|dialog:n|radio:n")p_before=stat(28,19)
+stage=4 third.target=100 z5(_ENV,"eva:n|dialog:n")p_before=stat(28,19)
 charge=entry.charge gravity=entry.gravity player.x=entry.x player.y=entry.y
 z5(player,"vx:0|vy:0|q0:f|ride:n")
 walls[5]=nil walls[6]=nil
@@ -966,7 +966,7 @@ end
 end end
 end
 function z89()
-state="fourth_end" deposited=third.target z5(_ENV,"charge:0|dialog:n|radio:n|bombs:e|batteries:e")music(-1)
+state="fourth_end" deposited=third.target z5(_ENV,"charge:0|dialog:n|bombs:e|batteries:e")music(-1)
 end
 function z90(b,scar)
 add(flashes,z4("!x:$1|y:$2|life:12|scar:$3",z3("2|1|x;2|1|w;0|2;4|/|2;4|+|2",b),z3("2|1|y;2|1|h;0|2;4|/|2;4|+|2",b),scar))
@@ -1017,7 +1017,7 @@ third=z4("width:256|height:192|gap:28|q13:32|q12:40|target:200|wall:4|left_inset
 function z94(seed)
 srand(seed or 31415)
 z5(_ENV,"state:splay|stage:3|frame:0|gravity:1|charge:0|deposited:0")third.target=200
-z5(_ENV,"batteries:e|bombs:e|flashes:e|sparks:e|radio:n")
+z5(_ENV,"batteries:e|bombs:e|flashes:e|sparks:e")
 player=z24(24+6,146 -16)
 z5(_ENV,"v10:f|flip_before:f|f_before:t|p_before:f|v7:0|dialog:n|eva:n")
 slots={z4("age:0|next:60"),z4("age:0|next:90")}
@@ -1197,7 +1197,6 @@ end
 end
 end
 function z107()
-if z3("2|0|stage;0|3;4|==|2;5|1|3;2|0|frame;0|885;4|==|2")then radio=z4("!text:seva approaching|life:60|x:78|y:48")end
 for i=1,#slots do
 local s=slots[i] local c=s.craft
 if c then
@@ -1285,7 +1284,6 @@ for s in all(slots)do s.next-=15000 end
 if eva then z2("2|eva|next?~00b0a;0|15000;4|-|2")end
 end
 z2("2|0|frame?~00a09;0|1;4|+|2`2|0|v7?0|0;2|0|v7;0|1;4|-|2;4|max|2`2|player|immune?0|0;~0140f~03612")
-if radio then radio.life-=1 if radio.life<=0 then radio=nil end end
 if z15(26,"flip_before")then z99()end
 z98()z101()
 if stage==4 then z87()end
@@ -1306,8 +1304,9 @@ for s in all(slots)do
 if z3("2|1|craft;4|not|1;5|1|3;2|1|age;0|30;4|<=|2",s)then print("!",s==slots[1] and 20 or 228,20,8)
 elseif z3("2|1|craft;5|1|5;2|1|next;2|0|frame;4|-|2;0|15;4|<=|2",s)then z3("0|!;1|1;0|-6;1|2;4|+|2;0|10;4|print|4",s.craft.x,s.craft.y)end
 end
-if stage==4 and gate and z110(gate)then
-z3("1|1;0|-8;1|2;4|+|2;0|-14;1|3~010097;4|print|4;1|4;0|-20~0320e7~031190|w: reverse~06b085~0390a8;1|6~03914",deposited.."/"..third.target,gate.x,gate.y,z3("2|0|charge;0|25;4|==|2;5|1|1;0|f: deliver 25;5|0|5;2|0|deposited;2|third|target;4|>~0400fexit;5|0|1;0|need 25 cells"),player.x,player.y)
+if gate and z110(gate)then
+z3("1|1;0|-8;1|2;4|+|2;0|-14;1|3~010097;4|print|4",deposited.."/"..third.target,gate.x,gate.y)
+if (stage==4) z3("1|1;0|-20;1|2;4|+|2;0|-7;1|3~00f097;4|print|4;0|w: reverse;0|-8;1|4~0390a8;1|5~03914",z3("2|0|charge;0|25;4|==|2;5|1|1;0|f: deliver 25;5|0|5;2|0|deposited;2|third|target;4|>~0400fexit;5|0|1;0|need 25 cells"),gate.x,gate.y,player.x,player.y)
 end
 camera()draw_charge()
 z84()

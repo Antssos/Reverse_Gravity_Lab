@@ -14,6 +14,16 @@ function _init()
   assert(ink>80,"drone and bomb missing from lower-right corner")
   for y=0,127 do local row="" for x=0,127 do row..=sub("0123456789abcdef",pget(x,y)+1,pget(x,y)+1) end printh(row,"corner"..page..".txt",y==0) end
  end
+ warehouse_talk(4) camera() cls(0) dialogue_page(warehouse_pages[4])
+ local before={} for y=0,127 do for x=0,127 do add(before,pget(x,y)) end end
+ warehouse_overlay() local n=1 local changed=0
+ for y=0,127 do for x=0,127 do
+  if pget(x,y)!=before[n] then
+   assert(x>=110 and x<=117 and y>=108 and y<=115,"Eva icon must stay in dialogue lower-right, clear of text/F") changed+=1
+  end n+=1
+ end end
+ assert(changed>0,"Eva supply icon missing")
+ for y=0,127 do local row="" for x=0,127 do row..=sub("0123456789abcdef",pget(x,y)+1,pget(x,y)+1) end printh(row,"evacorner.txt",y==0) end
  warehouse_talk(5,5) camera() cls(0) dialogue_page(warehouse_pages[5])
  local expected={} for y=0,127 do for x=0,127 do add(expected,pget(x,y)) end end
  warehouse_overlay() local n=1
@@ -22,3 +32,4 @@ function _init()
  extcmd("shutdown")
 end
 ''', 'third')
+

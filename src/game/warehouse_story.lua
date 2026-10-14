@@ -25,7 +25,7 @@ function warehouse_advance(edge)
 end
 function warehouse_capture()
  if stage!=3 or state!="play" then return end
- state="capture" radio=nil bombs={} batteries={} flashes={} cam_x=0 cam_y=0
+ state="capture" bombs={} batteries={} flashes={} cam_x=0 cam_y=0
  warehouse_talk(8)
  music(-1,300)
 end
@@ -60,7 +60,7 @@ function warehouse_overlay()
    if page[5]==1 then
     palt(0,false) palt(15,true)
     sspr(64,96,18,12,90,96,36,24) sspr(112,112,6,9,118,110,6,9) palt()
-   elseif page[5]==2 then spr(112,100,48)
+   elseif page[5]==2 then spr(112,110,108)
    end
  elseif state=="choice" then
   ui_text("YOUR CHOICE ?",38,24,7)

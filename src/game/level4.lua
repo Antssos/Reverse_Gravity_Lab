@@ -2,7 +2,7 @@
 function start_fourth(retry)
  local entry=checkpoint entry.x=228 entry.y=32
  start_third()
- stage=4 third.target=100 eva=nil dialog=nil radio=nil p_before=stat(28,19)
+ stage=4 third.target=100 eva=nil dialog=nil p_before=stat(28,19)
  charge=entry.charge gravity=entry.gravity player.x=entry.x player.y=entry.y
  player.vx=0 player.vy=0 player.grounded=false player.ride=nil
  walls[5]=nil walls[6]=nil
@@ -51,5 +51,5 @@ end
 function fourth_unload() third_interact() end
 
 function fourth_complete()
- state="fourth_end" deposited=third.target charge=0 dialog=nil radio=nil bombs={} batteries={} music(-1)
+ state="fourth_end" deposited=third.target charge=0 dialog=nil bombs={} batteries={} music(-1)
 end
