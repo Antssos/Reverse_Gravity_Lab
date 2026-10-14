@@ -142,7 +142,7 @@ end
         ' if flip_cooldown>0 or stage==2 and not has_device then return false end')
     for label,code in (('first',first),('second',second),('third',third)):
         code=re.sub(r'\bsfx\(([^()\n]+),3\)',r'effect(\1)',code)
-        code=code.replace('effect(60)','sfx(60,3)')
+        code=code.replace('effect(60)','sfx(60,3)').replace('effect(stage>=3 and 58 or 60)','sfx(stage>=3 and 58 or 60,3)')
         if label=='first':first=code
         elif label=='second':second=code
         else:third=code

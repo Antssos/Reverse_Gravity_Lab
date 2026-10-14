@@ -15,7 +15,7 @@ def runtime():
 def shared():
     first = (SRC / 'game/level1.lua').read_text(encoding='utf-8-sig')
     names = ['menu_continue','die','draw_death','new_player', 'player_input', 'player_animation', 'spawn_battery',
-             'blast','touch', 'choose_type', 'integrate', 'integrate_y', 'fill_box',
+             'explosion_start','draw_explosion','blast','touch', 'choose_type', 'integrate', 'integrate_y', 'fill_box',
              'draw_speech','dialogue_page','ui_text','charge_bars', 'draw_charge','robot_pose','burst','step_particles','crusher_box','draw_crusher']
     parts = [first[:first.index('ports=')]]
     for name in names:
@@ -40,6 +40,8 @@ def audio():
     free = [n for n in range(64) if n not in used]
     mapping = dict(zip([16, 17, 18, 21, 23], free[-5:]))
     sounds += ['0' * 168] * (64 - len(sounds))
+    assert 58 not in used and 58 not in mapping.values()
+    sounds[58] = effects[60]
     for old, new in mapping.items():
         sounds[new] = effects[old]
     return '\n__sfx__\n' + '\n'.join(sounds) + '\n__music__\n' + '\n'.join(music) + '\n', mapping, used

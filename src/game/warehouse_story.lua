@@ -41,8 +41,8 @@ function warehouse_scene(edge)
    flashes={eva}
    eva.x+=eva.w/2 eva.y+=eva.h/2 eva.life=160
    crack_x=eva.x-24 roof_blast_width=48
-   explosion_start(eva.y+1) eva=nil
    music(-1)
+   explosion_start(eva.y+1) eva=nil
    del(platforms,exit_floor) gate=nil rebuild_third_solids()
   else
    local f=flashes[1]

@@ -251,24 +251,24 @@ function evaluate_calculation(code,vars)
  return st[n]
 end
 function calculate(data,...)
- local vars,program={...},calculation_cache[data] vars[0]=_ENV
- if not program then
-  program={}
+ local vars,pr={...},calculation_cache[data] vars[0]=_ENV
+ if not pr then
+  pr={}
   for row in all(split(unpack_text(data),"`",false)) do
    local p=split(row,"?",false)
-   add(program,{split(p[1],"|"),read_calculation(p[2])})
+   add(pr,{split(p[1],"|"),read_calculation(p[2])})
   end
-  calculation_cache[data]=program
+  calculation_cache[data]=pr
  end
- for s in all(program) do
+ for s in all(pr) do
   local target=s[1]
   local key,owner=target[1]==3 and vars[target[3]] or target[3],vars[target[2]] or _ENV[target[2]]
   owner[key]=evaluate_calculation(s[2],vars)
  end
 end
 function compute(data,...)
- local program=calculation_cache[data]
- if not program then program=read_calculation(unpack_text(data)) calculation_cache[data]=program end
- return evaluate_calculation(program,{...})
+ local pr=calculation_cache[data]
+ if not pr then pr=read_calculation(unpack_text(data)) calculation_cache[data]=pr end
+ return evaluate_calculation(pr,{...})
 end
 '''

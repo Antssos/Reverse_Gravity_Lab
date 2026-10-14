@@ -673,7 +673,7 @@ function explosion_start(y)
    add(smoke,{x=crack_x+rnd(roof_blast_width),y=y+rnd(8),
     vx=rnd(0.5)-0.25,vy=-rnd(0.18),life=160,r=8+rnd(7)})
   end
-  sfx(60,3)
+  sfx(stage>=3 and 58 or 60,3)
   for i=1,32 do
    add(debris,{x=crack_x+rnd(roof_blast_width),y=y,vx=rnd(5)-2.5,
     vy=rnd(2),life=110,c=i%3==0 and 10 or 5})

@@ -13,7 +13,7 @@ def bake(first,second):
  for width,height in ((24,8),(128,8)):
   for phase in range(4):items.append((width,height,f'frame={phase*4.5} draw_crusher({{x=0,y=0,w={width},h={height}}})'))
  for age in (90,102,114,128):
-  items.append((32,32,f'level={{width=192}} state="accident" accident_age=89 frame=0 player={{x=40,y=32,w=16,h=16,vx=0,vy=0}} recycler={{x=40,w=24}} crack_x=40 roof_blast_width=16 smoke={{}} debris={{}} reverse_y=0 for i=90,{age} do update_accident() end camera(0,-31) draw_accident() camera()'))
+  items.append((32,32,f'level={{width=192}} stage=1 state="accident" accident_age=89 frame=0 player={{x=40,y=32,w=16,h=16,vx=0,vy=0}} recycler={{x=40,w=24}} crack_x=40 roof_blast_width=16 smoke={{}} debris={{}} reverse_y=0 for i=90,{age} do update_accident() end camera(0,-31) draw_accident() camera()'))
  for i in range(4):items.append((1,1,''))
  for phase in (0,2):items.append((18,12,f'frame={phase} drone={{x=9,y=6}} cam_x=0 cam_y=0 draw_drone()'))
  items.append((25,25,'industrial_lamp(12,2)'))
