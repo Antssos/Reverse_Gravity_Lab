@@ -14,6 +14,14 @@ PICO-8 四关游戏。所有启动脚本集中在 [src/launchers/](src/launchers
 | [第四关](src/launchers/preview_level4.cmd) | 第四关独立预览 |
 | [过场](src/launchers/preview_cinematic.cmd) | 第一关过场演出 |
 
+## 1014迭代
+
+当前四关目标依次为50、100、150、200，支持小额交付。E打开礼包，A/D选择、F确认；S在获得奖励后切换部署，W继续反转重力。基础容量25格，容量奖励升至50格。
+
+双击[完整游戏](src/launchers/run_game.cmd)试玩；[黄色拾取无人机](src/launchers/preview_collector.cmd)提供独立能力演示。本轮按用户确认交付单个`.p8`，取消PNG导出要求。
+
+奖励、能力、剧情与音频已通过原生回归，前两关各自完成实际按键自然路线。两条完整四关路线仍待验收，实施规格和验证状态记录在[游戏策划](plan/游戏策划.md)的1014实施章节。
+
 ## 目录
 
 | 路径 | 内容 |

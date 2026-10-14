@@ -1,5 +1,5 @@
 -- Independent third level. Coordinates and collisions use map pixels.
-third={width=256,height=192,gap=28,moving_width=32,fixed_width=40,target=200,
+third={width=256,height=192,gap=28,moving_width=32,fixed_width=40,target=150,
  wall=4,left_inset=24,birth_x=24,birth_width=56,birth_wall_x=76,left_floor_width=80,birth_y=146,low_y=164,
  ceiling_width=56,mover_lo=112,mover_hi=184,lower_lo=112,lower_hi=184,upper_mover_y=0,lower_mover_y=122,right_x=216,right_y=48,
  left_drone_y=80,right_drone_x=164,right_drone_lo=0,right_drone_hi=154,
@@ -9,7 +9,7 @@ function start_third(seed)
  local gap=third.gap local fixed=third.fixed_width local moving=third.moving_width
  local birth_y=third.birth_y local low_y=third.low_y
  srand(seed or 31415)
- state="play" stage=3 frame=0 gravity=1 charge=0 deposited=0 third.target=200
+ state="play" stage=3 frame=0 gravity=1 charge=0 deposited=0
  batteries={} bombs={} flashes={} sparks={}
  player=new_player(third.birth_x+6,birth_y-level.robot_size) player.immune=0
  jump_before=false flip_before=false f_before=true p_before=false
@@ -38,9 +38,10 @@ function start_third(seed)
  blades={shredder,{x=4,y=0,w=248,h=4},{x=4,y=188,w=248,h=4}}
  gate={x=228,y=third.right_y-20,w=16,h=20}
  cam_x=0 cam_y=64
- if not bridge_age then music(0,0,7) end bridge_age=nil
+ if not bridge_age then music(0,0,7) end
+ if bridge_age!=true then round_enter(3) end
  quad_phase(slots[1].craft,0)
- exit_floor=platforms[3] warehouse_talk(3,4)
+ exit_floor=platforms[3] warehouse_talk(3,4) bridge_age=nil
 end
 
 function quad_phase(c,clock)
@@ -115,6 +116,7 @@ function third_flip()
 end
 
 function third_move()
+ if deployed then deployed_move() return end
  local p=player local was,old_x=p.grounded,p.x
  player_input(gravity)
  local solids=third_solids() local dt=1/level.substeps
@@ -153,7 +155,7 @@ end
 
 function launch_bomb(c)
  -- The shared battery constructor supplies mass, launch energy and dimensions.
- local b=spawn_battery(1,{x=c.x+c.w/2,y=c.y+c.h+6,dir=c.launch_dir or c.dir})
+ local b=spawn_battery(1,{x=c.x+c.w/2,y=c.y+c.h+6,dir=c.launch_dir or c.dir,temporary=true})
  if c.vertical_fire then b.x=c.x+(c.w-b.w)/2 b.y=c.y+c.h+2 b.vy=0 b.vx=0
  elseif c.axis=="y" then b.x=c.x-b.w-2 b.y=c.y+c.h/2-b.h/2 end
  b.counter=gravity<0
@@ -169,7 +171,7 @@ function destroy_craft(c,credited)
    elseif credited then
      for b in all(bombs) do
       if b.owner==c then
-       del(bombs,b) b.value=3 b.w=8 b.h=13 add(batteries,b)
+       del(bombs,b) b.value=3 b.w=8 b.h=13 add(batteries,b) cell_budget()
       end
      end
    end
@@ -187,6 +189,7 @@ function craft_list()
 end
 
 function step_projectiles(list,harm)
+ if not harm and run.bounce then cell_step() return end
  local solids=third_solids() local dt=1/level.substeps
  for b in all(list) do
   local crafts=harm and craft_list()
@@ -194,7 +197,7 @@ function step_projectiles(list,harm)
   local removed=false
   for j=1,level.substeps do
    integrate(b,0,level.battery_g*gravity,dt)
-   -- Eva contact consumes the bomb before any same-substep player damage.
+   -- EVE contact consumes the bomb before any same-substep player damage.
    if harm and eva and touch(b,eva) then
     third_explosion(b)
     sfx(17,3) del(list,b) break
@@ -249,7 +252,7 @@ function aircraft_update()
    if s.craft and frame>=s.next then launch_bomb(c) s.next=frame+60 end
   end
  end
- if stage==3 and frame==900 then
+ if stage==3 and frame==300 then
   eva={x=third.eva_lo,y=third.eva_y,w=10,h=6,dir=1,next=frame+third.eva_interval}
   warehouse_talk(5,6)
  end
@@ -267,7 +270,7 @@ function eva_step(tx,ty)
  local d=max(1,sqrt(dx*dx+dy*dy)) local step=min(1.2,d)
  local next={x=c.x+dx/d*step,y=c.y+dy/d*step,w=c.w,h=c.h}
  for s in all(third_solids()) do if overlap(next,s) then c.waiting=true return false end end
- -- Reserve enough crossing time so a moving slab cannot sweep into Eva.
+ -- Reserve enough crossing time so a moving slab cannot sweep into EVE.
  for m in all(movers) do
   local sweep={x=m.x,y=m.y,w=m.w,h=m.h}
   sweep[m.axis]-=7.2
@@ -298,8 +301,8 @@ end
 
 function third_interact()
  if state!="play" then return end
- if near(gate) and player.grounded and charge==level.capacity and (stage==3 or gravity<0) then
-  charge=0 deposited=min(third.target,deposited+level.capacity) sfx(23,3)
+ if near(gate) and player.grounded and charge>0 and (stage==3 or gravity<0) then
+  deposited=min(third.target,deposited+charge) charge=0 sfx(23,3)
   if deposited>=third.target then
    if stage==3 then warehouse_capture()
    else fourth_complete() end
@@ -347,13 +350,11 @@ function draw_third()
   if not s.craft and s.age<=30 then print("!",s==slots[1] and 20 or 228,20,8)
   elseif s.craft and s.next-frame<=15 then print("!",s.craft.x,s.craft.y-6,10) end
  end
- if gate and near(gate) then
+ if gate and (stage==4 or near(gate)) then
   local progress=deposited.."/"..third.target
-  print(progress,gate.x+gate.w/2-#progress*2,gate.y-7,7)
-  if stage==4 then
-  print(charge==level.capacity and "f: deliver 25" or deposited>=third.target and "f: exit" or "need 25 cells",gate.x-20,gate.y-14,7)
-  print("w: reverse",player.x-8,player.y-8,7)
-  end
+  local y=stage==4 and max(gate.y+gate.h+3,cam_y+16) or gate.y-7
+  print(progress,gate.x+gate.w/2-#progress*2,y,7)
+  if stage==4 and near(gate) then print("f: deliver",gate.x,y+7,7) end
  end
  camera() draw_charge()
  warehouse_overlay()

@@ -18,6 +18,13 @@
 | [preview_cinematic.cmd](launchers/preview_cinematic.cmd) | 第一关过场预览 |
 | [preview_map.cmd](launchers/preview_map.cmd) | 归档地图预览 |
 
+## 1014迭代入口
+
+- [完整四关](launchers/run_game.cmd)
+- [黄色拾取无人机](launchers/preview_collector.cmd)
+
+完整游戏与各关预览共用同一份编译结果，预览通过启动参数选择关卡。独立拾取无人机预览从第三关开始，保留实际移动、收集和交付操作。
+
 ## 文件维护
 
 编辑 `game/` 中的玩法源码和 `data/` 中的素材。`carts/` 保存构建结果，历史版本集中在 `carts/archive/`；启动脚本已使用对应的新路径。
@@ -30,11 +37,11 @@
 
 ```powershell
 python src/tools/build_game.py
-python src/tools/build_level2_preview.py
-python src/tools/build_level3.py
 ```
 
-对应输出为 `carts/practice.p8`、`carts/level2_preview.p8` 和 `carts/level3_preview.p8`。原生回归使用本地 PICO-8，例如：
+构建刷新`carts/practice.p8`、第二/三关预览及`carts/collector_preview.p8`。`build_level2_preview.py`和`build_level3.py`调用同一套完整构建。容量或原生启动检查失败时保留此前正式卡带；使用`--candidate-only`可仅更新工作区`tmp/`中的候选文件。本轮交付格式为单个`.p8`，用户已取消PNG导出要求。
+
+原生回归使用本地 PICO-8，例如：
 
 ```powershell
 python src/tests/test_warehouse_music.py

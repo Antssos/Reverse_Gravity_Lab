@@ -9,6 +9,7 @@ function update_lab_briefing()
  if (radio and brief_age>=45) or (not radio and edge) then
   brief_page+=1
   if brief_page>#lab_pages then
+   run.seen.lab=true
    brief_page=nil jump_before=stat(28,44) reverse_before=stat(28,26)
   else render_lab_briefing() end
  end

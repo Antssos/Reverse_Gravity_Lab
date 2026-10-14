@@ -1,6 +1,6 @@
 -- level 1: battery recycling workshop (30 fps)
 -- positions use top-left corners; sizes are full lengths.
-level={target=100,capacity=25,interval=36,battery_g=0.012,player_g=0.36,energy=0.98,
+level={target=50,capacity=25,interval=36,battery_g=0.012,player_g=0.36,energy=0.98,
  width=192,left=8,right=184,ceiling=16,floor=108,
  speed=3.2,accel=0.8,jump=0,robot_size=16,substeps=4}
 level.jump_height=level.robot_size*2
@@ -66,11 +66,12 @@ end
 function die()
  if state=="dead" then return end
  death_line=death_lines[flr(rnd(3))+1]
- state="dead" player.grounded=false dialog=nil
+ state="dead" player.grounded=false dialog=nil deployed=nil
  if stage!=4 then music(-1,300) end
 end
 
 function _init()
+ run=nil
  poke(0x5f2d,1)
  start_round()
  if stat(6)=="cinematic" then
@@ -82,6 +83,7 @@ function _init()
 end
 
 function start_round()
+ if state!="dead" then run=nil end
  stage=1 gravity=1
  player=new_player(80,92)
  -- First-level exit disabled; retain its placement for later use.
@@ -98,6 +100,9 @@ function start_round()
  reverse_y=58 reverse_vy=0 reverse_origin_x=nil reverse_origin_y=nil
  tutorial="intro" tutorial_page=1 delivery_unlocked=false
  collection_guidance=false f_before=stat(28,9)
+ round_enter(1)
+ if run.seen.intro then tutorial=nil end
+ if run.seen.delivery then collection_guidance=true delivery_unlocked=true end
  init_reverse()
  cache_titles()
  music(0,300,7)
@@ -143,7 +148,7 @@ function spawn_battery(kind,p)
  local speed=sqrt(2*level.energy/t.mass)
  local b={x=p.x-t.w/2,y=p.y-t.h/2,w=t.w,h=t.h,
  vx=p.dir*speed,vy=0,value=t.value}
- add(batteries,b)
+ add(batteries,b) if not p.temporary then cell_budget() end
  return b
 end
 
@@ -173,10 +178,13 @@ end
 
 function finish()
  if state!="play" then return end
+ run.done[stage]=true
+ if not run.seen.gifts then state="gift_intro" gift_age=0 gift_page=1 sfx(4,3) return end
  state="delivery_wait" delivery_wait=30
 end
 
 function begin_accident()
+ if run.seen.accident then state="title" return end
  state="accident" accident_age=0
  sparks={} player.vx=0
  music(-1,1200)
@@ -255,6 +263,7 @@ function move_player()
 end
 
 function move_batteries()
+ if run.bounce then cell_step() return end
  local dt=1/level.substeps
  for b in all(batteries) do
   for i=1,level.substeps do
@@ -277,7 +286,7 @@ function _update()
   tutorial=nil deposited=level.target charge=0 dialog=nil
   player.x=recycler.x+recycler.w/2-player.w/2
   player.y=level.floor-player.h player.vy=0 player.grounded=true player.falling_pit=nil
-  begin_accident() update_camera() p_before=true return
+  run.done[stage]=true begin_accident() update_camera() p_before=true return
  end
  p_before=p_down
  if tutorial then update_tutorial() return end
@@ -320,7 +329,7 @@ function near_recycler()
 end
 
 function deposit()
- if tutorial or not delivery_unlocked or state!="play" or not near_recycler() or charge<level.capacity then return end
+ if tutorial or not delivery_unlocked or state!="play" or not near_recycler() or charge<=0 then return end
  deposited=min(level.target,deposited+charge)
  charge=0 deposit_notice=30
  sfx(16,3)
@@ -337,7 +346,7 @@ function draw_recycler()
   line(r.x+6,r.y+8,r.x+17,r.y+8+frame%3,11)
  end
  if not tutorial and near_recycler() and state=="play" then
-  if delivery_unlocked and charge>=level.capacity then
+  if delivery_unlocked and charge>0 then
    ui_text("Press F: Deliver",r.x+r.w/2-32,r.y-15,11)
   end
   local progress="["..deposited.."/"..level.target.."]"
@@ -429,7 +438,7 @@ function update_accident()
  fade=mid(0,flr((t-420)/6),5)
  if t>=555 then
   batteries={} sparks={} debris={} smoke={} dialog=nil charge=0
-  state="title"
+  run.seen.accident=true state="title"
  end
 end
 function blast(x,y,r)
@@ -561,12 +570,11 @@ function charge_bars(n)
 end
 
 function draw_charge()
- rect(3,2,49,10,7)
- rectfill(50,4,51,8,7)
- local full=charge_bars(charge)
- for i=1,5 do
+ local count=level.capacity/5 local right=4+count*9
+ rect(3,2,right,10,7) rectfill(right+1,4,right+2,8,7)
+ for i=1,count do
   local x=5+(i-1)*9
-  rectfill(x,4,x+6,8,i<=full and 11 or 5)
+  rectfill(x,4,x+6,8,i<=charge/5 and 11 or 5)
  end
 end
 
@@ -629,6 +637,7 @@ function update_tutorial()
   local count=tutorial=="intro" and 6 or 3
   if tutorial_page>count then
    if tutorial=="delivery" then delivery_unlocked=true end
+   run.seen[tutorial]=true
    tutorial=nil interact_before=stat(28,9) jump_before=stat(28,44)
   end
  end

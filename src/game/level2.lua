@@ -12,9 +12,12 @@ function start_lab()
  player=new_player(80,lab.platforms[1].y-16) player.immune=0
  lab.lift={x=182-lab.platform_width,y=(lab.vertical_top+lab.vertical_bottom)/2,w=lab.platform_width,h=4}
  lab.pits={{x=8,w=176,y=lab.height-8,h=8},{x=8,y=0,w=176,h=8}}
+ round_enter(2)
  facing_left=false dialog=nil dialog_queue={} drone=nil
  lab_camera()
- brief_page=1 interact_before=stat(28,9) render_lab_briefing()
+ brief_page=1 if run.seen.lab then brief_page=nil end
+ interact_before=stat(28,9)
+ if brief_page then render_lab_briefing() end
 end
 
 function lab_layout()
@@ -77,6 +80,7 @@ function lab_flip()
 end
 
 function lab_move()
+ if deployed then deployed_move() return end
  local p=player local old_x=p.x local landed=p.grounded
  player_input(gravity)
  local g=level.player_g*gravity
@@ -114,6 +118,7 @@ function lab_fire(kind,side)
 end
 
 function lab_batteries()
+ if run.bounce then cell_step() return end
  local solids=lab_solids() local dt=1/level.substeps
  for b in all(batteries) do
   for i=1,level.substeps do
@@ -139,10 +144,13 @@ function lab_unload()
  if deposited>=lab.target then lab_complete() end
 end
 
-bridge_text="After escaping the Gravity Lab,\n\nWALL-E faces an open-air depot.\n\nOnce the final gate is powered,\n\n        freedom awaits.        \n\n But Channel 42 is back on air.\n\n"
+-- Six surveillance beats; keep the established 15-second music/input handoff.
+bridge_text="GRAVITY LAB\nSYSTEM FAILURE\n\nCORE STATUS: OFFLINE|REMOTE ACCESS DETECTED\n\nDR.RED NETWORK\nCONNECTED|CAM-07 ONLINE\nTARGET FOUND\n\nUNIT: WALLE\nLOCATION: OUTDOOR STORAGE|DR.RED // COMMAND\n\nYOU BROKE MY LAB.|DEPLOY HUNTERS.\n\nHUNTER-01 ONLINE\nHUNTER-02 ONLINE|TARGET: WALLE\n\nPURSUIT START"
 function lab_complete()
- state="lab_clear" bridge_age=0 brief_page=nil deposited=lab.target charge=0
+ run.done[2]=true
+ state="lab_clear" bridge_age=run.seen.bridge and 450 or 0 frame=0 brief_page=nil deposited=lab.target charge=0
  music(-1,1500)
+ if run.seen.bridge then load_third_resources() music(0,1500,7) end
 end
 function update_lab()
  local p_down=stat(28,19)
@@ -155,11 +163,13 @@ function update_lab()
  if state=="lab_dead" then
   menu_continue(start_lab) return
  elseif state=="lab_clear" then
+  frame+=1
   bridge_age=min(450,bridge_age+1)
   if bridge_age==45 then
    load_third_resources()
    music(0,1500,7)
   end
+  if bridge_age>=450 then run.seen.bridge=true end
   menu_continue(start_third,bridge_age>=450) return
  end
  player.immune=max(0,player.immune-1)
@@ -178,7 +188,7 @@ function update_lab()
  lab_batteries()
  step_particles(sparks,0)
  if f_pressed("interact_before") then lab_unload() end
- if state=="lab" and lab_time>=lab.seconds*30 then lab_fail("time expired") end
+
 end
 
 function lab_robot()
@@ -194,9 +204,7 @@ function draw_lab()
  if state=="lab_dead" then
   draw_death() return
  elseif state=="lab_clear" then
-  cls(0)
-  print(sub(bridge_text,1,mid(33,flr(bridge_age/90+1)*33,165)),2,34,7)
-  if bridge_age>=450 then ui_text("F: Continue",42,100,7) end
+  draw_lab_bridge()
   return
  end
  pal(2,133,1) pal(3,134,1)
@@ -230,7 +238,34 @@ function draw_lab()
  palt()
  for p in all(sparks) do pset(p.x,p.y,p.c) end
  lab_robot() camera() draw_charge()
- local seconds=max(0,ceil(lab.seconds-lab_time/30))
- print(seconds.."s",98,3,seconds<=10 and 8 or 7)
  if brief_page then draw_lab_briefing() end
+end
+
+function draw_lab_bridge()
+ local beat=flr(bridge_age/90)
+ cls(0)
+ if beat>=2 then
+  pal(1,2) palt(0,false) map(48,10,4,50,15,7)
+  rectfill(4,100,123,107,5) line(4,100,123,100,6)
+  palt(15,true) spr(0,34,78,2,2) palt()
+  rect(31,75,53,95,8)
+  rectfill(4,48,123,51,0) fillp(frame%6<3 and 0x5a5a or 0xa5a5)
+  rectfill(4,48,123,51,8) fillp()
+  if frame%90<15 then print("[  REC]",94,54,7) circfill(101,56,1,8) end
+ end
+ rectfill(0,108,127,127,0) rect(2,2,125,125,2)
+ print("RED PROTOCOL / CAM-07",6,8,8)
+ print(split(bridge_text,"|",false)[beat+1],6,18,8)
+ if beat>=4 then
+  local x=mid(-18,(bridge_age-360)/1.5-18,42)
+  palt(0,false) palt(15,true)
+  sspr(64,96,18,12,x,62,18,12)
+  sspr(64,96,18,12,110-x,62,18,12,true)
+  palt()
+ end
+ line(4,frame%50+50,123,frame%50+50,8)
+ if bridge_age>=450 then
+  rect(39,112,47,120,7) print("f",42,114,7)
+  ui_text("Continue",52,114,7)
+ end
 end

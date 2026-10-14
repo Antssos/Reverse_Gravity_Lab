@@ -1,1332 +1,1302 @@
 pico-8 cartridge // http://www.pico-8.com
 version 43
 __lua__
-calculation_cache={}
-calculation_ops={["+"]=function(a,b)return a+b end,["-"]=function(a,b)return a-b end,["*"]=function(a,b)return a*b end,["/"]=function(a,b)return a/b end,["%"]=function(a,b)return a%b end,["=="]=function(a,b)return a==b end,["!="]=function(a,b)return a!=b end,["<"]=function(a,b)return a<b end,[">"]=function(a,b)return a>b end,["<="]=function(a,b)return a<=b end,[">="]=function(a,b)return a>=b end,["not"]=function(a)return not a end,["#"]=function(a)return #a end}
-function z0(code)
-local out=z11(code)
-for s in all(out)do
-if s[1]==4 then s[2]=calculation_ops[s[2]] or _ENV[s[2]]
+cg={}
+function z0(ac,...)
+local ak=cg[ac]
+if not ak then
+ak={}
+for aA in all(z3("@ '+!◝けX%n%◝XU*%$ふエ%$ろ◝▤⧗◝◆う5",ac))do
+local p=z3("@!'+<qU +!✽V+!◝い▤◝⧗◆Vな",aA)local op=p[1]
+if op=="j" then z0("@ 1!'🐱'+ ,!◝}█#$◝さう◝❎∧◝えˇ%*%$Y#",p)
+elseif op=="p" then p[2]=z3("@ '+ ,!◝}█#n%◝TW$ろ◝▤⧗◝◆う#",p)
+elseif op=="s" then p[2]=z3("@ '+ ,!◝}█#n%◝TW$ろ◝▤⧗◝◆う#",p)p[3]=z1(p[3])
+else p[2]=z1(p[2])if op=="i" then z0("@ 1!'◝T['+ B!◝}█#$◝さう◝❎∧◝えˇ%*%$Y#",p)end end
+add(ak,p)
+end
+cg[ac]=ak
+end
+local ai={...}ai[0]=_ENV local i=1 local bD={}local n=0
+while i<=#ak do
+local p=ak[i] local op=p[1]
+if op=="j" then i=p[2]
+elseif op=="i" then if z2(p[2],ai)then i+=1 else i=p[3] end
+elseif op=="v" then n+=1 bD[n]=z2(p[2],ai)i+=1
+elseif z3("@!'+<m⌂!▤#I-59%n%◝UT$す`P",op)then
+local ag=p[2] local ap=bD[n]
+if op=="s" then ap=z2(p[3],ai)end
+if (op=="p") bD[n]=nil n-=1
+if z3("@!'+ +!◝}█#*%$す`P",ag)then ai[ag[2]]=ap
+else
+local al=z3("@!'+', ,!◝}█&TKH a'い2.◝WA",ai,ag,_ENV)
+if not al then al=_ENV for aV in all(z3("@ '+ ,!◝}█#n%◝XV*%$ふエ%$ろ◝▤⧗◝◆う5",ag))do al=al[aV] end end
+al[ag[1]==3 and(z3("@!'+', B!◝}█#&T0H a'い2.◝WA",ai,ag,_ENV))or ag[3]]=ap
+end
+i+=1
+elseif op=="r" then return z2(p[2],ai)
+else z2(p[2],ai)i+=1 end
 end
 end
-return out
+di={"@ (Gゅ4H',(Gt◝z]!✽V+H'a(Gy3%y3%さ$Y#$つ#&ね/G&76('☉!◝`さ,H'l3-ゆ◜ +!▤&ム6<|ほ'+!た#*-◝OR&◝WS6 i>bお*%$}#&ソA8&ソ|","@!g◝S⌂◝YZ◝⌂す)/◝☉S◝⌂T◝ZY>&[x◝♥⌂け?)けg◝Y⌂ミ.b◝ZXらテ:.テ◝⌂U◝⌂●&w6◝U⌂6?86gれ◝⌂す.8ち?テK)テgちテ◝⌂U◝⌂Tテg◝⌂VらテR.◝Z♥g◝ZTテ?◝⌂Zこ>@◝Y♥O◝✽♥)◝Z✽g◝ZV◝Z웃◝⌂♥テg?◝ZZ2◝✽W◆◝✽Z)◝ZZg◝ZX◝Z♥◝⌂웃テ◝⌂☉?◝ZY.◝✽♥l◝✽Y)◝ZY◝⌂Zセ◝✽Z◝Z✽gSテ◝⌂●?◝ZY)◝✽⌂77◝✽Y)ひ◝⌂Y◝ZX◝✽Y◝ZZgちテ◝⌂✽?◝ZX.◝✽⌂◆l◝✽X)◝ZV◝⌂X◝Z✽◝✽X◝ZX◝⌂W◝ZV◝✽Wテ◝⌂Z?ひ)G7◝Z✽7◝✽W)セ◝⌂X◝Z●◝✽X◝ZX◝⌂V◝ZX◝✽Vテ◝⌂Y?◝ZX&タQL6ム◝XZハ◝WZ◝X⌂◝UZ◝Z✽◝VZg◝X⌂6DK◝●S6◝●SKD6ム◝WZ◝☉✽◝WZ◝W⌂◝VZ◝Z✽◝VZg◝W⌂6DK◝♥S6◝♥SKD6v2D◝●✽◝✽U&タ◝R●◝T✽ヒケ=v2ワj)ア7◝Z☉7◝✽V&◝S웃|&◝YSKFK◝●S@ツ2c◝●☉&◝♥웃xあANひXANs웃ケA&◝U♥0◝✽S8ま:bこ[D8ち◝✽Tひ&◝S✽xオNこ2N◝●Z◝✽X◝ZZ◝⌂SS◝VTちNSぬ◝VTち◝✽⌂◝⌂V&えmム◝YZ◝V✽◝ZZテ◝SZ=K◝UZK6&え/え◝VZN◝VZい>Dテ◝ZX◝Z●ら&ス6◝SZj6れXOs◝XUgひ◝Z●?◝VTSしS◝VTオ◝V⌂◝⌂X&モm◝V⌂◝⌂Z◝UZ◝●⌂Kj]ねけ=◝UZ]i>)ツM)◝♥Wgオ◝Z♥?N?F◝✽SせSせち?◝V⌂◝⌂✽웃◝XYm◝X⌂◝⌂Z6gれね◝W⌂j◝S⌂=웃◝♥Y[テ◝☉Zgムj◝Y⌂=Kgこlイ◝T●◝⌂ZこかDfタsv◝UU8シ.ワ◝♥Tと?mgg◝W⌂7T&://gミスsムg◝⌂W?.しD&:]gf◝T✽.◝TT?◝X웃?◝X⌂◝⌂Sらし/&:xAj◝すT◝●S0◝すT◝⌂♥Rム[◝U⌂😐◝U⌂[◝X⌂😐◝X⌂=OTl&:z.O=gこソ.▥む?◝웃Tsら◝WY?◝웃T◝YWらしDi)@イむ◝V⌂◝⌂✽◝すUb]テO20)T)02Oテ&Mz◝V⌂jix)◝⌂SA◝V⌂◝⌂●◝すV◝S✽]◝●⌂20702◝Y⌂[&zK[ムjXxD◝⌂S/ミ:8f◝VYN◝Y●ら◆sね?★むら◆slらDL웃オけシ◝V웃D◝Z☉◝⌂Uタ?ニ◝⌂Uう?◝W⌂gg◝⌂V◝すW7Q]◆◝웃⌂◆ggg◝☉す◝WV7ツ)/◝✽V◝すW8Q&.Kf◝W✽cツ)/◝✽♥◝すW◝☉Ym◝すX)M♥😐.あ)ソs.웃◝T♥|&:◝WYi▥むい)ソsAせ◝すT◝V✽|&:◝WY.O=i◝TZぬい)ソsむせ◝すTクj&:◝WYji@むミ)ソsあE◝YYい@◝YX◝●S.?X]◝♥X8しDX😐◝UY7Fみ😐◝WXシ@Nf@◝YX◝WSD/むあ◝VZ😐lあw◝UX◝●Rj◝すTRノ◝すY[g◝すY[g◝すY[g/あs◝W⌂◝⌂すE8まs◝W⌂◝⌂すs◝W⌂ら◝すY[gしis◝W⌂◝⌂すEb◝●⌂ggg◝⌂Z◝⌂W&R6gggf.lEセNこ.D◝웃✽?E)い.D◝웃♥?)いO)◝✽⌂gg◝⌂●?)い.ぬ♥:Df:ぬ◝S✽&スけこ.Nツ.c◝✽♥◝⌂Wテgg◝⌂U&◝VUQ&◝VYK◝✽⌂◝ZZg◝V⌂ヒEgあ:か◝VZ◝⌂●テ◝⌂S◝⌂YF]◝⌂U&う]&😐K◝Y⌂◝UZケ◝VZgれ◝VVけj&◝XWM&◝X✽K◝X⌂◝TZ◝V✽◝TZg]◝UV◝VZjgv=イ◝ZX◝⌂Tひ◝✽SS◝W⌂◝⌂Uせち◝✽Sちせ◝W웃&えm&◝TWK◝W⌂◝SZ◝X✽◝TZgヒけ◝T✽けヒ◝웃す6lい6Dま>lミOか◝☉Tひ◝✽Tこ68◝✽T◝V☉&え|&◝TWKあ]cち◝⌂T◝VV&◝ZY◝R●&◝Z♥K◝V⌂◝UZ◝T✽◝UZgれ◝UV◝TZ♥6ぬこ6c◝♥●テ◝⌂U◝⌂✽&モ◝R☉&ER◝ZZg◝Y⌂◝WV◝⌂す6.ツッD◝♥Xテ◝⌂●◝⌂T◝V⌂?&◝WSね◝✽⌂◝SZgggi>.◝⌂す>@◝✽⌂gg◝⌂すMlシ6D◝웃す)m=?Fらあ.D◝웃Z◝⌂SFま.む:ら◝✽Vら◝✽V&E]◝☉⌂ケ◝W⌂KX>)◝⌂す◝YWlf.sf>Nb◝すV/[◝すY◝TWケ&◝T웃x◝すX◝☉Yq◝す✽◝XUw&クR◝すXオケOX◝X●.おみ]bシ◝XVlみ◝W웃Nf.ぬみ>c◝웃す◝W✽むf.s♥T8◝⌂す◝WW.ミ.ぬf|◝UUまヤワみ27◝✽⌂◝⌂Z◝す✽◝⌂S|&うz&◝웃W7gこ◝☉UlLiw8◝웃⌂◝⌂Z◝す♥◝웃Wmi[c◝☉⌂◝⌂Zと[lgこ◝♥Sワミ6siz2i)A0◝⌂A","@  4 +!✽V+!るフ#*%aX.sl%9#959Z9W9█959そ$ろ◝い▤ネf>78","@ '+','B'U'U'a!◝い▤ネd!るフ-","play","lab","walle destroyed","@ ◝Bき◝[E'は◝ESさ◝[Er◝♪[◝EU","dead","@  ◝NR*5)$ん◝えい◝◆♥#","cinematic","level3","level4","@!◝Bき◝[E'は◝ESさ◝[Er◝♪[◝EUくチ◝EVくは ◝✽▤◝[E◝WA","@ '+', ◝NR9%$Y#95$Y&けKv.Sセ&K6a!り◝♥う◝⌂◆◝⧗⧗W","gift_intro","v13","title","@ や◝[い◝✽♥◝♥◆ヤ◝∧うく◝Q[ ◝●r◝[웃","@! ◝NR*%74!◝ˇえ◝い◆◝♥さP","vy:0|q0:t","accident","x:8|vx:0","lab_dead","lab_clear","aH:0|dialog:n","vy:0|q0:t|cw:n","approach","@ ◝☉c◝[いヤ◝⧗◆◝お웃◝あくく[J","v8","@  d'+!^, U'v)cちミ.き◝☉V&◝R☉Q'B!り◝♥う◝⌂◆◝⧗⧗W*#X2c◝☉T&◝S웃A◝▤い◝웃う5","@  d'+!^, _'v)cちミ.き◝●R5*%+!◝⧗◆ロW","@  ◝rあ◝웃い◝いA◝h[◝Af◝웃⧗◝◆お◝웃あ9%*}j9#$Y#*%+!◝😐😐Z","@! ◝h[◝Ap◝웃き◝う] ひ*%l*█$t◝😐さ◝UA","@!'+','B ほ!◝♥◆◝あ♥◝⌂◆◝⧗⧗Zナ.き◝✽U*%X.c◝☉A","@ '+ j*}+'+!^,',!^v.cs4!◝⧗◆ロW","@ '+ 4 ◝NR9%$Y#9#$Y#*#4 4!り◝♥う◝⌂◆◝⧗⧗W*-*%$ふエ%$◝さ▤ラV, j*&wA","@  けd'+ M*Z*#$ろャW","land","run","idle","launch","rise","fall","apex","@!◝◆☉◝⧗웃h◝さ⧗◝✽∧◝☉[わヘ◝え∧◝♥♪J ◝あ◆◝い웃J(◝⌂✽◝⧗⧗J!◝✽▤◝웃きヌP","@ '+', ◝NR9%$Y#95&K6U +!り◝♥う◝⌂◆◝⧗⧗W","@ !ハ◝ˇ웃◝あ✽-*-$て◝⧗い%*◝さy◝cn◝nN◝g] し*5a _!◝😐😐Z9%9#*W♥.8b◝さh◝[A◝t웃◝いうュ◝う] ◝UU*そ⌂ ⌂!◝😐😐Z","@! 4 +!✽V+!るフ#*%aX.sも","f_before","intro","delivery","@! ◝WT*のU ◝XS*%>*W$キ◝웃♥◝う⌂◝◆⧗ンa&タ|d!り◝♥うW*█U /, ★&Q64!◝⧗◆ロW*◝さc*█d ひ*そ$t◝😐さU ◝YV&◝V웃0セ&ノケ&タj&ノx◝YW&◝XZ6◝ZT&ノ[◝f] ◝YY&ノm◝WT*%O&70Aあ/ちこ2★i/ぬ▥U ◝YX&Q6&◝YWx◝ur◝ce◝gす/cs0&◝Y●z◝lえ◝ˇ▤&◝웃WKこ.き◝●A","@! 4 +!✽V+!るフ#*%aX.s◝UY*Wd ⌂ A*%A*%:&jK!◝いいャ░&◝TZ0へ","@  4 +!✽V+!るフ#*-*のd う*#_ ◝ZX*%:*%, q$ろ◝い▤ネf>N8","@ ◝Bき◝[E'は◝ESくチ◝ETくは◝EU;◝h[[ に◝EV","@ :):)O?&2◝T웃N2)2)272D=)=b=)TX)8◝●W)L)E)D)L&EK@)7)/)◝VW)い28◝●V)TD2).シ28ま)@◝YSD2)&◝☉U6♥=8◝●S&◝WY0)=f.)◝●웃)7)ケ)◝X⌂2)タ&◝YWK&:0[&◝♥SK&:0◝XW)い28◝⌂XDT):)T).&q]み.bfAc8&ッKソ&スQ&😐Q&ヤ0웃◝US6&FQ&:6&NQ&😐/&ニx8272N2vxbま|D◝♥S):8T7Tf.@ツ/b◝⌂U)Ov|Dまx)s)O&Sm웃◝⌂W0F)いK@◝●WXッD◝웃Wみ2)ま[bシAb◝YT웃◝VY]&qRi=)◝⌂す>bf[bシ0bシ◝R●イ♥.@◝♥T&◝T♥Q&セ6웃セQ웃◝Z♥6DT&DRX◝S●cまR8◝♥VみモNま=8こMb◝⌂すR8fj@◝♥TXj@◝웃す0bシ])fけ@f=)fR8ショcこ)@◝●W&q]◝すT◝YWR&qR웃@R&セ6とbmと◝ZYRと◝U♥0◝すTう0웃モR◝TWと◝VUK&:0ソ◝すTッK◝すUオ6웃:0?♥ム8◝✽U◝웃す@bお웃◝Y웃z웃[0ョとOz◝WW&◝VWQ&◝⌂웃0fRcまjc◝YWX◝US8◝웃Sf>)お)♥OイヒみスNま[Nノ7:웃え0み😐Nま>@シ◝UTぬO8>&◝☉U0)=f◝STc◝⌂すQ)◝●V)2&7QE)iKイX/@◝⌂す2)◝YTX◆Dまzbき)◝WYと◆]&/]v.)◝●X&/Q&@0あ2)ツ0@fl7シ◝T웃c◝YSX/)ま◝R웃Df◝S✽ワX2)こ>)◝YY◝すV◝VWQ◝すW◝✽♥@&2◝♥S8","@  4!◝♥⧗◝いさ+ 4 +!✽V+!るフ#9&◝R☉6&:0う9#$ん◝✽▤█","@! 4&:0'+ う*%_!リ◝▤さ◝WA","@  [*%d'+!^, + +','B +'U!◝いいャ░","@ '+', B'+!^,', d!◝⧗◆ロW","@  [*%d _ U'+','B'U!◝いいャ░","@! 4 +!✽V+!るフ#*-*のd う*#_'+'v.7ツ>Nイ5$ろ◝い▤ネ/&◝UY0へ","@! a'+!るン, m9#&AQd'い2/◝♥] X.)◝●S&/]U'♥.)◝●T&7]ほ'あ=)b9█&AQ⌂'ミ.)◝YA","@ ◝✽eCね◝さ⧗◝◆⌂◝う🐱◝う❎◝▤[オ◝さ⧗◝◆⌂◝う🐱◝●❎◝うう◝❎ˇJ7ゅ◝Z[ニゅ/Jえ","@ チL{C:さ◝[V(◝♪[Uチ/{J◝XWさゃ ◝♪[Uチニ{J◝UYさヌ&😐0ひ{⧗♥2L◝♥Y{hさ◝[V ◝♪[_チ◝VY{◝[Zv2@イ はMX.@◝☉T<は ◝か[◝UYよ◝[Y","@ チ は ◝か[わ◝♪[◆aチw♥.か| は7わ◝か[しよJミ.F◝✽UさゃよC+チAf.F◝⌂さ◝⌂⧗◝◆▤◝[う","@!チq{C:;に+チ|f./◝✽Nも","@ チセ{ヌH◝か[わ◝♪[/","@ チ/{◝[YさC!◝♪[😐","cc:0|aI:n","@! ◝NR*%F4!◝ˇえ◝い◆◝♥さP","@  4 j)*そ$ん◝えい◝◆♥5","v9","@! , mB +!るンB B m♥.D◝☉R%9#$て◝✽ˇ◝웃あˇP","@! + ,!るン, 4 +!✽V+!るフ#*Z_ /*Z*W4 j*そ$ん◝✽▤█*Z*%)*%◝ST*%T*W$キ◝웃♥◝う⌂◝◆⧗ンあ2★F*█$◝さ⧗っ◝웃さa j*&◝YWq4 ス*そ_ , ,!◝い▤ネあ2L8*5+ ◝XV*WB ◝ZV*░$キ◝웃♥◝うす0Eセf07◝ZV+ XK8ワ%$p◝◆⧗◝⧗▤%&◝TT|&◝VU0◝⌂◆◝⧗⧗W&◝S⌂6へ","@! /_ /U Aあ)D◝✽S$キ◝웃♥◝う⌂◝◆⧗ンa /ほ /a A♥)D◝ZX$キ◝웃♥Va ヨ A4&◝VZ04!ャっV◝UA","@! 4 +!✽V+!るフ#*-*のd う*#_ /, /U M*%U!◝いいャ░&◝T●0へ","@  ,'+ Ma'+',!◝⧗◆ロW","capture","@ チ/ はしさJ ◝♪[<ュJ","@  4 +!✽V+!るフ#*%aX.sソU ひ*%_ M*のX.@◝YTd う$ろ◝い▤ネ_ Av)Dひ*の*%w*%/&q6&▥6!るフ-","@! A, A4 /_!◝い▤ネな","choice","@  ◝{q◝wt◝Ae◝jq◝ke◝gA◝a] ョ*#U ⌂!◝😐😐Z","GET OUT","RETURN","@! ◝rあ◝웃い◝い] , /B ⌂!◝😐😐Z*#B /+ ◝SZ*%6*そ$キ◝웃♥Va ◝c] ね&◝T☉q▥&◝T☉6◝TX&◝T☉[◝f] ◝TT&◝T☉M'+ ◝TZ&◝VXq8&◝VX6◝YW&◝VX[◝h] fxA◝Vう◝❎A◝♥♪◝❎❎◝い웃*░f2lも","to select,","normal_end","@!!ハ◝ˇ웃◝あ✽-*-$て◝⧗い%*ふ◝❎あリ◝⧗A◝웃∧◝☉] ◝UU*Wa ⌂!ャっVU ◝う♪コ◝うあ◝えう◝♪A◝⧗웃◝✽お◝웃い◝Aう◝♪웃◝Aかュ◝웃♪◝❎え◝い웃*そ*█ほ み>8◝✽A","@!◝おきhくは ◝▥Q◝[⌂t◝z[◝∧A","@!◝BきCE{◝[V!◝か[Mよ⧗;◝●[◝いく◝さ⧗◝❎[◝VUよ♪[<ュJゆ◝j[◝QOr◝お웃◝あう◝◆♥ラ◝🐱⌂◝◆あ◝웃[◝うA","@ ◝Bき◝[X{J◝WWさJ(◝♪[<◝✽●◝[い◝くさ◝⧗❎ゃよ♪[<ュ◝[N'◝●jh◝OTく◝웃あ◝う◆ハ◝⧗🐱◝⌂◆り◝[う","@ ◝BきJ:{◝[Z!◝か[Mよ⧗;◝●[◝いき◝さ⧗◝❎[ひよ♪7!ュJゆ◝j[◝QO◝UV","@! U U ◝ST*%◝YX*W$キ◝웃♥◝う⌂◝◆⧗ンa lほ し*#せ&😐◝R●U qほ ◝XV&ウケq4 [f=おこ2ち◝UA","fourth_end","@!◝✽jh◝さ☉◝◆✽◝⧗❎◝😐[◝∧さ◝●◆◝[웃;◝∧[コ","0|-1;4|music|1","table","@ ◝B☉◝❎∧◝웃[◝ER◝さ☉◝♪[◝ESt◝g[◝ETよラ◝⌂[◝EUゆ◝▤[◝EVゆにね","@ ◝Bき◝[E'は◝ESさ⧗よ⧗","reward_e","v8:t|f_before:t","reward_f","f_before:t|v8:t","@!'+', 4'+!^,'B!◝Lす.8オ&wmほ!り◝♥う◝⌂◆◝⧗⧗Wナ:◝ZT◝✽X$キ◝웃♥Va'U','♥>A◝●Y$◝さ⧗っ◝웃すTD◝ZV&◝XWけ'あ>/◝☉A","@!'+ ソ*W4'+!^, ◝YS9#$キ◝웃♥Va i2)◝☉U⌂ ◝UZ&スzi>@◝☉A","!x:$1|y:$2","@! _ /$◝さ▤ラ#*%U こ./◝YA","0|4;0|3;4|sfx|2","CHANNEL 42","@!◝uk◝ip◝cn◝Ak◝pv◝gt◝hg◝tg◝pe◝gA","@ ◝Bき◝[E'は◝ES;◝h[Mp◝☉[◝ET","@!'+ 4',!^,'い)Nセ&ッけ M$◝さ⧗っ◝웃さ◝VA","@! ひ*のd う*%d'+'v.7◝☉T$ろ◝い▤ネ◝ZA","@  ニ9%*%_ M9#95&MxU!◝いいャの","@ チ😐{◝[Y ◝か[Mよ⧗;に'◝✽●◝[いル◝⧗❎Cわ◝♪◆C:","@ チ[!は ◝か[Mよ⧗;に'◝✽●◝[い◝くさ◝⧗❎hよ♪j!◝▥R◝Y[◝NR","@ ◝Bき◝[E'は◝ES;に◝ET◝さう◝웃ˇ◝▤❎◝あ✽◝あく◝[う","vy:0|vx:0","y","aF:360|bC:0","!x:$1|y:$2|ar:1","@ クhふ◝웃き◝う🐱◝▤❎◝あうJt◝d[ ハ◝ˇ🐱は ◝⌂z◝[⌂","@!gg??◝⌂V◝⌂VggggおO◝VXOお=?き=gg◝●⌂け◝☉✽けれ8O◝●XO8=)◝WY?あ2か[)◝W⌂L◝WW&◝UUxム◝XVけきけれFO◝⌂X|Oあ2かセ)◝W⌂◝XTLニ&うm/ケFケ/けれEO◝VXS◝VXOい2◝웃SM)◝WT◝X⌂>L◝WS&◝S웃ね|?[/i>◆せ)む◝X⌂2.F.Lむ)F6◝XX6L&◝T✽6Eヒ웃ス0/OT@モLモ@TO/=/◝XV7◝UY/◝XVi>ぬ◝●T)◝♥SL◝♥V)◝♥SL◝♥T&◝USx)◝YY&@KテEq/◝☉す>bセ◝♥V:&スQ@OE0◝X웃wEOい>ぬこTむ◝YV)むRs)ニと◆K&◝T웃Q|EモLモいM@ひ)DR8)みね8おq/◝☉すwN◝ZT웃◝YY6L◝웃YみwN◝✽U◝☉Zあ◝R☉ワ|.◝YT2◝WT.&モAとョ/Lw7[T[v>)◝☉Rかmかぬ>◝VT>◝ZTとN]Lw7♥>◝WSi▥bシ>かSス◝☉✽qムSO◝ZXOS=80EタE0ミ2ワ◝VV)★D)◝WZLD.D◝XV)◝VYR&えQミ2ワ◝⌂ZK◝YY&◝S웃|/O◝XXOi2c◝Z✽0◝YZ)◝V⌂gら◝⌂T>せxちX>l◝☉V&えッ7O◝VXOv>7◝●RF◝YV&◝TWQjEヒスLヒ/i>ぬこ◝T✽8ま>かモ)◝WTL◝W♥&😐z.せ.せ=◝VV>◝VT.◝⌂☉)むL◝W☉&◝S✽l??=?F◝WY◝すT◝웃Y0れ/◝VV/テ◝VVi2@ツ6Nツ2.i◝VZ7◝YA","@ ◝Bき◝[E'は◝ESくチ◝ETくは◝EU;◝h[A k◝EV","@ や◝[いヘ◝●さ◝☉c◝[∧;◝☉[(クh◝さ⧗◝✽●◝🐱う◝◆ˇ◝웃[ ◝●♪Jtは◝⌂さ◝おXhく◝Z[◝⌂さ◝おR◝Q[◝⌂さ◝おY◝[⌂","@!◝⌂z◝[⌂◝さ☉◝◆✽◝⧗❎◝😐[◝∧さ◝☉◆ラ◝❎😐◝🐱▥◝え웃◝え웃◝[웃p◝j[◝∧A","HALF TARGET","vx:0|vy:0|q0:t","@ ?&2g]]].せ.A@7F7L◆え7★ELえ◆★)◝VU@▥うE@EねE@Oi:@8)&ソ◝R☉T◆mqO&◝UYmこ:8ぬ)F)/@/@L.★lえ◝XSELE◆★▥@◝VUかEうEかねE@/◝YV&◝UYw7.7★7えv:N8★l★X:イlA◝YS/fM7N)あ:c◝♥S7◝XT◝ST&◝U✽RE@E)◝USMEうEFEタ◝TT/8/8&◝Z웃67=:A:2)えTv:◝♥S◝XU/s&◝UY6E▥)=@=)か=.)=/▥)む)▥)A)むミRc◝⌂T@F:F)◝VU@)@F.◝VT@◝VW@◝VW@◝VY◝UTA◝U⌂X=b◝✽S/せ)F)◝VT.F)し2i)s◝XS&0]&E0&0x/▥??)XMNこOcN)SFSし)し)FS)こO@8/8/&wMFシ>8◝YSあ2)◝☉Z=7&0Q)せ.웃◝✽S6.6l0=か=6)=)R7=7R70iOD◝YYAX.か67Rみ.Dク7v)8◝♥V/XッNS8>/b◝YS/8SF)F)せS)F.Sし)Af.)fQcf.@◝☉S&ス0MQ웃え0ッ&[6F&RA)60l??i|7fwDN&◝Y♥Q)S)bF)◝VV)SFち.A웃◝⌂U0SFち)l&◝웃U0S7お웃◝⌂웃0&[K/8mFbF8/SFS>&◝YYxA웃◝VU0&:07R7=DRvTNbRvT8オ)◝●R&◝XUx70AOヒRA)Rと◝XU0😐6wR◝UYけッ6R◝SZR◝SZR6)◝TT6R◝SZ0606R◝SZ😐6Rけツ.)オイオ◝YVイ8Sイ◝ZT◝Y⌂])E◝UTE◝XU▥lL7★7◝XT7◝XS7L@◝XU)lE◝VT)A♥ムNぬE◝UVE7◝XS◆え7L7E@EF2F★Eし.A◝U⌂)D▥D▥DLD▥◝WTムT웃え6j◝すV◝웃✽K◝S✽=7Q=>[◝TX?8j7X2@お)Nらせ.ツか7◝Y⌂R)FX◝U♥7◝✽⌂)◝⌂S)Fぬ◝●Rせ>あ2かFね)うj/A:.?Sね):&😐xし)しAせ>れ6)せ.&うz2◝すV◝☉SK&◝ZY6S=/v28きしX:イX27◝☉V)◝VX=)◝VX?X◝V☉c◝✽VA)▥=.?.)い.@◝●TM.し/)/=M)◝VXれTF=◝V⌂2と◝✽YK@)@◝VT@)れ)L◝WTL▥LDLか/Fm★むえL@2m◝XSDえL◝UTれ.◝VT.せ◝UU)あ◝W♥b◝ZV◝すV[0か).?=@:)./&◝VW0:v◝W⌂Dオ)@2/し2/@AXO)s◝STL@A◝XS7◝X⌂>)F)か)◝UT&D◝R☉웃ハ0:7=.)iOlF7L◆L◝US/L7/◝U⌂.2F/F@)せ◝すU◝WW0れ)@>bsシOcb)イき8き8イ&◝XSK@A◝♥Sき8b/)◝USれ).あ◝X☉8◝YS/♥T8まz)◝●V&cK)R7:)R)ョ&◝XU6き)か/@b)オfウN◝Z♥)l:R.ョ.?):.:lq.◝UU.:?=XzNGR&◝XU6)@fT@N◝YS)◝すY◝V✽0シTD◝●R07.)&S0v0cS.おN◝●⌂)@A◝USAミT8fz88)/か/ツ[)◝ZV.x:)x&◝X웃ケRX0)S)き&ノKイi.cS0.QKQO?:.◝UU|li/)f◆@s:.と◝VU0◝VYR0Lqx)▥R:67Aqx)◝TTR:R:mMq0:&qKム:ヒ)j.◝WV:.◝UU.iO@こTDノ&◝XSQ0:いTD◝웃T&◝XWj)8.▥とzK&[6◝T●:▥:ち:Aql)=A:A:?jみT)◝✽♥♥Oc◝●Sイ?b@オsi.7おwけM:)◝T♥れR)ョA:か:A◝VU.:iq)8=X.7こT)◝⌂Uか=:Lq.7mとS0▥&MKq)え◝VU&R6F◝UVF)/>8)あモ)8♥◝U♥@◝YS/◝U⌂2◝VV&◝W♥KXOb◝♥T)&◝W♥]Em:>Tえ&◆MTしT2)]j]T2:かq)=)いT.う=いTう◝S●)ムTQ:む=)♥◝T✽7◝Z●♥x8S.L:)=う|웃◝XW0▥&q0ウ7ヒ&◆j=F)vqb◝YX@)◝VV◝U⌂.◝V●◝すU◝♥Y0し/@F|)/F2A)/F=/F2けv.NオXKNfmD◝YX]ッ]T2??Lし◝XX◝⌂Sえ=/j)M=/j?)j/lj7A:Tjx0ッ:.??)◝♥X)T>@T)=]=2jx2=]ヒxj]=/=x&う0&◝WS0T=/l=T◆m:Tね)vO7S◝X●7)◝XVF★)/)★)F◆)◝XVXQ8ち&◝VWx7あ◝V웃)f=N◝ZT◝すX◝V✽0◝すYM0)2Tb◝XX/Qョ=◆😐◝USXGN◝YVA&RK?TM=qA=&◝VU/v=7◝✽V2b2T◆)T/AOM).◆=あO)◝●T/F.れ)★vQ7こ=ワA/)れ])LF◆◝XV)◆&◝WW|こOl◝XSvO)NiNbまO7ら)=lT)m.)m)>.:▥mX◝☉Rc◝Y●Ax)vむcf.D◝✽ZあT.)m:>j/.)A??./l2TAいO@オ/▥/Tと◝●♥0zれ)◝XS◆/@FX◝웃☉Nf◝ZZb◝YX)★l◝XS)せME@7F@せ/EL◝TX.★lE/>しと◝UU0.せ)L.◝XT◝TT◝XTヒ★◝UX=LソL)い=b8Lせ2FME@l2/EF|.★◆ELせ.あjDfひcセ):)|◝TT:ウ◝TT:◝UXqL:◝UX=T◝VT:>?Lm2=T2XOb◝✽TねlT>LT2T2◝STT2j)=>:>ね/:.:&◝♥웃jFvODNE/せ7L2せAE@E/)/F웃え6&◝W웃R◆T7Tね7=)2&◝WW/◝UX2=웃◝TWQME7L.し♥モcこけ@◝☉すO7◝YT◝TT★7@EDえ◝WS◝す♥◝YS0&0KNEDぬDお◝XX)DらDぬD◝⌂VLE◝X⌂T)▥/E7Llし/@E@EAXxNワ7◝XTEか7★7FEN?ぬ./おN?N2&R/FらDNLD◝●X)DEぬDNEしお./F◝●⌂T2EA7★>A&◝⌂♥6とMK8j)ス)ね)j2K]7.◝R●ケ/A◝R●K]/A◝R●=)ねq=L=)ヒ)=◝R●)l]Q?L◝TT/T/.:Ai◝R☉か★7◝XT▥◝XS7★7Nし2お◝✽S)MおNせ)M◝●Rし.け)웃◝⌂S0Fお/./お?◝●WL◝UV)L◝TWLョ:F)F]◝VVF)F:F)せ.&:れ=6ッ6?◝WT:TX◝♥⌂N8m:◝UX>T★:む:らせ:む:.qi)かおFA@i=b◝✽Wか◝TWLヒ/@w◝U⌂jw@A◝UV&:Q▥&◝T✽0◝TZ?&◝웃WK◝VX>T◝XV)みzDひF)せ=&:]=7=?◝VU>:Q|Q|]TO][]O>Q=ニ=)ねウjしワ)◝YX◝US=T)|◝US)TF◝VT:T.:A)MT?😐◆=0:QTOQT>QO>K>O]O/▥)A)=7◆&◝WW0◝XSXO8お>7)◝XV>E/&◝W웃mれヒ]0q=う):=)i◝♥S@◝YV)qA:=./=E◝YVワと)K=)◝VV|)T2/M)◝WXmAiOワE◝YT◆8@/2/F/とノ0)FA&◝W웃]/|XxbSl★lL7◝XV7L.◝XS◝SZ.m&◝W♥m&2g&2K◝⌂X◝⌂T◝ZT◝VUN◆◝T웃◝✽Tシ.N◝YTQ?◝ZV8◝ZT?Sせ◝ZT/◝✽X◝⌂S◝WT◝⌂Tみ.@◝YS/♥>78?◝XW?ひ8>8S◝⌂T◝ZT/N◝⌂W◝XV?◝WTL◝WS◝⌂T&ス][ム6◝S⌂◝UYA◝VY>7ヒK◝X⌂タれOT/ウOれ=7ね&ョ62らDら◝ZTらs|87ニ)F◝✽T◝⌂UむL?D★)b2LD?しXTb◝♥U?)F?L)L?Fけ87L◝WT)Fぬ◝⌂Tニ★◝WS)bL.★Dし)/)&◝U✽Qム60=]ウ02◝X⌂😐2|O7=KRタ◝WX=T7R/ウO=7A)&ソK◝S⌂6wj😐M◝✽⌂2ウO/=2R[◝XX=Tあ>イ|>◝●R★あ:7N◝⌂U◝SZ◝⌂TちcえFNb◝WY&◝T웃Q◝W⌂K?LQT◝R●mA??れ6w◝S⌂◆◝♥⌂R)6zOT.=KRAL&◝♥S0@.◝VY]K?Lい:@きノ◝⌂S◝TX◝⌂SE◝⌂TSD★/ぬらヒ7★◝WS8@?)Llスぬ&◝Y웃0◝XSvR8s?S◝YT?え8ヒ?え8Eし)7▥Fぬら◝✽T▥lLcら8@s?7ヒ&しz&◝Z✽xム◝UT◝V⌂◝UT=7&◝Z✽0◝U⌂6れ[zA06◝R웃け]zム6い:NおEv:b◝웃す6ワlむ/◝✽V?ち◝⌂UL◝웃T?ワ★?セ&セx◝す●◝XU0れ6wいm)Sせ)LDL)/◝✽W?Sむ◝웃T◝XT◝웃SL?◝ZV&◝UY/웃◝⌂YQgれ=)ウ.).KムTタ◝웃X◝W⌂Kと◝WWRョgョ6◝S⌂K◝X⌂|ム◝SZK◝S⌂i2N◝☉T?◝ZV◝YZ◝⌂V8◝ZT?◝✽Xら◝XSらS◝YSち&モ]◝U⌂6◝⌂Yョ6♥2Nオちむ)&◝S✽]◝W⌂6◝S⌂◝♥Y6み=@◝♥T[/=&モAワ8c◝⌂Y8◝ZZ?◝✽Y?◝XT?SEDs)F◝XX&えQ◝V⌂=zOTO]=◝XY6]け0◝V⌂K◝Y⌂◝VXxョx&◝TWzム[=zO)O]=Aあ>N◝☉Z◝⌂ULきs/8◝☉Y&◝T♥Q]T[れ=:zw:=wA)w6i:7◝Z✽◝⌂U◝XT◝웃Z&◝T✽z◝WT?sか7◝UU8i>lON)ま>@◝♥V?8Sか7?◝ZV8オ&EQケTあ>.Aオ&モAg◝☉す2D◝●♥?◝ZT8◝Z♥&ケA◝☉⌂6w6◝☉す.ぬれg?◝✽⌂◝⌂V◝⌂WL&wm&モ/◝⌂✽◝⌂✽","@!w6)K)>:Q)R&/QきX2)ヤ)R)])>:).6)A>:2.R&z6い.bぬ@/b8F/E@/@7@え&Rg&Rg&R◝ZYD/c)7/cX◝S⌂8◝Z✽)R)O◝すTq6)◝YS)◝U⌂X)7◝✽W)/)◝YS)bSき.Sき)DSお)sS)かS)7S★)SL)c8F)b8F)N8E.8▥)8iOD◝✽S)/)◝♥T)おS)きNL.NF)8ま>か◝S⌂z)/)あ.@◝♥⌂]:)v2N◝웃⌂]=&[◝UXEz2O)z2:)T2O)T2:)62O)K&0Q@&ョ◆&@wシ>8ツ:)シ:sf>sR&8|&b😐/い0)◝✽S웃O0おSDFおS7)?8DF?f..あ>.♥2sX>2X2)◝●RSDせS7)き8DFきf..♥2イi2かX2イシ.bこ]N◝ZY.RQE06OQE0=KQ&◝R웃け&qK&😐q&F◝U●と◝✽Wx웃◝웃Wモと◝✽WF&/0&70と◝✽WD&bx웃◝✽♥6LSDFLS7)お8DFツタDこ.)◝웃す>.♥2sX>2X22シ0>◝⌂す◝S✽◝웃Slc@&OmTzO)R&0Q@.cみ>.せ]O&7z&◝T♥/&◝UUl&E|&◝V♥q&ョxF?D)い28まz2XTlみOlf>ぬま>◆♥2イ♥x@◝웃す)c8/◝⌂す.cこ)8シz7◝YV]:◝すU◝W✽◝Z♥0=0Q&/xD◝●R&◝●U0あx7ツ|7◝⌂すウ@◝ZXX.)ま)s♥j)◝☉すmイ.と◝●Yzま)8ツウ◝♥T♥lN◝☉すOイミ😐)?いケむ@8S@ツmcf.)ツMNf.)f>2X2.X:2X0T◝☉すれN◝ZT웃◝⌂SM◝すT◝ZY😐웃◝YWう◝すT◝●Wう◝すT◝⌂Wッ◝すTノl◝すTセwE◝⌂す◝WV7◝●T]:と:0とc◝TW◝すU😐q&◝웃♥qと◝☉♥/と◝웃Uケ◝すV◝V✽7◝すU◝XYタと◝웃SK◝すV◝WSう◝すW◝USw◝すV◝W♥モ◝すV◝WW◝T✽&◝XW6웃◝☉Wソ◝すT◝♥U◝웃✽◝すV◝●웃◝R●◝す♥◝⌂S/&2g&2g&2◝VWERK]=R6].6)z.2)z.R0x)wx)O0x):0x)>0Q)O0Q).0Q&w0/06)206&z6♥)c◝ZX).0T&z0i)b◝YV)20=&z6み)cぬ)8E)@8▥X)むDF)8M)セ)@c8Fおc8F)?8FL?8あA8ワ)う)@/8/N/D/)7♥◝TZぬ=)ス)b8N/ESN/NSイAN/8Nみ>8◝웃☉)ス)8き8)EきD.b♥=c◝웃W)ノ)8きN)bきN)?きN)@cf>7◝웃S)◝VUへ","gB:0|cam_y:64","ap:3|w:8|h:13","|","s","level2","v10","x","p_before","flip_before","p",":","gX:n|q0:f|cw:n","q0:f|q1:0","@!'+', ◝NY95$Y#*█$t◝😐さ◝UA","@  4 +!✽V+!るフ#*%aX.sl%*-*5v)Fノ*░♥.E◝●Uろ◝い▤ネf>L8","\n","@ '+','B , ,'U'a!◝い▤ネ⌂!るフ-","@!'+', ◝NY95$Y#9Z$p◝cさ◝UA","emitter_fire","emitter_idle","@ '+', B'+!^, U',!^,'B!り◝♥う◝⌂◆◝⧗⧗W","@  ◝NR9%$Y#*Z9#&z6&ッzあ.b◝☉V$キ◝웃♥◝う⌂◝◆⧗ンa'+ み2E◝●R%95*%,!◝⧗◆ロ&😐j ⌂!◝▤い◝웃う5","@! 4 +!✽V+!るフ#*%7*Z_ _ /9%9#&AK!◝いいャ░&◝TX0へ","@! ◝⌂[◝Aえ◝∧⧗◝❎✽◝☉]'+ M9#$Y#*%+!ャっV◝UA","@  ◝か[◝Aあ◝웃お◝웃あ◝い웃*}M9%$Y#*}_'v)?◝ZX$◝さ▤◝あ◆◝∧うZ","@  ◝웃ˇ◝◆う◝う웃◝あ🐱◝◆☉◝⧗웃9%*}_',!^,'B!◝⌂cZ","@ '+ ◝VW9#959Z9W&/6!◝いいャ░","@  U'+ MB'+ _!◝⧗◆ロW","@ ◝Bき◝[E'は◝ES;◝j[◝ETゆ◝♪[◝EU","@ 1( u( り◝か✽◝あ☉◝🐱♥◝♪❎◝◆♥◝웃]<m4r',!◝😐l5","deploy_s","@! 4 ひ*#U 😐9%9#959Z$ろ◝い▤ネ◝YA","@! A, A,'+','B'♥.)セろ◝い▤ネ◝YA","@! ,'+!^, U'v)c◝ZY$◝さ▤◝い웃Vな","@  4 +!✽V+!るフ#*%aX.s◝VZd ◝NRd'+!^, ◝NY9#&]6U ,!◝い▤ネあ>c8","@!1( u('☉('∧r◝😐t#$◝さ▤◝い웃Vな","@ ◝BきCわはしさJ ◝♪[<ュJふ◝웃き◝う[◝ER","@  ◝B]'+ 7*░$◝さ▤◝あ◆◝∧うZ","@! ◝B]'+ ◝NW9#$Y#*%4!ャっV◝UA","@  ◝⌂[◝A☉◝웃⧗◝◆お◝웃あ9%*そ9#$Y#*そ$◝さ▤◝あ◆◝∧うZ","`",".","@  +'+ ◝WV$レ#$んっ#","@!'+ ,!ヲ,!◝⌂⧗ネも","@! ◝QO)+'+ ,!ヲ, ,!◝▒さ,i)cこ.8◝웃UY#$ろ◝▥あV+!リルP","@!(G{3;ˇ◜!^,('∧!o,!◝✽●◝いさも","@ (G{3%{$}#3%よ$}#$;◝●い%","@ (◝✽…{3;◝…さ◜!^, B!^,( ハ◝ˇ🐱∧ [$Y#$ん◝✽き#","@ ( ク*5$◝さF#*%$}#","@ (Gゅ4H',(Gt◝z]!✽V+H'a(Gy3%y3%さ$Y#$つ#&ね/G&76('☉!◝`さ,H'l3-ゆ◜ +!▤&ム6<|ほ'+!た#*-◝OR&◝WS6 i>bお*%$}#&ソA8&ソ|"}
+ci={}
+dj={["empty"]=function()return{}end,["[]"]=function(a,b)return a[b] end,["+"]=function(a,b)return a+b end,["-"]=function(a,b)return a-b end,["*"]=function(a,b)return a*b end,["/"]=function(a,b)return a/b end,["%"]=function(a,b)return a%b end,["^"]=function(a,b)return a^b end,["=="]=function(a,b)return a==b end,["!="]=function(a,b)return a!=b end,["<"]=function(a,b)return a<b end,[">"]=function(a,b)return a>b end,["<="]=function(a,b)return a<=b end,[">="]=function(a,b)return a>=b end,["not"]=function(a)return not a end,["#"]=function(a)return #a end}
+function z1(ak)
+local af=aL(ak)
+for s in all(af)do
+if s[1]==6 then
+s[1]=0 s[2]=z7(di[s[2]])
+elseif s[1]==4 then s[2]=dj[s[2]] or _ENV[s[2]]
 end
-function z1(code,vars)
-vars[0]=_ENV
-local st,n,i=code.st or{},0,1 code.st=st
-while i<=#code do
-local s=code[i] local op,a,b=s[1],s[2],s[3]
+end
+return af
+end
+function z2(ak,ai)
+ai[0]=_ENV
+local st,n,i=ak.st or{},0,1 ak.st=st
+while i<=#ak do
+local s=ak[i] local op,a,b=s[1],s[2],s[3]
 if op==0 then n+=1 st[n]=a
 elseif op==1 then
-local v=type(a)=="string" and _ENV or vars
+local v=type(a)=="string" and _ENV or ai
 n+=1 st[n]=v[a]
 elseif op==2 or op==3 then
-n+=1 st[n]=(vars[a] or _ENV[a])[op==2 and b or vars[b]]
+local al=ai[a] or _ENV[a]
+if not al then al=_ENV for aV in all(split(a,".",false))do al=al[aV] end end
+n+=1 st[n]=al[op==2 and b or ai[b] or _ENV[b]]
 elseif op==4 then
-local first=n-b+1
-local value=a(unpack(st,first,n))n=first st[n]=value
+local bl=n-b+1
+local ap=a(unpack(st,bl,n))n=bl st[n]=ap
 elseif(not st[n])==(a==1)then i+=b
 else st[n]=nil n-=1 end
 i+=1
 end
 return st[n]
 end
-function z2(data,...)
-local vars,pr={...},calculation_cache[data] vars[0]=_ENV
-if not pr then
-pr={}
-for row in all(split(z7(data),"`",false))do
-local p=split(row,"?",false)
-add(pr,{split(p[1],"|"),z0(p[2])})
+function z3(ac,...)
+local pr=ci[ac]
+if (not pr) pr=z1(z7(ac))ci[ac]=pr
+return z2(pr,{...})
 end
-calculation_cache[data]=pr
+function z4(aW,...)
+return z5({},aW,...)
 end
-for s in all(pr)do
-local target=s[1]
-local key,owner=target[1]==3 and vars[target[3]] or target[3],vars[target[2]] or _ENV[target[2]]
-owner[key]=z1(s[2],vars)
-end
-end
-function z3(data,...)
-local pr=calculation_cache[data]
-if (not pr) pr=z0(z7(data))calculation_cache[data]=pr
-return z1(pr,{...})
-end
-function z4(keys,...)
-return z5({},keys,...)
-end
-function z5(out,keys,...)
-local values={...}
-if sub(keys,1,1)=="!" then keys=sub(keys,2)end
-for row in all(split(keys,"|",false))do
-local pair=split(row,":",false)local v=pair[2] local tag=sub(v,1,1)
-if tag=="$" then v=values[tonum(sub(v,2))]
-elseif tag=="s" then v=sub(v,2)
+function z5(af,aW,...)
+local dk={...}
+if sub(aW,1,1)=="!" then aW=sub(aW,2)end
+for aA in all(z3("@!'+<md +!✽V+!◝い▤◝⧗◆Vな",aW))do
+local cj=z3("@!'+<qU +!✽V+!◝い▤◝⧗◆Vな",aA)local v=cj[2] local ck=sub(v,1,1)
+if ck=="$" then v=dk[tonum(sub(v,2))]
+elseif ck=="s" then v=sub(v,2)
 elseif v=="t" then v=true
 elseif v=="f" then v=false
 elseif v=="e" then v={}
 else v=tonum(v)end
-out[pair[1]]=v
+af[cj[1]]=v
 end
-return out
+return af
 end
-pixel_alphabet=" !#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]^_`abcdefghijklmnopqrstuvwxyz{|}~█▒🐱░✽●♥☉웃⌂😐♪◆…★⧗ˇ∧❎▤▥あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをんっゃゅょアイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲンッャュョ◜◝"
-pixel_pairs="00~0101801200508020980f0500340070a04a0600~0630900d70ff11c00c120b0f8~152181~11~e051171da1220e5~191416f11a2~5261b0132471413~1f25d0329f3a4a91~25ac131359~264~a~c21c394272a2c~f26~6af~27292ae128345f8292b~1e62f92c6f93a3afd~~358767~437594e~2f3f44647a9a5355597f8588a5a6caf3233e46546e8496f4f52e4d565763686979aad1fd~41b37384966737899bfdadefa2d454f8386878f95d3e6333647485d748ab1d2d8f7~85e67a8acadbacfdcdddfe34c7789979da4a7a9c3c4d4d5eaeef6~52b4e5c656c7b8c98b3f83c3d6d7c9b9cbec8ced6e2e9fbfc~6~77e8b8d8eabaeb7c6ccd7d9~c3b4b7db4b5b8bcc5c9e5e8ecedef5bb2b6b9c7cddbe4~9~a~d~f6b9ebbbdcbe7ebfe~b~e~~"
-function z6(data)
-if not pixel_lookup then
-pixel_lookup={}for i=1,#pixel_alphabet do pixel_lookup[ord(pixel_alphabet,i)]=i-1 end
+bE=" !#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]^_`abcdefghijklmnopqrstuvwxyz{|}~█▒🐱░✽●♥☉웃⌂😐♪◆…★⧗ˇ∧❎▤▥あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをんっゃゅょアイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲンッャュョ◜◝"
+dl="00~00110182005020880f0044009a050070a60060d30700390110c0~0fffc00b218~15e0121~a151~181170e1d22142~5~41527113169~~22419326131a~f14~1a1f91b03a3~255ac~d09f354ac1e128b~926~a2f~293f262c5f6a6f729a~35482932a3842535994347~f2f41c274674757fa3c22f39559697afcaf3f91b4958667395a5a6d~f5fa~44f6276b1dee~~536445657687a8598aad1da3e63848899fd1e2333484d6477789ca7adc3d3~82d43475d696e8facd8e2e6f6456c8386a8b2babfdddfe3eaf8~62e4c87898aa4a9b6d4f7fb373c656d7b9bc5d2~75c5e797e8c9db3c8cfd5d9dcfc3d4e677d8d8eb5b7bcbec4c6c7ccd6d7e8e9effe~c2b3b7c8b9eaeb4b8b9cee4ecedee~a4b5babbdc9cbcddbe5e7~9~b"
+function z6(ac)
+if not bc then
+bc={}for i=1,#bE do bc[ord(bE,i)]=i-1 end
 end
+local af,i="",3
+while i<=#ac do
+local b=bc[ord(ac,i)] i+=1
+if z3("@ '+',!◝Dさ+ +!o,!▤#",b,bE)then b+=bc[ord(ac,i)] i+=1 end
+af..=sub(dl,z3("@!'+ ,!ト, +!^P",b),z3("@!'+ ,!ト, ,!^P",b))
+end
+return sub(af,1,#af-bc[ord(ac,2)])
+end
+_sp="0|4||2;4|1~01|2|00;01;2;|0011008s:02;20;|3092080;104|a6|0503f040113;:2603050aa5|;5:10a7012a0062 0b0c90074;t||50~|+|4160f+|8;=|5;c0e06;`s8~ff:01~15c:2113;6-||f143|81|g_:2~180d|x0e|y17|-|z|62`2:|8no`c4~x;~17;28i:22j:71:6a|y;`j==315~3~2432b041d0|v199~|w52|=51|7z391|<|c~23 r:a125|9y:96|n0 9;a~6~61|>1 ae|b|hf1repa1f|s8|1`|min:4|q`iadc127ot920`|rcc1ae 3`c~34944626x:b~9f*|;~64:3r|84ca35ltlaat`~7~3fd|2cde|*w;almax||/nee1/|l|1cprar38h;"
+function z7(data)
+if sub(data,1,1)!="@" then return _ut(data) end
+if not _sl then _sl={} for i=1,#bE do _sl[ord(bE,i)]=i-1 end end
 local out,i="",3
 while i<=#data do
-local b=pixel_lookup[ord(data,i)] i+=1
-if z3("1|1;1|2;4|#|1;0|1;4|-|2;4|==|2",b,pixel_alphabet)then b+=pixel_lookup[ord(data,i)] i+=1 end
-out..=sub(pixel_pairs,z3("1|1;0|2;4|*|2;0|1;4|+|2",b),z3("1|1;0|2;4|*|2;0|2;4|+|2",b))
+local b=_sl[ord(data,i)] i+=1
+if b==215 then
+out..=chr(_sl[ord(data,i)],_sl[ord(data,i+1)]) i+=2
+else out..=sub(_sp,b*2+1,b*2+2) end
 end
-return sub(out,1,#out-pixel_lookup[ord(data,2)])
+return _ut(sub(out,1,#out-_sl[ord(data,2)]))
 end
-function z7(data)
-local pieces=split(data,"~",false)data=pieces[1]
-for i=2,#pieces do
-local p=pieces[i] local start=#data-tonum("0x"..sub(p,1,3))+1
-data..=sub(data,start,start+tonum("0x"..sub(p,4,5))-1)..sub(p,6)
+function _ut(ac)
+local bF=split(ac,"~",false)ac=bF[1]
+for i=2,#bF do
+local p=bF[i] local dm=#ac-tonum("0x"..sub(p,1,3))+1
+local aB=tonum("0x"..sub(p,4,5))local bG=sub(ac,dm)
+while aB>0 do ac..=sub(bG,1,min(aB,#bG))aB-=#bG end
+ac..=sub(p,6)
 end
-return data
+return ac
 end
-third_effects=split("59,60,61,19,20,62,22,63")
+dn=split("59,60,61,19,20,62,22,63")
 function z8(id)
-sfx(stage==3 and third_effects[id-15] or id,3)
+sfx(ad==3 and dn[id-15] or id,3)
 end
-function z9(body,list,ignore,inclusive)
-local hit=inclusive and z22 or z16
-for b in all(list)do if b!=ignore and hit(body,b)then return true end end
+function z9(aq,au,dp,bm)
+local dq=bm and aM or aN
+for b in all(au)do if b!=dp and dq(aq,b)then return true end end
 end
-function z10(body,speed,inclusive)
-local axis=body.axis local pos=z3("3|1|2;2|1|dir;1|3;4|*|2;4|+|2",body,axis,speed)
-if z3("1|1;2|2|hi;4|>|2;5|0|5;1|3;5|1|3;~0210d==|2",pos,body,inclusive)then pos=body.hi z2("2|1|dir?0|0;0|1;4|-|2",body)end
-if z3("1|1;2|2|lo;4|<|2;5|0|5;1|3;5|1|3;~0210d==|2",pos,body,inclusive)then pos=body.lo body.dir=1 end
-body[axis]=pos
+function fq(aq,bH,bm)
+local ab=aq.ab local az=z3("@ r',('ュ95$ユ#$Y#",aq,ab,bH)
+if z3("@!'+((◝♪◆$め#I-W95I%5ナ2/◝☉_`P",az,aq,bm)then az=aq.hi z0("@ 1('ュh-*%$}#",aq)end
+if z3("@!'+((◝⧗❎$つ#I-W95I%5ナ2/◝☉_`P",az,aq,bm)then az=aq.lo aq.ar=1 end
+aq[ab]=az
 end
-function z11(data,reader)
-local out={}
-for row in all(split(data,";",false))do add(out,reader and reader(row)or split(row,"|"))end
-return out
+function aL(ac,cl)
+ac=z7(ac)
+local af={}
+for aA in all(split(ac,";",false))do add(af,cl and cl(aA)or split(aA,"|"))end
+return af
 end
-motif_frames=z11("83|32|24|8;0|111|24|8;0|119|24|8;24|111|24|8;0|47|128|8;0|55|128|8;0|63|128|8;0|71|128|8;47|0|32|32;79|0|32|32;0|79|32|32;32|79|32|32;0|127|1|1;1|127|1|1;2|127|1|1;3|127|1|1;47|32|18|12;65|32|18|12;64|79|25|25;0|0|47|47")
-function z12(id,x,y,width,height)
-if (not motifs_ready) decode_frame("! ;うユ;;;;;;;うr+^%4マSc %c◝)ニ!q*しP,/P;エ●%+あ,c( cS;!$*_*,3*;웃P;エr;;🐱P,=Pホ웃r;Aっ!▒(=y=*…웃さ◝S◝N;;*8}☉}8*c웃もホ◝5;ム*+TpT+*クっeっ…웃*;ゃ*+1w)1+*😐ユきユc웃P;…*:TwMT:*🐱もやもしめhめ;c*41u*u14*エもヘもしさきさ;ク*❎)4◝@ ♪ニ◝/たヨはっそcニ,の ◝>&◝.&た ♪ュラたのひっそcュ,の ヒ&◝/&た ✽!m@やn)W◝(◆I3V!ふ<-1ト*ト1O)~❎(&そ ◝>Z@!ふ@★>HンFT*4FT(G<LG2=ツ█1!モ*Fわ(*Trx)3◝D}*!}@くもc|'rT*1CrT;O.Dシ◝)ケレっw8-リ83l.D.`く'♪!ス*웃もゃG./✽f-f,!むJエ웃めゃ'r'|'r`;❎)ik;あ◝.,L-wI8に8S!7@F&>😐웃|ホ1A'1`P'P_';oJEる;8cSwほSV,OqEめよcつSˇ,-…웃zDi◜웃c;;◝7zmEう;;;;w!♥Kえg,?;;😐&0&0!((&0#;し⧗ソ?;;😐 Cm'm5 +すm;B#Hld ◆,◝:,しwSV#V#!((I<O◝F&Bえ=ロSかwねSノwキ,-4t#tG ++:#4🐱웃zな%DW,メESむ,メカSV4?4G +EW🐱アzモ ◝5,4&+ : +&めz%&◝OSI!aADC;ゃョ}Nゃ)(&()クR!N1RえC594w#❎2+Bˇ3◝;SME`,[WSMEDS4:F✽Pvネ4ラはm,かはZ,😐;;ひz☉ 3wふwう;;よz◝#&…;;;zみ4ね%!R9ByH●%4ヒ◝8ナY◝9 ?n█%O%]n)░B)pi%F◝*J!##!&&!77!((GjW^%%5))5..5 +E<I⧗hJ!##!&&!77!((%6'GrL^%%5))5..5 +EWI⧗◝BCFsM!77!$RCG/W❎%%5))5..5 +EO7せ^◝Fpz)pv)sD,5@▤5..5)%agね░'6gカ◝-ら1(⧗ワb!77!$$6Cョ✽░CF◝*b!77!$$%C⧗>ね⧗pb!77!qTヌR;ヌR;%mヌR;#tGE😐,0ヌR;OE😐z =lE😐SヌRせ;;;;cx =c;;◝)!??,あ3l%4ッ,7 ^%4◝Q, ^6 …;;◝6, ^%Ln24B2L}!▒Pl%3●%Hヒュc;;は!に@!ˇ1…っ;🐱k7;O2]さ◝6cw◝)-Aは!ZA!█1クろTさ;_こPC!∧?!き1しrhr;AウさC;U'iヨつのu8😐はIfufIぬ!bY!ス1😐|きr;kPdPkい*D75*4B.D❎6]コの◆l*+◆タ!bJ!ス1OAHfつこ!◝'り !◝/(🐱ろdろ;_ウrn*Ll6+た◝6cはア!⌂K!7>っ;ク◝#z*%X5q4ルc◝6つ🐱,!☉`…|;;;G.%z./…;;z?Dv +B. v =v =v =ホ;;ひ,-SO%4◝5w-o%W2SそSそ!7AムT😐15. zカDB%EB.3=ョ#RヌスT!と9◝9ナQ◝^チ$!◝B>◝9✽T65◝%%XxA=v▥Dxぬ3B%Lx.Hい1&いy4o%En.3い*i^ぬD8!◝7#Fチ◝+Fa?0G⌂4◝Dz…Dx)/いN☉A웃◝_sJ%FせN;c◝Eサ?GRHム웃gRD;c◝EふR!◝'<!HD!>>;;ク",0xe000,8192)motifs_ready=true
-local p=motif_frames[id] width=width or p[3]
-poke(0x5f54,0xe0)z3("0|0;0|1;4|not|1;4|palt|2;0|15;0~018121|1;1|2;1|3;1|4;1|5;1|6;1|3;1|7;4|sspr|8~032080",p[1],p[2],width,p[4],x,y,height or p[4])poke(0x5f54,0)
+fr=aL("@!◝YT5(う░*%A#!_ A◝Zさう░3!A'う░*Z◝XさMわ_ ◝VV%😐░*█rMわ_ ★%😐░$◝Xさ え5,◝XZ-5(え*そ◝Zさえ5,えそ◝Zさえ5, M◝Xさ'+'M◝Xさ'+(M◝Xさ'+rM◝Xさ'+◝UX5(w%,◝WV5(w%,ニそ◝Zさね#a  ◝UXZ◝XA")
+function fs(id,x,y,bn,aC)
+return z0("@ ♪( ◝ˇ❎◝う◆◝⌂い◝🐱あ◝웃✽◝☉く$ふエ%ゃ●⧗#*-◝き웃)4 sオ$t◝❎さサ◝いす>ぬ◝R[X>b◝Y░…◝U░1'◝W[r◝⌂あ%eJZJZI-59█*5$◝さ}◝█さ▒k ◝Qき◝V⌂◝VU*-◝き웃4!◝▤❎◝★웃#●⧗&E6+!◝}█#9█*#&]KU'd ♥.E◝✽S959W&◝XTx&l6!た░&◝X✽]&◝XX6",id,x,y,bn,aC)
 end
-asset={
+dr={
 emitter_idle=88,
 emitter_fire=92,
-battery_1=112,
-battery_2=113,
-battery_3=114,
-spark0=119,
-spark1=120,
-spark2=121,
-spark3=122,
+ft=112,
+fu=113,
+fv=114,
+fw=119,
+fx=120,
+fy=121,
+fz=122,
 }
-function z13(name,x,y,flip)
-local a=asset[name] local size=z3("1|1;0|100;4|<|2;5|1|1;0|2;5|0|1;0|1",a)
-spr(a,x,y,size,size,flip)palt()
+function fA(ds,x,y,flip)
+return z0("@!1'◝V[r◝☉あ%eJ█JW*%)$つ#I%%*#I-%*%●⧗Z9W9#959█9Z$~r◝WA",ds,x,y,flip)
 end
-function z14(data)
-return z11(data,z4)
+function aD(ac)
+return aL(ac,z4)
 end
-level=z4("target:100|q14:25|q15:36|q7:0.012|q6:0.36|energy:0.98|width:192|left:8|right:184|q16:16|q17:108|speed:3.2|accel:0.8|jump:0|q4:16|q5:4")
-z2("2|level|q8?0|16;0|2;4|*|2`~01a08jump?0|2;0|0.36;4|*|2;~0380a;0|0.05;4|+~03c08;4|sqrt|1")
-types=z14("mass:1|value:1|w:6|h:9;mass:2|value:2|w:7|h:11;mass:4|value:3|w:8|h:13")
-function z15(key,field)
-local tapped=false
-if key==9 then
+aX=z4("ag:50|br:25|jump:0")
+z0("@!1(◝✽zゅ◝Y[ [*#$ユ#eC;◝zさ◝…え◝ˇ▤h#*-◝OTd!ト,(◝✽zゅ_ ◝QO=$Y&ョ0$ろ◝▥あVも")
+fB=aD("mass:1|ap:1|w:6|h:9;mass:2|ap:2|w:7|h:11;mass:4|ap:3|w:8|h:13")
+function fC(aV,cm)
+local bI=false
+if aV==9 then
 while stat(30)do
-local ch=stat(31)tapped=tapped or ch=="f" or ch=="F"
+local ch=stat(31)bI=bI or ch=="f" or ch=="F"
 end
 end
-local down=stat(28,key)
-local edge=z3("1|1;5|0|1;1|2;5|1|2;3|3|4;4|not|1",down,tapped,_ENV,field)
-_ENV[field]=down return edge
+local cn=stat(28,aV)
+local ah=z3("@!'+H +',H',rrU!✽Vも",cn,bI,_ENV,cm)
+_ENV[cm]=cn return ah
 end
-function z16(a,b)
+function aN(a,b)
 return a.x<b.x+b.w and a.x+a.w>b.x and a.y<b.y+b.h and a.y+a.h>b.y
 end
-function z17()
-if z3("2|0|state;0|play;4|!=|2;5|1|3;~01e0clab~01d0a0|3;2|player|immune;0|0;4|>|2")then return end
-charge-=10
-if charge<0 then
-if stage==1 then z21()elseif stage==2 then lab_fail("walle destroyed")else z104("walle destroyed")end
-else player.immune=30 z8(21)end
+function bJ()
+return z0("@!♪( やnW$◝さB`,H'B&w6み.8N53;ˇ◝😐▤*-$め#ヌ◝░あ◝[░…サ1( ◝✽jC-;◝j] /$}#ょ&qK4!◝^さ🐱m&[0◝☉] +!▤#◝[Y●ゃp◝gさカ…i>N◝Z☉*#&う0A●⧗そ$tVを…M&MK◝|さを…jeC;ˇ◝😐▤h5カk l$~わも")
 end
-function z18(list)
-for h in all(list)do
-if z16(player,z19(h))then
-z17()
-z2("2|player|y?2|1|y;0|180;4|>|2;5|0|7;2|0|stage;0|3;4|==|2;5|1|3;1|1;1|shredder~01c0a0|7;~04f08~04d0a1|3;2|0|gravit~01c141|y;~09209h;4|-|2;5|0|5~01d091|h;5|0|1;0|8;4|+|2`~03309vy?~0d10a;2|1|y;4|<~062090|0;2|level|jump~0620b1~0190d",h)z5(player,"ride:n|q0:f|q22:n")
+function bK(au)
+for h in all(au)do
+if z3("@ 'G9%$◝さ☉◝えさ+!◝✽p#",h)then
+bJ()
+z0("@!1(G{C%{*%8$め#I-そ3-;◝☉] B!▤#I%59%9p◝😐す.DNそナ:Df:@ぬ53-ゆ◝♪す.★▥{3;ˇ◜!o,H あ.SちよI-%*░$Y#eC;ˇ◝おくC;ˇ∧('∧!◝^す=8S-3;◝zさ◝…え◝ˇ▤&◝VZQi.D◝✽A",h)z3("@!'Gn%◝UV$~HP")
 return true
 end
 end
 end
-death_lines={"was destroyed.","was chopped up.","was shredded to bits."}
-ports=z14("x:16|y:26|dir:1;x:176|y:36|dir:-1")
-pits=z14("x:40|y:113|w:24|h:8;x:128|y:113|w:24|h:8")
-function z19(h)
-return z4("!x:$1|y:$2|w:$3|h:$4",h.x+1,h.y or 113,h.w-2,h.h or 8)
+fD={"was destroyed.","was chopped up.","was shredded to bits."}
+co=aD("x:16|y:26|ar:1;x:176|y:36|ar:-1")
+aE=aD("x:40|y:113|w:24|h:8;x:128|y:113|w:24|h:8")
+function du(h)
+return z0("@!に<_('☉ +!^,('∧H + AB('ヨ ,!o,('◝♪す27◝ZY$~!◝VA",h)
 end
-function z20(b)
-for h in all(pits)do
-if z3("2|1|x;2|2|x;4|>=|2;5|1|7;~019081|w;4|+|2;2|2|x;2|2~012094|<=|2",b,h)then return h end
+function cp(b)
+for h in all(aE)do
+if z3("@ ('☉((☉!◝`_#I%そナ.Ssさ$Y#3#y3#&M6!◝^_#",b,h)then return h end
 end
 end
-function z21()
-if (state=="dead") return
-v20=death_lines[z3("0|3;4|rnd|1;4|flr|1")+1]
-state="dead" player.q0=false dialog=nil
-if stage!=4 then music(-1,300)end
+function fE()
+return z0("@!♪( やnの$す`🐱サに❎ヌeC-く7C-p◝f] B!◝あ∧メ+!◝⌂⧗ネ+ +!^,!◝}█#eC-;◝웃[<◝Z░1(Gゅ◝Q[ +!✽Vを1( ◝☉◆ラ◝❎😐h&え0◝m[カ♪( ア*Z$◝さB`🐱A●⧗%4!た%❎Jも")
 end
 function _init()
-poke(0x5f2d,1)
-start_round()
-if stat(6)=="cinematic" then
-z5(_ENV,"tutorial:n|v12:t")v11=true
-deposited=100 z31()
-elseif stat(6)=="level3" then
-z96()
-elseif stat(6)=="level2" then
-start_lab()music(7,0,7)
+run=nil
+z0("@ 1( u ◝Qき◝V⌂◝S☉*%$◝さ▤◝❎★◝웃さ▒&◝R웃0!◝⌂h-")
+if z3("@  d!◝いうホ%n%+!▤#")then
+z5(_ENV,"dA:n|fI:t")cq=true
+bo=100 dv()
+elseif z3("@! d!◝いうホ%n%,!▤#I-Zナ.ら>$す`P")then
+bL()
+if z3("@  d!◝いうホ%n%B!▤#")then cr=z4("aH:0|bh:1")reload(0x3100,0x3100,0x1200)z3("@! ⌂ 4 ⌂!◝ˇえ◝い◆◝♥さな")bM()end
+elseif z3("@! d!◝いうホ%n%ョ$す`P")then
+dw()z3("@! ⌂ 4 ⌂!◝ˇえ◝い◆◝♥さな")
 end
 end
-function start_round()
-if (third_resources_ready) reload(0,0,0x3000)third_resources_ready=nil
-z5(_ENV,"stage:1|gravity:1")
-player=z24(80,92)
-z5(_ENV,"batteries:e|sparks:e|charge:0|deposited:0|v8:f|p_before:f|v10:f")v14=0
-recycler=z4("x:84|y:80|w:24|h:28")
-z5(_ENV,"frame:0|next_port:1|cam_x:0|cam_y:0|v23:f")
-z36()
-drone=z4("!x:$1|y:$2",z3("2|player|x;0|26;4|+|2"),z3("2|player|y;0|18;4|-|2"))
-z5(_ENV,"state:splay|v20:n|dialog:n|v0:0|crack_x:44|v24:104|debris:e|smoke:e|fade:0")
+function fF()
+if (bd) reload(0,0,0x3000)bd=nil
+if (ae!="dead") run=nil
+z5(_ENV,"ad:1|bh:1")
+aa=z3("@  8*の,!◝☉d#")
+z5(_ENV,"an:e|bP:e|aH:0|bo:0|v8:f|p_before:f|v10:f")dz=0
+fG=z4("x:84|y:80|w:24|h:28")
+z0("@!1( u'+<Ma!◝けV#マ.Sノ◝さ☉◝jさへ",_ENV)
+fH=z3("@ </ほ(Gy*#d!^,(G{*%_!o,!◝けU5")
+z5(_ENV,"ae:splay|v20:n|dialog:n|v0:0|ee:44|gd:104|ge:e|gc:e|fade:0")
 v1=nil v2=nil
-z5(_ENV,"tutorial:sintro|v16:1|v12:f")
-v11=false f_before=stat(28,9)
-z65()
-z72()
-music(0,300,7)
+z5(_ENV,"dA:sintro|v16:1|fI:f")
+cq=false f_before=z3("@! 😐*の$ろ◝う✽VP")
+bN(1)
+if (run.bp.intro) dA=nil
+if (run.bp.delivery) cq=true fI=true
+z0("@ 1( u!◝😐★-マ)?◝●∧-")
+z3("@! 4 E4 ⌂!◝ˇえ◝い◆◝♥さな")
 end
-function z22(a,b)
+function aM(a,b)
 return a.x<=b.x+b.w and a.x+a.w>=b.x
 and a.y<=b.y+b.h and a.y+a.h>=b.y
 end
-function z23(n)
-return z3("1|1;0|0.5;4|<|2;5|1|1;0|1;5|0|7;~020088~0200f2;5|0|1;0|3",n)
+function fJ(n)
+return z0("@ に'+ ◝QOa!◝^さ,H'+ +H ⌂&70f2)◝⌂SI-%*5",n)
 end
-function z24(x,y)
-return z4("!x:$1|y:$2|w:16|h:16|vx:0|vy:0|q0:t|tread:0|q1:0|q2:0|immune:0",x,y)
+function dB(x,y)
+return z4("!x:$1|y:$2|w:16|h:16|vx:0|vy:0|q0:t|tread:0|q1:0|q2:0|gp:0",x,y)
 end
-function z25(direction)
-local dir=0
-if stat(28,4)then dir-=1 end
-if stat(28,7)then dir+=1 end
-z2("2|player|vx?~00c0b;0|0;0|0.8;4|-|2;1|1;0|3.2;4|*|2;~02c0c4|-|2~02e09mid|3;4|+|2",dir)
-if (z15(44,"v10")and player.q0) z2("2|player|vy?0|0;1|1;4|-|2;2|level|jump;4|*|2",direction)z5(player,"q0:f|q1:0")z8(17)
-z2("2|player|q2?0|0;~0100b;0|1;4|-|2;4|max|2")
+function cs(dC)
+local ar=0
+if z3("@! 😐*Z$ろ◝う✽VP")then ar-=1 end
+if z3("@! 😐*そ$ろ◝う✽VP")then ar+=1 end
+z0("@ 1(Gく◝きす)8_ 4 ◝QO_!o,'+ ◝TO,!ト,&😐0!ov2N◝Zˇ◝◆☉5$Y#",ar)
+if z3("@! ◝UUn%◝TZ$p◝eさ,H'+(Gゅへ")then
+z0("@!1(Gくは 4'+!o,(◝✽z◝さ…◝えˇ◝▤]!トP",dC)z3("@!'Gn%ソ$~HP")z8(17)
 end
-function z26(old_x,was_grounded)
-z2("2|player|tread?~00f0e;~00f09x;4|+|2;1|1;4|-|2;0|6;4|%|2",old_x)
-if not player.q0 then z2("2|player|q1?~00c0b;0|1;4|+|2")end
-if z3("2|player|q0;5|1|2;1|1;4|not|1",was_grounded)then player.q2=5 end
+z0("@!1(Gゅ🐱 4(Gゅ, +!o,!リルP")
 end
-function z27(kind,p)
-local t=types[kind]
-local speed=z3("0|2;0|0.98;4|*|2;2|1|mass;4|/|2;4|sqrt|1",t)
-local b=z4("!x:$1|y:$2|w:$3|h:$4|vx:$5|vy:0|value:$6",z3("2|1|x;2|2|w;0|2;4|/|2;4|-|2",p,t),z3("2|1|y;2|2|h;0|2;4|/|2;4|-|2",p,t),t.w,t.h,p.dir*speed,t.value)
-add(batteries,b)
-return b
+function dD(be,bO)
+z0("@!1(G◝さうりア&QQ3;ˇ☉!^,'+!o, d!◝FさP",be)
+if not aa.q0 then z0("@!1(Gゅi)8_ +!^P")end
+if z3("@!(Gゅ4H','+!✽Vも",bO)then aa.q2=5 end
 end
-function z28(b)
-z2("2|1|burst_x?2|1|x;2|1|w;0|2;4|/|2;4|+|2`~0280ay?2|1|y;2|1|h~02810",b)
+function fK(dE,p)
+return z0("@ 1'◝T[r◝⌂d%eJZh#*-◝OZ_!ト,(rリ◝いい$レ#$ろ◝▥あVを1'◝V[<q3#y35さ*#&◝S✽6o,((∧(r◝♪す.イ◝TTさ35よ3#;◝あ]'♥T8◝●✽◝▤]!◝けUそ●C-;◝∧]'a!アメ▒♪((◝う웃◝ˇ▤◝❎あュ∧!✽V◝R[◝X░k!◝웃q-❎◝[X◝░あJW",dE,p)
+end
+function ct(b)
+b.dF=b.x+b.w/2 b.dG=b.y+b.h/2
 for i=1,6 do
-add(sparks,z4("!x:$1|y:$2|vx:$3|vy:$4|life:12|c:10",b.burst_x,b.burst_y,z3("0|2;4|rnd|1;0|1;4|-|2"),z3("0|0;0|2;4|rnd|1;4|-|2")))
+add(bP,{x=b.dF,y=b.dG,
+vx=rnd(2)-1,vy=-rnd(2),aF=12,c=10})
 end
 end
-function z29(list,g)
-for p in all(list)do
-p.x+=p.vx p.y+=p.vy p.vy+=g p.life-=1
-if p.life<=0 then del(list,p)end
+function fL(au,g)
+for p in all(au)do
+p.x+=p.vx p.y+=p.vy p.vy+=g p.aF-=1
+if p.aF<=0 then del(au,p)end
 end
 end
-function z30(b,c)
-z3("1|1;1|2;0|-1;1|1;4|+|2;1|3;4|+~0190a2~019094~00a095;4|rectfill|5",b.x,b.y,b.w,b.h,c)
+function fM(b,c)
+return z0("@!k<j3%y3%{3%さ3%よ9#$~r◝WA",b,c)
 end
-function z31()
-if (state!="play") return
-state="v13" v13=30
+function dv()
+return z0("@ ♪( やnW$◝さB`🐱サに❎ヌeヌキ◝え∧◝O☉◝❎∧◝웃さアh$ふエ%ょCキ◝え∧◝O●◝▤さ◝😐◆◝⌂う◝いす.S◝Y[AeC-;◝웃[<[eC-t◝◆⌂◝う🐱◝✽😐◝웃[ X.E◝Yrh%●hZ$~わをに❎&◝UT/◝X░1( ◝おR◝T[ E")
 end
-function z32()
-z5(_ENV,"state:saccident|v0:0|sparks:e")player.vx=0
-music(-1,1200)
+function fN()
+return z0("@ ♪(◝あえ◝∧O◝●▤;ク◝◆☉◝웃∧◝う[◝U░1( や⧗%◝Y░に❎ゃ●J-n%ほ!◝けV#eC;ˇ◝おきh-●⧗#4!た%")
 end
-function z33()
-frame+=1
-if (player.q22) z34(player,0.36,1) z36() z18(pits) return
-local goal=z3("2|recycler|x;~00d0bw;0|2;4|/|2;4|+|2;2|play~01b11-|2")
-local old_x=player.x
-z2("2|player|x?~00b0a;0|0;0|2;4|-|2;1|1;~01d0b4|-|2;0|2;4|mid|3;4|+|2`~02309v~04c0d1~04808~0210atread~0240atread~0620avx;4|+|2;0|6;4|%~03a0cy~0360ay~0320by;0|0.36;0|2;4|/|2;4|+|2~09a11~0400b~0350a4|+|2",goal,old_x)
-if z3("2|player|y;~00b09h;4|+|2;0|108;4|>=|2")then
-z2("2|player|y?0|108;~01109h;4|-|2")z5(player,"vy:0|q0:t")
+function fO()
+return z0("@ 1( クC-て◝♥] +!^▒♪(Gて◝か[◝X░k( G*-◝OTd +!◝♥え5●ゃ◝さ☉◝jさX2@◝Yg$ゆ◝mさをに❎◝[XeJ%Cp◝iさ☉(◝⌂iさ*#$レ#$Y#3;ま.L◝⌂N#eJ#C;ˇ◝き░1(GyC;ˇ☉ 4X2お_'+(Gy$}#*#$ん◝◆☉5$Y#&か0◝おす:7ち&◝WZQ(G◝さうりア&QQ3;ˇ◝おき$Y#*█$◝さF&EKは(G{3;ˇ◝おく웃◝R웃K&◝☉⌂z&8z◝くす)8f2?f[?◝☉く3;ˇ◝♪すT@ち0$め`🐱w&◝X✽K /f2b◝✽N#웃◝✽VK<l$~H▒…w웃◝✽UK◝◆す]bぬ$}#$;◝●い%*%$つ#I◝さすqc◝Z▥◝Q[◆●ゃp◝pさカ…◆")
 end
-z36()
-if z3("2|player|x;1|1;4|-|2;4|abs|1;0|1;4|<|2;5|1|1;~02d09q0",goal)then z32()end
+function cu(b,ay,dt)
+b.x+=b.vx*dt
+cv(b,ay,dt)
 end
-function z34(b,ay,dt)
-z2("2|1|x?2|1|x;2|1|vx;1|2;4|*|2;4|+|2",b,dt)
-z35(b,ay,dt)
+function cv(b,ay,dt)
+b.y+=b.vy*dt+ay*dt*dt/2
+b.vy+=ay*dt
 end
-function z35(b,ay,dt)
-z2("2|1|y?2|1|y;2|1|vy;1|2;4|*|2;1|3~00e0d~00a080|2;4|/|2;4|+|2;4|+|2`2|1|vy?~04609~03c0c4|+|2",b,dt,ay)
+function dH()
+return z0("@ 1( ◝😐dh-3;ˇ☉(Gさ*#$レ#$Y#*█U!o, け, M_!o,!◝ˇ◆メサ1( ハ◝ˇ🐱は( やn#,!▤#I%WナOb◝Zく*そX:E◝●∧#I-%*-")
 end
-function z36()
-z2("2|0|cam_x?0|0;2|player|x~00b0aw;0|2;4|/|2;4|+|2;0|64;4|-|2;0|192;0|128;4|-|2;4|mid|3`~05908y?2|0|state;0|accident;4|==|2;5|1|5;~07b0dy;0|70~04e0bn|2;5|0|1;0|0")
-end
-function z37()
-local was_grounded,old_x=player.q0,player.x
-z25(1)
+function fP()
+local bO,be=aa.q0,aa.x
+cs(1)
 local g=0.36
 local dt=1/4
 for i=1,4  do
-local old_bottom=z3("2|player|y;~00b09h;4|+|2")
-z34(player,g,dt)
-if z3("2|player|x;0|8;4|<|2")then z5(player,"x:8|vx:0")end
-if z3("2|player|x;~00b09w;4|+|2;0|184;4|>|2")then z2("2|player|x?0|184;~01109w;4|-|2`~01109vx?0|0")end
-if z3("2|player|y;0|16;4|<|2")then player.y=16  player.vy=z3("0|0;2|player|vy;4|max|2")end
-player.q0=false
-if z3("2|player|y;~00b09h;4|+|2;0|108;4|>=|2;5|1|3~0240avy;0|0;4|>=|2")then
-local gap=z20(player)
-if z3("2|player|q22;4|not|1;5|1|2;1|1~0120d3;1|2;0|108;4|<=|2",gap,old_bottom)then
-z2("2|player|y?0|108;~01109h;4|-|2")z5(player,"vy:0|q0:t")
-elseif gap then
-player.q22=gap
+local dI=z3("@!(G{3;ˇ◜!^P")
+cu(aa,g,dt)
+if z3("@ (Gy*░$つ#")then z0("@ 1( u'Gn#B!◝けV#")end
+if z3("@!(Gy3;ˇヨ!^, wU!◝`さP")then z0("@!1(Gyh%ノ3;ˇヨ!o▒1(Gくチ へ")end
+if z3("@!(G{*%d!◝^さP")then aa.y=16  aa.vy=z3("@! 4(Gく∧!リルP")end
+aa.q0=false
+if z3("@!(G{3;ˇ◜!^, /_!◝`_#I%53;ˇ◝おく*-$め`P")then
+local bQ=cp(aa)
+if z3("@!(Gてヨ!✽V+H','i.7◝☉T9#*%0$つ`P",bQ,dI)then
+z0("@!1(G{h%03;ˇ◜!oP")z3("@ 'Gn#+!◝けV#")
+elseif bQ then
+aa.cw=bQ
 end
 end
-if player.q22 then
-local h,old=player.q22,player.x
-z2("2|player|x?2|1|x;~0110a;~011081|w;4|+|2~01d0aw;4|-|2;4|mid|3",h)
-if (player.x!=old) player.vx=0
+if aa.cw then
+local h,av=aa.cw,aa.x
+z0("@ 1(GyC%y3;ˇ☉&x0'ヨ!^,(Gさ$}#$ん◝◆☉5",h)
+if (aa.x!=av) aa.vx=0
 end
-if z18(pits)then break end
+if bK(aE)then break end
 end
-z26(old_x,was_grounded)
-z36()
+z0("@!1( u'+',!◝☉f#マ.Lノ◝さ☉◝jさへ",be,bO)
 end
-function _update()
-if (stage>=3) z114()return
-if z3("2|0|state;0|lab;4|==|2;5|0|3;~01d0f_dead~0221eclear;4|==|2")then z77()return end
-local p_down=stat(28,19)
-if z3("2|0|state;0|play;4|==|2;5|1|1;1|1;5|1|2;2|0|p_before;4|not|1",p_down)then
-z5(_ENV,"tutorial:n|deposited:100|charge:0|dialog:n")
-z2("2|player|x?2|recycler|x;~00d0bw;0|2;4|/|2;4|+|2;~03509~01b0e-|2`~01b09y?0|108~02c0ah;4|-|2")z5(player,"vy:0|q0:t|q22:n")
-z32()z36()p_before=true return
+function dJ()
+return z0("@!♪( ア*5$め`🐱◝U░k!◝♪웃-◝░あ◝[░…◝U░♪( やn█$す`,H B&w6う&けwa!▤#◝[Y●ゃt◝きす=8◝YYeJ%h#_ け$ろ◝う✽VvT/シ>?_H'+'+H',( ◝▤🐱◝●웃◝⌂❎り$ふエ%C▒1( ◝☉cheC-ゆ◝❎[(◝✽z;◝😐░k'4<タ$~H▒1(GyCp◝iさ☉(◝⌂iさ*#$レ#$Y#3;ま.L◝⌂N&◝T웃Kは /_(Gよ$}#●C-;◝✽]<ウ&◝W⌂Kr◝あえ◝∧O◝☉❎ロ;◝☉[XQN◝Y░k!◝⌂p-●ゃ◝さ☉◝jさ&◝●웃0&◝웃T0&◝S●Qに❎&◝웃✽K&l6'を◝◆す]き◝YS◝X░k!◝😐✽웃◝W웃0ウ웃◝VWRこケワ★fケc◝YTiR7f>)ら%3-p◝h]H +( ◝☉か$p◝|す6き◝YT&◝Y✽0◝⌂jヌ◝U░k!◝⌂v-❎ヌと◝U웃x|&◝W⌂0ソeC-てk( ク*%$Y#●ゃp◝rすAE◝Zおm&00*%$}とスz&や0ゃをに❎ゃ&S0◝おRB 4!◝^_#ゃ◝U░1( や⧗#◝Y░…◝UU◝░あ◝[░…ソ&しRvA8◝ZVカk!◝⌂q웃◝VZ0F&◝SZxv2Sセ●ゃp◝yす2Sこ]お◝☉V$◝さB`🐱◝VX◝░あ◝[░…◝VX웃2◝R●1(Gt◝▤[ 4(Gt◝▤す]き◝✽]!リ◝きすMNシ/ワソサに❎⧗サ◝◆すOE◝✽Td!◝Fさ, i2N◝ZX●ゃキ◝∧☉-$p◝lさ+r◝♥❎ふ◝웃き◝う🐱◝▤❎◝あう$p◝mさとノ0&|6◝[すうcf2S◝♥N#❎⧗ミね/◝Y∧*%と◝♥웃0$よま◝R●?◝✽j3;◝zさ◝●あ$めと★0,( ◝♥▥◝すT◝웃X6◝XV웃モ0◝▥すスE◝☉R-n#こ◝T☉cbp◝すT◝UT6#_ ◝すU◝WZQ1(GくチXケL◝YX◝V░k( ◝●r*-◝OQ_!◝⌂n#ょhのn54!◝⌂e#◝[X◝Z░k!◝⌂t-❎◝[Xこ◝UXき◝Yけh-3-◝さ☉◝けすケむP")
 end
-p_before=p_down
-if (tutorial) z56()return
-if z3("2|0|state;0|dead;4|==|2;5|0|3;~01e0ctitle;4|==|2")then
-z54(z3("2|0|state;0|dead;4|==|2;5|1|1;1|1;5|0|1;1|2",start_round,start_lab))return
+function fQ()
+return z0("@ に(Gゅ4H'B( G3-p◝i]!◝✽o#")
 end
-if drone then z41()end
-if state=="v13" then
-frame+=1 z37()v13-=1
-if (state=="dead") return
-if (v13<=0) state="approach"
-return
+function fR()
+return z0("@!♪( ◝☉cI-#3-p◝k]!✽V+H B( やnW$◝さB`,H ,!◝⌂s-&◝S☉q◝j] 4!◝^_#ヌ◝░あ◝[░…サ1( ◝●❎C;◝zさ◝✽😐3-ゆ◝❎す>EノY#$んっ#eC-;◝j[ カ1( ◝☉けh5カk [$~わを♪&◝UX6◝✽z;◝😐]!◝`_#Jカk!◝☉お-❎Jへ")
 end
-if (state=="approach") z33()return
-if (state=="accident") z47()return
-if (state!="play") return
-z2("2|0|frame?~00a09;0|1;4|+|2`2|player|immune?0|0;~0140f;0|1;4|-|2;4|max|2")
-z37()
-if (state=="dead") return
-if z3("2|0|frame;0|36;4|%|2;0|1;4|==|2")then
-z27(z23(rnd()),ports[next_port])
-z2("2|0|next_port?0|3;~0120d;4|-|2")
+function fS()
+z0("@!1( u'◝⌂i*%$ふエ%$◝さ웃◝…さP")
+local cz=dz>0
+z3("@ <▥3p◝iさ☉(◝⌂i{9%I%%*そI-%*%+!たZ",cz)
+if (cz) z3("@!<え3p◝iさ☉(◝⌂i{&T0 _!^,( ク*5$◝さF#$Y#$~r◝UA")
+if z3("@!( ◝☉c$ふエ%I%%$p◝sさ4H'B( やnW$す`P")then
+if z3("@!( ◝⌂kI%53-;◝j] 4!◝`さP")then
+z3("@!<◝TT3p◝iさ☉(◝⌂iさ*#$レ#$Y#*5,!o,(◝⌂i{$~rな")
 end
-z108(batteries,false)
-if z3("2|0|charge;0|25;4|>=|2;5|1|2;2|0|v11;4|not|1")then
-v11=true z5(_ENV,"tutorial:sdelivery|v16:1")
-f_before=stat(28,9)player.vx=0
-return
-end
-z29(sparks,0.08)
-if z15(9,"v8")then z39()end
-z2("2|0|v14?0|0;2|0|v14;0|1;4|-|2;4|max|2")
-end
-function z38()
-return player.q0 and z22(player,recycler)
-end
-function z39()
-if (tutorial or not v12 or state!="play" or not z38()or charge<25 ) return
-z2("2|0|deposited?0|100;~0140d;2|0|charge;4|+|2;4|min|2`~0190a?0|0`2|0|v14?0|30")
-z8(16)
-if deposited>=100  then z31()end
-end
-function z40()
-z64(recycler,false)
-local lit=v14>0
-z3("0|6;1|1;4|+|2;0|4;1|2~00e0917~01d0d5~01d0b1|3;4|rectfill|5;0|20~02e0d3~02e11pset|3",recycler.x,recycler.y,z3("1|1;5|1|1;0|7;5|0|1;0|11",lit))
-if (lit) z3("0|6;1|1;4|+|2;0|8;1|2~00e0917~01d0b1|3;0|11;4|line|5",recycler.x,recycler.y,z3("2|recycler|y;0|8;4|+|2;2|0|frame;0|3;4|%|2;4|+|2"))
-if not tutorial and z38()and state=="play" then
-if z3("2|0|v12;5|1|3;2|0|charge;0|25;4|>=|2")then
-z3("0|Press F: Deliver;1|1;0|-15;1|2;4|+|2;0|11;4|z60|4",z3("2|recycler|x;~00d0bw;0|2;4|/|2;4|+|2;0|32;4|-|2"),recycler.y)
-end
-local progress="["..deposited.."/"..100 .."]"
-z3("1|1;1|2;0|-8;1|3;4|+|2;0|6;4|z60|4",progress,z3("2|recycler|x;~00d0bw;0|2;4|/|2;4|+|2;1|1;4|#|1;0|2;4|*|2;4|-|2",progress),recycler.y)
+local bR="["..bo.."/"..aX.ag.."]"
+z3("@!<q⌂'+(◝⌂iy3p◝iさヨ ,!ヲ,!^,'+!◝Dさ+ ,!ト,!o,(◝⌂i{$~r◝UA",bR)
 end
 end
-function z41()
-local side=z3("2|0|v23;5|1|3;0|0;0|10;4|-|2;5|0|3;2|player|w~01c08+|2")
-local tx=z3("0|12;2|player|x;1|1;4|+|2;0|192;0|12;4|-|2;4|mid|3",side)
-if z3("2|0|state;0|accident;4|==|2;5|1|3;2|0|v0;0|150;4|>~01a13270;4|<|2")then
-tx=cam_x+64
+function fT()
+return z0("@ 1'◝R[( ◝⌂zI%5*-*%4!o,H B(Gさ&w0^▒1'🐱 M3;ˇ☉'+!^, け, M$}#$ん◝◆☉5ょC-;◝웃]<◆$す`,H'B( ◝おQ*%F$め&ケmウ4!◝^さ🐱◝V░1'🐱( ◝😐d*█U!^▒…◝V░1'◝T[(G{*%a!o,( ク*#a!ヲ,!◝い◆◝∧さ+ B!ト,!^vKs◝RB`🐱◝Z░1'◝T[ タ95*%>&◝☉♥6…◝Z░1(◝⌂jyCp◝jさ☉',(◝⌂jy$}#*-◝ORみOb◝☉いCp◝jさは(◝⌂j{953p◝jさ◝くす>@◝♥S&スR")
 end
-local ty=player.y-15+z3("2|0|frame;0|25;4|/|2;4|sin|1")*3
-if state!="accident" then ty=z3("0|26;1|1;0|103;4|mid|3",ty)end
-z2("2|drone|x?~00a09;1|1;~00e0a4|-|2;0|0.16;4|*|2;4|+|2`~02308y~03b09y;1|2~03b09y~03b0c2~03b0c",tx,ty)
+function fU()z0("@!1( u( ク*Z$◝さF#*#$つ#I%%*%⌂H + w3p◝jさ☉( ◝😐d$}#$p◝⧗あ%*の$}#3p◝jさ∧( ハ◝ˇ🐱◝くす2ち[&MK◝いさな")end
+function cA(bq)
+if (not dK) z0("@ 1( u<Md ◝Qきb)*#:_!◝😐❎5")dK=true
+z0("@ 1( u ◝Qき◝V⌂◝VU*-◝き♥4!◝▤❎◝★웃#")z3("@!<q_'+ 4!▤#I◝さす./◝YV-W9%*█♥2.>,HX.き◝✽けrP",bq)z0("s:2|0|_:0|0x5f54;0|0;4|poke|2")
 end
-function z42()z12(z3("2|0|frame;0|4;4|%|2;0|2;4|<|2;5|1|1;0|17;5|0|1;0|18"),z3("2|drone|x;2|0|cam_x;4|-|2;4|flr|1")-9,z3("2|drone|y;2|0|cam_y;4|-|2;4|flr|1")-6)end
-function z43(portrait)
-if (not warehouse_portraits) decode_frame("! ;;,,ひひ;;;;X6ま6X',a';;ゃPゅP_+6◝@6+' む,O)]R 😐:わ!お9え▥PaP_-6ニJ6O)]あ 😐を:か!ZY#T-T#P_76ま8ま6^)◝4? みし.:☉!ふ`J,R#G.MI Wし)%-%:W -*ヤ*:!d*7kF▒(#60/⌂:⌂/06#'#▥&ソ#▥G.L◝( p:◝M p:ロ!s9 せ!/1c7Q#★.=あ◝M2!▒@/67(◝:$76^.Ll0Wす W>E か gM(!と@J7⌂:⌂^?/の 4>+ x`+XQ#★$3♪Fせ*:◝Px<4ヨへケFょ<:$7m7G)iGてE0%░%4[☉!79Q<▒T#k7r^} ニ%░2!スD⧗q>!▒P.へL▤웃 め:め ˇ オ)み キ!ふC-0R 6ヨ6 R0-'+v.&◝@!ふ_8ハB)~[ ノ:W!ふ*3せ8';;_7k#◝D#!bKO.Dp ◝#:☉!b@C(O.4テけ.けセ.I%!dP⧗ハ1!▒?=6る6v)+HC#C#こ-k7_a6J6★)u_A 🐱'6Bと+ES'I*ひI!Z@!く@!&<ョ✽(",0xc000,2048)warehouse_portraits=true
-poke(0x5f54,0xc0)z3("0|0;0|1;4|not|1;4|palt|2;0|15;0~018121|1;0|0;0|32;0|32;0|4;0|84~0130b4|sspr|8~037080",z3("1|1;0|0;4|==|2;5|~011085|0|5;1|1;0|64~0201032;5|0|1;0|64",portrait))poke(0x5f54,0)
-end
-function z44(speaker,text,c,portrait)
-z3("0|0;0|72;0|127;0|127;0|0;4|rectfill|5;~026151|1;4|rect|5;1|2;0|41;0|78;1|1;4|z60|4",c,speaker)
-if portrait then z43(portrait)end
+function cB(dL,bS,c,bq)
+z3("@  4 ◝XS*%ウ&O64!り◝♥う◝⌂◆◝⧗⧗Wナ2むせ%$キ◝웃♥Va', か*そ_'+!◝😐😐Z",c,dL)
+if bq then cA(bq)end
 local y=89
-for row in all(split(text,"\n",false))do z60(row,41,y,7)y+=7 end
+for aA in all(z3("@!'+<qほ +!✽V+!◝い▤◝⧗◆Vな",bS))do z3("@!'+ か9#*そ$t◝😐さ◝UA",aA,y)y+=7 end
 end
-function z45(page)
-z44(page[1],page[2],page[3],page[4])
-z3("0|F: Next;0|96;0|121;0|6;4|z60|4")
+function fV(aG)
+return z0("@ k'+ +!◝}█#9%*#&]zい)?◝웃U&]0!◝♥dZ●⧗5U!た%",aG)
 end
-function z46(line)
-z44("Dr.Red",({"God, there's a\nfucking bomb here--","Oh no!\nThe Gravity Lab!",""})[line or 1],8,96)
+function dM(line)
+cB("Dr.Red",({"God, there's a\nfucking bomb here--","Oh no!\nThe Gravity Lab!",""})[line or 1],8,96)
 end
-function z47()
-z2("2|0|v0?2|0|v0;0|1;4|+|2`2|0|frame?~00a09~01e0a")
+function fW()
+z0("@!1( ◝おQC-く4 +!^▒1( クC-てシ.N◝✽A")
 local t=v0
-if (t==270) z2("2|0|v1?0|62;2|0|cam_x;4|+|2`2|0|v2?0|100~01d09y;4|+|2")
-if (t==450) z2("2|0|v3?2|player|x;0|8;4|+|2;2|0|cam_x;4|-|2`2|0|v4~02c0ay~02209y;4|-|2;0|25~02d0c5~0590c~04f156~04f1b")
-if t==180 then music(7,1200,7)end
-if (t==90) z58(18)
-z29(smoke,0)
-z29(debris,0.12)
+if (t==270) z0("@!1( ◝おRh█,( ◝😐d$Y#eC-く🐱 /4( ハ◝ˇ🐱∧!^P")
+if (t==450) z0("@!1( ◝おTC;ˇ☉ _!^,( ◝😐d$}#eC-く◝U[(G{3-て◝✽ˇ◝🐱く$}#*#あ2お◝웃V&し0&◝UYqみ:s◝XA")
+if t==180 then z3("@  ⌂ M)*そ$ん◝えい◝◆♥5")end
+if (t==90) dN(18)
+z0("@!1( u'◝😐♥*-$p◝nさ▒&wQ◝웃] ◝QOM$p◝nさP")
 if t<270 then
-z2("2|player|x?~00b0a;0|0;0|2;4|-|2;2|recycler|x~00d0cw;0|2;4|/|2;4|+|2;~04309~01b0e-~01b0cx;4|-|2;0|2;4|mid|3;4|+|2")
+z0("@ 1(GyC;ˇ☉ 4 ,!o,(◝⌂iy3p◝iさヨ ,!ヲ,!^,(G&|]◝Nす.L◝Yき$}#*#$ん◝◆☉5$Y#")
 elseif t<450 then
-z34(player,-0.018,1)
-z2("2|player|q0?0|1;4|not|1`~0180a1?~00c0b;0|1;4|+|2")
+z0("@!1( u'G*-*-◝OQw$}#*%$て◝えさな")
+z0("@!1(Gゅ◝Q[ +!✽Vを&[0i)8_ +!^P")
 end
-if z3("1|1;0|270;4|>=|2;5|1|3;1|1;0|450;4|<|2",t)then
-for b in all(batteries)do
-z34(b,-0.012,1)
-if z3("2|1|y;0|0;0|16;4|-|2;4|<|2",b)then del(batteries,b)end
-end
-end
-z36()
-z2("2|0|fade?0|0;1|1;0|420;4|-|2;0|6;4|/|2;4|flr|1;0|5;4|mid|3",t)
-if (t>=555) z5(_ENV,"batteries:e|sparks:e|debris:e|smoke:e|dialog:n|charge:0|state:stitle")
-end
-function z48(x,y,r)
-z3("1|1;1|2;1|3;0|9;4|circfill|4;~01d0a4;0|10~01e0d",x,y,r,r/2)
-end
-function z49()
-local t=v0
-if t<90 then
-if z3("1|1;0|6;4|%|2;0|3;4|<|2",t)then z3("1|1;0|15;0|-1;1|1;4|+|2;1|2;4|+|2~01e0810;4|line|5",crack_x,v24)end
-else
-z3("1|1;0|0;0|-1;1|1;4|+|2;1|2;4|+|2;0|20;0|0;4|rectfill|5;0|0;0|1;4|not|1;4|palt|2;0|15;0~01811",crack_x,v24)
-for x=crack_x,crack_x+v24-1,32 do
-z3("0|196;1|1;0|12;0|4;0|2;4|spr|5",x)
-end
-palt()
-z59(17,t-90,20)
+if z3("@ '+ ウ4!◝`_#I%59%*ZF$つ#",t)then
+for b in all(an)do
+z0("@ 1( u'+ 4 ◝QO.,!o, +!◝♥え5",b)
+if z3("@ ('∧ 4 [$}#$つ#",b)then del(an,b)end
 end
 end
-function z50()
-if z3("2|player|q2;0|0;4|>|2")then return "land" end
-if (player.q0) return z3("2|player|vx;4|abs|1;0|0.1;4|>|2;5|1|1;0|run;5|0|1;0|idle")
-if z3("2|player|q1;0|3;4|<=|2")then return "launch" end
-if z3("2|player|vy;0|0;0|0.5;4|-|2;4|<|2")then return "rise" end
-if z3("2|player|vy;0|0.5;4|>|2")then return "fall" end
-return "apex"
+dH()
+z0("@ 1( ◝⌂✽ヤh-9%*Z7$}#*█$レ#$p◝⧗あ%*W$ん◝◆☉5",t)
+if (t>=555) z5(_ENV,"an:e|bP:e|ge:e|gc:e|dialog:n|aH:0") run.bp.accident=true ae="title"
 end
-function z51()
-if z3("2|0|stage;0|1;4|>|2;5|1|3;2|player|immune;0|0~0200b5;2|0|frame;0|4;4|%|2;0|2;4|>=|2")then return end
-local pose=z50()
-if z3("2|player|vx;4|abs|1;0|0.1;4|>|2")then z2("2|0|v23?2|player|vx;0|0;4|<|2")end
-local id=(z4("idle:0|land:8|launch:10|rise:12|fall:14|apex:32"))[pose]
-if (pose=="run") id=2+z3("2|player|tread;4|flr|1")%3*2
-if z3("2|0|state;0|accident;4|==|2;5|1|3;2|0|v0;0|270;4|>=|2")then
-z116(player)
+function dO(x,y,r)
+z3("@!<ヒ9%9#9595*#$レ#$~r◝VA",x,y,r)
+end
+function dP()
+return z0("@!1'◝R[( ◝おQょJ%*の4!◝^さ🐱み.Eひ$◝さF#*5$つ#◝[V●⧗5d( ◝웃웃3-t◝☉]!た5❎◝[V❎J◝V░k<◝TX&ね[1'🐱( ◝웃웃eJ5◝[す2s◝QL#*%$}#ょJ#95$つ`🐱m●⧗5_',!た#eJ#J#*5,!^▒…◝Z░k!るフ-●h%⌂&?Qo, 7$t◝●さな")
+end
+function dQ()
+return z0("@!♪(Gゅ, 4!◝`さ🐱サに<◝TZ❎ヌマ2/8⧗◝░あC;ˇ◝おき$;◝●い%*-◝OR$め#I%%nZ4H +<か❎⧗&◝UU6+ B!◝^_#◝[Z◝░あ⧗Z▒…こ27◝Yお∧ 4 ◝QOa!o,!◝^さ🐱M◝░あ⧗Zサ…M&◝S⌂z◝OV$め#J◝V░に<◝UU❎&R6◝VA")
+end
+function cC()
+if z3("@!( ア*%$め#I%53;ˇ◝😐▤*-&wQa( ク*Z$◝さF#*#$め`P")then return end
+local cD=dQ()
+if z3("@!(Gく☉!◝✽●◝いさ+ ◝QO+!◝`さP")then z0("@ 1( ◝⌂zC;ˇ◝おき*-$つ#")end
+local id=z3("6|46;4|z4|1")[cD]
+if (cD=="run") id=2+z3("@ (G◝さうりア$p◝⧗あ%")%3*2
+if z3("@ ( やn#,!▤#I%53-く4 ウ4!◝`_#")then
+dR(aa)
 return
 end
-z3("0|0;0|1;4|not|1;4|palt|2;0|15;0~01811")
-local flip=v23 if stage>=3 then flip=player.vx<0 end
-z3("1|1;1|2;1|3;0|2;0|2;1|4;1|5;4|spr|7;4|palt|0",id,z3("2|player|x;4|flr|1"),z3("2|player|y;4|flr|1"),flip,z3("2|0|stage;0|1;4|>|2;5|1|3;2|0|gravity;0|0;4|<|2"))
+z3("@! 4 +!✽V+!るフ#*%aX.sも")
+local flip=fX if ad>=3 then flip=aa.vx<0 end
+z3("@!<j4'+(Gy$p◝⧗あ&]0◝くす)?ち#3-;◝☉] +!◝`さ,H'B( ◝●♪*-$つ#$~r◝WA",id,flip)
 end
-function z52(h)
-z3("1|1;1|2;0|-1;1|1;4|+|2;1|3~00a094;0|1;4|rectfill|5",h.x,h.y or 113,h.w,z3("2|1|y;5|0|1;0|113;2|1|h~012098;4|+|2;0|1;4|-|2",h))
-for x=h.x,h.x+h.w-1,128 do
-z12((h.w==24 and 0 or 4)+z3("2|0|frame;0|18;4|/|2;2|1|x;0|96;4|/|2;4|+|2;0|1;4|%|2;0|4;4|*|2;4|flr|1",h)+1,x,h.y or 113,z3("0|128;2|1|x;2|1|w;4|+|2;1|2;4|-|2;4|min|2",h,x),h.h)
+function bT(h)
+return z0("@!k<◝UX3%y3%{I-%*%m3%さ&w|◝♪す.7◝ZY$Y#*%$}#$~r◝V░1'🐱('◝き░1'◝T[&◝WZK◝かす>せカ♪','B!◝^_#◝[X●C%さ*#U!▤#I%%*-&86U( ク*%_!ヲ,('☉ ひ$レ#&◝W웃x◝Fさ, U!ト,!◝⌂⧗ネi27◝☉L#9#&◝⌂●m Mfm/ツR8s#&◝⌂☉6◝ˇ◆◝∧さ,('◜!◝⌂い웃Q6', M_!^▒…な",h)
 end
-end
-function z53()
-z62(0,144)
-for h in all(pits)do z52(h)end
-pal(1,z3("2|0|fade;0|0;4|>|2;5|1|1;0|0;5|0|1;0|1"))z40()
+function fY()
+z0("@ 1( u 4 qU!◝😐◆#")
+for h in all(aE)do bT(h)end
+z0("@!1( u +( ◝⌂✽ヤ*-$め#I%%*-I-%*%$◝さ▤ラ#マ>おノp◝uさへ")
 for i=1,2 do
-local p=ports[i] local phase=z3("2|0|frame;0|1;4|-|2;0|36;4|%|2")
-z13(z3("1|1;0|3;2|0|next_port;4|-|2;4|==|2;5|1|3;1|2;0|6;4|<|2;5|1|1;0|emitter_fire;5|0~0150didle",i,phase),z3("2|1|x;1|2;0|1;4|==|2;5|1|1;0|13;5|0|1;0|2;4|-|2",p,i),p.y-8,i==2)
+local p=co[i] local dS=z3("@!( ク*%$}#*5d!◝FさP")
+z3("@!<j+'+ B( ロ◝きう◝🐱▤◝❎あ◝う]!o,!▤#I%59#*█$つ#I%%n%しI-%n%◝VT35y9%*%&かR+ mI-%*#$}#35{9&q6▤#$~r◝VA",i,dS,p)
 end
 end
-function draw_charge()
-z3("0|3;0|2;0|49;0|10;0|7;4|rect|5;0|50;0|4;0|51;0|8~01f0bfill|5")
-for i=1,5 do
-local x=z3("0|5;1|1;0|1;4|-|2;0|9;4|*|2;4|+|2",i)
-z3("1|1;0|4;0|6;1|1;4|+|2;0|8;1|2;4|rectfill|5",x,z3("1|1;2|0|charge;0|5;4|/|2;4|<=|2;5|1|1;0|11;5|0|1;0|5",i))
+function dT()
+local aB=aX.br/5 local aO=4+aB*9
+rect(3,2,aO,10,7)rectfill(aO+1,4,aO+2,8,7)
+for i=1,aB do
+local x=5+(i-1)*9
+rectfill(x,4,x+6,8,i<=aH/5 and 11 or 5)
 end
 end
-function z54(action,ready)
-if z15(9,"v8")and ready!=false then action()end
+function fZ(dU,dV)
+if z3("@  ほ<E$p◝eさ,H'U'+ +!✽V+!◝B_#",dV)then dU()end
 end
-function z55()
-z3("4|camera|0;0|0;4|cls|1;0|WALL-E;0|52;0|35;0|8;4|z60|4;1|1;1|2;0|54~0190d0|F: Restart;0|44;0|77;0|7~02308",v20,z3("0|64;2|0|v20;4|#|1;0|2;4|*|2;4|-|2"))
+function bU()
+return z0("@!k<◝UY3-く7*█♥)きセ◝さD%*#$ユ#$}#$~rな")
 end
-function _draw()
-if (stage>=3) z115()return
-if z3("2|0|state;0|lab;4|==|2;5|0|3;~01d0f_dead~0221eclear;4|==|2")then z78()return end
-z3("0|2;0|133;0|1;4|pal|3;0|3;0|134~0160c")
-if (state=="dead") z55()return
-if (state=="title") camera()z71(555)return
-if z3("2|0|state;0|accident;4|==|2;5|1|3;2|0|v0;0|450;4|>=|2")then
-camera()z71(v0)return
+function dW()
+if (ad>=3) dX()return
+if z3("@ ( やn█$す`,H B&w6う&けwa!▤#")then dY()return end
+z3("@! , mB +!るンB B m♥.D◝♥A")
+if (ae=="dead") bU()return
+if (ae=="title") z0("@!1( u!ハ◝ˇ웃◝あ✽-マ.E8W◝VV$t◝ˇさも")return
+if z3("@ ( やn#,!▤#I%53-く4 ◝UV4!◝`_#")then
+z0("@ 1( u!ハ◝ˇ웃◝あ✽-マ.E◝YS-く4!◝😐ˇ%")return
 end
-local shake=state=="accident" and v0>=90 and v0<115 and(z3("2|0|frame;0|3;4|%|2;0|1;4|-|2"))or 0
-if state=="accident" then z67()end
-camera(z3("2|0|cam_x;4|flr|1;1|1;4|+|2",shake),flr(cam_y))
-z53()
-z3("0|0;0|1;4|not|1;4|palt|2;0|15;0~01811")
-for b in all(batteries)do
-local a=asset["battery_"..b.value]
+local dZ=z3("@ ( やn#,!▤#I%53-く4 S$め&けmAa!◝^さ,H',<w,!た%I-%*-")
+if ae=="accident" then ea()end
+z0("@!1( u( ◝😐d$p◝⧗あ%9%$Y#3-て◝✽ˇ◝🐱く&ッ6!ハ◝ˇ웃◝あ✽#マ>cノp◝{さへ",dZ)
+z3("@! 4 +!✽V+!るフ#*%aX.sも")
+for b in all(an)do
+local a=dr["battery_"..b.ap]
 local sw,sh=b.w,b.h
-sspr(z3("1|1;0|16;4|%|2;0|8;4|*|2",a),z3("1|1;0|16;4|/|2;4|flr|1",a)*8,sw,sh,flr(b.x),flr(b.y),b.w,b.h)
+z0("@ 1( u'+ [$◝さF#*░$ユ#ナ.S◝●P#$p◝⧗あ%&lx,'B(!◝きす2)オZ{&zxヨ(!◜!◝いいャ░",a,sw,sh,b)
 end
 palt()
-for p in all(sparks)do
-z3("1|1;0|-4;1|2;4|+|2~00f083;4|+|2;4|z13|3","spark"..z3("0|0;0|12;2|1|life;4|-|2;0|3;4|/|2;4|flr|1;0|3;4|mid|3",p),p.x,p.y)
+for p in all(bP)do
+z3("@ '+ ◝NU9#$Y#&]0B!^,!◝⌂c5","spark"..z3("@! 4 M3%;◝h]!o, B!ヲ,!◝⌂⧗ネ+ B!◝ˇ◆メな",p),p.x,p.y)
 end
-if state=="accident" then z49()end
-z51()
-z3("4|camera|0;4|pal|0;0|2;0|133;0|1;4|pal|3;0|3;0|134~0160c")
-z42()
-draw_charge()
-if state=="play" then
-if tutorial then z57()end
-elseif z3("2|0|state;0|v13;4|==|2;5|0|3;~01d0capproach;4|==|2")then
-z46()
-elseif state=="accident" then
-z69()
-end
-end
-function z56()
-if z15(9,"f_before")then
-v16+=1
-local count=z3("2|0|tutorial;0|intro;4|==|2;5|1|1;0|6;5|0|1;0|3")
-if v16>count then
-if (tutorial=="delivery") v12=true
-tutorial=nil v8=stat(28,9)v10=stat(28,44)
+if ae=="accident" then dP()end
+cC()
+z3("@ !ハ◝ˇ웃◝あ✽-$◝さ▤ラ-*#*%◝TT*%$◝さ▤ラ5*5*%ス&[R")
+z0("@!1( u!◝⌂w-マ)?ア◝vさへ")
+if ae=="play" then
+if dA then eb()end
+elseif z3("@ ( やn%⌂!▤#I-5ナ.Sオ_!▤#")then
+dM()
+elseif ae=="accident" then
+ec()
 end
 end
+function ga()
+return z0("@!♪ ほ<F$p◝eさ🐱meC-く[&00*%$Y#eJ%C-◝さ☉◝c]<せ$す`,H'+ dH + サ◝◆す:/ち%$め#J▒◝◆す:)◝●S$す`🐱◝X░1( ◝⌂kh$ふエ%❎◝[Xeヌキ◝え∧◝O●◝▤さ◝☉c&ッQ1( ◝☉ch&◝●R0◝Y[ 😐*の$ろ◝う✽VvRbS&ッ0◝UU&◝R☉K…M❎Jな")
 end
-function z57()
-local page=z3("2|0|v16;2|0|tutorial;0|delivery;4|==|2;5|1|1;0|6;5|0|1;0|0;4|+|2")
-z45(tutorial_pages[page])
-if page==4 then
-z3("0|63;0|94;0|72;0|103;0|5;4|rectfill|5;~026176;4|rect|5;0|64;0|102;0|71~00b090;4|line|5;0|A;0|66;0|96;0|7;4|z60|4;0|85;0|94;0|94;~08519~02615~0850d86;~07a0893~00b09~0850dD;0|88;~0851363;0|106~02108115;~10b18~02711~10c1314;0|87~00b09~0870dSPACE;0|66;0|108;~08c0eJump;~0e8099~01e0c")
-elseif page==5 then
-z3("0|0;0|1;4|not|1;4|palt|2;0|15;0~018148;0|56;0|7;0|11;0|111;0|104~0150a4|sspr|8~039080")
-elseif page==8 then
-z3("0|0;0|1;4|not|1;4|palt|2;0|0;0|96;0|24;0|28;0|97;0|104;0|12;0|14;4|sspr|8~03a080")
+function eb()
+return z0("@ 1'◝R[( ◝おRd( ◝☉cnW,!▤#I%%*█I-%*-$Y#●ヌt◝⌂さ+!◝⌂x%ょJ%*Z$す`🐱◝V░k<◝VT$~rを…i2D◝✽V&タ0◝Y░k<◝VU&タjf2Dsをk<◝VV&ウR")
 end
-end
-function z58(y)
-z5(_ENV,"smoke:e|debris:e")
+function dN(y)
+z5(_ENV,"gc:e|ge:e")
 for i=1,12 do
-add(smoke,z4("!x:$1|y:$2|vx:$3|vy:$4|life:160|r:$5",z3("2|0|crack_x;2|0|v24;4|rnd|1;4|+|2"),z3("1|1;0|8;4|rnd|1;4|+|2",y),z3("0|0.5;4|rnd|1;0|0.25;4|-|2"),z3("0|0;0|0.18;4|rnd|1;4|-|2"),z3("0|8;0|7;4|rnd|1;4|+|2")))
+z0("@!1( u'◝😐♥nWd( ◝웃웃3-t◝☉]!◝あ∧メ+!^,'+ f.D?-◝OV&q6 ◝QOね$}#*-*-◝OR&スRo, _ ミ:N◝⌂U~!d!アメP",y)
 end
-sfx(z3("2|0|stage;0|3;4|>=|2;5|1|1;0|58;5|0|1;0|60"),3)
+z0("@!1( u( ア*5$め`,H'+ ◝VYI-%*█4 B!◝い⌂ルP")
 for i=1,32 do
-add(debris,z4("!x:$1|y:$2|vx:$3|vy:$4|life:110|c:$5",z3("2|0|crack_x;2|0|v24;4|rnd|1;4|+|2"),y,z3("0|5;4|rnd|1;0|2.5;4|-|2"),rnd(2),z3("1|1;0|3;4|%|2;0|0;4|==|2;5|1|1;0|10;5|0|1;0|5",i)))
+z0("@ 1( u'◝😐웃n%ウ3-◝さ웃◝웃]( ◝😐☉$キ◝∧☉%$Y#9%*W&[6 ◝SOa!o, v.8ち#*5$◝さF#*-$す`,H'+ /I-&◝U웃6◝けU█$;◝☉☉#",y,i)
 end
 end
-function z59(y,t,spacing)
-for p in all(smoke)do
-circfill(p.x,p.y,z3("2|1|r;0|160;2|1|life;4|-|2;0|0.035;4|*|2;4|+|2",p),z3("2|1|life;0|60;4|>|2;5|1|1;0|5;5|0|1;0|1",p))
+function gb(y,t,ed)
+for p in all(gc)do
+z0("@!1( u('☉('∧('◝あ] [4('◝✽h$}#*-◝OQヒ$ユ#$Y#&l0 D$め#I%%*WI-%*%$て◝◆あ◝♥⌂◝◆⧗ン◝UA",p)
 end
 if t<40 then
-local r=z3("0|1;0|42;1|1;0|0.8;4|*|2;4|-|2;4|max|2",t)
-for x=crack_x+8,crack_x+v24-8,spacing do
-z48(x,y,r)
+local r=z3("@  + ◝US9%*-◝OY$ユ#$}#$ん◝✽き#",t)
+for x=ee+8,ee+gd-8,ed do
+dO(x,y,r)
 end
 end
-for p in all(debris)do
-z3("1|1;1|2;0|3;1|1;4|+|2;0|4;1|2;4|+|2;1|3;4|rectfill|5",p.x,p.y,p.c)
+for p in all(ge)do
+z3("@ <jU('☉('∧('◝♥]!たZ",p)
 end
 end
-tutorial_pages=z11("Dr.Red|Hey.|8|96;Dr.Red|WALL-E!|8|96;Dr.Red|Move it. Or do you\nwant to end up in\nthat shredder?|8|96;Dr.Red|Use|8|96;Dr.Red|Go collect those\nscrap batteries.|8|96;Dr.Red|Move, move!|8|96;Dr.Red|Got them all, huh?|8|96;Dr.Red|Take them to the\ncharging station.|8|96;Dr.Red|Press F to deliver\nat the station.|8|96")
-function z60(text,x,y,c)
-if (not ui_font_ready) decode_frame("!!2 2 6,,,,!((!##!$$!((3) ) )&)4' '=' 05 ++'40 . 6 05. リ ) % '4.!█@- ∧ & q!█1# # m &59/あ5'+u 0 ) 'B% ◝0 & T し) m!カ1& & R!p1-!ツ1^)+ニ40 2 0 %!QAx%=カ!ソ@ 2 2x./●)+●9HB( B' vN3l1 ●)E56/ナ M } M!マ1!,(# & ソ t ん!Q@!Z(!a>&F∧*!a(# x*%^_4す .!q(465N/o.=B) B'/B>=E . Fˇ9!Q>G' z.=B2+8!◝&NF◝K(&!-1!Q>^.=●*/の!XN!◝&>!4* g◝0*!◝1>ほgち1!ˇ*x.+o9 ExC/メ5C/い(=◝A % 0 25' o>+vれHl.++ x%/ニ!█Y:5Q ★*/l%/●0+B|+p5<+oP=8 # ス #!3Nな⧗q1gヲ(わ & 🐱2 ∧ & ◝ Fs1:5$H★<4オB&4サx'4X - む!◝21Fネ(4 &Fと@B. X n6ik4⧗e*& m s / - m #!む1!▒(^. + & む 75Z&ハ!7@ ら◝I*!#(U) ◝( %!ヒ#F2A!&(75M4lN=a む!:@!## )!#@❎% ●2 す!&@!ね(g?>⧗ャ(&F 1Fサ(!お(& U? ●. ◝' / : GむWo%EB%EB%EB%EB%EB%EB%EB%EB%EB%%( ",0x5600,0x800)ui_font_ready=true
-print("\014"..text.."\015",x,y,c)
+gf=aL("Dr.Red|Hey.|8|96;Dr.Red|WALL-E!|8|96;Dr.Red|Move it. Or do you\nwant to end up in\nthat shredder?|8|96;Dr.Red|Use|8|96;Dr.Red|Go collect those\nscrap batteries.|8|96;Dr.Red|Move, move!|8|96;Dr.Red|Got them all, huh?|8|96;Dr.Red|Take them to the\ncharging station.|8|96;Dr.Red|Press F to deliver\nat the station.|8|96")
+function gg(bS,x,y,c)
+if (not ef) z0("@ 1( u<◝VX*-◝きVD4 ◝Qき84!◝😐❎5")ef=true
+print("\014"..bS.."\015",x,y,c)
 end
-function z61(x,y)z12(19,x-12,y-2)end
-function z62(page,height)
-z3("0|0;4|cls|1;0|0;0|1;4|not|1;4|palt|2")
-map(page*24,0,0,0,24,z3("1|1;0|8;4|/|2;4|ceil|1",height))
-if cam_y<0 then
-for y=-432,-144,144 do map(0,0,0,y,24,18)end
+function gh(x,y)z0("@ 1( u け9%*%,!o,', &z0!◝⌂い5",x,y)end
+function gi(aG,aC)
+return z0("@ k<◝VY9%*#U!ト,', _!ヲ,!◝♥웃◝◆⧗%$~rサ♪( ハ◝ˇ🐱∧ 4!◝^さ🐱◝Z░1'◝T[ 4 ◝UT,!o▒1'◝U[ 4 qU!o▒♪'B'U!◝^_#◝[Y●⧗Wほ'B!た#eJ5J5&◝T●6^▒…◝U░…◝Z░k!るフ-",aG,aC)
 end
-palt()
-end
-function z63(b,moving)
-if (b.hidden) return
-palt(0,false)
+function eg(b,eh)
+if (b.ei) return
+z3("@  4 +!✽V+!るフ#")
 if b.w==4 then
-for x=0,3 do z3("0|16;0|16;1|1;4|+|2;0|1;0|1;1|2;1|3;0|1;1|4;4|sspr|8",x,z3("2|1|x;2|1|flip;5|1|3;0|3;1|2;4|-|2;5|0|1;1|2;4|+|2",b,x),b.y,b.h)end
-z3("1|1;1|2;0|3;1|1;4|+|2;1|2;0|6;4|line|5",b.x,b.y)
+for x=0,3 do z3("@ <D9%3#y3#p◝⧗◆◝▤]H'B B'+!o,H +'+!^,((∧((◜!たW",x,b)end
+z3("@!<む3%y3%{$~rな",b)
 else
-z3("0|16;0|16;0|8;0|4;1|1;1|2;1|3;1|4;4|sspr|8",b.x,b.y,b.w,b.h)
+z3("@!<◝WS3%y3%{3%さ3%よ$~r◝VA",b)
 end
 palt()
-if moving then
+if eh then
 for x=b.x+5,b.x+b.w-5,b.w-10 do
-z3("0|-1;1|1;4|+|2;0|4;1|2~00e09~01c0e5~01c0d5;4|rectfill|5;1|1;0|6~0230b1|1;1|3;0|12;4|line~028150|7;4|pset|3",x,b.y,z3("2|1|y;0|9;4|+|2;2|0|frame;0|2;4|%|2;4|+|2",b))
+z3("@!<ja'+((∧((∧ ほ!^,( ク*#$◝さF#$Y#$~r◝UA",x,b)
 end
 end
 end
-function z64(p,inverted)
-z3("0|0;0|1;4|not|1;4|palt|2;0|0;0|96;0|24;0|28;1|1;1|2~0120b~03a0c1|3;4|sspr|10~048080",p.x,p.y,inverted)
+function ej(p,ek)
+z3("@!<◝WT3%y3%{9#$~r◝UA",p,ek)
 end
-title_frames={"!!,,,,!((!##!RRH9!??!ZZ!Zてo)s^%&✽ …ケcA2 ムA'Aケ8た!モ*l.&く ハ!$*B%+っ や ◆@◆A◆た(3ナL@リ>LNヒ L>uA◆た*3◝CL>◆>LN◝? 303あL03くLゆ 813ゆ3あL◝C3あu6!#9KHッ#ち9h9/や9yK ゅ#ちK ちK,アゅ9h97ヘ9yKア ちKゅK,h/d9hB)+◝'ヲ[!$@ h◝<, e/e9eラh9&h9eタる }05)&X2レ!れ*dKeK:h9#y9eK#J/TJ50/fナ2Lム0N3ミL'3ゆ'3◝33ゆをL%3◝%3マu9…%9Lマu'3a'LンLチu 3◝%3ミu>…)9LマLa!ふ@dJ19eK 0ち9ッ#ちK, ゅ9 ヘK#h9hK TJ}9dKJゅ9ッ#ヘK, ちイちK#ヘイT0e9d90 ちイ ア!ふ(やへe◝<&ヘK J}◝,J#やへ ゅ9e◝<,#やイ#dラ&やK 0dタJK#やイ7◝,h9dl(=+eK3くイ0F░1ち-タh9eK,+ち&e9Xく9J e9 J9-ちXh9e9,8h y#h き&d dK0#}るT9e h y&e き9h き, d#9y#d#き7T#dイま1#}9dG)E<コL!お* 1K や くK#1 hK&d F◝-(!}1y } く9d くKHeK アhK&yK7く9}KeK#アe⧗ソ(eK1#アdK&hU. wA◆!7* へ1&よへ/◝,-ミ#へ7よへ#ミ 9,◝+1/よ◝+/タ4ミ#へ/よ◝+#ミ#9, T,らH>,4K★モ4l◝ +ハ ◝Z!N*❎へH◝Yl)4ムAA1!1*,U =● +B%%5%EB%EB%EB%EB%EB%EB 3ケひひひ!((!&#r7r^ +B%%5)%z2~2 🐱) -)う% I & う2 & | さ)& 🐱))て I け タ!とて#'4M ' よ◝H52Z&' さ'웃*?<웃|) )<r ◝W<!#>さ'ろ<?ろ9S]r1ろ'◝N1|?<◝51!な1웃さ<r P1U2 88u8ゆ#😐<#8ル8I3んリfD?f3ヤリ8&'c)'8 チ8VL!ツ*D6S%r ' %G2=88 -)!V*ツ ' |7アy7U.+ツ!ˇ(F█(Kj6S5J l'◝4も#e,4e#*!ネ$]6い'メ*#1,, 1#*/5'+S#V#◝,!◝!&の3!◝KKろ!◝!#D'S5'3,fI3ヤ◆-の5'4a|#ヨ-ル#| '!◝I?j'Fy#* C5'+8 u 3!4A%?gM*3:o6]か#OJ%D O6MMD$fVWこlP&+!&(FょYSn$%&1 Cy#G$%&%Fャ11C#m#C!$N!チ7T#'y*&2 57~G6 LI%✽Wf%Oれ3o0Wワ?4?む#らˇ15.4Eにu8!きAきろM<|m P&1&Pm!Z1⧗ッ#]6%6D6BセH+T0T#'}▒ユT0き*1U6&レ&C1C&m'!◝3*8u!わ@*1U63X?むら3(%3[3 3%-3/</3%I59+~8VW%I&LD-)4 -<あ%♪0O94=#yら◝A9#kF◝0(2 Qy2gbQP' *#'b1b'#*!:(:T&F◝V♥gb14d ^6~8!ぬ@s1n6Hテケ -)u ✽Ig◝/♥け -%- L%-68⧗◝:C!∧( 'V1V!#1!∧(e&`50]◝) 3I%I▤%-56~k *G6=●C l6=8V)O6=E#ミ#ト!tY4C ' ' `&CG0W8 にZ2!◝4@!∧1`504◝Oゆ'!∧?k:`&')%`!サQm!◝$NmGとHヲた!y*%)'?L)'?◝82#|T04' C#) C!$(!ん#め#0#め!チ? nq/●0░☉レ M O0%45NE~)-50WD#◝C!き_4k )% Cg◝LC-FナJ!せ#O(]◝#!ね# めT0h+)<#'Tら+1'5⌂%[f3チ♪そ28!わ*!((O% ♪8そf3▥oK++%8%Oほ/いrivほ3ロそ 8u!んK*1ユT0ツ+P&'!ナ*ら◝-り◝8ス(!ゅ$<9U9H=F◝1>ツ4k3Gり3ゆ8V45こ+o◝!4░FヘてFp>!き1gなQツ* '+◝HG(]Oかix(☉v%%5(Lサ - ヲ[!✽<◝9にK!◝&け ?O<Lb83Iヌ/@#'ヌs1!◝&ぬ◝]とM!せ◝ M<v(W7❎◆p5(カ3(o%]A!んCい6&ゃ!h@|Bゅ/LM<めo 3f ♪I ♪I!ˇC5)&z◝7W  -'-'!((!##!&&!>@1 Pj I D*1* *?D j8|M D#* さ さ *#U./f - 8V!1*!ネ*a.F✽(8I!1* !ぬ( Pk こ `U(&す ウB(&す,/` `P#`*&`!s@!y* C*G 38%lQL.2&'&.& -'&'&'& -.&)う2)!mAsU.Hl2&=!Q@!◝ >!QQ!&♥!◝?# d#dG +B%%5))5%EIuf.f.!((!##!&&!QYURiG%%Aて&🐱Z&🐱Z!>>&🐱うm!&Kb,&'G +B%%5% X &A-- I!>>!$$!$?& タ G%4o%%5))5)%t '=% !q>!??!ZZ!ZP& V の38<!Z9!$$!77!7`& V(✽!ZA!??!ZZ!ZJ!わわ!♥り#よよよへG.~ン J!♥9-%49,,,&9n)]ま & に $!♥9/%❎2&コ!ZC+) '7%l%Hコ $ コ)も%[%:%[):):%[ : :)を ト!なC8) '#<o%Hゆ%P コ を ▥ t!に*0 0#0&56=●%=そ a!ほC3) ' %v%Ha り コ%も!:イJ/9!-Qv6HE★%=~v9メz'%9 Uろ3ャ-コ ◝%F3*!h1#U63テ❎T+◝=!と*ひョせ(?gふ>zˇ/ゆU⌂3B%+いさi░&","! ,,,,!((!##!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$=1!#>79,81=J/{/{/0 5%%0+04{/{B.3◝. ∧!b*!((0 0-040O2&★)/◝P ム (-ルけ ∧%▥!ん@!な1U(/テ[0-ナ🐱  ◝>!ˇA!◝A>!s(:!ねq81●# ★( そ)!((んFZA+9Fy#!##!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!##="}
-function z65()
-reverse_pixels=z11("0|0;1|0;2|0;3|0;0|1;4|1;0|2;4|2;0|3;1|3;2|3;3|3;0|4;2|4;0|5;3|5;0|6;4|6;6|0;7|0;8|0;9|0;10|0;6|1;6|2;6|3;7|3;8|3;9|3;6|4;6|5;6|6;7|6;8|6;9|6;10|6;12|0;16|0;12|1;16|1;12|2;16|2;12|3;16|3;12|4;16|4;13|5;15|5;14|6;18|0;19|0;20|0;21|0;22|0;18|1;18|2;18|3;19|3;20|3;21|3;18|4;18|5;18|6;19|6;20|6;21|6;22|6;24|0;25|0;26|0;27|0;24|1;28|1;24|2;28|2;24|3;25|3;26|3;27|3;24|4;26|4;24|5;27|5;24|6;28|6;31|0;32|0;33|0;34|0;30|1;30|2;31|3;32|3;33|3;34|4;34|5;30|6;31|6;32|6;33|6;36|0;37|0;38|0;39|0;40|0;36|1;36|2;36|3;37|3;38|3;39|3;36|4;36|5;36|6;37|6;38|6;39|6;40|6;43|0;43|1;43|2;43|3;43|5;43|6")
+gj={"!!++++!))!$$!VVD5!EE!YY!Yゅ_(☉g#&s くちl=, ム='=ち9て!ラ.W8&█ フ!%.B#*ん ら あ@あ=あて)/トG@ロ;GLテ G;u=あて./◝CG;あ;GL◝N /1/😐G1/█Gり 92/り/😐G◝C/😐u4!$5MDモ$け5i5-ら5|M る$けM けM+にる5i56ホ5|Mに けMるM+i-f5iB(*よンT!%@ i◝8+ n-n5n◝,i5&i5nソュ ●1<(&e,ワ!♥.fMnM7i5$|5nM$K-bK<1-dト,Gム1L/ミG'/り'/◝B/りたG#/◝!/◝2u5く#5G◝2u'/k'G◝0G❎u /◝!/ミu;く(5G◝2Gk!ヨ@fK25nM 1け5モ$けM+ る5 ホM$i5iM bK●5fMKる5モ$ホM+ けシけM$ホシb1n5f51 けシ に!ヨ)らイn◝8&ホM K●◝ K$らイ る5n◝8+$らシ$f◝,&らM 1fソKM$らシ6◝ i5fW)?*nM/█シ1I░2け0ソi5nM+*け&n5e█5K n5 K50けei5n5+9i |$i や&f fM1$●ュb5n i |&n や5i や+ f$5|$f$や6b$fシめ2$●5fF(J:コG!み. 2M ら █M$2 iM&f I◝K)!●2| ● █5f █MDnM にiM&|M6█5●MnM$にn▒ア)nM2$にfM&iP8 …=あ!6. イ2&っイ-◝ 0ミ$イ6っイ$ミ 5+◝42-っ◝4-ソ3ミ$イ-っ◝4$ミ$5+ b+ぬD;+3Mとラ3W◝5*フ ◝`!L.◆イD◝_W(3ム==2!2.+P ?r *B##<#JB#JB#JB#JB#JB#JB /ちななな!))!&$え6えg *B##<(#v,p, {( 0(う# H & う, & w ⌂(& {((ゅ H 웃 ソ!れゅ$'3N ' っ◝7<,Y&' ⌂'さ.E:さw( (:え ◝Q:!$;⌂'す:Eす5`Rえ2す'◝]2wE:◝E2!∧2さ⌂:え Z2P, 99u9り$}:$9キ9H/オロdAEd/エロ9&'l('9 ❎9SG!レ.A4`#え ' #F,?99 0(!S.レ ' w6に|6P8*レ!せ)Iq)M^4`<K W'ナ◝)$n+3n$.!◝(%R4へ'メ.$2++ 2$.-<'*`$S$◝ !◝'&か/!◝PMす!◝'$A'`<'/+dH/エあ0か<'3kw$き0キ$w '!◝OE^'I|$. C<'*9 u /!3=#EXN./7_4Rウ$QK#A Q4NNA%dS]おWZ&*!&)IふU`a%#&2 C|$F%#&#I◝V22C$y$C!%L!❎6b$'|.&, <6pF4 GH#s]d#Q♥/_1]◝>E3Eも$ぬせ2<83J🐱u9!や=やすN:wy Z&2&Zy!Y2▒モ$R4#4A4BセD*b1b$'●♪ルb1や.2P4&ワ&C2C&y'!◝B.9u!そ@.2P4/eEもぬ/)#/T/ /#0/-:-/#H<5*p9S]#H&GA0(3 0:😐#✽1Q53?$|ぬ◝?5$mI◝=), O|,X[OZ' .$'[2['$.!7)7b&IヲゃX[23f g4p9!チ@☉2a4Dひち 0(u sHXカゃ웃 0#0 G#049▒◝*C!は) 'S2S!$2!は)n&h<1Rヤ /H#Hス#0<4pm .F4?rC W4?9S(Q4?J$ミ$◝%!~U3C ' ' h&CF1]9 🐱Y,!ナ@!は2h<13◝aり'!はEm7h&'(#h!ニOy!ノLyFれDンて!|.#('EG('Eユ,$wb13' C$( C!%)!オ$タ$1$タ!❎E a⧗-r1░のワ N Q1#3<LJp(0<1]A$◝C!やc3m (# CX◝<C0IトK!を$Q)R◜!わ$ タb1i*(:$'bぬ*2'<z#Td/❎✽つ,9!そ.!))Q# ✽9つd/▤_M**#9#Qむ-へえojむ/ケつ 9u!オM.2ルb1レ*Z&'!ト.ぬ◝Kしユま)!る%:5P5D?I◝.;レ3m/Fし/り9S3<お*_◝'3░IホゅIい;!や2X∧Oレ. '*◝7F)RQウot)のj##<)Gニ 0 ンT!s:◝&🐱M!◝+웃 EQ:G[9/Hサ-@$'サ☉2!◝+チ◝cれN!を◝5N:j)]6◆あい<)ヒ/)_#R=!オCへ4&マ!i@wBる-GN:タ_ /d ✽H ✽H!せC<(&v◝3]  0'0'!))!$$!&&!;@2 Z^ H A.2. .EA ^9wN A$. ⌂ ⌂ .$P8-d 0 9S!2.!◝(.k8Is)9H!2. !チ) Zm お hP)&ゆ ネB)&ゆ+-h hZ$h.&h!☉@!|. C.F /9#WOG8,&'&8& 0'&'&'& 08&(う,(!y=☉P8DW,&?!O@!◝5;!OO!&ゃ!◝N$ f$fF *B##<((<#JHud8d8!))!$$!&&!OUPVoF##=ゅ&{Y&{Y!;;&{うy!&M[+&'F *B##<# e &=00 H!;;!%%!%E& ソ F#3_##<((<(#~ '?# !⧗;!EE!YY!YZ& S か/9:!Y5!%%!66!6h& S)s!Y=!EE!YY!YK!そそ!ゃし$っっっイF8p◝0 K!ゃ50#35+++&5a(Rめ & 🐱 %!ゃ5-#◆,&コ!YC*( '6#W#Dコ % コ(◝)#T#7#T(7(7#T 7 7(た ◝%!∧C9( '$:_#Dり#Z コ た ▤ ~!🐱.1 1$1&<4?r#?つ k!むC/( ' #j#Dk し コ#◝)!7シK-5!0Oj4DJと#?pj5メv'#5 Pす/◝V0コ ◝!I/.!i2$P4/ひ◆b*◝9!れ.なほを)EXヨ;vせ-りPz/B#*へ⌂o░&","! ++++!))!$$!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%?2!$;65+92?K-ˇ-ˇ-1 <##1*13ˇ-ˇB8/◝# は![.!))1 10131Q,&と(-◝D ム )0キ웃 は#▤!オ@!∧2P)-ひT10ト{  ◝Z!せ=!◝?;!☉)7!わ⧗92r$ と) つ(!))オIY=*5I|$!$$!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!$$?"}
+function gk()
+el=aL("@! 4'4(4r4 +!+ ,!, B'B(BrB U(U ara d!d<+◝Xさ4わ4◝Zさ4/-n#n5nZ◝]X5◝]Y5◝]Z5nWn█nそ◝]X█◝]Y█◝]Z█9 dM-9<+M%9<,M#9<BM59<UMZ9<amW9Haq█9わ4け-3 4l-3(4w%9わ,w59◝ZさB753'BwZ9わaw█9◝Zさd7█3'd◆█3!4ね-3<+ウ-3!+😐%3!,😐#3!Bね53<Uウ53!UタW3!aウW3!d😐█◝]T'4え-◝]Tr4ス-◝]T +E#◝]T'Bえ5◝]TrBスZ◝]T!aE█◝]T'dえ█◝]Trd◝TW%◝]T◝Xさ4ョ-◝]T◝Zさ4@-◝]T<,◝TW5◝]T<U◝TX5◝]TわB◝TZ5◝]T<a◝TW█◝]T<⌂◝TX█◝]Tわd◝TZ█$ d◝UT-$r+◝UT#$rB◝UTW$r◝WA")
 end
-function z66(cx,cy,scale,angle,c,shout)
-local ca,sa=cos(angle),sin(angle)
-for p in all(reverse_pixels)do
-if (p[1]<43 or shout) local dx,dy=(p[1]-20)*scale,(p[2]-3)*scale local x,y=cx+dx*ca-dy*sa,cy+dx*sa+dy*ca rectfill(x,y,x+max(0,scale-1),y+max(0,scale-1),c)
-end
-end
-function z67()
-local f=fade
-if (f<=0) return
-z3("0|5;1|1;4|pal|2;0|13;1|2~0110b6;1|3~0210c;0|0~0100b2~0100f4;1|4~0100b3~0200f9;1|5~0500c0;1|6~0110b7;1|7~01008",z3("1|1;0|2;4|>=|2;5|1|1;0|0;5|0|1;0|1",f),z3("1|1;0|2;4|>=|2;5|1|1;0|0;5|0|1;0|5",f),z3("1|1;0|3;4|>=|2;5|1|1;0|0;5|0|1;0|5",f),z3("1|1;0|4;4|>=|2;5|1|1;0|0;5|0|1;0|1",f),z3("1|1;0|4;4|>=|2;5|1|1;0|0;5|0|1;0|4",f),z3("1|1;0|5;4|>=|2;5|1|1;0|0;5|0|1;0|9",f),z3("1|1;0|5;4|>=|2;5|1|1;0|0;5|0|1;0|6",f))
-end
-function z68(t)
-local u=z3("0|0;1|1;0|270;4|-|2;4|max|2",t)
-if u<60 then return z3("0|0.5;1|1;0|60;4|/|2;4|*|2",u)end
-if (u<120) return 0.5
-return z3("0|0.5;0|0.5;0|1;1|1;0|120;4|-|2;0|60;4|/|2;4|min|2;4|*|2;4|+|2",u)
-end
-function z69()
-local t=v0
-if t<270 then
-local line=z3("1|1;0|90;4|/|2;4|flr|1",t)+1
-z46(line)
-if line==3 then z66(62,100,0.7,0,8,true)end
-else
-local u=t-270 local blend=z3("0|1;1|1;0|30;4|/|2;4|min|2",u)
-local wx=z3("2|0|v1;5|0|3;2|player|x;0|8;4|+|2;0|1;1|1;4|-|2;4|*|2~029161|1;4|*|2;4|+|2",blend)
-local wy=z3("2|0|v2;5|0|3;2|player|y;0|25;4|-|2;0|1;1|1;4|-|2;4|*|2~02a171|1;4|*|2;4|+|2",blend)
-local c=u<10 and 8 or(z3("1|1;0|20;4|<|2;5|1|1;0|9;5|0|1;0|10",u))
-z66(wx-cam_x,wy-cam_y,z3("0|0.7;0|0.3;1|1;4|*|2;4|+|2",blend),z68(t),c,true)
+function gl(cx,cy,aY,aP,c,em)
+local ca,sa=cos(aP),sin(aP)
+for p in all(el)do
+if (p[1]<43 or em) local dx,dy=(p[1]-20)*aY,(p[2]-3)*aY local x,y=cx+dx*ca-dy*sa,cy+dx*sa+dy*ca rectfill(x,y,x+max(0,aY-1),y+max(0,aY-1),c)
 end
 end
-function z70(t)
-local dt=z3("0|0;1|1;0|450;4|-|2;4|max|2",t)
-local settle=z3("0|1;1|1;0|20;4|/|2;4|min|2",dt)
-local left=z3("0|1;0|0;1|1;0|20;4|-|2;0|45;4|/|2;4|max|2;4|min|2",dt)
+function ea()
+return z0("@ 1'◝R[( ◝⌂✽ヤょJ%*-$つ`🐱◝U░に❎ゃ●⧗█U'+ ,!◝`_#I◝さす>)◝YV-%*%&◝ST◆a'+ い2えう&◝WZ◆&◝ST◝R●&◝✽⌂0あ2▥◝✽Z&◝ST◆d!た░")
+end
+function en(t)
+return z0("@ 1'🐱 4'+ ウ4!o,!リル▒♪', D$つ#ゃ◝░あh-◝OVナ.S◝●P#$ユ#❎ゃ&ス6M&ヒ0ミ>F◝Y░◝…す)b◝✽]&O0+&ER◝Nす=★◝Qˇっ&◝V⌂0$Y#",t)
+end
+function ec()
+return z0("@ 1'◝R[( ◝おQょJ%*#L$つ#◝[YeJ#J%*の4!ヲ,!◝⌂⧗ネ+ +!^▒k',!◝☉o%ょJ#*5$す`🐱◝X░k ◝WS*%)*-◝OX*-*░*$ふエ%$tン◝W░…◝X░…qeJ5&セxo▒1'◝U[ +'B い6D◝✽ˇっ#eJWC-く+H B(Gy*░$Y#*%9Z$}#$ユ#&ねM'U!ト,!^▒1'◝W[( ◝おS&◝VZR∧ ね$}&◝V✽ッ&タx&◝V●q◝X['B /$つ#I%%*░I-そ95*#&れ/ほH + /●JW3-t◝dすObひ3-て◝✽ˇ◝🐱く&◝✽W6◝QO⌂ ◝QOい0イ4'+!◝웃∧%9そ웃NA")
+end
+function eo(t)
+local dt=z3("@! 4'+ ◝UV4!o,!リルP",t)
+local ep=z3("@  +'+ 7$レ#$んっ#",dt)
+local bs=z3("@! + 4'+ 7$}#*Za!ヲ,!リル,!◝ˇ◆◝∧さP",dt)
 local sx=v5 or 56
 local sy=v6 or 70
-return sx+(16-sx)*left,sy+(66-sy)*settle,left
+return sx+(16-sx)*bs,sy+(66-sy)*ep,bs
 end
-function z71(t)
-if (t>=515) memcpy(0x6000,z3("1|1;0|545;4|>=|2;5|1|1;0|0xa000;5|0|1;0|0x8000",t),0x2000) return
+function gm(t)
+if (t>=515) z0("@!1( u ◝QきD)9%*W◝UV$め`,H'+ ◝QきN)I-%*-◝きY)4 ◝Qき7)$ん◝웃ˇ◝♥▤◝くさな",t) return
 cls(0)
-local dt=z3("0|0;1|1;0|450;4|-|2;4|max|2",t)
-local angle=1+z3("0|1;1|1;0|65;4|/|2;4|min|2",dt)
-local scale=1+z3("0|1;1|1;0|65;4|/|2;4|min|2",dt)*1.65
-local blend=z3("0|1;1|1;0|65;4|/|2;4|min|2",dt)
-local cy=z3("2|0|v4;5|0|1;0|45;0|1;1|1;4|-|2;4|*|2;0|26;1|1;4|*|2;4|+|2",blend)
-local cx=z3("2|0|v3;5|0|1;0|64;0|1;1|1;4|-|2;4|*|2;0|64;1|1;4|*|2;4|+|2",blend)
+local dt=z3("@! 4'+ ◝UV4!o,!リルP",t)
+local aP=z3("@  +<|d'+!た#$Y#",dt)
+local aY=z3("@! +<|d'+!た#*%◝OWa!ト,!^P",dt)
+local cE=z3("@  +'+ ◝WV$レ#$んっ#",dt)
+local cy=z3("@ ( ◝おUI-%*Za +'+!o,!ト, タ9%$ユ#$Y#",cE)
+local cx=z3("@ ( ◝おTI-%*█U +'+!o,!ト, ニ9%$ユ#$Y#",cE)
 if dt<65 then
-z66(cx,cy,scale,angle,10,false)
-local rx,ry=z70(t)
-z3("0|0;0|1;4|not|1;4|palt|2;0|15;0~018140;1|1;1|2;0|2;0|2;4|spr|5~025080",rx,ry)
+z0("@!1( u'+','B'U /*%$ふエ%$tン◝WA",cx,cy,aY,aP)
+local rx,ry=eo(t)
+z3("@! 4 +!✽V+!るフ#*%aX.s@9%9#*#*#$ろャW&ね0へ",rx,ry)
 else
-memcpy(0x6000,z3("1|1;0|545;4|>=|2;5|1|1;0|0xa000;5|0|1;0|0x8000",t),0x2000)
+z0("@!1( u ◝QきD)9%*W◝UV$め`,H'+ ◝QきN)I-%*-◝きY)4 ◝Qき7)$ん◝웃ˇ◝♥▤◝くさな",t)
 end
 end
-function z72()
-decode_frame(title_frames[1],0x8000,0x2000)
-memcpy(0xa000,0x8000,0x2000)
-decode_frame(title_frames[2],0xa000,0x2000,true)
+function gn()
+return z0("@!k( ◝😐…*%$◝さ}◝█さ, ◝Qき8)*-◝きS)4!◝😐❎5●h-◝き✽&◝R●0&う/◝ˇ웃◝ˇ♥◝▤く5マ=F◝●S&◝VVR&◝T✽67)*$ふエ%$t◝❎さ◝UA")
 end
-function decode_frame(data,dest,size,delta)
-if sub(data,1,1)=="!" then data=z6(data)end
-data=z7(data)
-local pos=0
-if not delta then memset(dest,0,size)end
-for i=1,#data,2 do
-local byte=tonum("0x"..sub(data,i,i+1))
-local count,c=z3("1|1;0|16;4|/|2;4|flr|1",byte)+1,byte%16
-for j=1,count do
-local addr=dest+z3("1|1;0|2;4|/|2;4|flr|1",pos)
-poke(addr,bxor(peek(addr),shl(c,z3("1|1;0|2;4|%|2;0|4;4|*|2",pos))))pos+=1
+function go(ac,cF,ao,bt)
+if sub(ac,1,1)=="!" then ac=z6(ac)end
+ac=z7(ac)
+local az=0
+if not bt then memset(cF,0,ao)end
+for i=1,#ac,2 do
+local cG=tonum("0x"..sub(ac,i,i+1))
+local aB,c=z3("@ '+ [$レ#$p◝⧗あ%",cG)+1,cG%16
+for j=1,aB do
+local cH=z3("@ '+<|⌂',!た#$Y#",cF,az)
+poke(cH,bxor(peek(cH),shl(c,z3("@!'+ ,!◝Fさ, U!トP",az))))az+=1
 end
 end
 end
-lab=z4("width:192|target:100|q14:25|seconds:180|q15:18|lift_travel:28|q11:32|q12:40")
-function start_lab()
-if (third_resources_ready) reload(0,0,0x3000)third_resources_ready=nil
-z73()
-z5(_ENV,"state:slab|tutorial:n|stage:2|frame:0|lab_time:0|gravity:1|has_device:f|v7:0|v9:f|v10:f|v8:f")p_before=stat(28,19)
-z5(_ENV,"charge:0|deposited:0|batteries:e|sparks:e|next_port:1|v20:n")
-player=z24(80,lab.platforms[1].y-16)player.immune=0
-lab.lift=z4("x:150|y:98|w:32|h:4")
-lab.pits=z14("x:8|y:217|w:176|h:8;x:8|y:0|w:176|h:8")
-z5(_ENV,"v23:f|dialog:n|dialog_queue:e|drone:n")
-lab_camera()
-v18=1 v8=stat(28,9)z79()
+lab=z4("ag:100|br:25")
+function dw()
+if (bd) reload(0,0,0x3000)bd=nil
+z0("@!1( u!◝😐▥-マ)?s%n%😐$~HP",_ENV)p_before=z3("@  😐*%ほ!◝いうホ#")
+z5(_ENV,"aH:0|bo:0|an:e|bP:e|next_port:1|v20:n")
+aa=dB(80,lab.aZ[1].y-16)aa.gp=0
+lab.cI=z4("x:150|y:98|w:32|h:4")
+lab.aE=aD("x:8|y:217|w:176|h:8;x:8|y:0|w:176|h:8")
+z0("@!1( u ,!◝●p%マ.Es%n%◝SZ$~Hv.Sセtネへ",_ENV)
+aI=1 if run.bp.lab then aI=nil end
+v8=z3("@! 😐*の$ろ◝う✽VP")
+if aI then cJ()end
 end
-function z73()
-platform_gap=28 z5(lab,"height:225|lift_top:92|lift_bottom:120|q9:64|q10:132")
-lab.platforms=z14("x:70|y:204|w:52|h:4;x:10|y:176|w:40|h:4;x:64|y:148|w:32|h:4;x:96|y:64|w:40|h:4;x:8|y:0|w:50|h:8;x:58|y:92|w:40|h:4;x:10|y:120|w:40|h:4;x:136|y:0|w:48|h:8")
-lab.walls=z14("x:0|y:0|w:8|h:225;x:184|y:0|w:8|h:225;x:70|y:208|w:52|h:17;x:70|y:204|w:4|h:21;x:118|y:204|w:4|h:21|flip:t")
-lab.ports=z14("x:14|y:204|dir:1;x:178|y:204|dir:-1")
-lab.device=z4("x:94|y:35|w:8|h:10")
-lab.pod=z4("x:10|y:8|w:24|h:28")
+function gq()
+return z0("@ 1( ◝▤⧗ホ◝⌂❎◝あˇ◝🐱😐◝✽▤h#◝Y░k( ヘ◝●]<◝WV$~H▒1(ヘ◝●さ◝✽|⧗█d!◝✽f%&|K◝l[<◝WX&|/◝♥❎⧗█f.★z1<◝WZ$~♥:F◝♥s⧗そ4!◝けU%")
 end
-function lab_camera()
-z2("2|0|cam_x?0|0;2|player|x;0|8;4|+|2;0|64;4|-|2;0|192;0|128;4|-|2;4|mid|3`~04808y~0480ey~0480d72;4|-|2;2|lab|height~04f14")
+function gr()
+return z0("@ 1( ◝😐dh-3;ˇ☉ _!^, ニ$}#*%オ*%😐$}#$ん◝◆☉5eC-て◝✽ˇ◝🐱く&ソK◝くす:D◝☉X,!o,(ヘ◝●さ◝✽e&◝UZq")
 end
-function z74()
-local out={}
-for b in all(lab.walls)do add(out,b)end
-for b in all(lab.platforms)do add(out,b)end
-add(out,lab.lift)
-return out
+function cK()
+local af={}
+for b in all(lab.aJ)do add(af,b)end
+for b in all(lab.aZ)do add(af,b)end
+z0("@ 1( u'+(ヘ◝●さ◝♥k$;◝☉☉#",af)
+return af
 end
-function lab_transport()
-for m in all({lab.platforms[3]})do
-local old,rider=m.x,player.q0 and z22(player,m)
-local right=lab.lift.x-32
-z2("2|1|x?0|64;1|2;0|64;4|-|2;0|1;2|0|frame;0|360;4|/|2;4|sin|1;4|+|2;4|*|2;0|2~01e09flr~01e08",m,right)
-if rider then z2("2|player|x?~00b0a;2|1|x;1|2;4|-|2;4|+|2",m,old)end
+function gs()
+for m in all({lab.aZ[3]})do
+local av,bu=m.x,aa.q0 and aM(aa,m)
+local aO=lab.cI.x-32
+z0("@!1('チ ニ9#*█U!o, +( ク*5D$レ#$ろっ%$Y#$ユ#*#&◝R웃6◝⌂⧗◝あす.c◝YA",m,aO)
+if bu then z0("@!1(GyC;ˇ☉('☉',!o,!^P",m,av)end
 end
-local l=lab.lift local q3=l.y z2("2|1|q3?1|2`2|1|y?2|lab|q9;2|lab|q10~00a089;4|-|2;0|1;2|0|frame;0|360;4|/|2;4|sin|1;4|+|2;4|*|2;0|2~01e09+|2",l,q3)
-if player.q0 and z22(player,z4("!x:$1|y:$2|w:$3|h:$4",l.x,q3,l.w,l.h))then
-z2("2|player|y?~00b0a;2|1|y;1|2;4|-|2;4|+|2`~02109vy?0|0",l,q3)
+local l=lab.cI local q3=l.y z0("@ 1('◝▥TJ#eC%{C◝さ⧗◝✽●ゅほ(ヘ◝●さ◝▥RX)N◝YZ$}#*%3-て◝♥] ◝TW4!ヲ,!◝い◆◝∧さ+!^,!ト, v.c◝ZL#",l,q3)
+if z3("@ (Gゅ4H'_'Gn░3%y9#3%さ3%よ$~!a!◝✽o#",l,q3)then
+z0("@!1(G{C;ˇ∧('∧',!o,!^▒1(Gくは へ",l,q3)
 end
 end
-function lab_fail(reason)
-state="lab_dead" v22=reason
-v20=death_lines[z3("0|3;4|rnd|1;4|flr|1")+1] z8(21)
+function gt(bV)
+return z0("@ 1( や⧗#◝U░1( ◝おS🐱'i)cSC-p◝f] B!◝あ∧メ+!◝⌂⧗ネ+ +!^,!◝}█#●h#+!◝けY%",bV)
 end
-function lab_move()
-z102(z74(),false)
-if z3("2|player|vx;4|abs|1;0|0.1;4|>|2")then z2("2|0|v23?2|player|vx;0|0;4|<|2")end
-lab_camera()
-z18(lab.pits)
+function gu()
+return z0("@ k!◝♥m-*%$ふエ%$t◝yさ▒♪(Gく☉!◝✽●◝いさ+ ◝QO+!◝`さ🐱◝U░1( ◝⌂z&ウ6 4!◝^さ▒…◝U░k!◝😐あ-●C◝さ⧗◝✽●;◝g]!◝●m%")
 end
-function z75()
-if gravity>=0 or not player.q0 or not z22(player,lab.pod)then return end
-if (charge==0) return
-z2("2|0|deposited?0|100;~0140d;2|0|charge;4|+|2;4|min|2`~0190a?0|0")
-z8(23)
-if deposited>=100  then z76()end
+function gv()
+return z0("@ ♪( ◝●♪*-$め`,H ,(Gゅ4!✽V+H U( G3◝さ⧗◝✽●;◝s]!◝✽o#&ね0ヌ◝░あ◝[░…サ♪( ◝✽j*-$す`🐱◝W░に❎⧗eC-ゆ◝❎[(ヘ◝●さ◝✽😐3-ゆ◝❎]( ◝✽j$Y#$んっ#eC-;◝j[ カk ◝ST$~わを♪&◝TZ6ヘ◝●さ◝✽😐$め`🐱M●ゃt◝かさカ…M")
 end
-bridge_text="After escaping the Gravity Lab,\n\nWALL-E faces an open-air depot.\n\nOnce the final gate is powered,\n\n        freedom awaits.        \n\n But Channel 42 is back on air.\n\n"
-function z76()
-z5(_ENV,"state:slab_clear|bridge_age:0|v18:n|deposited:100|charge:0")
-music(-1,1500)
+eq="GRAVITY LAB\nSYSTEM FAILURE\n\nCORE STATUS: OFFLINE|REMOTE ACCESS DETECTED\n\nDR.RED NETWORK\nCONNECTED|CAM-07 ONLINE\nTARGET FOUND\n\nUNIT: WALLE\nLOCATION: OUTDOOR STORAGE|DR.RED // COMMAND\n\nYOU BROKE MY LAB.|DEPLOY HUNTERS.\n\nHUNTER-01 ONLINE\nHUNTER-02 ONLINE|TARGET: WALLE\n\nPURSUIT START"
+function gw()
+return z0("@!1!◝あえ◝∧O◝☉❎ロ#h$ふエ%eC-;◝웃[<ねeC-ゆ◝⌂[(◝あえ◝∧O◝●▤ゆ◝あ◆◝☉😐◝웃]H'+ ◝UV4H + カk'4<★$~Hv:/◝Y❎C◝さ⧗◝✽●;◝😐すO/◝Yjh-●⧗そ,!た%ょ&◝WX/Jをk!◝😐v&モ0い2b◝Y…Jも")
 end
-function z77()
-local p_down=stat(28,19)
-if z3("2|0|state;0|lab;4|==|2;5|1|1;1|1;5|1|2;2|0|p_before;4|not|1",p_down)then
-z76()
-z8(23)p_before=true return
+function gx()
+return z0("@!1'◝R[ 😐*%ほ!◝いうホ#ょC-;◝웃]<d!▤#I%%9%I%#3-◝さ▤◝🐱●◝웃⌂◝❎あ◝웃]!✽V◝R[◝X░k!◝😐か-●h#B!◝けY%e◝[す>)kX>7◝Y░に❎◝[X&7/'i0F◝YkJ▒k!◝😐け-◝░あ◝[░…iK7◝☉SU!▤#J◝W░k( ◝☉か$p◝|す=?◝YSこ>)◝☉V&E0◝SZeC-てk( ク*%$Y#eC-ゆ◝⌂[ ◝UV4( ◝●⌂&7K$んっ웃モ6◝●⌂*Z&◝V✽Kサk!◝😐v-●⧗そB!た%❎Cい>@c$め`🐱タeCキ◝え∧◝O●◝▤さ◝●あ◝◆☉◝😐すMN◝♥…C&c0◝いうュ◝う🐱◝う♪◝◆あ◝☉す6Sま:N◝✽]!◝⌂|#&◝⌂☉61(Gt◝▤[ 4(Gt◝▤] +!o,!リ◝きす]E◝Z⧗◝✽●◝🐱う◝◆ˇ◝웃す)き◝☉すAちim▥◝✽お◝X[ 4( ◝おX&◝WWmk!◝😐い-ょh#d<◝XU$p◝eさ🐱◝TX●ゃp◝◆さカ◝…す)c◝Y😐◝えさX◝SZ▥◝QB`🐱か◝░あ◝[░…♥◆き◝Y😐◝くすMc_H'B( G3◝さ⧗◝✽●◝さ웃◝い]!◝✽o#ゃ◝V░1( ◝😐く웃むQk 7と◝●S0…◝UVょ&◝웃VQ_!◝Fさ, i◝R웃L◝YVカk!◝あ∧メ4!◝⌂l%◝]T◝さ⧗◝✽●◝O♥◝❎さロ◝きう◝🐱▤◝❎あ◝う]!◝⌂m#●C-&|Q&◝UZKI%%*%ほH + ◆*5$ろ◝⌂すけbま>き◝Z[ B&◝U⌂z!o▒…F●C-;◝∧] iA7セよま0D◝Z●◝r] 4!◝⌂n#ょhのn5XwS◝YV◝V░k!◝😐お-❎◝[V◝VA")
 end
-p_before=p_down
-if (v18) z80()return
-if state=="lab_dead" then
-z54(start_lab)return
-elseif state=="lab_clear" then
-z2("2|0|bridge_age?0|450;~0150e;0|1;4|+|2;4|min|2")
-if (bridge_age==45) z95() music(0,1500,7)
-z54(z96,bridge_age>=450)return
-end
-z2("2|player|immune?0|0;~0140f;0|1;4|-|2;4|max|2`2|0|lab_time?~00d0c;0|1;4|+|2`2|0|frame?~00a09~01e0fv7?0|0;2|0|v7~06612")
-lab_transport()
-if z15(26,"v9")then z101()end
-lab_move()
-if (state!="lab") return
-if not has_device and z22(player,lab.device)then
-has_device=true z8(20)
-end
-if z3("2|0|frame;0|18;4|%|2;0|1;4|==|2")then
-z27(z23(rnd()),lab.ports[next_port])sfx(z3("2|0|next_port;0|1;4|==|2;5|1|1;0|19;5|0|1;0|22"),3)z2("2|0|next_port?0|3;~0120d;4|-|2")
-end
-z108(batteries,false)
-z29(sparks,0)
-if z15(9,"v8")then z75()end
-if z3("2|0|state;0|lab;4|==|2;5|1|5;2|0|lab_time;0|180;0|30;4|*|2;4|>=|2")then lab_fail("time expired")end
-end
-function z78()
-camera()pal()
-if state=="lab_dead" then
-z55()return
-elseif state=="lab_clear" then
-z3("0|0;4|cls|1;1|1;0|2;0|34;0|7;4|print|4",sub(bridge_text,1,z3("0|33;2|0|bridge_age;0|90;4|/|2;0|1;4|+|2;4|flr|1;0|33;4|*|2;0|165;4|mid|3")))
-if bridge_age>=450 then z3("0|F: Continue;0|42;0|100;0|7;4|z60|4")end
+function dY()
+z0("@ 1( u!ハ◝ˇ웃◝あ✽-マ.E◝✽▤ラ-")
+if ae=="lab_dead" then
+bU()return
+elseif ae=="lab_clear" then
+er()
 return
 end
-z3("0|2;0|133;0|1;4|pal|3;0|3;0|134~0160d1|1;1|2;4|camera|2",flr(cam_x),flr(cam_y))z62(1,lab.height)
-for h in all(lab.pits)do z52(h)end
-z12(20,75,17)
-z61(86,98)z61(160,10)
-z30(lab.walls[3],5)
-for i,b in ipairs(lab.platforms)do z63(b,i==3)end
-for i=4,5 do z63(lab.walls[i])end
-z63(lab.lift,true)
-if (not has_device) local d=lab.device z3("0|0;0|1;4|not|1;4|palt|2;0|120;0|48;0|8;0|10;1|1;1|2~0110a4|sspr|8~037080",d.x,d.y)
-local pod=lab.pod
-z64(pod,true)
-if z22(player,pod)then z3("0|f: unload;1|1;0|12;1|2;4|+|2;0|11;4|print|4",pod.x,pod.y)end
-if z22(player,lab.device)then z3("0|w: reverse;0|-12;1|1;4|+|2;0|-8;1|2~00f097;4|print|4",lab.device.x,lab.device.y)end
-z3("1|1;1|2;0|4;1|3;4|+|2;1|4;4|+|2;0|10;4|print|4",deposited.."/"..100,pod.x,pod.y,pod.h)
-for side=1,2 do local port=lab.ports[side]
-z3("0|emitter_idle;1|1;0|-8;1|2;4|+|2;1|3;4|z13|4",z3("2|1|x;1|2;0|1;4|==|2;5|1|1;0|13;5|0|1;0|2;4|-|2",port,side),port.y,side==2)
+z3("@!<◝XV3-t◝d]!◝⌂⧗ネ+( ハ◝ˇ🐱◝くす.7セ~rな")z0("@!1( u +(ヘ◝●さ◝✽e$t◝◆さP")
+for h in all(lab.aE)do bT(h)end
+z0("@ 1( u 7*そa |$p◝いさサ&◝R웃K◝YW*の_!◝😐♪#&けQ[4 /&ケ/(ヘ◝●さ◝✽l*5$◝さ}◝█さ, a!◝⌂o#")
+for i,b in ipairs(lab.aZ)do z3("@!'+', B!▤#$◝さ웃◝😐さP",b,i)end
+for i=4,5 do eg(lab.aJ[i])end
+z0("@!1( u(ヘ◝●さ◝♥k*$ふエ%$◝さ웃◝😐さP")
+if (not gy) local d=lab.es z3("@ <jd('☉('∧!た5",d)
+local aQ=lab.aQ
+ej(aQ,true)
+if aM(aa,aQ)then z3("@ <j⌂('☉('∧!た5",aQ)end
+if z3("1|aa;2|lab|es;4|aM|2")then z3("@ <j_('☉('∧!た5",lab.es)end
+z3("@ '+', U'B!^,'U!^, /$◝さ▤◝あ◆◝∧うZ",bo.."/"..lab.ag,aQ.x,aQ.y,aQ.h)
+for cL=1,2 do local et=lab.co[cL]
+z3("@!<jほ('☉', +!▤#I%%*%BH + ,!o,('∧', v>)ノ~r◝UA",et,cL)
 end
-z3("0|0;0|1;4|not|1;4|palt|2;0|15;0~01811")
-for b in all(batteries)do
-z3("1|1;0|56;1|2;1|3;1|4;1|5~010094|sspr|8",z3("2|1|value;0|1;4|-|2;0|8;4|*|2",b),b.w,b.h,b.x,b.y)
+z3("@! 4 +!✽V+!るフ#*%aX.sも")
+for b in all(an)do
+z3("@!<[4('◝✽▤*%$}#*░$ユ#3%さ3%よ3%y3%{$~r◝WA",b)
 end
 palt()
-for p in all(sparks)do pset(p.x,p.y,p.c)end
-z51()camera()draw_charge()
-local seconds=z3("0|0;0|180;2|0|lab_time;0|30;4|/|2;4|-|2;4|ceil|1;4|max|2")
-print(seconds.."s",98,3,z3("1|1;0|10;4|<=|2;5|1|1;0|8;5|0|1;0|7",seconds))
-if v18 then z81()end
+for p in all(bP)do z0("@ 1( u('☉('∧('◝♥]!◝▤い◝웃う5",p)end
+z0("@ 1( u!◝♥e-マ)?◝●✽◝ˇ웃◝あ✽&mx◝☉v-")
+if aI then eu()end
 end
-lab_pages=z11("WALLE|Gravity sensor error!\nWhere am I?|10|0|0;Eva|Your sensor is fine.\nThe blast scrambled\nthe lab force field.|12|0|64;WALLE|How do I get back\nto work?|10|0|0;Eva|Forget scrap work.\nYou can escape this\njunkyard. Go find...|12|0|64;Eva|He is coming! Listen\non radio port 42.\nI sent you the key.|12|0|64;SIGNAL|[Radio static]|6|3|64;Dr.Red|The lab is a mess!\nFind the gravity\nsensor. W reverses\ngravity once found.|8|1|96;Dr.Red|Then restore power.\nCollect batteries,\nreturn here upside\ndown and press F.|8|2|96;SIGNAL|[Radio static]|6|3|64")
-function z79()
-v17=0
-if lab_pages[v18][4]==3 then sfx(4,3)end
+function er()
+local bW=z3("@!( ◝●⌂*の4!ヲ,!◝⌂⧗ネも")
+cls(0)
+if bW>=2 then
+z3("@ <◝XW3-て◝♥] d!◝Fさ, B!◝^さ,H'+ ◝Qき◝V✽◝V✽I-%*-◝き✽◝V✽a!た#")
+if z3("@ ( ク*の4!◝Fさ, j$つ#")then z3("@! ◝}A◝At◝ge◝█] セ*WU ⌂!ャっVU /+ ◝VW*%*░$て◝◆あ◝♥⌂◝◆⧗ン◝UA")end
 end
-function z80()
-v17+=1
-local edge,radio=z15(9,"v8"),lab_pages[v18][4]==3
-if z3("1|1;5|1|3;2|0|v17;0|45;4|>=|2;5|0|4;1|1;4|not|1;5|1|1;1|2",radio,edge)then
-v18+=1
-if v18>#lab_pages then
-v18=nil v10=stat(28,44)v9=stat(28,26)
-else z79()end
+z3("@! 4 /_ Mミ)DS$キ◝웃♥◝う⌂◝◆⧗ンa , , Mあ)Dオ$キ◝웃♥Va ◝tg◝fA◝rt◝qv◝qe◝qn◝AP◝Ae◝co◝NQ⌂ d _ _!ャっVU'+ d i.お◝⌂A",z3("@!'+<md +!✽V+!◝い▤◝⧗◆Vな",eq)[bW+1])
+if (bW>=4) local x=z3("@! 4 w$}#3-ゆ◝⌂] ◝TW4!o, ◝ROa!ヲv2NbZ,!◝ˇ◆メな") z3("@! 4 +!✽V+!るフ#*%aX.sソU ひ*%_ M9%*█v.E◝●Uろ◝い▤ネf>.F%/9%$}#&◝T♥/&◝XWR◝いいャの&◝X⌂0へ",x)
+z3("@!<[+( ク*W4!◝Fさv)お◝YL#$~rP")
+if (bf>=450) z3("@  ◝TZ*%M*Z⌂ M4 ⌂!り◝♥うW*p*Z, AU ⌂!ャっVU ◝e❎◝∧うっ◝え웃*W&うz◝😐😐Z")
 end
+bX=aL("WALLE|Gravity sensor error!\nWhere am I?|10|0|0;EVE|Your sensor is fine.\nThe blast scrambled\nthe lab force field.|12|0|64;WALLE|How do I get back\nto work?|10|0|0;EVE|Forget scrap work.\nYou can escape this\njunkyard. Go find...|12|0|64;EVE|He is coming! Listen\non radio port 42.\nI sent you the key.|12|0|64;SIGNAL|[Radio static]|6|4|64;Dr.Red|The lab is a mess!\nFind the gravity\nsensor. W reverses\ngravity once found.|8|1|96;Dr.Red|Then restore power.\nCollect batteries,\nreturn here upside\ndown and press F.|8|2|96;SIGNAL|[Radio static]|6|4|64")
+function cJ()
+ev=0
+if bX[aI][4]==3 then z3("0|4;0|3;4|sfx|2")end
 end
-function z81()
-local p=lab_pages[v18]
-z44(p[1],p[2],p[3],p[4]!=3 and p[5])
-if p[4]==1 then
-z3("0|108;0|104;0|115;0|115;0|12;4|rectfill|5;0|109;0|105;0|114;0|114;0|7;4|rect|5;0|w;0|110;~059080;4|print|4")
-elseif p[4]==2 then
-z3("0|0;0|1;4|not|1;4|palt|2;0|0;0|96;0|24;0|28;0|102;0|104;0|12;0|14;4|sspr|8~03b080")
-elseif p[4]==3 then
-for i=1,5 do
-local y=z3("0|74;2|0|v17;0|7;4|*|2;1|1;0|13;4|*|2;4|+|2;0|44;4|%~01108",i)
-z3("0|2;1|1;0|125;1|1;1|2;4|line|5",y,z3("1|1;0|2;4|%|2;0|0;4|==|2;5|1|1;0|5;5|0|1;0|0",i))
+function gz()
+ev+=1
+local ah,ew=z3("0|9;6|30;4|fC|2"),bX[aI][4]==3
+if z3("@ '+H'B( ◝웃お*Za!◝`_#I-Z9%$ふエ%I%%9#",ew,ah)then
+aI+=1
+if aI>#bX then
+run.bp.lab=true
+aI=nil v10=z3("@  😐*ZU!◝いうホ#")v9=z3("@  😐*#d!◝いうホ#")
+else cJ()end
 end
 end
-if p[4]!=3 then z3("0|F: Next;0|96;0|121;0|6;4|z60|4")end
+function eu()
+return z0("@!1'◝R[r◝●z;◝k░k'+ +!◝}█#9%*#&]zい)?◝웃U&]0 B!◝B_#I%59%*W&70!◝♥dZょ◝[す>sA$す`🐱◝V░k<◝XX$~rを…|&▥qv>/◝YY●⧗そf>M>&▥0|eJ#h%eJ5hWょJ#95$つ`🐱[eJZhそU( ◝웃お*そ$ユ#9#*%B!ト,!^, ◝UU$◝さF&A0●⧗そほ'UiQ8◝ZF#*-$す웃◝S●0+ aH + 4!た5eJ#J웃◝ST6^▒…izむ◝웃B`🐱7●⧗5♥A8◝✽Sへ")
 end
-warehouse_pages=z11("Dr.Red|Damn it, WALLE!\nYou wrecked my lab!|8|96|0;Dr.Red|Drones! Bomb that\nscrap heap!|8|96|1;Eva|Don't worry,\nI'm on the way.|12|64|0;Eva|Reverse gravity to\nreturn fire.\nDrone down:\n+5 energy.|12|64|1;Eva|WALLE! Batteries\nincoming!|12|64|2;Eva|Charge the bay at\nthe top right to\nopen the warehouse\ndoor!|12|64|3;Eva|Don't worry about me.\nTake the gravity\ndevice. Get out!|12|64|0;WALLE|We leave together!\nHer blast opened a\nright-hand tunnel.\nPower the left bay.|10|0|0;Dr.Red|You dare come back?\nWithout her to gather\nscattered batteries,\nyou stand no chance!|8|96|0;Dr.Red|You damn thing.\nTry this!|8|96|0")
-function z82(first,last)
-dialog=warehouse_pages v19=first dialog_last=last or first f_before=stat(28,9)
+gA=aL("Dr.Red|Damn it, WALLE!\nYou wrecked my lab!|8|96|1;Dr.Red|Drones! Bomb that\nscrap heap!|8|96|2;EVE|Don't worry,\nI'm on the way.|12|64|0;EVE|Reverse gravity to\nreturn fire.\nDrone down:\n+5 energy.|12|64|1;EVE|WALLE! Batteries\nincoming!|12|64|2;EVE|Charge the bay at\nthe top right to\nopen the warehouse\ndoor!|12|64|3;EVE|Don't worry about me.\nTake the gravity\ndevice. Get out!|12|64|0;WALLE|We leave together!\nHer blast opened a\nright-hand tunnel.\nPower the left bay.|10|0|0;Dr.Red|You dare come back?\nWithout her to gather\nscattered batteries,\nyou stand no chance!|8|96|1;Dr.Red|You damn thing.\nTry this!|8|96|1")
+function ex(bl,ey)
+return z0("@ 1'🐱',H +'を♪r◝あえ◝∧O◝●▤%◝[ZょJ%9#$つ#◝[V●J%*%$Y#9#$◝さ웃ル▒…◝X░1( ◝☉◆ラ◝❎😐heC-t◝f['v>F◝✽░に❎◝[Z&◝S☉z( ◝😐c&えRi2/◝☉🐱ヘ◝いう&や]1( ◝⌂🐱◝●웃◝⌂❎りh#_ ほ!◝いうホ#",bl,ey)
 end
-function z83(edge)
-if dialog then
-if edge then
-v19+=1
-if (v19>dialog_last) dialog=nil
+function ez(ah)
+return z0("@!♪( ◝☉◆ラ◝❎😐Jカ♪'◝R[◝Y░1r◝あえ◝∧O◝●▤t◝f[4!✽Vを1( ◝😐fC-t◝f] +!^▒◝◆す.Ef=/◝✽🐱ヘ◝いう$め#◝[Xe&◝W●Rカ…◝X░…◝Y░◝あす=c◝●…Jへ",ah)
 end
-return true
+function eA()
+return z0("@!♪( ア*5$◝さB`,H B( やnW$◝さB`🐱サに❎ヌeゃキ◝え∧◝O☉◝❎∧◝웃さ◝T[4!✽Vを1( や⧗░X)c◝YかC-;ヨH ,<s$~♥>)◝Z😐◝e[(◝✽かy3-t◝d]!◝^さ,H ⌂&ケ6◝✽かさ$Y#&ウ0 M_!^,!◝`さ,H'd X>L8Wほ!ov2c◝Zˇ◝◆☉5I-%3-t◝d░k /$◝さ웃ルも")
 end
-end
-function z84()
-if z3("2|0|stage;0|3;4|!=|2;5|0|3;2|0|state;0|play;4|!=|2")then return end
-state="capture"
-eva=eva or z4("x:100|y:52|w:10|h:6|dir:1")
-z2("2|0|capture_x?2|eva|x;2|0|cam_x;4|<|2;5|0|7;~01e0aeva|w;4|+|2~02c0b0|128;4|+|2;4|>|2;5|1|6;0|0~03c090|59;4|-|2~02f09mid|3;5|0|1~04d0a")
-z82(10)
-end
-function z85(edge)
-if state=="capture" then
-z2("2|0|cam_x?~00a09;0|4;4|-|2;2|0|capture_x;~02210+|2;4|mid|3")
-if (cam_x!=capture_x) return
-if eva then
-if (v19!=8) z82(7)return
-flashes={eva}
-z2("2|eva|x?2|eva|x;2|eva|w;0|2;4|/|2;4|+|2`2|eva|y?2|eva|y;2|eva|h~02817life?0|160`2|0|crack_~0650a0|24;4|-|2`2|0|v24?0|48")
-music(-1)
-z58(z3("2|eva|y;0|1;4|+|2"))eva=nil
-del(platforms,exit_floor)gate=nil z99()
+function eB(ah)
+if ae=="capture" then
+z0("@ 1( ◝😐dC-t◝d] U!o,( ◝😐eナ.8◝☉L#$ん◝◆☉5")
+if (gB!=gC) return
+if aw then
+if (gD!=8) ex(7)return
+ba={aw}
+z0("@ 1(◝✽かyC;◝かさ☉(◝✽かさ*#$レ#$Y#eC;◝かさは(◝✽か{3;◝かさ◝♪す2★◝Y✽◝h[ [カ1( ◝웃웃&◝V웃0 う$}#eC-t◝☉[ ◝UY")
+z3("0|-1;4|music|1")
+z0("@!1( u(◝✽か{*%$Y#$◝さ☉◝pさも")aw=nil
+z0("@!1( u'◝✽|9t◝w]!ヤンP")aj=nil bv()
 else
-local f=flashes[1]
-f.life-=1 z29(smoke,0)z29(debris,0.12)
-if (f.life==0) reload(0x3100,0x3100,0x1200)music(7,1500,7) flashes={z4("x:236|y:56|life:0|scar:t")} state="choice" choice_ready=false choice=nil
+local f=ba[1]
+f.aF-=1 z3("1|gc;0|0;4|fL|2")z0("@ 1( u'◝😐웃*-◝OR,!◝⌂n#")
+if (f.aF==0) reload(0x3100,0x3100,0x1200)z3("@  ⌂ j)*そ$ん◝えい◝◆♥5") ba={z4("x:236|y:56|aF:0|fd:t")} ae="choice" cM=false choice=nil
 end
-elseif state=="choice" then
-local a,d=stat(28,4),stat(28,7)
-if (not a and not d) choice_ready=true
-if choice_ready and a!=d then z2("2|0|choice?1|1;5|1|1;0|1;5|0|1;0|2",a)end
-if edge and choice then
-if choice==1 then state="normal_end"
+elseif ae=="choice" then
+local a,d=z3("@! 😐*Z$ろ◝う✽VP"),z3("@! 😐*そ$ろ◝う✽VP")
+if (not a and not d) cM=true
+if cM and a!=d then z0("@ 1( ◝♥♪◝❎◆◝♥웃J%I%%*%I-%*#",a)end
+if ah and choice then
+if choice==1 then run.gE[3]=true ae="normal_end"
 else
-checkpoint=z4("!x:$1|y:$2|charge:$3|gravity:$4",player.x,player.y,charge,gravity)
-z87()
+cr=z3("@ <[,(Gy3;ˇ∧( ◝✽j3-ゆ◜!◝けUW")
+bM()
 end
 end
 end
 end
-function z86()
-if dialog then
-local page=dialog[v19]
-z45(page)
-if page[5]==1 then
-z3("0|0;0|1;4|not|1;4|palt|2;0|15;0~0181464;0|96;0|18;0|12;0|90~0140836;0|24;4|sspr|8;0|112;0|112;0|6;0|9;0|118;0|110~01409~031094|palt|0")
-elseif page[5]==2 then z3("0|112;0|110;0|108;4|spr|3")
+function eC()
+return z0("@ ♪( ◝☉◆ラ◝❎😐Jカ1'◝R[r◝☉◆ラ◝❎😐t◝f░k'+!◝⌂x%ょJ%*W$◝さ}◝█さ, +!▤#⧗●⧗░,!た%❎◝[Z&Eqv>)◝YZ●⧗░い>)◝♥…J◝Y░♪( やn░♥2cs◝V░k<◝YV&◝S⌂0k( ◝♥♪◝❎◆◝♥웃n░d<◝YX$t◝lさサk<◝YYn░ほ!た#&◝V♥AS&◝V♥6◝Y░k<ち&◝Y●Kw")
 end
-elseif state=="choice" then
-z3("0|YOUR CHOICE ?;0|38;0|24;0|7;4|z60|4;0|10;0|46;0|60;0|82;0|7;4|rect|5;0|11;0|47;0|59;0|81~0211068~04208118~0431569~04308117~04415GET OUT;0|22;0|6~04308~0a608RETURN~05d08~01f11Press;0|2;0|103~01e0f23;0|101;0|29;0|109;~0800fA;0|25~03e1531~03e0937~03e16D;0|33~03e131|1;0|39~0591580~0590986~05916F;0|8~0d516to choose;0|88~02312","to select,")
-if (choice) local x=z3("2|0|choice;0|58;4|*|2;0|48;4|-|2") z3("1|1;0|46;0|50;1|1;4|+|2;0|82;0|10;4|rect|5;0|1~0210d47;0|49~0350e1~0350e",x)
-elseif state=="normal_end" then
-z3("4|camera|0;0|0;4|cls|1;0|normal end;0|44;0|55;0|7;4|print|4;0|the truth leaves the warehouse;0|7;0|69;0|6~0380a")
+function bM(gF)
+local bg=cr z5(bg,"x:228|y:32")
+bf=true bL()
+ad=4 bN(4)z5(_ENV,"aw:n|dialog:n")p_before=z3("@  😐*%ほ!◝いうホ#")
+aH=bg.aH bh=bg.bh aa.x=bg.x aa.y=bg.y
+z0("@ 1( u'Gnの,!◝けV#")
+aJ[5]=nil aJ[6]=nil
+aj=z4("x:5|y:8|w:18|h:20")z0("@!1( u'◝✽|9t◝w]!ヤンP")
+aJ[3].y=184 aJ[3].h=8 aJ[3].w=256 z3("@ '◝✽l9;◝l] U!◝}█#$◝さ☉◝웃⧗#")
+am={z4("bC:0|next:60"),z4("bC:0|next:90"),z4("bC:0|next:150"),z4("bC:0|next:120")}
+am[5]=z4("bC:0|next:120")
+for i=1,5 do am[i].as=cN(i)end
+bw(am[1].as,at[3].bx)
+eD={bY[3],bY[2]}
+ba={z4("x:236|y:56|aF:0|fd:t")}
+eE=false cO={}bv()z0("@!1( u!◝웃h-マ)?◝✽😐◝sす)?お░*の$◝さ웃ルP")
+z0("@!1( ◝😐dh-3;ˇ☉ ◝VW$}#*%😐$ん◝◆☉5$p◝⧗あ%eC-て◝✽ˇ◝🐱く&ョK◝くす>8◝웃W♥>★へ")
 end
+function gG(i)
+return z0("@!♪'+ a!▤#ヌ◝░あ⧗のB!◝けU%❎ヌマ2F◝YT$す`,H'B(Gy*#U!◝^す.8◝웃く*%◝WW$つ#⧗◝░あ◝[░…み:◝●R◝R[◝Z░に<セ&LK◝Z░に<◝ZV$~!も",i)
 end
-function z87(retry)
-local entry=checkpoint z5(entry,"x:228|y:32")
-bridge_age=true z96()
-stage=4 third.target=100 z5(_ENV,"eva:n|dialog:n")p_before=stat(28,19)
-charge=entry.charge gravity=entry.gravity player.x=entry.x player.y=entry.y
-z5(player,"vx:0|vy:0|q0:f|ride:n")
-walls[5]=nil walls[6]=nil
-gate=z4("x:5|y:8|w:18|h:20")del(platforms,exit_floor)
-walls[3].y=184 walls[3].h=8 walls[3].w=256 del(walls,walls[4])
-slots={z4("age:0|next:60"),z4("age:0|next:90"),z4("age:0|next:150"),z4("age:0|next:120")}
-for i=1,4 do slots[i].craft=z98(i)end
-z97(slots[1].craft,movers[3].clock)
-break_walls={structures[3],structures[2]}
-flashes={z4("x:236|y:56|life:0|scar:t")}
-opened=false fog={}z99()z89()
-if not retry then z82(8,9)end
-z2("2|0|cam_x?0|0;2|player|x;0|56;4|-|2;0|128;4|mid|3;4|flr|1`~03a08y~03a0ey~03a0e64~03910")
+function eF()
+if z3("@ ( ◝웃g$ふエ%I%53;ˇ☉ j,!◝^_#&ケR∧ [_!◝`_#")then
+eE=true
+for eG in all(eD)do z0("@!1( u'+4!✽V+!◝♥☉#マ.き◝✽●◝{]'+!ヤンP",eG)end
+bv()
 end
-function z88(i)
-if z3("1|1;0|3;4|==|2;5|1|3;2|player|x;0|24;4|<~01c12y;0|166;4|<|2",i)then return end
-if i==3 then return z4("!x:7|y:166|w:12|h:6|axis:sy|lo:4|hi:166|dir:-1|speed:0.3|vertical_fire:t")end
-return z4("!x:104|y:94|w:12|h:6|axis:sx|lo:96|hi:204|dir:1|speed:0.45")
-end
-function z89()
-if z3("2|0|opened;4|not|1;5|1|3;2|player|x;0|152;4|<=|2~01e10y;0|168;4|>=|2")then
-opened=true
-for wall in all(break_walls)do z92(wall,true)del(structures,wall)end
-z99()
-end
-local cx,cy=z3("2|player|x;0|8;4|+|2;0|8;4|/|2;4|flr|1"),z3("2|player|y;0|8;4|+|2;0|8;4|/|2;4|flr|1")
-for y=z3("0|0;1|1;0|3;4|-|2;4|max|2",cy),z3("0|23;1|1;0|3;4|+|2;4|min|2",cy)do
-for x=z3("0|0;1|1;0|3;4|-|2;4|max|2",cx),z3("0|31;1|1;0|3;4|+|2;4|min|2",cx)do
-if z3("1|1;1|2;4|-|2;4|abs|1;1|3;1|4~0160f4|+|2;0|4;4|<=|2",x,cx,y,cy)then fog[y*32+x]=true end
+local cx,cy=z3("@ (Gy*░$Y#*░$レ#$p◝⧗あ%"),z3("@ (G{*░$Y#*░$レ#$p◝⧗あ%")
+for y=z3("@! 4'+ B!o,!リルP",cy),z3("@  ◝ST9%*5$Y#$んっ#",cy)do
+for x=z3("@! 4'+ B!o,!リルP",cx),z3("@  ▥9%*5$Y#$んっ#",cx)do
+if z3("@!'+',!o,!◝✽●◝いさ+'B'♥.D◝⌂UY#*Z$つ`P",x,cx,y,cy)then cO[y*32+x]=true end
 end
 end
 end
-function z90()
-if (stage==3) z3("0|4;0|4;0|23;0|187;0|5;4|rectfill|5;0|219;0|52;0|251~0281b4;0|149;0|75~0271a140;0|168~05b09~02914") return
-for y=z3("2|0|cam_y;0|8;4|/|2;4|flr|1"),z3("0|23;2|0|cam_y;0|127;4|+|2;0|8;4|/|2;4|flr|1;4|min|2")do for x=z3("2|0|cam_x;0|8;4|/|2;4|flr|1"),z3("0|31;2|0|cam_x;0|127;4|+|2;0|8;4|/|2;4|flr|1;4|min|2")do
-if(x<3 or x>=27 or y>=21 or x<10 and y>=18)and not fog[y*32+x] then
-local top=y*8
-if z3("1|1;0|3;4|>=|2;5|1|3;1|1;0|10;4|<|2",x)then top=max(top,150)end
-rectfill(x*8,top,z3("1|1;0|8;4|*|2;0|7;4|+|2",x),z3("1|1;0|8;4|*|2;0|7;4|+|2",y),5)
+function cP()
+return z0("@!♪( ア*5$す`🐱◝U░k<ひ$~rをに❎ゃeJ%C-て◝✽ˇ◝🐱く*░$レ#$p◝⧗あ%eJ#h#B&ウRM⌂!^v>▥,!◝ˇ◆◝∧さ▒♪'+',!◝^_#Cを1'◝T[( ◝😐d&◝W웃|◝U[ ▥ナ2@こO◝●S◝YT9Z&◝W●0けょJ5*5$つ#I-595*#⌂!◝`_&[Q+ l&[R⌂'B /&か6i2おちf2おぬ░3-て◝q]'+ え$ユ#95$Y#$◝さ}◝█さ,!✽V◝R[|eJWJ%*░$ユ&◝♥X6 い=きシQ@f08◝Y[j&◝T☉6a j4!リル▒…j●J5&◝VWK9Wナ.7c◝さすjEf0)◝☉す.8おW$キ◝웃♥◝う⌂◝◆⧗ン◝V░◝…すQ@◝YTJ5*%$Y#❎◝[ZeJ%J%&wx◝WA")
 end
+function eH()
+return z0("@!1!◝あえ◝∧O◝☉❎ロZh$ふエ%eC-;◝웃[<◝ZXeC-ゆ◝❎[(◝♥{;◝😐░k'4<◝ZY$~H▒k<◝ZZ$~rも")
+end
+function bN(n)
+return z0("@ ♪( ◝あえ◝∧]!◝うく◝▤웃%n%)$◝さB`🐱サ◝いす27◝Y[</+!◝웃ˇ◝▤う◝くさX)◝✽S◝●け!◝W░…サ♪(◝あえ◝∧さ◝😐qI%Wナ)?ち%*%$}#&◝X웃0◝X░1r◝あえ◝∧O◝😐gキ◝え∧◝O😐◝q[4!✽Vを◝いす:き◝Z[カ…ミ=c◝Z☉◝❎∧◝웃す=A◝R}◝█さ,H'd(◝あえ◝∧さ◝☉♪&う[!✽Vi2b◝☉😐◝gす2イ◝☉[/&◝Y웃R&◝S●x❎&◝R웃0 ヘツ)8_H 웃◝U웃QeC;◝zさ◝●あCキ◝え∧ゆ◝あ░1(ヘツ.@ら#J%*W4!ト,r◝あえ◝∧O◝♪✽◝⧗⌂%I%%*#I-&◝Y✽6ヲ▒◝◆す6N◝●_`🐱|&◝XX0◝✽😐J#❎Ci2Lオ&ウ07&◝Y●6&😐R1(◝♥{&m01( ◝✽m◝[すzき◝Y✽◝t[(◝あえ◝∧さ◝♥❎◝⧗⧗◝웃♥◝う]H'U</,(Gy3;ˇ∧!◝けU5&お0eC-t◝p[ i◝R웃cきキ◝웃かュ◝☉🐱◝♥♪◝❎◆◝♥웃h",n)
+end
+function gH()
+return z0("@!に( ア*%$す`,H'+(◝✽z;◝😐]H a&タ6v2む◝Q⧗◝✽●&ウ0+(◝♥{;◝😐A")
+end
+function gI()
+return z0("@ ♪( ◝●❎$t◝jさ4!◝^さ🐱サに❎ヌょC-;◝☉] +!▤#⧗●ゃ◝さ☉◝おさカ…i2@◝☉S&う0◝Z░k!◝😐か&うmい2@s▒k!◝웃c&ね0k!◝웃j-")
+end
+function eI()
+return z0("@!1'◝R[ _</B!◝⌂e#ょC-t◝p]!✽V◝R[/ょJ%&A0I-#3キ◝え∧t◝qす.L◝☉R3-◝さ☉◝cす)き◝●✽◝kす.N◝♥◆ラ◝❎😐I-そ3-;◝웃]<a!◝B_#I%5&wKd!◝B_#◝[V◝░あh&◝YSK❎◝[VeC-t◝p[X.L◝ZいC-キ◝웃かュ◝☉🐱◝♥♪◝❎◆◝♥웃h&[zりア◝くす:b◝☉♥J-n%:$~H▒…/◝░おh#_ U!◝いうホ#&qKミ.@◝✽▤J5◝░▤J#ょJ#웃AQ','いqお◝✽X&◝Y웃j&◝☉YQ|ょ&◆AI%5ナ:c◝✽B`🐱vxお◝⌂♥◝♪❎◝◆♥◝웃[',H'+XけFS#❎Cカ♪ ほ</a!◝⌂e&モ6&◝UYM◝UUeJZ◝[す◝R웃S◝Y░1r◝あえ◝∧O◝☉♪Z&◝XZM&◝●Yz◝♥♪◝❎◆◝♥웃*%$す`🐱タ&か6◝♪✽◝⧗⌂;◝☉す]S◝☉T◝X░♪'♥>E◝☉ZeCキ◝え∧ゆに F&◝SZzv2S◝YTv2S◝Z웃◝rす=★◝YT&◝S웃6あ2c◝Z☉◝웃▤◝⧗❎웃◝YSz◝TX&◝R웃6◝♥❎◝⧗⧗◝웃♥◝うすタlケ◝t[</,(Gy3;ˇ∧!◝けU5&◝T웃6◝😐qheJWC-;◝t░k( ア$ゆ◝pす:cイW◝すTえR◝tす◝SZF◝●Wと◝ZV0k!◝😐k-❎ゃ◝U░◝あす6F◝✽A")
+end
+function eJ(x,y,ao)
+return z0("@ k</⌂'+','B'+'B ,!ヲ,!^v2)S5&wx!た█",x,y,ao)
+end
+function eK()
+z3("@ !ハ◝ˇ웃◝あ✽-*-$て◝⧗い%*◝さe◝jq◝qu◝gA◝{q◝wt◝Ai◝kh◝v] ス*#, ⌂!◝😐😐Z")
+local eL={"50 CELLS","CELL BOUNCE","S: DEPLOY","COLLECTOR"}
+z3("@!<[B'+(◝あえ◝∧さ◝😐q$~ な",eL)
+z3("0|A/D: SELECT  F: CHOOSE;0|20;0|103;0|7;4|gg|4")
+end
+function gJ(eM,bs,aO)
+return z0("@!1'◝U[ を1'◝V[ ▒♪'U'a!◝^_#Jカ1'◝W[ /9Z*%$}#*W_!ト,!^▒1'◝X['+'U!▤#I%%*%4H + ◝X░k</_'d'⌂!た5eJ░◝[すODま:/◝●R#I-%95●J░9█*#a!^,'_!◝Dさ+ v6S◝ZN#*█,'⌂!◝😐😐ZeJZ&◝WYQ^▒…P",eM,bs,aO)
+end
+function cQ(eN,b)
+if aX.br<=aH or not aM(eN,b)then return false end
+aH=min(aX.br,aH+b.ap)del(an,b)sfx(ad==3 and 59 or 16,3)return true
+end
+function eO()
+if (not run.eP) return
+local bZ=0
+for b in all(an)do bZ+=b.ap end
+while bZ>25 do local b=an[1] bZ-=b.ap del(an,b)end
+end
+function eQ()
+if z3("@ ( ◝✽t$ふエ%I-53-;◝j](◝✽zゆ◝あ]!◝`_#")then return end
+local ag,cR=nil,32767
+for b in all(an)do
+local dx,dy=b.x+b.w/2-aR.x-3,b.y+b.h/2-aR.y-3
+local cS=z3("@!'+ ,!ヲ, ,!◝▒さ,i)cこ.8◝웃UY#$ろ◝▥あVも",dx,dy)
+if (cS<cR) ag=b cR=cS
+end
+if (not ag) return
+local dx,dy=ag.x+ag.w/2-aR.x-3,ag.y+ag.h/2-aR.y-3
+local d=z3("@ <|_'+',!た5*#$ユ#",dx,dy)local bH=min(1.6,d)
+z0("@!1(◝✽tyC;◝tさ☉'+',!ヲ,'B!ト,!^▒1(◝✽t{C;◝tさ∧'♥2ワ◝✽A",dx,d,bH,dy)cQ(aR,ag)
+end
+function eR()
+return z0("@ ♪( ◝✽t$ふエ%ヌ◝░あ◝[░…サ1( ◝⌂j⧗%63;◝tさ☉ B!^,(◝✽t{&AQ!◝けU5●⧗%/$~rをk!◝⌂w-●h-$◝さ▤ラ%&◝V웃K( ◝⌂j")
+end
+function by()
+if (ad>=3) return aS
+if ad==2 then return cK()end
+return{z4("x:0|y:108|w:192|h:16"),z4("x:0|y:0|w:192|h:16")}
+end
+function eS()
+eO()
+local aT=by()local g=0.012*(ad==1 and 1 or bh)
+local bn=ad>=3 and 256 or 192 local aC=ad>=3 and 192 or ad==2 and lab.aC or 128
+local cT={}
+for h in all(ad>=3 and bz or ad==2 and lab.aE or aE)do add(cT,du(h))end
+for b in all(an)do
+for gK=1,4 do
+for ab in all({"x","y"})do
+local av=b[ab] local ao=ab=="x" and "w" or "h" local cU=ab=="x" and "vx" or "vy"
+if ab=="x" then b.x+=b.vx/4 else cv(b,g,0.25)end
+for s in all(aT)do
+if aN(b,s)then
+if av+b[ao]<=s[ab] then b[ab]=s[ab]-b[ao] elseif av>=s[ab]+s[ao] then b[ab]=s[ab]+s[ao]
+else b[ab]=av+b[ao]/2<s[ab]+s[ao]/2 and s[ab]-b[ao] or s[ab]+s[ao] end
+local cV=ab=="x" and s.eT or s.eU
+b[cU]=2*(cV and s[ab]-cV or 0)-b[cU] break
+end
+end
+end
+if (b.x<4 or b.x+b.w>bn-4) b.x=mid(4,b.x,bn-4-b.w)b.vx=-b.vx
+if (b.y<0 or b.y+b.h>aC) b.y=mid(0,b.y,aC-b.h)b.vy=-b.vy
+local cb=false
+for h in all(cT)do if aN(b,h)then cb=true break end end
+for eV in all(bi or{})do if aN(b,eV)then cb=true break end end
+if (cb) ct(b)del(an,b)break
+if cQ(aa,b)then break end
+end
+end
+end
+function cW()
+local ah=z3("@! ◆n%ニ$p◝eさP")
+if aK then
+local cX=false
+for s in all(by())do if s==aK then cX=true end end
+if z3("@!'+!✽V+H +',H ⌂( やnW$◝さB`,H'い.8◝✽W$◝さB`P",cX,ah)then aK=nil return end
+z0("@!1(GyC;◝mさ☉( ◝😐n$Y#eC;ˇは(◝✽m{3-t◝o]!^P")
+z0("@!1( u'Gn%▥$~HP")
+elseif z3("@!'+H'+(◝あえ◝∧さヤ◝▤⧗◝❎く&m6Gゅへ",ah)then
+for s in all(by())do
+if z3("@!(Gy3%y3%さ$Y#$つ#I%Wナ2F◝Z✽ま2)オ%y$め#I%%⌂(G{3;ˇ◝♪す2L◝●く$}#$;◝●い%*-◝OすO/N░&◝T✽K&◝S☉K('◝♪す>ち◝✽A",s)then
+z0("@ 1( ◝✽mJ%eC-t◝n[(Gy3%y$}#&ッ0◝o[(G{3%{$}#",s)break
+end
+end
+end
+end
+function eW()
+aa.x=aK.x+gL aa.y=aK.y+gM aa.vx=0 aa.vy=0 aa.q0=true
+if ad>=3 then bK(bz)else bK(lab.aE)end
+end
+function eX()
+if eI()then return end
+if (ae=="gift_intro") eY()return
+if z3("@ ( ア*%$め#I%そ3-;◝웃]<a!▤#I-5&wKみ.8ぬ#9◝さ☉◝◆✽◝⧗❎◝😐]!✽V+H',( ◝✽k&j0")then
+cW()
+for s in all(by())do s.eT=s.x s.eU=s.y end
+end
+dJ()
+if z3("@ ( やnW$す`,H B&w6d!▤#")then
+eQ()
+if aK then cW()end
+end
+end
+function eZ()
+if (gN) eK()return
+if aK and ad==4 then fa()else dW()end
+if ae=="play" or ae=="lab" then
+camera()if run.gO then eJ(112,3,7+sin(cc/30)*2)end
+if not aK then eR()end
+end
+if ae=="gift_intro" then fb()end
+end
+function eY()
+return z0("@!1( ◝😐◆◝⌂う◝🐱✽◝😐웃&xx*%$Y#eJ%hのnW4!◝⌂e#ょC-t◝r] +!▤#I-5ナ.8◝ZV$す`🐱f2cf=き◝✽Ua!◝`_#◝[XeC-t◝rす=7◝웃L#&ケ0&ぬ0 カ…◝X░…jょJ%Jあ>◝⌂S◝웃すQLツ6?ち◝U░k<A+!た%❎J♥ODf>)ひ&E07eCキ◝え∧◝O●◝▤さ◝😐◆◝⌂う14!✽Vを1( や⧗%&◝☉♥0◝おR◝T[ E❎Cへ")
+end
+function fb()
+local aG=gP
+if z3("@!'+ +!▤#I-59%*W$す`P",aG)then
+z0("@!1( u<A,<AB M$て◝dさな")
+for i=1,5 do local y=z3("@! ◝XU3-t◝◆⌂◝う🐱◝✽😐◝웃] ⌂!ト,'+ m$ユ#$Y#*ZU!◝Fす./◝YA",i)z3("@ <◝XZ9%9#*#$◝さF#*-$す`,H'+ aH + 4!た5",y,i)end
+else
+cB("E??",({"Hey, little guy,\nprepared two GIFTS.","One is for you.","Another is for RED!"})[aG-1],12)
+z3("@! ⌂ a!るン, み.)らv./◝♥A")cA(64)z3("@! 4!るン+ ◝h[◝Ap◝웃き◝う] ひ*%l*█$t◝😐さ◝UA")
+if aG==3 then z0("@!1( u /_ /+ M$◝さ웃◝lさな")end
+if z3("@!'+ U!▤#I%W3-t◝◆⌂◝う🐱◝✽😐◝웃] d!◝Fさ, B!◝^さP",aG)then z3("@!<◝TW3-◝さ웃◝웃]( ◝😐☉$~rな")end
+end
+end
+function gQ()
+camera()cls(0)palt(0,false)
+for y=0,23 do for x=0,31 do
+local id=mget(48+x,y)
+sspr(id%16*8,flr(id/16)*8,8,8,x*4,24+y*4,4,4)
 end end
+memcpy(0xe000,0x6000,0x2000)
 end
-function z91()
-state="fourth_end" deposited=third.target z5(_ENV,"charge:0|dialog:n|bombs:e|batteries:e")music(-1)
+function fa()
+camera()pal(2,133,1)pal(3,134,1)memcpy(0x6000,0xe000,0x2000)palt(0,false)
+for y=0,23 do for x=0,31 do
+if(x<3 or x>=27 or y>=21 or x<10 and y>=18)and not cO[y*32+x] then rectfill(x*4,24+y*4,x*4+3,27+y*4,5)end
+end end
+for s in all(aS)do
+if not s.ei then sspr(16,16,8,4,s.x/2,24+s.y/2,s.w/2,s.h/2)end
 end
-spark_colors=split("9,9,9,9,10,10,10,10,7,7,7,7")
-function z92(b,scar)
-add(flashes,z4("!x:$1|y:$2|life:12|scar:$3",z3("2|1|x;2|1|w;0|2;4|/|2;4|+|2",b),z3("2|1|y;2|1|h;0|2;4|/|2;4|+|2",b),scar))
-z28(b)
+for h in all(bz)do
+for x=h.x,h.x+h.w-2,4 do rectfill(x/2,24+h.y/2,x/2+1,25+h.y/2,cc%4<2 and 7 or 6)end
 end
-function z93(c)
-z3("0|0;0|1;4|not|1;4|palt|2;0|15;0~01811")
-if c==eva then
-for i=1,3 do
-local x=z3("2|1|x;2|1|w;0|2;4|/|2;4|+|2;2|1|dir;0|11;1|2;0|2;4|*~02109~00c08-|2",c,i)
-z3("1|1;0|0;1|2;4|+|2;1|3~00a094~01c190|12;4|line|5",x,c.y,i,z3("1|1;2|2|dir;0|5;2|0|frame;0|3;4|%|2;4|+|2;4|*|2;4|-|2",x,c))
-end
-z3("0|96;0|96;0|24;0|16;1|1;1|2~0120d3;4|sspr|9",z3("2|1|x;2|1|w;0|2;4|/|2;4|+|2;4|flr|1",c)-12,z3("2|1|y;2|1|h;0|2;4|/|2;4|+|2;4|flr|1",c)-8,c.dir<0)
-else
-z3("0|64;1|1;0|18;0|12;1|2;1|3~0120d4;4|sspr|9",z3("2|0|frame;0|4;4|%|2;0|2;4|<|2;5|1|1;0|96;5|0|1;0|112"),z3("2|1|x;2|1|w;0|2;4|/|2;4|+|2;4|flr|1",c)-9,z3("2|1|y;2|1|h;0|2;4|/|2;4|+|2;4|flr|1",c)-6,c.dir<0)
-end
-palt()
-end
-function z94()
-z3("0|2;0|133;0|1;4|pal|3;0|3;0|134~0160f0;0|1;4|not~01808t|2")map(48,0,0,0,32,24)palt()
-z61(40,152)z61(232,97)
-if stage==4 then z90()end
-for h in all(blades)do z52(h)end
-for b in all(solid_cache)do z63(b,b.q20)end
-if stage==3 then z90()end
-palt(0,false)
-if gate then z3("0|0;0|96;0|24;0|28;1|1;1|2;1|3;1|4;4|sspr|8",gate.x,gate.y,gate.w,gate.h)end
+if aj then sspr(0,96,24,28,aj.x/2,24+aj.y/2,aj.w/2,aj.h/2)end
 palt(15,true)
-for b in all(batteries)do z3("1|1;0|56;1|2;1|3;1|4;1|5~010094|sspr|8",z3("2|1|value;0|1;4|-|2;0|8;4|*|2",b),b.w,b.h,b.x,b.y)end
-for b in all(bombs)do
-z3("0|112;0|112;1|1;1|2;1|3;1|4~010094|sspr|8",b.w,b.h,b.x,b.y)
-if z3("2|1|age;0|8;4|%|2;0|4;4|<|2",b)then z3("0|2;1|1;4|+|2;0|4;1|2~00e098;4|pset|3",b.x,b.y)end
+for bj in all({an,bi})do for b in all(bj)do
+sspr(bj==bi and 112 or(b.ap-1)*8,bj==bi and 112 or 56,b.w,b.h,b.x/2,24+b.y/2,b.w/2,b.h/2)
+end end
+for c in all(bA())do sspr(64,96,18,12,c.x/2-1.5,24+c.y/2-1.5,9,6,c.ar<0)end
+sspr(0,0,16,16,aa.x/2,24+aa.y/2,8,8,false,bh<0)palt()
+if aR then pal(8,10)pal(14,9)sspr(64,96,18,12,aR.x/2-3,24+aR.y/2-1.5,9,6)pal(0)end
+dT()
+if aj then
+local y=max(16,24+(aj.y+aj.h)/2)
+print(bo.."/"..cY.ag,aj.x/2,y,7)
+if fc(aj)then print("f: deliver",aj.x/2,y+7,7)end
+end
+end
+gR=split("9,9,9,9,10,10,10,10,7,7,7,7")
+function cd(b,fd)
+return z0("@!k( ◝●✽n%q3%y3%さ*#$レ#$Y#3%{3%よ&ッA',!◝けUZ$;◝☉☉#●J%$てVも",b,fd)
+end
+function fe(c)
+return z0("@!k<◝UZ$~rを♪'+( ◝✽か$す`🐱AeJ#h%eJ5h5ょJ#95$つ`🐱◝Z░1'◝U[('☉('ヨ ,!ヲ,!^,('ュ*%+', ,!◝Kす2)こ)b◝YN#●⧗%j9Z3%{9#&z6ュ*W3-て◝♥] B!◝Fす:sU!たWeJ#J#*%$Y#❎ゃ●⧗%[ナQ★◝♥Up◝⧗あ%*%&◝VW0('∧('◝♪す2ら◝●Y&◝S웃Qュ*-$つ&◝ZV0◝U░…izS◝YX&クKU!◝FすAc◝Z^#I%%*のdH + AvQ◝US◝XZ&◝●T◝S☉みQ▥◝☉V●ゃ◝さ▤ラVへ",c)
+end
+function gS()
+z3("@  , mB +!るンB B m♥.D?*%$ふエ&w0V, ◝UY*-&:Qえ*#U!リ◝▤さみ2b8")
+z0("@!1( u @*%し$t◝♪さ▒&ケK◝ST, ◝ZX$t◝♪さP")
+if ad==4 then cP()end
+for h in all(bz)do bT(h)end
+for b in all(aS)do z0("@ 1( u'+('◝▥S4!◝웃😐#",b)end
+if ad==3 then cP()end
+z3("@  4 +!✽V+!るフ#")
+if aj then z3("@ <[a(◝✽…y3;◝…さ∧(◝✽…さ3;◝…さ◜!たW")end
+z3("@! j*$ふエ%$◝さ▤ラVP")
+for b in all(an)do z3("@!<[4('◝✽▤*%$}#*░$ユ#3%さ3%よ3%y3%{$~r◝WA",b)end
+for b in all(bi)do
+z3("@ <[d('ヨ('◜('☉('∧!たW",b)
+if z3("@ ('◝●e*░$◝さF#*Z$つ#",b)then z3("@ <[⌂('☉('∧!た5",b)end
 end
 palt()
-for f in all(flashes)do
-if f.life>0 then
-if z3("2|0|state;0|capture;4|==|2;5|1|2;1|eva;4|not|1")then z59(f.y,160-f.life,8)
-else z12(9+z3("0|3;0|12;2|1|life;4|-|2;0|3;4|/|2;4|flr|1;4|min|2",f),f.x-16,f.y-16)end
-else z3("0|0;0|1;4|not|1;4|palt|2;0|15;0~0181596;0|-16;1|1;4|+|2;0|-8;1|2~00f094;0|2;4|spr|5~03e080",f.x,f.y)end
+for f in all(ba)do
+if f.aF>0 then
+if z3("@!( やn░4!▤#I%#9;ヨ!✽Vも")then z0("@!1( u('∧ [4('◝✽h$}#*░$t◝●さな",f)
+else z0("@ 1( u ほ B M3%;◝h]!o, B!ヲ,!◝⌂⧗ネ+!◝ˇ◆◝∧さ,!^,('☉ [$}#3%{&AR!◝⌂い5",f)end
+else z3("@ <[_('☉('∧!た5",f)end
 end
-for p in all(sparks)do pset(p.x,p.y,spark_colors[p.life])end
-for c in all(z107())do z93(c)end
-if z3("2|player|immune;0|0;4|==|2;5|0|5;2|0|frame;0|4;4|%|2;0|2;4|<|2")then z51()end
+for p in all(bP)do z3("@!<[ほ'+('◝✽h$~ な",p)end
+for c in all(bA())do fe(c)end
+if z3("@!(Gt◝▤] 4!▤#I-W3-て◝♥] U!◝Fさ, ,!◝^さP")then cC()end
 end
-function z95()
-if (not third_resources_ready) decode_frame("!!,,,,!((!##!$$!$$!$$!$$!$$!$$!$$!$$!$$!##C#<Q)')0)てM0Y0.M{#'お.?▤2.)け2 W!お( 52WatDj/x2Er!ソ1#' %2%20 J?Y{て0.){YQ'おY)▤2?け2%(O2E░ ?0?.M!e(0?J#!モ?<$D(FM1 '!◝ >M0b^23ロ2. 2Dて)▤'.)みj(%(5*H✽ -]#/&.&t!モ{](G2+♪.# に -2#-# I.#6#.#%#6J!◝2A▒' ウ 'お 2' C▒'か'か'ねjQ,!◝!1D'#' '7C '&D!((!#AU ++ V)!7(!((- I._A  F}*!ぬ1 *'*'&'&'* *!か(%(%5%E`>!れ(`!&98V5 +░# I%Fu*%*D(']'* ' >&'&>&(G64せ<5%]*&>x%4◝B&U +E '#5q38+.#=░#+8- - I8 -%8V <B% B@HB%/ト!▒(?@Fb(q!R*-!>>= - 8░_A%Ft(Fカ15(=X* >' '-*'*#<#F-1*#)GN/ユ)@)5)&B%4E(%k>'(%*'* ^(+ゆGC/B(/░ p ほ p!き> p!ん*&@G0/ト E#み-i# v{/░+f+ワEf=8p8p8=8.78p8+8+8p✽+8i◝.!#*⌂P█◝!$*>Pれ,,.2シ0▤?J)0?0b0M020/)Y'7%Q⧗ア1Y2け)0MてM0).2.' `0Y'&<Q,6.R.R06.Rシ,❎Y&fOえ+ク)3V X-jみし(%V !Z@ 1AC#り' C▒,=' らp1,A&'1りC#k!ZC)-)]I%#/_*)- n)+ン&'DC#j,8'#G)/H` %2%!◝'18'#U)+aV52i5)&ン ま' ま,5タHそ< j'%,% ^%/◝(?%V# #'? ま_0-'🐱) - - / /け/ _ :み:j:4:]#-Y[Wb:/)Yt4b:▤_%け%Iお O◝$=ケ%'% ] %,'/2 %#!ほ(2U?/ね&2 D'&D2%#!4(?る2%JM0,7' 2#2^6%★q3+s -#%!☉C)0){2D0)%2,#`%'2 'Gな4E,2 ◝*(q!ぬ> >K(9(>G0&リ%qイ(>% 2D, C)0?JD2!ん1!H@ON 3 p / =.B0/ラ 2<2> *█5C4◝& D2>%れ%, 2%2DQ%お%2,'5N3や>!チ* /B0/3░ O'=o04f(&% !8(U(H8%X3ゃ /<s<❎0+BN++ #]#X!ャ1#a/ ★0~3=!+* 95(/ヒ<!♥* +#X3X😐 /Q]t<F (#/#s#/G`/す+=キ%/a.#=/✽%</a.7=/=]jD/+n%/◆,▤-%-R-/Q/<!か*!∧(n0&X+▤!∧N^0W-( YG&Ho%4♪X▤#ろ#]<s# I#]#エ%ほ!:1ワ!ぬ@⌂_>2*█<!?@%Ef&/.i,=.E#お#]C/#]#s#/ -!?*!:Aお#-セ%/?%7 /#▤G%&L/.`n =ケ2こ % れ 'g=(2 ' 2D2,`O6=3!◝$>756=つ%7/7をU)D&▥&:& S-,:&お</ -.!:?/け!tsX.,:Xな#-2Gd&◝;n9+8%:2 'ZJF∧(j!Q({&k!MC'- UQ=キ/ こエ%◝Tら◝1(V#/-J #-)< #-'#-)PU%3✽513BY4キAqA0),,:Vヤwb'#C ?'#C, C#DC&<20C9(q2%,, ◝X 0./0 'A')C9)'Ak9CA'#'9!Z(!☉(0'#D'0MY20` U6&8◝%& ▥-[ # [ -M ▥5@+f!ほ9&-◝8☉(!h(7- -%!ネ1&◝-0[ ◝(+VMね&- I IG =… [&I]#O'])!V1-⌂ &t& [%#W& ?&こ!4@j' <,0?!◝U*!ネ<< %,,0'){-)U6Wも!☉JM!41%56DE 'D0 Y% Y .%2jY5ゆH◝;<9 UWHB%4レO0% Y2.C#% <,,%#D)0<^6/✽#j#0g◝L(N_ tM#/-5◝R3Bっ=キ [Dt I?7/&-/I#7:る%[D7#.V [ -%I :%をシをk[セ':な: ^'=+:I)-?7/D)#7-J%[M7:I%OC4E - -/ /%を7sを7お[セ お:-▥7/え0%7&-:&!◝$1bV#:る :&:M7:D- -7/bI /#n>~こ)!わ1.%'?0 `<Y2.% %'5Y&l6Hp&t tV - U6W2:&OY4テて)0 CZg◝2*Fあ9!☉(シる?2.6.mU◝1&B +キ1.61R@0:6AR1RAま.0,:.<.)0)CD2.2.%#!ゅN?0シ2?0?'.1A1#<@1A1 U =i@'AR106@:6.1R1.'◜ <'@,:て%?0#jGA=lD&ハ%-./)-%-&3w <テL%<X3S%<X-)I/ま -.- IX)#,ゃ0.j [ #]<FヲJ?0シJM0?1'&◜1&%◜1'#%◜C&<85_&す@% <@A@ノ2-0.ノ.+ウ ' ひこ ' ウ '#C#G +B%%'#'*q*,み20 5シ/オ2セ.0[2W2SI2W2%Q<QG +B% ,-</G'=た]ス:k#/$エC$/<ウ<ウ<ウ<▤G.3オc5N4そ:7ヤ-6!サ*◝# '#こ#O +す#'&',に.2@J@JA06ARA6.@'か' `{CV~ キs'0 Js 0-け20%2< ?0,█M'(2@06@0.@6.1.6A6#j < '&M!わ(t56+X.& ▥.7#!ぬY_kA(Q'Z 2' C 2 ' Q<2'%#'7す~g 1' こJ 0)#? ノY<G6~7オM+/#)#-# - - -<!ぬA#J59=8D[D:&▥&:%t|%Y!◝$Y◝`◝2(!11!QQ!$$!$$!$$!$$!$$!$$!$$!$$!$$!>@ニつ♪に3Mと◆v%3オ@,ケ+♪,8I♪#ルwみつx%/░#n.&+,∧,の+.+8つ♪#3ュ▥,み:☉つ!▒ARえ*うソ<ˇ.&k1しm_60#{6_'&`!れ*)S4S♪SEJ+&か -◆はW:,4[ =):4,V50=ワ, -,: :,-P+&:み -Lつか[☉ =:%[4V # !e@え*('A{()し█)J6&'1>mノ'0&>#{6'&< !な1う*$C█?…){6#')>Rヤ'0O.iJ.テ[O2&3は|つfHb-3=む!と@😐1,:@0りY<,,_*$うMホ> *N60%'1><:!p(/%ˇA1,:^2/aねwるw7つ84[#LSk&[☉+/, :D▒L!◝=(tU>+E,8オ,b+k,b+7V &j-LS◆jD:HS+/E,&k!VN!く9え▤🐱▤'&!く(エ*_RN<(*♥PANえ*^23X7U2=い*~DW#そ,fは:メ,~[,あ!あ9 523fオF7*'#060 %1😐*6♥ると{A*O2E5_+ゃS,-):# #◆,tぬ∧,om4ロクつ+✽,ルSをw8uS!}9え*ˇcˇ*え1しJうP(|G)=は,cオ+あ!}*|R#5)3ュ,✽◝7+の!に>jW O)i♥$NAせ*c1ク0え*.6(#'0❎.&◝J,-H4:4,ま+8S8す,ハひ:コ+★.4メS4-H4 4,IC!d9cセ9(<(9B.=X,[W,-/~+/IE#%+f!s*…セとl.3サえ(Q?2ソ%!b#y 1!▒>🐱(*2?A*ˇ*U. テ3▥!7<PU)i_よ!m@ホ*れ*v%LK,f+ラ!T<;;1;🐱ノ5%E^)iA…3",0,0x2000,true)third_resources_ready=true
-if bridge_age!=true then decode_frame("!!$* 1 .2@ >!#@a5) ょ > A .2 %* <.2)%>!N*^%=L/#=+-#7/#/&/b!>>!$$!77!44!88!88!88!◝*b4#H &#H5う+く > 6⧗Q* ░ エAAAAA6 # ░ =8a%8a 48X E8 ]8 &8[ 8: H+- =+- 3+7%+j +G64u # ロ X8 a3:%3- +o.]うN # O%/ホA2 U)3◝SA'!RR!⌂⌂ &Y H&4 H&/ :&4 :&/ 8&4 o ++&/!れM!/$v.+●2 v2EB.E>!7@!/Z!+##^( uF6(X84-X8& ,+4-,B%% &!7R!█#!7&!&@P6'P) 9(6'9(!##!⌂C!Z#!⌂q!q*UA3せ%>@7(*6@7('1@!♥P!Q1!█Q!-◝Ggた9Fサ⌂gた-!#(!&(gた4!=9Fヒ*:84-:8& X+4-Xgわ(!#N!7Q!█#!7&!&&!+◝Gg◝?M♥2 ♥25 ==0N6 >!((5%Hカ!7C#,x) い.i52sG.%❎'in.+ンA6 .!█1!H&!tR!☉$!dT!bZ!⌂Q!ヲN!N(%A!♥*!((nN&◝JA2!マ(5なレ7+-+●% ◝3@G@/す!ト@n</z{/キ5% o +B% vC ★Yi%Fト14 o +B♥Dい. l{i5D3★6i❎█ ,^TW/+8/●YHB% ●?3B% B.)5)%52)5(0★_3♪Fw?Fせ?F◝=♥Fカq!V♥!ネq!ほR!((!##!#*Fュ9Fャ*7,/!ャCgH█!▒9!◝Qりgマ#g◝[TF-$!はDらん95ほM★かDBJ4い.~B@+い)pi!∧NF◝3な⧗ワッョ◝0り◝Ew#!##!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$!$$,,7>1A'>*A%* N%) N%>(9 $9 6(9 2(9 .(@ 6(@ %(@!$(#(* )(*!N*n Hヨ %(0!N(G =す )('!N*x HL +7 /+j +j5 ==+7- +? あ /H+-XH+- ,+-:,+O<+~ Z /#+#3#4# &nrL' ▒ =+3#783#38i<3#+3x.+◝R ▒ +a+ 7a4%=n'Hサ ね +a3 =a3 ,a3 /HB.&◝4 に ",0x3100,0x1200)end
+function gT()
+if (not bd) z0("@!1( u<m, 4 ◝Qき7)*$ふエ%$t◝❎さ◝UA")bd=true
+if bf!=true then z0("@ 1( u<mB ◝Qき▥)*-◝きR74!◝😐❎5")end
 end
-third=z4("width:256|height:192|gap:28|q13:32|q12:40|target:200|wall:4|left_inset:24|birth_x:24|birth_width:56|birth_wall_x:76|left_floor_width:80|birth_y:146|low_y:164|ceiling_width:56|mover_lo:112|mover_hi:184|lower_lo:112|lower_hi:184|upper_mover_y:0|lower_mover_y:122|right_x:216|right_y:48|left_drone_y:80|right_drone_x:164|right_drone_lo:0|right_drone_hi:154|eva_y:52|eva_lo:28|eva_hi:206|eva_interval:30")
-function z96(seed)
-srand(seed or 31415)
-z5(_ENV,"state:splay|stage:3|frame:0|gravity:1|charge:0|deposited:0")third.target=200
-z5(_ENV,"batteries:e|bombs:e|flashes:e|sparks:e")
-player=z24(24+6,146 -16)
-z5(_ENV,"v10:f|flip_before:f|f_before:t|p_before:f|v7:0|dialog:n|eva:n")
-slots={z4("age:0|next:60"),z4("age:0|next:90")}
-for i=1,2 do slots[i].craft=z98(i)end
-platforms=z14("x:24|y:146|w:56|h:4;x:136|y:164|w:32|h:4;x:216|y:48|w:40|h:4;x:24|y:0|w:56|h:4|q19:t;x:216|y:0|w:40|h:4|q19:t;x:4|y:0|w:20|h:4|q19:t")
-movers=z14("x:112|y:0|w:32|h:4|dir:1|axis:sx|lo:112|hi:184|speed:1|q19:t|q20:t;x:112|y:122|w:32|h:4|dir:1|axis:sx|lo:112|hi:184|speed:1|q20:t;x:80|y:168|w:32|h:4|dir:-1|axis:sy|lo:0|hi:168|speed:1|wait:60|hold:60|clock:0|q20:t")
-structures=z14("x:24|y:4|w:4|h:142;x:76|y:146|w:4|h:42|flip:t;x:136|y:164|w:4|h:24;x:216|y:48|w:4|h:120")
-walls=z14("x:0|y:0|w:4|h:192;x:252|y:0|w:4|h:192;x:0|y:188|w:80|h:4;x:136|y:188|w:120|h:4;x:24|y:150|w:52|h:38|hidden:t;x:140|y:168|w:112|h:20|hidden:t")
-z99()
-shredder=z4("x:168|y:164|w:48|h:4")
-blades={shredder,z4("x:4|y:0|w:248|h:4"),z4("x:4|y:188|w:248|h:4")}
-gate=z4("x:228|y:28|w:16|h:20")
-z5(_ENV,"cam_x:0|cam_y:64")
-z95()
-if not bridge_age then music(0,0,7)end bridge_age=nil
-z97(slots[1].craft,0)
-exit_floor=platforms[3] z82(3,4)
+cY={ag=150}
+function bL(ff)
+srand(ff or 31415)
+z5(_ENV,"ae:splay|ad:3|cc:0|bh:1|aH:0|bo:0|an:e|bi:e|ba:e|bP:e")
+aa=z3("@  う*█$Y#*%ソ*%d!o,!◝☉d#")
+z5(_ENV,"v10:f|flip_before:f|f_before:t|p_before:f|v7:0|dialog:n|aw:n")
+am={z4("bC:0|next:60"),z4("bC:0|next:90")}
+for i=1,2 do am[i].as=cN(i)end
+aZ=aD("x:24|y:146|w:56|h:4;x:136|y:164|w:32|h:4;x:216|y:48|w:40|h:4;x:24|y:0|w:56|h:4|q19:t;x:216|y:0|w:40|h:4|q19:t;x:4|y:0|w:20|h:4|q19:t")
+at=aD("x:112|y:0|w:32|h:4|ar:1|ab:sx|lo:112|hi:184|bH:1|q19:t|q20:t;x:112|y:122|w:32|h:4|ar:1|ab:sx|lo:112|hi:184|bH:1|q20:t;x:80|y:168|w:32|h:4|ar:-1|ab:sy|lo:0|hi:168|bH:1|wait:60|hold:60|bx:0|q20:t")
+bY=aD("x:24|y:4|w:4|h:142;x:76|y:146|w:4|h:42|flip:t;x:136|y:164|w:4|h:24;x:216|y:48|w:4|h:120")
+aJ=aD("x:0|y:0|w:4|h:192;x:252|y:0|w:4|h:192;x:0|y:188|w:80|h:4;x:136|y:188|w:120|h:4;x:24|y:150|w:52|h:38|ei:t;x:140|y:168|w:112|h:20|ei:t")
+bv()
+fg=z4("x:168|y:164|w:48|h:4")
+bz={fg,z4("x:4|y:0|w:248|h:4"),z4("x:4|y:188|w:248|h:4")}
+aj=z4("x:228|y:28|w:16|h:20")
+z0("@!1( u'+<mU!◝けV#マ.Sノt◝vさへ",_ENV)
+if not bf then z3("@! 4 4 ⌂!◝ˇえ◝い◆◝♥さな")end
+if bf!=true then bN(3)end
+bw(am[1].as,0)
+gU=aZ[3] z3("0|3;0|4;4|ex|2")bf=nil
 end
-function z97(c,clock)
-local phase=z3("1|1;0|60;4|+|2;0|456;4|%|2",clock)
-z2("2|1|dir?1|2;0|228;4|<|2;5|1|1;0|1;5|0|3;0|0;0|1;4|-|2",c,phase)
-local travel=z3("1|1;0|228;4|<|2;5|1|1;1|1;5|0|3;0|456;1|1;4|-|2",phase)
-z2("2|1|x?2|1|lo;2|1|hi;2|1|lo;4|-|2;1|2;4|*|2;0|228;4|/|2;4|+|2",c,travel)
+function bw(c,bx)
+return z0("@ 1'◝T[', D$Y#*Z◝VW$◝さF#eC%;に'B ◆_!◝^さ,H'+ +H B 4 +!o▒1'♥>か★5&ス6◝UVd'い>Dオ%yC%◝さ⧗◝❎]('◝♪◆3%◝さ⧗◝❎]!o,'U!トv=S◝ZP#$Y#",c,bx)
 end
-function z98(i)
-if z3("2|0|stage;0|4;4|==|2;5|1|3;1|1;0|3;4|>=|2",i)then return z88(i)end
-return z4(i==1 and "x:28|y:80|w:12|h:6|dir:1|axis:sx|lo:28|hi:204" or "x:164|y:0|w:12|h:6|dir:1|axis:sy|lo:0|hi:154|q18:-1")
+function cN(i)
+return z0("@ ♪( ア*Z$す`,H'B'+ B!◝`_#ヌ◝░あJ%$t◝iさを◝…す./S%&◝TZR+<A_H +<Aほ!◝けU%",i)
 end
-function z99()
-solid_cache={}
-for group in all({platforms,movers,structures,walls})do
-for b in all(group)do add(solid_cache,b)end
+function bv()
+aS={}
+for bj in all({aZ,at,bY,aJ})do
+for b in all(bj)do add(aS,b)end
 end
 end
-function z100()
-local start_x,start_dir,player_x,horizontal_blocked,horizontal_rider=movers[1].x,movers[1].dir,player.x,false,false
-for m in all(movers)do
+function gV()
+local cZ,da,fh,db,dc=at[1].x,at[1].ar,aa.x,false,false
+for m in all(at)do
 m.q3=m.y
-if z3("2|1|wait;5|0|1;0|0;0|0;4|>|2",m)then z2("2|1|wait?~00908;0|1;4|-|2`2|1|clock?~00a09;5|0|1;0|0;0|1;4|+|2;0|456;4|%|2",m)
+if z3("@ ('◝か✽◝◆うI-%*-*-$め#",m)then z0("@ 1('◝か✽◝◆う&66*%$}#eC%ゆチ('◝●きI-%*-*%$Y#*Z◝VW$◝さF#",m)
 else
-local old,old_dir=m[m.axis],m.dir
-local rider=player.ride==m or(player.q0 and not player.ride and player.x<m.x+m.w and player.x+player.w>m.x
-and(gravity==1 and z3("2|player|y;~00b09h;4|+|2;2|1|y;4|-|2;4|abs|1",m)<0.1 or gravity==-1 and z3("2|player|y;2|1|y;4|-|2;2|1|h;4|-|2;4|abs|1",m)<0.1)
-)
-z10(m,m.speed,true)
-local delta,blocked=m[m.axis]-old,false
-if rider then
-if (m.axis=="x") horizontal_rider=true
-player[m.axis]+=delta
-if z3("2|0|gravity;0|1;4|==|2;5|1|3;2|player|y;0|4;4|<|2")then blocked=true old_dir=1 end
-for s in all(solid_cache)do if s!=m and z16(player,s)then blocked=true break end end
-if (blocked) player[m.axis]-=delta
-elseif z16(player,m)then blocked=true end
-if blocked then
-if (m.axis=="x") horizontal_blocked=true
-m[m.axis]=old m.dir=old_dir
-elseif rider then
-player.vy=0
+local av,ce=m[m.ab],m.ar
+local bu=z3("@!(Gt◝z]'+!▤#I-5n%◝YT9%$~rP",m)
+z0("@!1( u'+('◝●j*$ふエ%$p◝▥さな",m)
+local bt,aU=m[m.ab]-av,false
+if bu then
+if (m.ab=="x") dc=true
+aa[m.ab]+=bt
+if z3("@ ( ◝●♪*%$す`,H'B(G{*Z$つ#")then aU=true ce=1 end
+for s in all(aS)do if z3("@ '+',!◝B_#I%59;◝✽]'+!◝✽p#",s,m)then aU=true break end end
+if (aU) aa[m.ab]-=bt
+elseif aN(aa,m)then aU=true end
+if aU then
+if (m.ab=="x") db=true
+m[m.ab]=av m.ar=ce
+elseif bu then
+aa.vy=0
 end
-if z3("1|1;4|not|1;5|1|3;2|2|dir;1|3;4|!=|2",blocked,m,old_dir)then z2("2|1|wait?2|1|hold;5|0|1;0|0",m)end
-if not blocked then z2("2|1|clock?~00a09;5|0|1;0|0;0|1;4|+|2;0|456;4|%|2",m)end
+if z3("@!'+!✽V+H'B((ュ95$◝さB`P",aU,m,ce)then z0("@!1('◝か✽◝◆うC%よ◝❎⧗◝☉]H + へ",m)end
+if not aU then z0("@!1('◝●きC%ゆ☉H + 4 +!^, ◝UVd!◝FさP",m)end
 end
 end
-if horizontal_blocked then
-movers[1].x=start_x movers[2].x=start_x
-movers[1].dir=start_dir movers[2].dir=start_dir
-if (horizontal_rider) player.x=player_x
+if db then
+at[1].x=cZ at[2].x=cZ
+at[1].ar=da at[2].ar=da
+if (dc) aa.x=fh
 end
 end
-function z101()
-if z3("2|0|v7;0|0;4|>|2;5|0|6;2|0|stage;0|2;4|==|2;5|1|2;2|0|has_device;4|not|1")then return false end
-z2("2|0|gravity?0|0;~0100b;4|-|2`2|0|v7?0|30`2|player|q0?0|1;4|not|1")z8(18)
-for b in all(bombs or{})do b.counter=true end
+function fi()
+if z3("@!( ◝おX*-$め#I-█3-;◝☉] ,!▤#I%#3-t∧!✽Vも")then return false end
+z0("@!1( ◝●♪h-3-ゆ◜!o▒1( ◝おXh5カ1(Gゅ◝Q[ +!✽Vも")z8(18)
+for b in all(z3("1|bi;5|0|1;4|empty|0"))do b.fj=true end
 return true
 end
-function z102(solids,rooftop)
-local was,old_x=player.q0,player.x
-z25(gravity)
-local dt=1/4  local tolerance=z3("1|1;5|1|1;0|0.01;5|0|1;0|0",rooftop)
+function gW(aT,bB)
+if (aK) eW()return
+local fk,be=aa.q0,aa.x
+cs(bh)
+local dt=1/4  local dd=z3("@ '+H'+ ◝QO.I-%*-",bB)
 for i=1,4  do
-local ox,oy=player.x,player.y
-z2("2|player|x?~00b0a;~00b09vx;1|1;4|*|2;4|+|2",dt)
-for b in all(solids)do
-if z16(player,b)then
-if z3("1|1;2|player|w;4|+|2;2|2|x;4|<=|2",ox,b)then z2("2|player|x?2|1|x;~01109w;4|-|2`~01109vx?0|0",b)
-elseif z3("1|1;2|2|x;2|2|w;4|+|2;4|>=|2",ox,b)then z2("2|player|x?2|1|x;2|1|w;4|+|2`~01d09vx?0|0",b)end
-if (not rooftop) player.vx=0
+local ox,oy=aa.x,aa.y
+z0("@!1(GyC;ˇ☉(Gく☉'+!ト,!^P",dt)
+for b in all(aT)do
+if aN(aa,b)then
+if z3("@!'+(Gさ$Y#3#y$つ`P",ox,b)then z0("@!1(GyC%y3;ˇヨ!o▒1(Gくチ へ",b)
+elseif z3("@ '+((☉((ヨ!^,!◝`_#",ox,b)then z0("@ 1(GyC%y3%さ$Y#eC;ˇ◝おきh-",b)end
+if (not bB) aa.vx=0
 end
 end
-z35(player,0.36*gravity,dt)
-z2("2|player|vy?0|0;0|8;4|-|2;~01a0b;0|8;4|mid|3`~01809q0?0|1;4|not|1")local landed=false
-if (rooftop) player.ride=nil
-for b in all(solids)do
-if z3("2|player|x;2|1|x;2|1|w;4|+|2;4|<|2;5|1|5;~0290dplayer~028092|1|x;4|>|2",b)then
-if z3("2|player|vy;0|0;4|>=|2;5|1|2;2|1|q19;4|not|1;5|1|11;1|2;~03809h;4|+|2;2|1|y;2|1|q3;5|0|1;2|1|y;4|max|2;1|3;4|+|2;4|<~064085~0490ay~054184|>=|2",b,oy,tolerance)then
-z2("2|player|y?2|1|y;~01109h;4|-|2`~01109vy?0|0~0100aq0?~00c0b;5|0|3;2|0|gravity;0|1;4|==|2",b)
-elseif z3("2|player|vy;0|0;4|<=|2;5|1|11;1|1;2|2|y;2|2|q3;5|0~013094|min|2;2|2|h;4|+|2;1|3;4|-|2;4|>~049085;~06609y~04f0b~034084|<=|2",oy,b,tolerance)then
-z2("2|player|y?2|1|y;2|1|h;4|+|2`~01d09vy?0|0~0100aq0?~00c0b;5|0|5;2|0|gravity;0|0;0|1;4|-|2;4|==|2",b)
+z0("@!1( u'G*-◝OTd( ◝●♪$ユ#9%$て◝おさな",dt)
+z0("@!1(Gくは 4 _!o,(Gく∧ _!◝ˇ◆メサ1(Gゅ◝Q[ +!✽Vも")local de=false
+if (bB) aa.gX=nil
+for b in all(aT)do
+if z3("@ (Gy3%y3%さ$Y#$つ#I%Wナ2F◝Z✽ま2)オ%y$め#",b)then
+if z3("@!(Gく∧ 4!◝`_#I%#3%ゅけ$ふエ%I%%+',(Gよ$Y#3%{3%ゅBH +('∧!リル,'B!^,!◝^すO)◝YV3;ˇ◝くす:イ◝UUめ`P",b,oy,dd)then
+z0("@!1(G{C%{3;ˇ◜!o▒1(Gくは X)c◝Y▥X)8_H B( ◝●♪*%$す`P",b)
+elseif z3("@!(Gく∧ 4!◝^_#I%%+'+((∧((◝▥TI-&m6!◝ˇ◆◝∧さ,((◜!^,'B!o,!◝`す:S◝YV3;ˇ◝くす:おツ>)ノつ`P",oy,b,dd)then
+z0("@ 1(G{C%{3%よ$Y#eC;ˇ◝おくh-&z0◝▥Q&00I-W3-ゆ◜ 4 +!o,!▤#",b)
 end
-if z3("1|1;5|1|1;2|player|q0;5|1|2;1|2;4|not|1",rooftop,landed)then z2("2|player|ride?2|1|q20;5|1|1;1|1;5|0|1;0",b)landed=true end
-end
-end
-end
-z26(old_x,was)
-end
-function z103()
-z102(solid_cache,true)
-z2("2|0|cam_x?0|0;2|player|x;0|8;4|+|2;0|64;4|-|2;0|128;4|mid|3;4|flr|1`~04408y~0440ey~0441864~04310")
-z18(blades)
-end
-function z104(reason)
-if (state!="play") return
-v21=reason z21()z8(21)
-end
-function z105(c)
-local b=z27(1,z4("!x:$1|y:$2|dir:$3",z3("2|1|x;2|1|w;0|2;4|/|2;4|+|2",c),z3("2|1|y;2|1|h;4|+|2;0|6;4|+|2",c),z3("2|1|q18;5|0|1;2|1|dir",c)))
-if c.vertical_fire then z2("2|1|x?2|2|x;2|2|w;2|1|w;4|-|2;0|2;4|/|2;4|+|2`2|1|y?2|2|y;2|2|h;4|+~02809+|2",b,c)z5(b,"vy:0|vx:0")
-elseif c.axis=="y" then z2("2|1|x?2|2|x;2|1|w;4|-|2;0|2;4|-|2`2|1|y?2|2|y;2|2|h;0|2;4|/|2;4|+|2;2|1~0160f-|2",b,c)end
-z2("2|1|counter?2|0|gravity;0|0;4|<|2",b)
-del(batteries,b)b.owner=c z5(b,"life:360|age:0")add(bombs,b)
-end
-function z106(c,credited)
-if (eva==c) return
-for s in all(slots)do
-if s.craft==c then
-z5(s,"craft:n|age:300")
-if z3("2|0|stage;0|3;4|==|2;5|1|3;2|0|state;0|play;4|==|2")then z2("2|0|charge?0|25;~0100a;0|5;4|+|2;4|min|2")
-elseif credited then
-for b in all(bombs)do
-if (b.owner==c) del(bombs,b)z5(b,"value:3|w:8|h:13")add(batteries,b)
+if z3("@!'+H'+(Gゅ4H',',!✽Vも",bB,de)then z0("@!1(Gt◝z[('◝▥S4H'+'+H +へ",b)de=true end
 end
 end
-z92(c)
+end
+dD(be,fk)
+end
+function gY()
+return z0("@ k( ◝✽u*$ふエ%$t◝yさ▒1( ◝😐dh-3;ˇ☉ _!^, ニ$}#*%😐$ん◝◆☉5$p◝⧗あ%eC-て◝✽ˇ◝🐱く&◝USK◝くす:l◝YW♥:AッC-ゆ◝け]!◝●m%")
+end
+function gZ(bV)
+return z0("@!♪( やnW$◝さB`🐱サに❎ヌeC-くlJ%●ゃp◝gさカk l$~わも",bV)
+end
+function fl(c)
+return z0("@ 1'🐱 +<M4('☉('ヨ ,!ヲ,!^,('∧('◜!^, み.b◝●▥wI-%3%;◝あ]!◝けUZ$p◝mさ▒♪('◝お웃◝あう◝◆♥ラ◝🐱⌂◝◆あ◝웃[◝W░1((チ&◝XZR((ヨ!ov0せカ1((は&◝Y☉q&う0k',<M+!◝けV#❎Jカ♪('◝✽●n%◆$す`🐱/&◝YVA&◝X⌂/◝NすTちミMl◆&[]◝NすTb◝YいC#p…( ◝●♪*-$つ#●C-;◝∧]',!ヤ◝⧗すOc◝Z✽◝⧗['ix)◝●T&き0k( ◝●◆9#$;◝☉☉#",c)
+end
+function df(c,fm)
+if (aw==c) return
+for s in all(am)do
+if s.as==c then
+z5(s,"as:n|bC:300")
+if z3("@!( ア*5$す`,H'B( やnW$す`P")then z0("@!1( ◝✽jC;◝zさ◝●あ3-;◝j] a!^,!◝ˇ◆◝∧さP")
+elseif fm then
+for b in all(bi)do
+if (b.al==c) z0("@!1( u'◝●◆9%$◝さ☉◝웃⧗#マ.Sぬn%ヒ$~あ.S◝☉✽◝∧]'+!ア◝☉す.S◝●U◝さ웃◝qさへ",b)
+end
+end
+cd(c)
 return
 end
 end
 end
-function z107()
-local out={}
-for s in all(slots)do if s.craft then add(out,s.craft)end end
-if eva then add(out,eva)end
-return out
+function bA()
+local af={}
+for s in all(am)do if s.as then add(af,s.as)end end
+if aw then add(af,aw)end
+return af
 end
-function z108(list,harm)
-local roof,laboratory=stage>=3,stage==2
-local solids=roof and solid_cache or laboratory and z74()or{}
-local dt,g=1/4,0.012*(stage==1 and 1 or gravity)
-for b in all(list)do
-if roof then z2("2|1|life?~00908;5|0|1;0|600;0|1;4|-|2`2|1|age?2|1|ag~0260a~02408+|2",b)end
+function ha(au,bb)
+if (not bb and run.eP) eS()return
+local cf,bk=ad>=3,ad==2
+local aT=cf and aS or bk and cK()or{}
+local dt,g=1/4,0.012*(ad==1 and 1 or bh)
+local dg=bb and bA()
+for b in all(au)do
+if (cf) b.aF=(b.aF or 600)-1 b.bC=(b.bC or 0)+1
 for i=1,4  do
-local removed,picked=false,false
-if z3("1|1;4|not|1;5|0|2;2|2|rest~01708",laboratory,b)then
-z34(b,g,dt)
-if laboratory then removed=z9(b,solids,nil,true)end
+local ax,dh=false,false
+if not bk or not b.hb then
+cu(b,g,dt)
+if bk then ax=z9(b,aT,nil,true)end
 end
-if z3("1|1;5|1|21;2|2|y;2|2|h;4|+|2;2|lab|height;4|>=|2;5|0|5~02c130|0;4|<~023083;2|2|x;0|8;4|<~0390dx;2|2|w~03909184;4|>|2",laboratory,b)then removed=true end
-if harm and eva and z22(b,eva)then
-z92(b)z8(17)del(list,b)break
+if bk and(b.y+b.h>=lab.aC or b.y+b.h<=0 or b.x<8 or b.x+b.w>184)then ax=true end
+if bb and aw and aM(b,aw)then
+cd(b)z8(17)del(au,b)break
 end
-if not removed and z22(player,b)then
-if harm then z17()removed=true
-elseif charge<25  then
-z2("2|0|charge?0|25;~0100a;2|1|value;4|+|2;4|min|2",b)removed=true picked=true z8(16)
-end
-end
-if harm then
-for c in all(z107())do
-if(c!=b.owner or b.age>6)and z22(b,c)then z106(c,b.counter)removed=true break end
+if not ax and aM(aa,b)then
+if bb then bJ()ax=true
+elseif aH<aX.br then
+aH=min(aX.br,aH+b.ap)ax=true dh=true z8(16)
 end
 end
-if roof then
-if (z9(b,solids)or b.x<0 or b.x+b.w>256  or b.y<0 or b.y>192  or b.life<=0) removed=true
-elseif z3("2|0|stage;0|1;4|==|2;5|1|2;1|1;4|not|1",removed)then
-removed=(b.y+b.h>=108  and not z20(b))or b.y>=140 or b.y<=16  or b.x<=8  or b.x+b.w>=184
-end
-if removed then
-if z3("1|1;5|0|3;2|0|stage;0|1;4|==|2",laboratory)then
-if not picked then z28(b)end
-elseif harm then z92(b)z8(17)end
-del(list,b)break
+if bb then
+for c in all(dg)do
+if(c!=b.al or b.bC>6)and aM(b,c)then df(c,b.fj)del(dg,c)ax=true break end
 end
 end
+if cf then
+if (z9(b,aT)or b.x<0 or b.x+b.w>256  or b.y<0 or b.y>192  or b.aF<=0) ax=true
+elseif ad==1 and not ax then
+ax=(b.y+b.h>=108  and not cp(b))or b.y>=140 or b.y<=16  or b.x<=8  or b.x+b.w>=184
+end
+if ax then
+if bk or ad==1 then
+if not dh then ct(b)end
+elseif bb then cd(b)z8(17)end
+del(au,b)break
 end
 end
-function z109()
-for i=1,#slots do
-local s=slots[i] local c=s.craft
+end
+end
+function hc()
+for i=1,#am do
+local s=am[i] local c=s.as
 if c then
-local axis=c.axis
-if z3("1|1;0|x;4|==|2;5|1|3;1|2;0|1;4|==|2",axis,i)then z97(c,movers[3].clock)
+local ab=c.ab
+if z3("@!'+<q4!▤#I%59#*%$す`P",ab,i)then bw(c,at[3].bx)
 else
-z2("3|1|2?3|1|2;2|1|dir;2|1|speed;5|0|1;0|0.45;4|*|2;4|+|2",c,axis)
-if z3("3|1|2;2|1|lo;4|<|2",c,axis)then c[axis]=c.lo c.dir=1 end
-if z3("3|1|2;2|1|hi;4|>|2",c,axis)then z2("3|1|2?2|1|hi`2|1|dir?0|0;0|1;4|-|2",c,axis)end
+z0("@ 1r'🐱r',('ュ3%ゆ◝j]H + ◝QO◝UV$ユ#$Y#",c,ab)
+if z3("@ r',('◝⧗❎$つ#",c,ab)then c[ab]=c.lo c.ar=1 end
+if z3("@ r',('◝♪◆$め#",c,ab)then z0("@!1r'🐱('◝♪◆eC%;に 4 +!oP",c,ab)end
 end
 else
-s.age-=1
-if s.age<=0 then
-s.craft=z98(i)z2("2|1|next?2|0|frame;0|60;4|+|2",s)
-if i==1 then z97(s.craft,movers[3].clock)end
+s.bC-=1
+if s.bC<=0 then
+z0("@ 1('◝✽いJ#$て◝pさを1('ロ◝きうC-て◝♥] D$Y#",s,i)
+if i==1 then bw(s.as,at[3].bx)end
 end
 end
-c=s.craft
+c=s.as
 if c then
-for solid in all(solid_cache)do
-if z16(c,solid)then z106(c)z8(17)break end
+for fn in all(aS)do
+if aN(c,fn)then z0("@ 1( u'+!◝☉⌂%マ.E8%⌂!◝けY%",c)break end
 end
-if z3("2|1|craft;5|1|3;2|0|frame;2|1|next;4|>=|2",s)then z105(c)z2("2|1|next?2|0|frame;0|60;4|+|2",s)end
-end
-end
-if z3("2|0|stage;0|3;4|==|2;5|1|3;2|0|frame;0|900;4|==|2")then
-eva=z4("!x:28|y:52|w:10|h:6|dir:1|next:$1",frame+30)
-z82(5,6)
-end
-if eva then
-z111()
-for s in all(slots)do
-if s.craft and z22(eva,s.craft)then z106(s.craft)end
+if z3("@!('◝✽いI%53-て◝♥]('ロ◝きう$め`P",s)then fl(c)z0("@ 1('ロ◝きうC-て◝♥] D$Y#",s)end
 end
 end
-for c in all(z107())do if c!=eva and z22(c,player)then z17()end end
+if z3("@!( ア*5$す`,H'B( ク*5)$す`P")then
+aw=z3("@ <|4( ク*54!^,!◝けU#")
+z0("@ 1( u a d!◝웃き#")
 end
-function z110(tx,ty)
-local dx=tx-eva.x
-local d=z3("0|1;1|1;1|1;4|*|2;4|sqrt|1;4|max|2",dx)local step=min(1.2,d)
-local next=z4("!x:$1|y:$2|w:$3|h:$4",z3("2|eva|x;1|1;1|2;4|/|2;1|3;4|*|2;4|+|2",dx,d,step),eva.y,eva.w,eva.h)
-local m=movers[3]
-local sweep=z4("!x:$1|y:$2|w:$3|h:$4",m.x,m.y-7.2,m.w,m.h+14.4)
-local crossing=z3("2|eva|x;2|1|x;2|1|w;4|+|2;4|<|2;5|1|5;~0260aeva~022092|1|x;4|>|2",m)
-if z9(next,solid_cache)or not crossing and z16(next,sweep)then eva.q21=true return false end
-eva.x=next.x eva.q21=false
-return z3("1|1;4|abs|1;0|1.3;4|<|2",dx)
-end
-function z111()
-if z110(z3("2|eva|dir;0|1;4|==|2;5|1|1;0|206;5|0|1;0|28"),52)then
-z2("2|eva|dir?0|0;~00e09;4|-|2")
-end
-if z3("2|0|frame;2|eva|next;4|>=|2")then
-local kind=z23(rnd())
-z27(kind,z4("!x:$1|y:$2|dir:1",z3("2|eva|x;2|eva|w;4|+|2;0|4;4|+|2"),z3("2|eva|y;2|eva|h;0|2;4|/|2;4|+|2")))
-z2("2|eva|next?2|0|frame;0|30;4|+|2")
+if aw then
+fo()
+for s in all(am)do
+if z3("@!('◝✽いI%59;ヨ('◝✽い$;◝oさP",s)then df(s.as)end
 end
 end
-function z112(b)
-return z3("2|player|x;0|8;4|+|2;2|1|x;4|-|2;2|1|w;0|2;4|/|2;4|-|2;4|abs|1;0|26;4|<|2;5|1|12;~05109y~0510fy~0510bh~05123",b)
+for c in all(bA())do if z3("@!'+'◝✽か$◝さB`,H'B'+'G$;◝oさP",c)then bJ()end end
 end
-function z113()
-if (state!="play") return
-if z112(gate)and player.q0 and charge==25  and(z3("2|0|stage;0|3;4|==|2;5|0|3;2|0|gravity;0|0;4|<|2"))then
-z2("2|0|charge?0|0`2|0|deposited?2|third|target;~01d0d;0|25;4|+|2;4|min|2")z8(23)
-if z3("2|0|deposited;2|third|target;4|>=|2")then
-if stage==3 then z84()
-else z91()end
+function hd(tx,ty)
+return z0("@!1'◝T['+(◝✽かy$}#eJZh%9595$ユ#$ろ◝▥あV+!リル▒1'◝V[ ◝RO,'U!◝ˇ◆◝∧さ▒1'◝W[<f=8s59Z$レ#9W&し6^,(◝✽か{3;◝かさヨ(◝✽かよ$~!◝V░1'◝X[( ホ*5$◝さ}◝█さ▒1'◝Y[<_(◝Xさ☉(◝Xさ∧ ◝XO,!o,(◝Xさヨ(◝Xさ◜ q◝OU$Y#&◝V✽R◝Z[(◝✽かy&◝UVQ◝かす2D◝Z^#I%W&◝♥W0(◝✽か&76(◝Xさ☉!◝`さ▒♪'d( ◝✽u$~◝Zさ,H d'ほ!✽V+H'B'd'_!◝✽p#Jを1(◝✽かゅlh&◝S☉0◝░あh%&z6◝…す28◝●きC█y&◝TXx&◝S●Qに'B!◝✽●◝いさ+ ◝ROB!◝^さP",tx,ty)
 end
+function fo()
+return z0("@ ♪(◝✽か;◝あ] +!▤#I%%*#OI-%*#_ し$よメ🐱サ◝いす>N◝Y[ 4&ソ0!o▒…サ♪( ク3;◝かさロ◝きう$め`🐱◝Y░1'◝R[!◝あ∧メ4!◝⌂l%●J%n%う3;◝かさ☉(◝✽かさ$Y#*Z$Y#3;◝かさ∧(◝✽かよ*#$レ#$Y#$~!B!◝⌂m#&◝✽X0ロ◝きう&ち0 E$Y#❎◝[Y")
 end
+function fc(b)
+return z0("@!に(Gy*░$Y#3%y$}#3%さ*#$レ#$}#$;◝●い%*#d!◝^さ,H'M3;ˇ◝くす:き◝⌂く&◝U☉Q◝♪す:◝☉Sな",b)
 end
-function z114()
-local edge=z15(9,"f_before")
-if z3("2|0|state;0|dead;4|==|2;5|1|1;1|1",edge)then if stage>=4 then z87(true)else z96()end return end
-if z15(19,"p_before")then
-if stage==3 then z84()elseif state=="play" then z91()end
+function fp()
+return z0("@ ♪( やnW$◝さB`🐱サに❎ヌょC-;◝…]!◝⌂♥%I%%3;ˇ◝▥QI%53-;◝j] 4!◝`さ,H'⌂( ア*5$す`,H B( ◝●♪*-$つ#J◝U░1( ◝●❎Cて◝{さ◝✽😐3-ゆ◝❎す=おノY#$んっ#eC-;◝j[ カk ◝ST$~わを♪&◝TZ6◝♥{;◝😐]!◝`_#J&ハ6&ちRJをk!◝웃c-❎J▒k!◝웃j-❎Jサ…q")
+end
+function he()
+local ah=z3("0|9;6|50;4|fC|2")
+if z3("@!( やnの$す`,H'+'も",ah)then if ad>=4 then bM(true)else bL()end return end
+if z3("@! けn%か$p◝eさP")then
+if ad==3 then eA()elseif ae=="play" then eH()end
 return
 end
-if z83(edge)then return end
-if z3("2|0|state;0|capture;4|==|2;5|0|3;~0210dhoic~02008")then z85(edge)return end
-if (state!="play") return
-if frame==30000 then
-frame=15000
-for s in all(slots)do s.next-=15000 end
-if eva then z2("2|eva|next?~00b0a;0|15000;4|-|2")end
+if ez(ah)then return end
+if z3("@!( やn░4!▤#I-5ナ.S◝✽U$す`P")then eB(ah)return end
+if (ae!="play") return
+if cc==30000 then
+cc=15000
+for s in all(am)do s.next-=15000 end
+if aw then z0("@!1(◝✽かふ◝웃き◝うす)N◝✽] j)4!oP")end
 end
-z2("2|0|frame?~00a09;0|1;4|+|2`2|0|v7?0|0;2|0|v7;0|1;4|-|2;4|max|2`2|player|immune?0|0;~0140f~03612")
-if z15(26,"flip_before")then z101()end
-z100()z103()
-if stage==4 then z89()end
-z109()
-z108(batteries,false)z108(bombs,true)
-if edge then z113()end
-if (state!="play") return
-for b in all(flashes)do z2("2|1|life?0|0;~00d08;0|1;4|-|2;4|max|2",b)if z3("2|1|life;0|0;4|<=|2;5|1|2;2|1|scar;4|not|1",b)then del(flashes,b)end end
-z29(sparks,0.08)
+z0("@!1( クC-て◝♥] +!^▒1( ◝おXh-3-く⌂ +!o,!リル▒1(Gt◝▤[ 4(Gt◝▤す2sP")
+if z3("@! タn%◝US$p◝eさP")then fi()end
+z0("@ 1( u!◝😐x-マ)?◝●{-")
+if ad==4 then eF()end
+z0("@ 1( u!◝♪♥-マ)?s;◝∧] +!✽V+!◝♪✽#&7Q◝●◆*&◝R웃]")
+if ah then fp()end
+if (ae!="play") return
+for b in all(ba)do z0("@!1('◝✽hh-3%;◝h] +!o,!リルP",b)if z3("@ ('◝✽h*-$つ`,H',('◝⌂☉$ふエ%",b)then del(ba,b)end end
+z0("@ 1( u'◝●r*-◝OQ_!◝⌂n#")
 end
-function z115()
-z3("4|camera|0;4|pal|0;~013130|0;4|cls|1")
-if (state=="dead") z55()return
-if (state=="fourth_end") return
-if z3("2|0|state;0|normal_end;4|==|2;5|0|3;~0240cchoice;4|==|2")then z86()return end
-camera(cam_x,cam_y)
-z94()
-for s in all(slots)do
-if z3("2|1|craft;4|not|1;5|1|3;2|1|age;0|30;4|<=|2",s)then print("!",s==slots[1] and 20 or 228,20,8)
-elseif z3("2|1|craft;5|1|5;2|1|next;2|0|frame;4|-|2;0|15;4|<=|2",s)then z3("0|!;1|1;0|-6;1|2;4|+|2;0|10;4|print|4",s.craft.x,s.craft.y)end
+function dX()
+z3("@ !ハ◝ˇ웃◝あ✽-$◝さ▤ラ-ナ.▥E-$て◝⧗い%")
+if (ae=="dead") bU()return
+if (ae=="fourth_end") return
+if z3("@ ( やnの4!▤#I-5ナ.S◝ZYU!▤#")then eC()return end
+z0("@ 1( u( ◝😐d3-て◝✽ˇ◝🐱く$て◝✽ˇ◝웃あˇ▒&う0!◝😐u-")
+for s in all(am)do
+if z3("@!('◝✽い$ふエ%I%53%ゆ◝e] E$つ`P",s)then z3("@ <|+'+'◝✽ˇ*%$◝さ}◝█さ,!▤#I%%*#4H + ◆_!た#",s)
+elseif z3("@ ('◝✽いI%W3%ふ◝웃き◝う]( ク$}#*%a!◝^_#",s)then z3("@ <|,('☉('∧!た5",s.as)end
 end
-if gate and z112(gate)then
-local progress=deposited.."/"..third.target
-z3("1|1;1|2;0|-7;1|3;4|+|2;0|7;4|print|4",progress,z3("2|gate|x;2|gate|w;0|2;4|/|2;4|+|2;1|1;4|#|1;0|2;4|*|2;4|-|2",progress),gate.y)
-if (stage==4) z3("1|1;0|-20;1|2;4|+|2;0|-14;1|3~010097;4|print|4;0|w: reverse;0|-8;1|4~03a0a8;1|5~03914",z3("2|0|charge;0|25;4|==|2;5|1|1;0|f: deliver 25;5|0|5;2|0|deposited;2|third|target;4|>~0400fexit;5|0|1;0|need 25 cells"),gate.x,gate.y,player.x,player.y)
+if z3("@ '◝✽…I%█3-;◝☉] U!▤#I-#9;◝…]!◝⌂♥%")then
+local bR=bo.."/"..cY.ag
+local y=z3("@!( ア*Z$す`,H',<w+!た%I-53;◝…さ∧ ⌂!oP")
+z0("@!1( u'+(◝✽…y3;◝…さヨ ,!ヲ,!^,'+!◝Dさ+ ,!ト,!o,', ⌂!ャっV◝UA",bR,y)
+if z3("@!( ア*Z$す`,H','◝✽…$p◝♥さも")then z3("@!<|B(◝✽…y9%$~rな",y)end
 end
-camera()draw_charge()
-z86()
+z0("@!1( u!ハ◝ˇ웃◝あ✽-マ.Eア◝vす)?ヤ◝eさへ")
 end
-function z116(p)
-local angle=z68(v0)
-local ca,sa=cos(angle),sin(angle)
+function _update()eX()end
+function _draw()eZ()end
+function dR(p)
+local aP=en(v0)
+local ca,sa=cos(aP),sin(aP)
 for y=-11,11 do for x=-11,11 do
 local sx=flr(x*ca+y*sa+8)
 local sy=flr(-x*sa+y*ca+8)

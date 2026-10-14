@@ -2,7 +2,9 @@ function unpack_text(data)
  local parts=split(data,"~",false) data=parts[1]
  for i=2,#parts do
   local p=parts[i] local start=#data-tonum("0x"..sub(p,1,3))+1
-  data..=sub(data,start,start+tonum("0x"..sub(p,4,5))-1)..sub(p,6)
+  local count=tonum("0x"..sub(p,4,5)) local piece=sub(data,start)
+  while count>0 do data..=sub(piece,1,min(count,#piece)) count-=#piece end
+  data..=sub(p,6)
  end
  return data
 end

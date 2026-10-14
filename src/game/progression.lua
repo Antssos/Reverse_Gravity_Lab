@@ -1,0 +1,224 @@
+-- Round progression, rewards and shared battery abilities.
+function round_enter(n)
+ if type(run)!="table" then run={done={},picked={},expired={},half={},seen={},capacity=25} end
+ if run.pending and run.pending!=n-1 then run.expired[run.pending]=true run.pending=nil end
+ if run.done[n-1] and not run.picked[n-1] and not run.expired[n-1] then run.pending=n-1 end
+ lab=lab or {}
+ level.capacity=run.capacity lab.capacity=run.capacity
+ local target=n*50/(run.half[n] and 2 or 1)
+ if n==1 then level.target=target elseif n==2 then lab.target=target else third.target=target end
+ deployed=nil collector=run.collect and {x=player.x,y=player.y,w=6,h=6} or nil
+ reward_open=false reward_choice=nil
+end
+function round_goal()
+ return stage==1 and level.target or stage==2 and lab.target or third.target
+end
+function round_complete()
+ if deposited<round_goal() then return end
+ if stage==1 then finish() elseif stage==2 then lab_complete()
+ elseif stage==3 then warehouse_capture() else fourth_complete() end
+end
+function reward_update()
+ local e=key_pressed(8,"reward_e")
+ if not reward_open then
+  if not e or not run.pending or tutorial or brief_page or dialog or state!="play" and state!="lab" then return false end
+  reward_open=true reward_choice=nil reward_ready=false
+  interact_before=true f_before=true
+ end
+ local a,d=stat(28,4),stat(28,7)
+ if not a and not d then reward_ready=true end
+ if reward_ready and a!=d then reward_choice=a and 1 or 2 end
+ if key_pressed(9,"reward_f") and reward_choice then
+  local n=run.pending run.picked[n]=reward_choice
+  if reward_choice==1 then run.half[stage]=true
+  elseif n==1 then run.capacity=50
+  elseif n==2 then run.bounce=true
+  elseif n==3 then run.deploy=true
+  else run.collect=true collector={x=player.x,y=player.y,w=6,h=6} end
+  run.pending=nil
+  local saved=collector round_enter(stage) collector=saved or collector
+  f_before=true interact_before=true round_complete()
+ end
+ return true
+end
+function draw_gift(x,y,size)
+ rectfill(x,y,x+size,y+size,9) rect(x,y,x+size,y+size,7)
+ line(x+size/2,y,x+size/2,y+size,8) line(x,y+size/3,x+size,y+size/3,8)
+end
+function draw_reward()
+ camera() cls(0)
+ ui_text("CHOOSE YOUR GIFT",34,22,7)
+ local labels={"50 CELLS","CELL BOUNCE","S: DEPLOY","COLLECTOR"}
+ choice_boxes(reward_choice,"HALF TARGET",labels[run.pending])
+ ui_text("A/D: SELECT  F: CHOOSE",20,103,7)
+end
+function choice_boxes(selected,left,right)
+ for i=1,2 do
+  local x=10+(i-1)*58 local c=selected==i and 10 or 7
+  rect(x,46,x+50,82,c) rect(x+1,47,x+49,81,c)
+  local label=i==1 and left or right
+  ui_text(label,x+25-#label*2,62,c)
+ end
+end
+function collect_cell(who,b)
+ if level.capacity<=charge or not touch(who,b) then return false end
+ charge=min(level.capacity,charge+b.value) del(batteries,b) sfx(stage==3 and 59 or 16,3) return true
+end
+function cell_budget()
+ if not run.bounce then return end
+ local total=0
+ for b in all(batteries) do total+=b.value end
+ while total>25 do local b=batteries[1] total-=b.value del(batteries,b) end
+end
+function collector_step()
+ if not collector or charge>=level.capacity then return end
+ local target,nearest=nil,32767
+ for b in all(batteries) do
+  local dx,dy=b.x+b.w/2-collector.x-3,b.y+b.h/2-collector.y-3
+  local distance=sqrt((dx/2)^2+(dy/2)^2)
+  if distance<nearest then target=b nearest=distance end
+ end
+ if not target then return end
+ local dx,dy=target.x+target.w/2-collector.x-3,target.y+target.h/2-collector.y-3
+ local d=max(0.001,sqrt((dx/2)^2+(dy/2)^2))*2 local speed=min(1.6,d)
+ collector.x+=dx/d*speed collector.y+=dy/d*speed collect_cell(collector,target)
+end
+function draw_collector()
+ if not collector then return end
+ local saved=drone drone={x=collector.x+3,y=collector.y+3}
+ pal(8,10) pal(14,9) draw_drone() pal(0) drone=saved
+end
+function cell_solids()
+ if stage>=3 then return solid_cache end
+ if stage==2 then return lab_solids() end
+ return {{x=0,y=level.floor,w=192,h=16},{x=0,y=0,w=192,h=level.ceiling}}
+end
+function cell_step()
+ cell_budget()
+ local solids=cell_solids() local g=level.battery_g*(stage==1 and 1 or gravity)
+ local width=stage>=3 and 256 or 192 local height=stage>=3 and 192 or stage==2 and lab.height or 128
+ local hazards={}
+ for h in all(stage>=3 and blades or stage==2 and lab.pits or pits) do add(hazards,crusher_box(h)) end
+ for b in all(batteries) do
+  for step=1,4 do
+   for axis in all({"x","y"}) do
+    local old=b[axis] local size=axis=="x" and "w" or "h" local velocity=axis=="x" and "vx" or "vy"
+    if axis=="x" then b.x+=b.vx/4 else integrate_y(b,g,0.25) end
+    for s in all(solids) do
+     if overlap(b,s) then
+      if old+b[size]<=s[axis] then b[axis]=s[axis]-b[size] elseif old>=s[axis]+s[size] then b[axis]=s[axis]+s[size]
+      else b[axis]=old+b[size]/2<s[axis]+s[size]/2 and s[axis]-b[size] or s[axis]+s[size] end
+      local previous=axis=="x" and s.previous_x or s.previous_y
+      b[velocity]=2*(previous and s[axis]-previous or 0)-b[velocity] break
+     end
+    end
+   end
+   if b.x<4 or b.x+b.w>width-4 then b.x=mid(4,b.x,width-4-b.w) b.vx=-b.vx end
+   if b.y<0 or b.y+b.h>height then b.y=mid(0,b.y,height-b.h) b.vy=-b.vy end
+   local lost=false
+   for h in all(hazards) do if overlap(b,h) then lost=true break end end
+   for bomb in all(bombs or {}) do if overlap(b,bomb) then lost=true break end end
+   if lost then burst(b) del(batteries,b) break end
+   if collect_cell(player,b) then break end
+  end
+ end
+end
+function deploy_update()
+ local edge=key_pressed(22,"deploy_s")
+ if deployed then
+  local valid=false
+  for s in all(cell_solids()) do if s==deployed then valid=true end end
+  if not valid or edge or state!="play" and state!="lab" then deployed=nil return end
+  player.x=deployed.x+deploy_x player.y=deployed.y+deploy_y
+  player.vx=0 player.vy=0 player.grounded=true
+ elseif edge and run.deploy and player.grounded then
+  for s in all(cell_solids()) do
+   if player.x<s.x+s.w and player.x+player.w>s.x and (abs(player.y+player.h-s.y)<0.2 or abs(player.y-s.y-s.h)<0.2) then
+    deployed=s deploy_x=player.x-s.x deploy_y=player.y-s.y break
+   end
+  end
+ end
+end
+function deployed_move()
+ player.x=deployed.x+deploy_x player.y=deployed.y+deploy_y player.vx=0 player.vy=0 player.grounded=true
+ if stage>=3 then check_blades(blades) else check_blades(lab.pits) end
+end
+function iteration_update()
+ if reward_update() then return end
+ if state=="gift_intro" then gift_intro_update() return end
+ if stage>1 and (state=="play" or state=="lab") and not dialog and not brief_page then
+  deploy_update()
+  for s in all(cell_solids()) do s.previous_x=s.x s.previous_y=s.y end
+ end
+ base_update()
+ if state=="play" or state=="lab" then
+  collector_step()
+  if deployed then deploy_update() end
+ end
+end
+function iteration_draw()
+ if reward_open then draw_reward() return end
+ if deployed and stage==4 then mini_world() else base_draw() end
+ if state=="play" or state=="lab" then
+  camera() if run.pending then draw_gift(112,3,7+sin(frame/30)*2) end
+  if not deployed then draw_collector() end
+ end
+ if state=="gift_intro" then gift_intro_draw() end
+end
+-- EVE's first-level gift transmission precedes the existing accident.
+function gift_intro_update()
+ gift_age+=1
+ local edge=key_pressed(9,"f_before")
+ if gift_page==1 or gift_page==5 then
+  if gift_age>=45 then gift_page+=1 gift_age=0 end
+ elseif edge then gift_page+=1 gift_age=0 if gift_page==5 then sfx(4,3) end end
+ if gift_page==6 then run.seen.gifts=true state="delivery_wait" delivery_wait=30 end
+end
+function gift_intro_draw()
+ local page=gift_page
+ if page==1 or page==5 then
+  draw_speech("CHANNEL 42","SIGNAL INTERFERENCE",12)
+  for i=1,5 do local y=74+(gift_age*7+i*13)%44 line(2,y,125,y,i%2==0 and 5 or 0) end
+ else
+  draw_speech("E??",({"Hey, little guy,\nprepared two GIFTS.","One is for you.","Another is for RED!"})[page-1],12)
+  pal(7,5) pal(6,5) pal(12,5) draw_portrait(64) pal(0)
+  ui_text("F: Next",96,121,6)
+  if page==3 then draw_gift(108,101,12) end
+  if page==4 and gift_age%6<3 then line(crack_x,15,crack_x+roof_blast_width-1,15,10) end
+ end
+end
+
+function mini_background()
+ camera() cls(0) palt(0,false)
+ for y=0,23 do for x=0,31 do
+  local id=mget(48+x,y)
+  sspr(id%16*8,flr(id/16)*8,8,8,x*4,24+y*4,4,4)
+ end end
+ memcpy(0xe000,0x6000,0x2000)
+end
+function mini_world()
+ camera() pal(2,133,1) pal(3,134,1) memcpy(0x6000,0xe000,0x2000) palt(0,false)
+ for y=0,23 do for x=0,31 do
+  if (x<3 or x>=27 or y>=21 or x<10 and y>=18) and not fog[y*32+x] then rectfill(x*4,24+y*4,x*4+3,27+y*4,5) end
+ end end
+ for s in all(solid_cache) do
+  if not s.hidden then sspr(16,16,8,4,s.x/2,24+s.y/2,s.w/2,s.h/2) end
+ end
+ for h in all(blades) do
+  for x=h.x,h.x+h.w-2,4 do rectfill(x/2,24+h.y/2,x/2+1,25+h.y/2,frame%4<2 and 7 or 6) end
+ end
+ if gate then sspr(0,96,24,28,gate.x/2,24+gate.y/2,gate.w/2,gate.h/2) end
+ palt(15,true)
+ for group in all({batteries,bombs}) do for b in all(group) do
+  sspr(group==bombs and 112 or (b.value-1)*8,group==bombs and 112 or 56,b.w,b.h,b.x/2,24+b.y/2,b.w/2,b.h/2)
+ end end
+ for c in all(craft_list()) do sspr(64,96,18,12,c.x/2-1.5,24+c.y/2-1.5,9,6,c.dir<0) end
+ sspr(0,0,16,16,player.x/2,24+player.y/2,8,8,false,gravity<0) palt()
+ if collector then pal(8,10) pal(14,9) sspr(64,96,18,12,collector.x/2-3,24+collector.y/2-1.5,9,6) pal(0) end
+ draw_charge()
+ if gate then
+  local y=max(16,24+(gate.y+gate.h)/2)
+  print(deposited.."/"..third.target,gate.x/2,y,7)
+  if near(gate) then print("f: deliver",gate.x/2,y+7,7) end
+ end
+end
