@@ -371,74 +371,8 @@ function industrial_pod(p,inverted)
  palt()
 end
 
--- Generated assets; color 0 is transparent.
-asset={
- robot_idle0={0,2,2},
- robot_idle1={0,2,2},
- robot_run0={2,2,2},
- robot_run1={4,2,2},
- robot_run2={6,2,2},
- robot_run3={2,2,2},
- robot_rise={12,2,2},
- robot_apex={32,2,2},
- robot_fall={14,2,2},
- robot_land0={8,2,2},
- robot_land1={8,2,2},
- robot_launch={10,2,2},
- robot_invert0={34,2,2},
- robot_invert1={36,2,2},
- robot_invert2={38,2,2},
- robot_invert3={40,2,2},
- floor={64,1,1},
- floor_cap={65,1,1},
- wall={66,1,1},
- ceiling={67,1,1},
- corner={68,1,1},
- underside={69,1,1},
- panel={70,1,1},
- panel_alt={71,1,1},
- seam={72,1,1},
- pipe_h={73,1,1},
- pipe_v={74,1,1},
- pipe_elbow={75,1,1},
- vent={76,1,1},
- lamp_cyan={77,1,1},
- lamp_pink={78,1,1},
- cabinet={79,1,1},
- fan={80,2,2},
- recycle={82,2,2},
- machine={84,2,2},
- column={86,2,2},
- emitter_idle={88,2,2},
- emitter_ready={90,2,2},
- emitter_fire={92,2,2},
- battery_1={112,1,2},
- battery_2={113,1,2},
- battery_3={114,1,2},
- battery_icon={115,1,1},
- power_icon={116,1,1},
- arrow_left={117,1,1},
- arrow_up={118,1,1},
- spark0={119,1,1},
- spark1={120,1,1},
- spark2={121,1,1},
- spark3={122,1,1},
- pickup0={123,1,1},
- pickup1={124,1,1},
- pickup2={125,1,1},
- pickup3={126,1,1},
- pod_locked={144,2,3},
- pod_ready={146,2,3},
- pod_enter={148,2,3},
- pod_charge={150,2,3},
- pod_done={152,2,3},
- loss_large0={154,2,2},
- loss_large1={156,2,2},
- loss_large2={158,2,2},
- loss_large3={186,2,2},
- recycler={192,3,3.5},
- ceiling_break={196,4,2}
-}
+-- Reused emitter sprite alias; other shared art remains in art.p8data.
+asset={emitter_idle={88,2,2}}
 function draw_asset(name,x,y,flip)
  local a=asset[name]
  local robot=sub(name,1,6)=="robot_"
@@ -597,7 +531,7 @@ function fifth_reward_update(e,a,d,f)
 end
 
 function fifth_feed()
- if not player.grounded or not touch(player,turret) or charge<=0 then return 0 end
+ if gravity>=0 or not player.grounded or not touch(player,lab.pod) or charge<=0 then return 0 end
  local n=min(charge,fifth_config.tank-turret.energy)
  if n<=0 then return 0 end
  turret.energy+=n charge-=n sfx(23,3)
@@ -691,12 +625,12 @@ function fifth_reset()
  level.capacity=run.capacity or 25 lab.capacity=level.capacity
  lab_layout() lab.lift={x=150,y=92,w=32,h=4}
  lab.pits={{x=8,y=lab.height-8,w=176,h=8},{x=8,y=0,w=176,h=8}}
- lab.ports={{x=60,y=180,dir=1},{x=132,y=180,dir=-1}}
  pits=lab.pits bombs={} batteries={} sparks={} smoke={} debris={}
  player=new_player(fifth_entry.x,fifth_entry.y or lab.platforms[1].y-16)
  charge=min(level.capacity,fifth_entry.charge) deposited=0
- turret={x=89,y=188,w=24,h=16,energy=0,cooldown=0,beam=0}
- boss={x=82,y=36,w=28,h=24,max_hp=fifth_config.hp/(run.half[5] and 2 or 1),phase=1,hit=0}
+ turret={x=160,y=76,w=24,h=16,energy=0,cooldown=0,flash=0}
+ boss_route={{105,39},{62,83},{108,112},{150,82}}
+ boss={x=91,y=27,waypoint=2,w=28,h=24,max_hp=fifth_config.hp/(run.half[5] and 2 or 1),phase=1,hit=0}
  boss.hp=boss.max_hp laser=nil deployed=nil
  collector=run.collect and {x=player.x,y=player.y,w=6,h=6} or nil
  reward_open=false reward_choice=nil jump_before=stat(28,44)
@@ -712,7 +646,7 @@ function fifth_talk(kind)
  local pages={
   intro={{"Dr.Red","Back in my lab?\nYou brought a\nscrap heap to war.",8,96},
    {"WALLE","Eva. I'm here.\nI'll shut him down.",10,0},
-   {"SYSTEM","Feed the turret: F.\nW reverses gravity.\nE opens your gift.\nWatch the red aim!",11,0}},
+   {"SYSTEM","Charge top-left: F.\nShells fly left.\nW bends their arc.\nE opens your gift.",11,0}},
   rescue={{"Eva","You came back...\nYou really came back.",12,64},
    {"WALLE","We leave together.\nNo more quotas.",10,0}}
  }
@@ -738,18 +672,18 @@ function fifth_bomb()
 end
 
 function fifth_projectiles()
+ local solids=fifth_solids()
  for b in all(bombs) do
   b.life-=1 local removed=false
   for step=1,4 do
    integrate(b,0,level.battery_g*gravity,0.25)
-   if b.counter and overlap(b,boss) then
-    del(bombs,b) b.value=3 b.life=240 b.counter=nil
-    b.x+=(b.w-types[3].w)/2 b.y+=(b.h-types[3].h)/2
-    b.w=types[3].w b.h=types[3].h
-    add(batteries,b) cell_budget() sfx(16,3) removed=true break
-   elseif overlap(player,b) then fifth_hurt() burst(b) del(bombs,b) removed=true break
+   if (b.friendly or b.counter) and overlap(b,boss) then
+    del(bombs,b) burst(b) boss.hp=max(0,boss.hp-fifth_config.damage) boss.hit=4 sfx(21,3)
+    if boss.hp==0 then fifth_victory() return end
+    removed=true break
+   elseif not b.friendly and overlap(player,b) then fifth_hurt() burst(b) del(bombs,b) removed=true break
    else
-    for s in all(fifth_solids()) do
+    for s in all(solids) do
      if overlap(b,s) then burst(b) del(bombs,b) removed=true break end
     end
    end
@@ -766,8 +700,12 @@ function fifth_aim_hit(l)
 end
 
 function fifth_attacks()
- local t=frame/180
- boss.x=82+cos(t)*38 boss.y=42+sin(t/2)*14
+ local goal=boss_route[boss.waypoint]
+ local dx,dy=goal[1]-boss.x-14,goal[2]-boss.y-12
+ local distance=fifth_distance(dx,dy)
+ if distance<=0.45 then
+  boss.x=goal[1]-14 boss.y=goal[2]-12 boss.waypoint=boss.waypoint%4+1
+ else boss.x+=dx/distance*0.45 boss.y+=dy/distance*0.45 end
  boss.hit=max(0,boss.hit-1)
  boss.phase=boss.hp<=boss.max_hp/2 and 2 or 1
  bomb_clock+=1 attack_clock+=1
@@ -789,11 +727,11 @@ function fifth_attacks()
 end
 
 function fifth_turret()
- turret.beam=max(0,turret.beam-1) turret.cooldown=max(0,turret.cooldown-1)
+ turret.flash=max(0,turret.flash-1) turret.cooldown=max(0,turret.cooldown-1)
  if turret.energy<=0 or turret.cooldown>0 then return end
- turret.energy-=1 turret.cooldown=fifth_config.shot_interval turret.beam=4
- boss.hp=max(0,boss.hp-fifth_config.damage) boss.hit=4 sfx(22,3)
- if boss.hp==0 then fifth_victory() end
+ turret.energy-=1 turret.cooldown=fifth_config.shot_interval turret.flash=3
+ add(bombs,{x=turret.x-6,y=turret.y+2,w=6,h=9,vx=-1.6,vy=0,life=240,friendly=true})
+ sfx(22,3)
 end
 
 function fifth_victory()
@@ -851,7 +789,7 @@ function fifth_update()
  if p then fifth_victory() return end
  frame+=1
  for b in all(fifth_solids()) do b.previous_x=b.x b.previous_y=b.y end
- lab_transport() fifth_deploy(s)
+ lab_transport() turret.x=lab.lift.x+10 turret.y=lab.lift.y-16 fifth_deploy(s)
  flip_cooldown=max(0,flip_cooldown-1) player.immune=max(0,player.immune-1)
  if w then fifth_flip() end
  lab_move() if state!="play" then return end
@@ -881,8 +819,8 @@ function fifth_swarm()
  local old=drone
  camera()
  for i=1,12 do
-  local a=i/12+frame/240
-  drone={x=boss.x+14+cos(a)*16,y=boss.y+12+sin(a)*12}
+  local a=frame/120+i*0.17
+  drone={x=boss.x+14+(i*7%13-6)*2.4+cos(a)*2,y=boss.y+12+(i*i*5%17-8)*1.4+sin(a)*2}
   if boss.hit>0 then pal(8,10) end
   draw_drone() pal(8,8)
  end
@@ -894,16 +832,10 @@ function fifth_cannon_draw()
  local x,y=turret.x,turret.y
  rectfill(x,y+9,x+23,y+15,5) line(x,y+9,x+23,y+9,6)
  circfill(x+12,y+7,7,0) circ(x+12,y+7,7,turret.energy>0 and 10 or 5)
- line(x+12,y+5,x+12,y-5,10) line(x+13,y+5,x+13,y-5,9)
+ rectfill(x-4,y+4,x+12,y+7,5) line(x-4,y+4,x+12,y+4,6)
  rectfill(x+3,y+12,x+20,y+13,0)
  rectfill(x+3,y+12,x+3+flr(17*turret.energy/fifth_config.tank),y+13,11)
- if turret.beam>0 then
-  line(x+12,y-5,boss.x+14,boss.y+12,10)
-  line(x+13,y-5,boss.x+15,boss.y+12,7)
- end
- if player.grounded and touch(player,turret) then
-  print(charge>0 and "f: feed turret" or "collect cells",x-17,y-15,7)
- end
+ if turret.flash>0 then circfill(x-6,y+5,3,10) end
 end
 
 function fifth_world()
@@ -919,6 +851,7 @@ function fifth_world()
  for i=4,5 do industrial_slab(lab.walls[i]) end
  industrial_slab(lab.lift,true)
  local pod=lab.pod industrial_pod(pod,true)
+ if player.grounded and gravity<0 and touch(player,pod) then print("f: charge turret",pod.x,pod.y+pod.h+4,7) end
  if state=="rescue" then
   palt(0,false) palt(15,true) sspr(64,96,32,32,pod.x-2,pod.y+25,24,24) palt()
  end
@@ -936,7 +869,10 @@ function fifth_world()
  end
  palt(0,false) palt(15,true)
  for b in all(batteries) do sspr((b.value-1)*8,56,b.w,b.h,b.x,b.y,b.w,b.h) end
- for b in all(bombs) do sspr(112,112,6,9,b.x,b.y,6,9) end
+ for b in all(bombs) do
+  pal(8,b.friendly and 10 or 8) sspr(112,112,6,9,b.x,b.y,6,9)
+ end
+ pal(8,8)
  palt()
  for b in all(sparks) do pset(b.x,b.y,b.c) end
  if player.immune==0 or frame%4<2 then lab_robot() end

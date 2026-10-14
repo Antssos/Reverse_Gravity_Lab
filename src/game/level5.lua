@@ -28,12 +28,12 @@ function fifth_reset()
  level.capacity=run.capacity or 25 lab.capacity=level.capacity
  lab_layout() lab.lift={x=150,y=92,w=32,h=4}
  lab.pits={{x=8,y=lab.height-8,w=176,h=8},{x=8,y=0,w=176,h=8}}
- lab.ports={{x=60,y=180,dir=1},{x=132,y=180,dir=-1}}
  pits=lab.pits bombs={} batteries={} sparks={} smoke={} debris={}
  player=new_player(fifth_entry.x,fifth_entry.y or lab.platforms[1].y-16)
  charge=min(level.capacity,fifth_entry.charge) deposited=0
- turret={x=89,y=188,w=24,h=16,energy=0,cooldown=0,beam=0}
- boss={x=82,y=36,w=28,h=24,max_hp=fifth_config.hp/(run.half[5] and 2 or 1),phase=1,hit=0}
+ turret={x=160,y=76,w=24,h=16,energy=0,cooldown=0,flash=0}
+ boss_route={{105,39},{62,83},{108,112},{150,82}}
+ boss={x=91,y=27,waypoint=2,w=28,h=24,max_hp=fifth_config.hp/(run.half[5] and 2 or 1),phase=1,hit=0}
  boss.hp=boss.max_hp laser=nil deployed=nil
  collector=run.collect and {x=player.x,y=player.y,w=6,h=6} or nil
  reward_open=false reward_choice=nil jump_before=stat(28,44)
@@ -49,7 +49,7 @@ function fifth_talk(kind)
  local pages={
   intro={{"Dr.Red","Back in my lab?\nYou brought a\nscrap heap to war.",8,96},
    {"WALLE","Eva. I'm here.\nI'll shut him down.",10,0},
-   {"SYSTEM","Feed the turret: F.\nW reverses gravity.\nE opens your gift.\nWatch the red aim!",11,0}},
+   {"SYSTEM","Charge top-left: F.\nShells fly left.\nW bends their arc.\nE opens your gift.",11,0}},
   rescue={{"Eva","You came back...\nYou really came back.",12,64},
    {"WALLE","We leave together.\nNo more quotas.",10,0}}
  }
@@ -75,18 +75,18 @@ function fifth_bomb()
 end
 
 function fifth_projectiles()
+ local solids=fifth_solids()
  for b in all(bombs) do
   b.life-=1 local removed=false
   for step=1,4 do
    integrate(b,0,level.battery_g*gravity,0.25)
-   if b.counter and overlap(b,boss) then
-    del(bombs,b) b.value=3 b.life=240 b.counter=nil
-    b.x+=(b.w-types[3].w)/2 b.y+=(b.h-types[3].h)/2
-    b.w=types[3].w b.h=types[3].h
-    add(batteries,b) cell_budget() sfx(16,3) removed=true break
-   elseif overlap(player,b) then fifth_hurt() burst(b) del(bombs,b) removed=true break
+   if (b.friendly or b.counter) and overlap(b,boss) then
+    del(bombs,b) burst(b) boss.hp=max(0,boss.hp-fifth_config.damage) boss.hit=4 sfx(21,3)
+    if boss.hp==0 then fifth_victory() return end
+    removed=true break
+   elseif not b.friendly and overlap(player,b) then fifth_hurt() burst(b) del(bombs,b) removed=true break
    else
-    for s in all(fifth_solids()) do
+    for s in all(solids) do
      if overlap(b,s) then burst(b) del(bombs,b) removed=true break end
     end
    end
@@ -103,8 +103,12 @@ function fifth_aim_hit(l)
 end
 
 function fifth_attacks()
- local t=frame/180
- boss.x=82+cos(t)*38 boss.y=42+sin(t/2)*14
+ local goal=boss_route[boss.waypoint]
+ local dx,dy=goal[1]-boss.x-14,goal[2]-boss.y-12
+ local distance=fifth_distance(dx,dy)
+ if distance<=0.45 then
+  boss.x=goal[1]-14 boss.y=goal[2]-12 boss.waypoint=boss.waypoint%4+1
+ else boss.x+=dx/distance*0.45 boss.y+=dy/distance*0.45 end
  boss.hit=max(0,boss.hit-1)
  boss.phase=boss.hp<=boss.max_hp/2 and 2 or 1
  bomb_clock+=1 attack_clock+=1
@@ -126,11 +130,11 @@ function fifth_attacks()
 end
 
 function fifth_turret()
- turret.beam=max(0,turret.beam-1) turret.cooldown=max(0,turret.cooldown-1)
+ turret.flash=max(0,turret.flash-1) turret.cooldown=max(0,turret.cooldown-1)
  if turret.energy<=0 or turret.cooldown>0 then return end
- turret.energy-=1 turret.cooldown=fifth_config.shot_interval turret.beam=4
- boss.hp=max(0,boss.hp-fifth_config.damage) boss.hit=4 sfx(22,3)
- if boss.hp==0 then fifth_victory() end
+ turret.energy-=1 turret.cooldown=fifth_config.shot_interval turret.flash=3
+ add(bombs,{x=turret.x-6,y=turret.y+2,w=6,h=9,vx=-1.6,vy=0,life=240,friendly=true})
+ sfx(22,3)
 end
 
 function fifth_victory()
@@ -188,7 +192,7 @@ function fifth_update()
  if p then fifth_victory() return end
  frame+=1
  for b in all(fifth_solids()) do b.previous_x=b.x b.previous_y=b.y end
- lab_transport() fifth_deploy(s)
+ lab_transport() turret.x=lab.lift.x+10 turret.y=lab.lift.y-16 fifth_deploy(s)
  flip_cooldown=max(0,flip_cooldown-1) player.immune=max(0,player.immune-1)
  if w then fifth_flip() end
  lab_move() if state!="play" then return end

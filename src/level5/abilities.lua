@@ -104,7 +104,7 @@ function fifth_reward_update(e,a,d,f)
 end
 
 function fifth_feed()
- if not player.grounded or not touch(player,turret) or charge<=0 then return 0 end
+ if gravity>=0 or not player.grounded or not touch(player,lab.pod) or charge<=0 then return 0 end
  local n=min(charge,fifth_config.tank-turret.energy)
  if n<=0 then return 0 end
  turret.energy+=n charge-=n sfx(23,3)

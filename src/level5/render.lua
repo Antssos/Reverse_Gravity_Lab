@@ -3,8 +3,8 @@ function fifth_swarm()
  local old=drone
  camera()
  for i=1,12 do
-  local a=i/12+frame/240
-  drone={x=boss.x+14+cos(a)*16,y=boss.y+12+sin(a)*12}
+  local a=frame/120+i*0.17
+  drone={x=boss.x+14+(i*7%13-6)*2.4+cos(a)*2,y=boss.y+12+(i*i*5%17-8)*1.4+sin(a)*2}
   if boss.hit>0 then pal(8,10) end
   draw_drone() pal(8,8)
  end
@@ -16,16 +16,10 @@ function fifth_cannon_draw()
  local x,y=turret.x,turret.y
  rectfill(x,y+9,x+23,y+15,5) line(x,y+9,x+23,y+9,6)
  circfill(x+12,y+7,7,0) circ(x+12,y+7,7,turret.energy>0 and 10 or 5)
- line(x+12,y+5,x+12,y-5,10) line(x+13,y+5,x+13,y-5,9)
+ rectfill(x-4,y+4,x+12,y+7,5) line(x-4,y+4,x+12,y+4,6)
  rectfill(x+3,y+12,x+20,y+13,0)
  rectfill(x+3,y+12,x+3+flr(17*turret.energy/fifth_config.tank),y+13,11)
- if turret.beam>0 then
-  line(x+12,y-5,boss.x+14,boss.y+12,10)
-  line(x+13,y-5,boss.x+15,boss.y+12,7)
- end
- if player.grounded and touch(player,turret) then
-  print(charge>0 and "f: feed turret" or "collect cells",x-17,y-15,7)
- end
+ if turret.flash>0 then circfill(x-6,y+5,3,10) end
 end
 
 function fifth_world()
@@ -41,6 +35,7 @@ function fifth_world()
  for i=4,5 do industrial_slab(lab.walls[i]) end
  industrial_slab(lab.lift,true)
  local pod=lab.pod industrial_pod(pod,true)
+ if player.grounded and gravity<0 and touch(player,pod) then print("f: charge turret",pod.x,pod.y+pod.h+4,7) end
  if state=="rescue" then
   palt(0,false) palt(15,true) sspr(64,96,32,32,pod.x-2,pod.y+25,24,24) palt()
  end
@@ -58,7 +53,10 @@ function fifth_world()
  end
  palt(0,false) palt(15,true)
  for b in all(batteries) do sspr((b.value-1)*8,56,b.w,b.h,b.x,b.y,b.w,b.h) end
- for b in all(bombs) do sspr(112,112,6,9,b.x,b.y,6,9) end
+ for b in all(bombs) do
+  pal(8,b.friendly and 10 or 8) sspr(112,112,6,9,b.x,b.y,6,9)
+ end
+ pal(8,8)
  palt()
  for b in all(sparks) do pset(b.x,b.y,b.c) end
  if player.immune==0 or frame%4<2 then lab_robot() end
