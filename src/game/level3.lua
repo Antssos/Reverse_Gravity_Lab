@@ -40,7 +40,7 @@ function start_third(seed)
  cam_x=0 cam_y=64
  if not bridge_age then music(0,0,7) end bridge_age=nil
  quad_phase(slots[1].craft,0)
- exit_floor=platforms[3] warehouse_talk(3,3)
+ exit_floor=platforms[3] warehouse_talk(3,4)
 end
 
 function quad_phase(c,clock)
@@ -250,7 +250,7 @@ function aircraft_update()
  end
  if stage==3 and frame==900 then
   eva={x=third.eva_lo,y=third.eva_y,w=10,h=6,dir=1,next=frame+third.eva_interval}
-  warehouse_talk(4,5)
+  warehouse_talk(5,6)
  end
  if eva then
   eva_update()

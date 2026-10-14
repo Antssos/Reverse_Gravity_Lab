@@ -2,7 +2,8 @@
 warehouse_pages={
  {"Dr.Red","Damn it, WALLE!\nYou wrecked my lab!",8,96,0},
  {"Dr.Red","Drones! Bomb that\nscrap heap!",8,96,1},
- {"Dr.Red","Reverse gravity to\nreturn fire.\nDrone down:\n+5 energy.",8,96,1},
+ {"Eva","Don't worry,\nI'm on the way.",12,64,0},
+ {"Eva","Reverse gravity to\nreturn fire.\nDrone down:\n+5 energy.",12,64,1},
  {"Eva","WALLE! Batteries\nincoming!",12,64,2},
  {"Eva","Charge the bay at\nthe top right to\nopen the warehouse\ndoor!",12,64,3},
  {"Eva","Don't worry about me.\nTake the gravity\ndevice. Get out!",12,64,0},
@@ -29,14 +30,14 @@ function warehouse_capture()
  state="capture"
  eva=eva or {x=100,y=52,w=10,h=6,dir=1}
  capture_x=(eva.x<cam_x or eva.x+eva.w>cam_x+128) and mid(0,eva.x-59,128) or cam_x
- warehouse_talk(9)
+ warehouse_talk(10)
 end
 function warehouse_scene(edge)
  if state=="capture" then
   cam_x=mid(cam_x-4,capture_x,cam_x+4)
   if cam_x!=capture_x then return end
   if eva then
-   if dialog_line!=7 then warehouse_talk(6) return end
+   if dialog_line!=8 then warehouse_talk(7) return end
    flashes={}
    third_explosion(eva) eva=nil
    flashes[1].life=40 sfx(60,3)

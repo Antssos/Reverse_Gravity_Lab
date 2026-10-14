@@ -41,9 +41,8 @@ stat=function(n,k)
 end
 btnp=function() return false end
 function _init()
- start_third() assert(dialog_line==1)
- add(queued,"f") _update() assert(dialog_line==2,"warehouse fast tap was lost")
- add(queued,"f") _update() assert(dialog_line==3)
+ start_third() assert(dialog_line==3)
+ add(queued,"f") _update() assert(dialog_line==4,"warehouse fast tap was lost")
  add(queued,"f") _update() assert(not dialog and deposited==0 and frame==0)
  printh("PASS: warehouse buffered taps and closing F consumed") extcmd("shutdown")
 end

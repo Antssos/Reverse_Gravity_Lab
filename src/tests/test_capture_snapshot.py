@@ -16,7 +16,7 @@ function _init()
  for ex in all({180,40}) do
   setup(ex) local clock=frame local px,py=player.x,player.y local m=movers[1].x
   draw_third() local before={} for y=0,71 do for x=0,127 do add(before,pget(x,y)) end end
-  warehouse_capture() assert(cam_x==128 and cam_y==0 and dialog_line==9)
+  warehouse_capture() assert(cam_x==128 and cam_y==0 and dialog_line==10)
   draw_third() local n=1 for y=0,71 do for x=0,127 do assert(pget(x,y)==before[n],"Red must retain live scene pixels") n+=1 end end
   local oldstops=stops
   for i=1,30 do update_third() end
@@ -32,10 +32,10 @@ function _init()
    previous=cam_x
    assert(ticks<40)
   until dialog
-  assert(stops==oldstops and eva and dialog_line==6,"Eva speaks before explosion, music continues")
+  assert(stops==oldstops and eva and dialog_line==7,"Eva speaks before explosion, music continues")
   if ex==180 then assert(cam_x==128 and ticks==1,"onscreen Eva explodes without reframing")
   else assert(cam_x==0 and ticks>1,"offscreen Eva requires camera pan") end
-  for i=1,10 do update_third() assert(eva and dialog_line==6) end
+  for i=1,10 do update_third() assert(eva and dialog_line==7) end
   keys[9]=true update_third() keys[9]=false update_third()
   assert(not eva and stops==oldstops+1 and flashes[1].life==40 and flashes[1].x==ex+5 and flashes[1].y==55)
   local realblast=blast local radius=0

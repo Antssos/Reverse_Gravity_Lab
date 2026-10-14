@@ -6,7 +6,7 @@ keys={} local realstat=stat
 stat=function(n,k) if n==28 then return keys[k] or false end return realstat(n,k) end
 function press(k) keys[k]=true update_third() keys[k]=false update_third() end
 function injury()
- warehouse_capture() press(9) for i=1,40 do update_third() if dialog then break end end assert(dialog_line==6)
+ warehouse_capture() press(9) for i=1,40 do update_third() if dialog then break end end assert(dialog_line==7)
 end
 function capture(n)
  draw_third()
@@ -31,7 +31,7 @@ function _init()
  press(7) assert(state=="choice" and stage==3 and choice==2)
  capture(2) assert(pget(10,46)==7 and pget(68,46)==10 and pget(69,47)==10)
  press(4) assert(choice==1 and stage==3) press(7) assert(choice==2)
- press(9) assert(stage==4 and dialog_line==7,"F confirms RETURN")
+ press(9) assert(stage==4 and dialog_line==8,"F confirms RETURN")
  printh("PASS: 2px boxes, yellow A/D selection, F confirmation, held-key guard, keyboard icons and Eva dialogue")
  extcmd("shutdown")
 end

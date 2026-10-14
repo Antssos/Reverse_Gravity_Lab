@@ -858,7 +858,7 @@ end
 end
 if p[4]!=3 then z3("0|F: Next;0|96;0|121;0|6;4|z58|4")end
 end
-warehouse_pages=z11("Dr.Red|Damn it, WALLE!\nYou wrecked my lab!|8|96|0;Dr.Red|Drones! Bomb that\nscrap heap!|8|96|1;Dr.Red|Reverse gravity to\nreturn fire.\nDrone down:\n+5 energy.|8|96|1;Eva|WALLE! Batteries\nincoming!|12|64|2;Eva|Charge the bay at\nthe top right to\nopen the warehouse\ndoor!|12|64|3;Eva|Don't worry about me.\nTake the gravity\ndevice. Get out!|12|64|0;WALLE|We leave together!\nHer blast opened a\nright-hand tunnel.\nPower the left bay.|10|0|0;Dr.Red|You dare come back?\nWithout her to gather\nscattered batteries,\nyou stand no chance!|8|96|0;Dr.Red|You damn thing.\nTry this!|8|96|0")
+warehouse_pages=z11("Dr.Red|Damn it, WALLE!\nYou wrecked my lab!|8|96|0;Dr.Red|Drones! Bomb that\nscrap heap!|8|96|1;Eva|Don't worry,\nI'm on the way.|12|64|0;Eva|Reverse gravity to\nreturn fire.\nDrone down:\n+5 energy.|12|64|1;Eva|WALLE! Batteries\nincoming!|12|64|2;Eva|Charge the bay at\nthe top right to\nopen the warehouse\ndoor!|12|64|3;Eva|Don't worry about me.\nTake the gravity\ndevice. Get out!|12|64|0;WALLE|We leave together!\nHer blast opened a\nright-hand tunnel.\nPower the left bay.|10|0|0;Dr.Red|You dare come back?\nWithout her to gather\nscattered batteries,\nyou stand no chance!|8|96|0;Dr.Red|You damn thing.\nTry this!|8|96|0")
 function z80(first,last)
 dialog=warehouse_pages v19=first dialog_last=last or first f_before=stat(28,9)
 end
@@ -876,14 +876,14 @@ if z3("2|0|stage;0|3;4|!=|2;5|0|3;2|0|state;0|play;4|!=|2")then return end
 state="capture"
 eva=eva or z4("x:100|y:52|w:10|h:6|dir:1")
 z2("2|0|capture_x?2|eva|x;2|0|cam_x;4|<|2;5|0|7;~01e0aeva|w;4|+|2~02c0b0|128;4|+|2;4|>|2;5|1|6;0|0~03c090|59;4|-|2~02f09mid|3;5|0|1~04d0a")
-z80(9)
+z80(10)
 end
 function z83(edge)
 if state=="capture" then
 z2("2|0|cam_x?~00a09;0|4;4|-|2;2|0|capture_x;~02210+|2;4|mid|3")
 if (cam_x!=capture_x) return
 if eva then
-if (v19!=7) z80(6)return
+if (v19!=8) z80(7)return
 flashes={}
 z90(eva)eva=nil
 flashes[1].life=40 sfx(60,3)
@@ -937,7 +937,7 @@ z95(slots[1].craft,movers[3].clock)
 break_walls={structures[3],structures[2]}
 flashes={z4("x:236|y:56|life:0|scar:t")}
 opened=false fog={}z97()z87()
-if not retry then z80(7,8)end
+if not retry then z80(8,9)end
 z2("2|0|cam_x?0|0;2|player|x;0|56;4|-|2;0|128;4|mid|3;4|flr|1`~03a08y~03a0ey~03a0e64~03910")
 end
 function z86(i)
@@ -1038,7 +1038,7 @@ gate=z4("x:228|y:28|w:16|h:20")
 z5(_ENV,"cam_x:0|cam_y:64")
 if not bridge_age then z93()music(0,0,7)end bridge_age=nil
 z95(slots[1].craft,0)
-exit_floor=platforms[3] z80(3,3)
+exit_floor=platforms[3] z80(3,4)
 end
 function z95(c,clock)
 local phase=z3("1|1;0|60;4|+|2;0|456;4|%|2",clock)
@@ -1234,7 +1234,7 @@ end
 end
 if z3("2|0|stage;0|3;4|==|2;5|1|3;2|0|frame;0|900;4|==|2")then
 eva=z4("!x:28|y:52|w:10|h:6|dir:1|next:$1",frame+30)
-z80(4,5)
+z80(5,6)
 end
 if eva then
 z109()

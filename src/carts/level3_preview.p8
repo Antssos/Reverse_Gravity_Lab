@@ -354,7 +354,8 @@ end
 warehouse_pages={
  {"Dr.Red","Damn it, WALLE!\nYou wrecked my lab!",8,96,0},
  {"Dr.Red","Drones! Bomb that\nscrap heap!",8,96,1},
- {"Dr.Red","Reverse gravity to\nreturn fire.\nDrone down:\n+5 energy.",8,96,1},
+ {"Eva","Don't worry,\nI'm on the way.",12,64,0},
+ {"Eva","Reverse gravity to\nreturn fire.\nDrone down:\n+5 energy.",12,64,1},
  {"Eva","WALLE! Batteries\nincoming!",12,64,2},
  {"Eva","Charge the bay at\nthe top right to\nopen the warehouse\ndoor!",12,64,3},
  {"Eva","Don't worry about me.\nTake the gravity\ndevice. Get out!",12,64,0},
@@ -381,14 +382,14 @@ function warehouse_capture()
  state="capture"
  eva=eva or {x=100,y=52,w=10,h=6,dir=1}
  capture_x=(eva.x<cam_x or eva.x+eva.w>cam_x+128) and mid(0,eva.x-59,128) or cam_x
- warehouse_talk(9)
+ warehouse_talk(10)
 end
 function warehouse_scene(edge)
  if state=="capture" then
   cam_x=mid(cam_x-4,capture_x,cam_x+4)
   if cam_x!=capture_x then return end
   if eva then
-   if dialog_line!=7 then warehouse_talk(6) return end
+   if dialog_line!=8 then warehouse_talk(7) return end
    flashes={}
    third_explosion(eva) eva=nil
    flashes[1].life=40 sfx(60,3)
@@ -460,7 +461,7 @@ function start_fourth(retry)
  break_walls={structures[3],structures[2]}
  flashes={{x=236,y=56,life=0,scar=true}}
  opened=false fog={} rebuild_third_solids() fourth_route()
- if not retry then warehouse_talk(7,8) end
+ if not retry then warehouse_talk(8,9) end
  cam_x=flr(mid(0,player.x-56,128)) cam_y=flr(mid(0,player.y-56,64))
 end
 function fourth_quad(i)
@@ -543,7 +544,7 @@ function start_third(seed)
  cam_x=0 cam_y=64
  if not bridge_age then music(0,0,7) end bridge_age=nil
  quad_phase(slots[1].craft,0)
- exit_floor=platforms[3] warehouse_talk(3,3)
+ exit_floor=platforms[3] warehouse_talk(3,4)
 end
 
 function quad_phase(c,clock)
@@ -753,7 +754,7 @@ function aircraft_update()
  end
  if stage==3 and frame==900 then
   eva={x=third.eva_lo,y=third.eva_y,w=10,h=6,dir=1,next=frame+third.eva_interval}
-  warehouse_talk(4,5)
+  warehouse_talk(5,6)
  end
  if eva then
   eva_update()
