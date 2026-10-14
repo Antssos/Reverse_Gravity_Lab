@@ -43,7 +43,7 @@ def pack(code):
             if own!=owner or (own=='_ENV' and k not in globals):break
             rows.append((k,n['value']));end=n.end()
         replacement=code[m.start():end]
-        if len(rows)>=3:
+        if len(rows)>=2:
             values=[]
             for k,v in rows:
                 if v.startswith('"'):value='s'+v[1:-1]
@@ -76,12 +76,20 @@ def pack(code):
                     j+=1
                 inner=walk(text[i+1:j-1]);parts=arguments(inner)
                 fields=[re.fullmatch(r'(\w+)\s*=\s*(.+)',p,re.S) for p in parts]
-                if len(parts)>=3 and all(fields):
+                if len(parts)>=2 and all(fields):
                     keys=','.join(m[1] for m in fields)
                     values=[m[2] for m in fields]
                     if all(re.fullmatch(r'-?(?:\d+(?:\.\d*)?|\.\d+)|true|false',v) for v in values):
                         out.append('record("'+'|'.join(m[1]+':'+{'true':'t','false':'f'}.get(m[2],m[2]) for m in fields)+'")')
-                    else:out.append('record("'+keys+'",'+','.join(values)+')')
+                    else:
+                        dynamic=[];encoded=[]
+                        for field,value in zip(fields,values):
+                            literal=re.fullmatch(r'-?(?:\d+(?:\.\d*)?|\.\d+)|true|false|nil',value)
+                            if literal:v={'true':'t','false':'f','nil':'n'}.get(value,value)
+                            else:
+                                dynamic.append(value);v='$'+str(len(dynamic))
+                            encoded.append(field[1]+':'+v)
+                        out.append('record("!'+'|'.join(encoded)+'"'+(','+','.join(dynamic) if dynamic else '')+')')
                 elif len(parts)>=3 and all(re.fullmatch(r'-?(?:\d+(?:\.\d*)?|\.\d+)',p) for p in parts):
                     out.append('split("'+','.join(parts)+'")')
                 else:out.append('{'+inner+'}')
@@ -97,10 +105,12 @@ function record(keys,...)
 end
 function assign(out,keys,...)
  local values={...}
- if #values==0 then
+ if #values==0 or sub(keys,1,1)=="!" then
+  if sub(keys,1,1)=="!" then keys=sub(keys,2) end
   for row in all(split(keys,"|",false)) do
    local pair=split(row,":",false) local v=pair[2]
-   if sub(v,1,1)=="s" then v=sub(v,2)
+   if sub(v,1,1)=="$" then v=values[tonum(sub(v,2))]
+   elseif sub(v,1,1)=="s" then v=sub(v,2)
    elseif v=="t" then v=true
    elseif v=="f" then v=false
    elseif v=="e" then v={}

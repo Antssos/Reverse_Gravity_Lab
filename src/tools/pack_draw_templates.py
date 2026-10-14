@@ -45,7 +45,7 @@ def pack(code):
             if re.fullmatch(r'"(?:\\.|[^"\\])*"',expr):
                 try:
                     literal=json.loads(expr)
-                    if not any(c in literal for c in ',;|'):return '~'+literal
+                    if not any(c in literal for c in ',;|'):return '`'+literal
                 except json.JSONDecodeError:pass
             compact=re.sub(r'\s+','',expr)
             if re.search(r'\w\s+\w',expr) or not AFFINE.fullmatch(compact):return '0:'+var(expr)
@@ -56,48 +56,26 @@ def pack(code):
                 else:indices.append(var(atom,neg))
             return ':'.join([f'{constant:g}']+indices)
         rows=[str(OPS.index(op)+1)+'|'+','.join(encode(a) for a in args) for op,args in calls]
-        replacement='draw_plan('+json.dumps(';'.join(rows))+(','+','.join(variables) if variables else '')+')'
+        steps=[]
+        for row in rows:
+            op,args=row.split('|',1)
+            values=args.split(',') if args else []
+            for arg in values:
+                if arg.startswith('!'):steps.extend(['0' if arg=='!t' else '0|1','4|not|1'])
+                elif arg.startswith('`'):steps.append('0|'+arg[1:])
+                else:
+                    parts=arg.split(':');constant=parts[0];indices=list(map(int,parts[1:]))
+                    if constant=='0' and len(indices)==1 and indices[0]>0:steps.append('1|'+str(indices[0]))
+                    else:
+                        steps.append('0|'+constant)
+                        for index in indices:
+                            steps.append('1|'+str(abs(index)));steps.append('4|'+('+' if index>0 else '-')+'|2')
+            steps.append('4|'+OPS[int(op)-1]+'|'+str(len(values)))
+        replacement='compute('+json.dumps(';'.join(steps))+(','+','.join(variables) if variables else '')+')'
         original=code[m.start():end]
         words=lambda s:len(re.findall(r'\w+|[+*/%=-]',s))
         if words(original)<=3+sum(words(v) for v in variables):replacement=original
         else:count+=1
         out.extend((code[position:m.start()],replacement));position=end
     out.append(code[position:])
-    helper='''
-draw_ops={'''+','.join(OPS)+'''}
-draw_cache={}
-function draw_plan(data,...)
- local vars={...} local plan=draw_cache[data]
- if not plan then
-  plan={}
-  for row in all(split(data,";",false)) do
-   local p=split(row,"|",false) local args={}
-   if p[2]!="" then
-    for arg in all(split(p[2],",",false)) do
-     local value
-     if arg=="!t" then value={true}
-     elseif arg=="!f" then value={false}
-     elseif sub(arg,1,1)=="~" then value={sub(arg,2)}
-     else value=split(arg,":") end
-     add(args,value)
-    end
-   end
-   add(plan,{draw_ops[tonum(p[1])],args})
-  end
-  draw_cache[data]=plan
- end
- for step in all(plan) do
-  local args=step[3] or {} step[3]=args
-  for index,value in ipairs(step[2]) do
-   local v=value[1]
-   if v==0 and #value==2 and value[2]>0 then v=vars[value[2]]
-   else
-    for i=2,#value do local n=value[i] v+=vars[abs(n)]*(n<0 and -1 or 1) end
-   end
-   args[index]=v
-  end
-  step[1](unpack(args,1,#step[2]))
- end
-end
-'''
-    return ''.join(out)+helper,count
+    return ''.join(out),count

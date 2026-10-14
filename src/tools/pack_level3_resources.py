@@ -40,7 +40,7 @@ def build(audio_only=False):
     else:s=(ROOT/'src/carts/level3_preview.p8').read_text()
     fixture='''
 function _init()
- for group,bounds in ipairs({{0,0x3000},{0x3100,0x4300}}) do
+ for group,bounds in ipairs({{0,0x2000},{0x3100,0x4300}}) do
   for addr=bounds[1],bounds[2]-1,64 do
    local row=""
    for i=addr,addr+63 do
@@ -64,9 +64,9 @@ end
         result=subprocess.run([str(ROOT/'pico-8/pico8.exe'),'-x',str(basepath)],cwd=ROOT/'tmp',capture_output=True,timeout=20)
         baselog=(result.stdout+result.stderr).decode(errors='replace')
         original=''.join(re.findall('MEM1:([0-9a-f]+)',baselog))
-        assert len(original)==0x6000,baselog[-1000:]
+        assert len(original)==0x4000,baselog[-1000:]
 
-    for group,size in ((1,0x3000),(2,0x1200)):
+    for group,size in ((1,0x2000),(2,0x1200)):
         pixels=''.join(re.findall(f'MEM{group}:([0-9a-f]+)',log))
         assert len(pixels)==size*2,log[-1000:]
         if group==1 and not audio_only:
@@ -74,5 +74,5 @@ end
         arrays.append(rle(pixels))
     print('Lossless third-level resource strings:',*[len(x) for x in arrays])
     code='function load_third_resources()\n'
-    if not audio_only:code+=' if not third_resources_ready then decode_frame("'+arrays[0]+'",0,0x3000,true) third_resources_ready=true end\n'
+    if not audio_only:code+=' if not third_resources_ready then decode_frame("'+arrays[0]+'",0,0x2000,true) third_resources_ready=true end\n'
     return code+' decode_frame("'+arrays[1]+'",0x3100,0x1200)\nend\n'

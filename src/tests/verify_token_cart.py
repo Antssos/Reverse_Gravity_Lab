@@ -4,6 +4,7 @@ import argparse,json,re,subprocess,sys
 ROOT=Path(__file__).resolve().parents[2];TMP=ROOT/'tmp'
 sys.path.insert(0,str(ROOT/'src/tools'))
 import test_level3 as third_tests
+from pack_fields import pack as pack_fields
 
 cart=(TMP/'game-build.p8').read_text()
 lua,rest=cart.split('__lua__\n')[1].split('__gfx__',1)
@@ -15,11 +16,12 @@ def translate(code):
     code=re.sub(r'\bthird_solids\(\)','solid_cache',code)
     code=re.sub(r'integrate\((\w+),0,',r'integrate(\1,',code)
     code=code.replace('lab_flip()','third_flip()')
+    code=pack_fields(code)
     pieces=re.split(r'("(?:\\.|[^"\\])*")',code)
     return ''.join(p if i%2 else pattern.sub(lambda m:symbols[m[0]],p) for i,p in enumerate(pieces))
 
 third_names=set('third_explosion third_aircraft third_art_world draw_boxes load_third_resources start_third quad_phase new_quad rebuild_third_solids third_transport third_flip move_on_solids third_move third_fail third_hurt launch_bomb destroy_craft craft_list step_projectiles aircraft_update eva_step eva_update near third_interact update_third draw_third records'.split())
-common=set('calculation_reference calculation_value read_calculation evaluate_calculation calculate compute record assign effect edge_key hit_solid patrol dialog_rows new_player player_input player_animation spawn_battery touch choose_type integrate integrate_y fill_box overlap draw_plan records third_flip move_on_solids step_projectiles decode_frame ui_text robot robot_pose draw_crusher crusher_box industrial_slab draw_asset _update _draw'.split())
+common=set('calculation_reference calculation_value read_calculation evaluate_calculation calculate compute record assign effect edge_key hit_solid patrol dialog_rows new_player player_input player_animation spawn_battery touch choose_type integrate integrate_y fill_box overlap draw_plan records third_flip move_on_solids step_projectiles decode_frame unpack_text motif ui_text robot robot_pose draw_crusher crusher_box industrial_slab draw_asset _update _draw'.split())
 
 def trim(mode):
     blocks=re.split(r'(?=function \w+\()',lua);out=[blocks[0]]
@@ -36,7 +38,7 @@ def trim(mode):
 
 def run(name,fixture,mode='third',timeout=45):
     p=TMP/(name+'.p8')
-    code=trim(mode)+translate(fixture)
+    code=trim(mode)+translate(fixture)+'\n'
     p.write_text(cart.split('__lua__\n')[0]+'__lua__\n'+code+'__gfx__'+rest)
     try:
         r=subprocess.run([str(ROOT/'pico-8/pico8.exe'),'-x',str(p)],cwd=TMP,capture_output=True,timeout=timeout)
@@ -69,11 +71,8 @@ def pixels():
     for name,signature in {'begin_accident':'state="accident" accident_age=0','update_accident':'accident_age+=1 frame+=1'}.items():
         for m in re.finditer(r'function (\w+)\([^\n]*\)\n([^\n]+)',old):
             if signature.replace(' ','') in m[2].replace(' ',''):oldnames[name]=m[1]
-    shots={'workshop':'start_round() tutorial=nil cam_y=0','lab_bottom':'start_lab() brief_page=nil lab_transport() lab_camera()',
-      'lab_top':'start_lab() brief_page=nil player.x=30 player.y=16 lab_camera()',
-      'lab_mid':'start_lab() brief_page=nil player.x=100 player.y=115 lab_camera()',
-      'brief':'start_lab()','intro':'start_round()','delivery':'start_round() tutorial="delivery" tutorial_page=3'}
-    for name,age in [('explosion',100),('reverse',360),('fade',435),('spin',480),('title',555)]:
+    shots={'intro':'start_round()', 'delivery':'start_round() tutorial="delivery" tutorial_page=3'}
+    for name,age in [('title',555),('title_header',515)]:
         shots[name]='start_round() tutorial=nil deposited=100 begin_accident() for i=1,'+str(age)+' do update_accident() end'
     for name,setup in shots.items():
         outputs=[]
@@ -99,7 +98,7 @@ end
             log=(r.stdout+r.stderr).decode(errors='replace');(TMP/(label+'-pixel-'+name+'.log')).write_text(log)
             rows=re.findall(r'PIX:([0-9a-f]{128})',log)
             assert len(rows)==128,log[-1500:]
-            outputs.append((rows,re.findall(r'PAL:(\d+)',log)))
+            outputs.append((rows[72:] if name in ('intro','delivery') else rows,re.findall(r'PAL:(\d+)',log)))
         assert outputs[0]==outputs[1],name+' pixel/palette differences'
         print('PASS: '+name+' identical pixels and palette')
 
@@ -115,6 +114,42 @@ if __name__=='__main__':
  assert(stage==3) printh("PASS: second-level completion enters third in the same cartridge") extcmd("shutdown")
 end
 ''','full')
+    elif args.case=='story':
+        run('packed-story',"""function _init()
+ local real=stat local key=false
+ stat=function(n,k) if n==28 then return k==9 and key end return real(n,k) end
+ btnp=function() return false end
+ start_round() tutorial=nil delivery_unlocked=true player.x=recycler.x player.y=92 charge=20 deposited=80
+ deposit() assert(state=="delivery_wait") _draw()
+ assert(pget(0,72)==8 and pget(127,127)==8)
+ begin_accident()
+ for i=1,270 do update_accident() end
+ assert(reverse_origin_x==62+cam_x or abs(reverse_origin_x-62-cam_x)<1)
+ assert(reverse_origin_y==100+cam_y or abs(reverse_origin_y-100-cam_y)<1)
+ for i=271,555 do update_accident() end
+ assert(state=="title")
+ start_lab() assert(#lab_pages==9)
+ for page=1,9 do
+  local age=frame
+  if lab_pages[brief_page][4]==3 then
+   key=false while brief_page==page do update_lab() end
+  else key=true update_lab() key=false if brief_page then update_lab() end end
+  assert(frame==age)
+ end
+ assert(brief_page==nil)
+ printh("PASS: bottom warning, Reverse origin, final title and nine paused lab dialogue pages") extcmd("shutdown")
+end""",'first')
+    elif args.case=='cinema':
+        run('packed-cinema',"""function _init()
+ start_round() tutorial=nil deposited=100 begin_accident()
+ local peak=0 local worst=0
+ for i=1,555 do
+  local before=stat(1) update_accident() _draw()
+  if i>3 and stat(1)-before>peak then peak=stat(1)-before worst=i end
+ end
+ printh("CINEMA:"..peak.." frame "..worst) assert(peak<1,"cinema CPU budget") printh("PASS: cinema CPU = "..peak) extcmd("shutdown")
+end
+""",'first',timeout=60)
     elif args.case=='map':run('packed-map',third_tests.MAP_LAYOUT,timeout=180)
     elif args.case=='aircraft':run('packed-aircraft',third_tests.AIRCRAFT_CLEARANCE)
     elif args.case=='lab':

@@ -5,6 +5,11 @@ import sys
 import json
 from check_cart import token_count
 from pack_tables import pack as pack_tables
+from pack_fields import pack as pack_fields
+from bake_motifs import bake as bake_motifs
+from short_if import pack as short_if
+from reuse_aliases import pack as reuse_aliases
+from inline_config import pack as inline_config
 from pack_level3_resources import build as third_resources
 from pack_draw_templates import pack as pack_draw_templates
 from pack_layouts import pack as pack_layouts
@@ -14,11 +19,21 @@ from pack_calculations import pack as pack_calculations
 ROOT=Path(__file__).resolve().parents[2]
 src=ROOT/'src'; tmp=ROOT/'tmp'
 if not any(flag in sys.argv for flag in ('--legacy-level12','--single-cart','--split-level3')):
-    sys.argv.extend(('--single-cart','--logic-level3'))
-if '--logic-level3' in sys.argv:
+    sys.argv.append('--single-cart')
+if '--logic-level3' in sys.argv or '--single-cart' in sys.argv:
     for flag in ('--draw-templates','--packed-layouts','--reuse-logic','--native-font','--calculation-plans'):
         if flag not in sys.argv:sys.argv.append(flag)
+if '--draw-templates' in sys.argv and '--calculation-plans' not in sys.argv:
+    sys.argv.append('--calculation-plans')
 subprocess.run([sys.executable,str(src/'tools/build_industrial.py')],check=True)
+if '--single-cart' in sys.argv and '--logic-level3' not in sys.argv:
+    subprocess.run([sys.executable,str(src/'tools/build_level3.py')],check=True)
+    artpath=src/'data/art.p8data'
+    base=artpath.read_text();before,body=base.split('__map__\n');rows,label=body.split('__label__\n')
+    target=(src/'data/level3_art.p8data').read_text().split('__map__\n')[1].split('__label__\n')[0].strip().splitlines()
+    rows=rows.strip().splitlines()
+    for i in range(24):rows[i]=rows[i][:96]+target[i][:64]+rows[i][160:]
+    artpath.write_text(before+'__map__\n'+'\n'.join(rows)+'\n__label__\n'+label)
 cinematic=(src/'game/cinematic.lua').read_text(encoding='utf-8-sig')
 cinematic=cinematic[:cinematic.index('-- Native scanline polygons')]+cinematic[cinematic.index('function title_robot_position'):]
 cinematic=cinematic[:cinematic.index(' else\n  title_lab()')]+''' else
@@ -30,12 +45,16 @@ function cache_titles()
  memcpy(0xa000,0x8000,0x2000)
  decode_frame(title_frames[2],0xa000,0x2000,true)
 end
-function decode_frame(data,dest,size,delta)
+function unpack_text(data)
  local pieces=split(data,"~",false) data=pieces[1]
  for i=2,#pieces do
   local p=pieces[i] local start=#data-tonum("0x"..sub(p,1,3))+1
   data..=sub(data,start,start+tonum("0x"..sub(p,4,5))-1)..sub(p,6)
  end
+ return data
+end
+function decode_frame(data,dest,size,delta)
+ data=unpack_text(data)
  local pos=0
  if not delta then memset(dest,0,size) end
  for i=1,#data,2 do
@@ -48,6 +67,8 @@ function decode_frame(data,dest,size,delta)
  end
 end
 '''
+a=cinematic.index('function unpack_text(');b=cinematic.index('function decode_frame(',a)
+unpack_helper=cinematic[a:b];cinematic=cinematic[:a]+cinematic[b:]
 # Bake fixed REVERSE letter pixels instead of constructing four glyph tables.
 reverse_glyphs={'r':['11110','10001','10001','11110','10100','10010','10001'],
 'e':['11111','10000','10000','11110','10000','10000','11111'],
@@ -57,7 +78,7 @@ points=''.join(f'{(i*6+x)*8+y:03x}' for i,ch in enumerate('reverse')
  for y,row in enumerate(reverse_glyphs[ch]) for x,bit in enumerate(row) if bit=='1')
 cinematic='function init_reverse()\n reverse_pixels={}\n local data="'+points+'"\n for i=1,#data,3 do\n local p=tonum("0x"..sub(data,i,i+2))\n add(reverse_pixels,{flr(p/8),p%8})\n end\nend\n'+cinematic[cinematic.index('function reverse_text'):]
 assets=(src/'data/assets.lua').read_text(encoding='utf-8-sig')
-used={'floor','floor_cap','underside','fan','machine','emitter_fire','emitter_idle',
+used={'emitter_fire','emitter_idle',
       'battery_1','battery_2','battery_3','spark0','spark1','spark2','spark3'}
 assets=re.sub(r'^ (\w+)=\{[^\n]+\},?\n',lambda m:m[0] if m[1] in used else '',assets,flags=re.M)
 assets=re.sub(r'(\w+)=\{(\d+),[^\n]+\}',r'\1=\2',assets)
@@ -162,7 +183,7 @@ if third_art and not logic_level3:
     a=third_art.index('function third_robot()')
     b=third_art.index('function third_art_world()',a)
     third_art=third_art[:a]+third_art[b:]
-    third_art=third_art.replace('third_robot()','robot()')
+    third_art=third_art.replace('third_robot()','robot()').replace('map(0,0,0,0,32,24)','map(48,0,0,0,32,24)')
     first=first.replace('spr(id,flr(p.x),flr(p.y),2,2,facing_left,stage==2 and gravity<0)',
         'local flip=facing_left if stage==3 then flip=p.vx<0 end\n spr(id,flr(p.x),flr(p.y),2,2,flip,stage>1 and gravity<0)')
 if third_art:
@@ -248,7 +269,12 @@ def delta_frames(name):
     return name+'={'+','.join('"'+compress(f)+'"' for f in packed)+'}\n'
 
 briefing=(src/'data/lab_dialogue_data.lua').read_text()
-logic_helpers=''
+logic_helpers='''function dialog_rows(data)
+ local out={}
+ for row in all(split(data,";",false)) do add(out,split(row,"|")) end
+ return out
+end
+''' if '--reuse-logic' not in sys.argv else ''
 if '--reuse-logic' in sys.argv:
     first,second,third,briefing,logic_helpers=reuse_logic(first,second,third,briefing)
     a=cinematic.index('function init_reverse()')
@@ -257,8 +283,35 @@ if '--reuse-logic' in sys.argv:
     cinematic=cinematic[:a]+'function init_reverse()\n reverse_pixels=dialog_rows("'+reverse_data+'")\nend\n'+cinematic[b:]
 if single_cart:
     first=re.sub(r' if state=="third" then\n.*?\n end\n','',first,flags=re.S)
-lua='\n'.join([logic_helpers,assets,first,(src/'game/industrial.lua').read_text(),delta_frames('title_frames'),delta_frames('tutorial_frames'),cinematic,second,
+# Native word bitmaps share the RAM sheet used by the robot's turning poses.
+a=cinematic.index('function init_reverse()');b=cinematic.index('function dim_workshop()',a)
+cinematic=cinematic[:a]+"""function init_reverse() end
+function reverse_text(cx,cy,scale,angle,c,shout)
+ local turn=flr(angle*4)%4
+ local id=(shout and 27 or 25)+turn%2
+ local ox=turn%2==0 and (turn==0 and 20 or 23) or 3
+ local oy=turn%2==0 and 3 or (turn==1 and 23 or 20)
+ pal(7,c) motif(id,cx-ox*scale,cy-oy*scale,scale,turn>=2) pal(7,7)
+end
+"""+cinematic[b:]
+from reuse_game_logic import replace_function
+first=first.replace(' local full=mid(0,flr(charge*5/level.capacity),5)\n','').replace('i<=full and 11 or 5','i<=charge/4 and 11 or 5')
+assets=assets.replace('local size=a>=80 and a<=92 and 2 or 1','local size=a<100 and 2 or 1').replace(' if a<=86 then palt(0,false) end\n','')
+first=replace_function(first,'workshop',"""function workshop()
+ industrial_scene(0,144)
+ for h in all(pits) do draw_crusher(h) end
+ pal(1,fade>0 and 0 or 1) draw_recycler()
+ for i=1,2 do
+  local p=ports[i] local phase=(frame-1)%level.interval
+  draw_asset(i==3-next_port and phase<6 and "emitter_fire" or "emitter_idle",p.x-(i==1 and 13 or 2),p.y-8,i==2)
+ end
+end""")
+first,second,motif_helpers=bake_motifs(first,second)
+industrial=(src/'game/industrial.lua').read_text()
+industrial=industrial[:industrial.index('function industrial_lamp(')]+'function industrial_lamp(x,y) motif(19,x-12,y-2) end\n'+industrial[industrial.index('function industrial_scene('):]
+lua='\n'.join([unpack_helper,logic_helpers,motif_helpers,assets,first,industrial,delta_frames('title_frames'),delta_frames('tutorial_frames'),cinematic,second,
  briefing,(src/'game/lab_dialogue.lua').read_text(),third_art,third])
+lua=inline_config(reuse_aliases(lua))
 if '--draw-templates' in sys.argv:
     lua,plans=pack_draw_templates(lua)
     print('Shared cached drawing plans:',plans)
@@ -296,6 +349,8 @@ lua=lua.replace(' stage=1',' stage=1 tutorial_cached=nil')
 lua='\n'.join(line.strip() for line in lua.splitlines() if line.strip() and not line.lstrip().startswith('--'))
 chunks=re.split(r'("(?:\\.|[^"\\])*")',lua)
 lua=''.join(chunk if i%2 else re.sub(r'[ \t]*([=,{}()+*/<>])[ \t]*',r'\1',chunk) for i,chunk in enumerate(chunks))
+lua=pack_fields(lua)
+lua=short_if(lua)
 # Keep editable names in sources; shorten private functions in the shipped cart.
 public={'_init','_update','_draw','start_round','start_lab','lab_move','lab_transport','lab_camera','decode_frame','lab_fail','draw_charge'}
 names=[n for n in re.findall(r'function (\w+)\(',lua) if n not in public]
@@ -303,7 +358,17 @@ short={n:f'z{i}' for i,n in enumerate(names)}
 (tmp/('game-split-symbols.json' if split_levels else 'game-symbols.json' if single_cart else 'game-optimized-symbols.json')).write_text(json.dumps(short),encoding='utf-8')
 pattern=re.compile(r'\b('+ '|'.join(map(re.escape,short))+r')\b')
 chunks=re.split(r'("(?:\\.|[^"\\])*")',lua)
-lua=''.join(chunk if i%2 else pattern.sub(lambda m:short[m[0]],chunk) for i,chunk in enumerate(chunks))
+lua=''.join(re.sub(r'4\|('+'|'.join(map(re.escape,short))+r')\|',lambda m:'4|'+short[m[1]]+'|',chunk) if i%2 else pattern.sub(lambda m:short[m[0]],chunk) for i,chunk in enumerate(chunks))
+from pack_level3_resources import compress
+for name in ('calculate','compute','draw_plan'):
+    alias=short.get(name,name)
+    pattern_data=re.compile(r'\b'+alias+r'\(("(?:\\.|[^"\\])*")')
+    def compact_data(m):
+        data=json.loads(m[1])
+        if '~' in data:return m[0]
+        packed=compress(data)
+        return alias+'('+json.dumps(packed) if len(packed)<len(data) else m[0]
+    lua=pattern_data.sub(compact_data,lua)
 art=(src/'data/art.p8data').read_text()
 audio=(src/'data/audio.p8data').read_text()
 head='pico-8 cartridge // http://www.pico-8.com\nversion 43\n__lua__\n'

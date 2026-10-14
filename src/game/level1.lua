@@ -374,20 +374,17 @@ function update_accident()
  end
  if t==180 then music(7,1200,7) end
  if t==90 then
-  for i=1,24 do
+  for i=1,12 do
    add(smoke,{x=crack_x+rnd(roof_blast_width),y=18+rnd(8),
-    vx=rnd(0.5)-0.25,vy=-rnd(0.18),age=0,life=160,r=8+rnd(7)})
+    vx=rnd(0.5)-0.25,vy=-rnd(0.18),life=160,r=8+rnd(7)})
   end
   sfx(60,3)
-  for i=1,64 do
+  for i=1,32 do
    add(debris,{x=crack_x+rnd(roof_blast_width),y=18,vx=rnd(5)-2.5,
     vy=rnd(2),life=110,c=i%3==0 and 10 or 5})
   end
  end
- for p in all(smoke) do
-  p.x+=p.vx p.y+=p.vy p.age+=1
-  if p.age>=p.life then del(smoke,p) end
- end
+ step_particles(smoke,0)
  step_particles(debris,0.12)
  if t<270 then
   -- Move to directly below the crack while preserving vertical momentum.
@@ -425,8 +422,8 @@ function draw_accident()
   end
   palt()
   for p in all(smoke) do
-   local radius=p.r+p.age*0.035
-   local c=p.age<100 and 5 or 1
+   local radius=p.r+(160-p.life)*0.035
+   local c=p.life>60 and 5 or 1
    circfill(p.x,p.y,radius,c)
   end
   if t<130 then

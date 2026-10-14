@@ -29,7 +29,7 @@ def bake(exe):
 end
 '''
     path=TMP/'bake-enemy.p8'
-    path.write_text('pico-8 cartridge // http://www.pico-8.com\nversion 43\n__lua__\n'+drone+init)
+    path.write_text('pico-8 cartridge // http://www.pico-8.com\nversion 43\n__lua__\n'+drone+'\n'+init)
     p=subprocess.run([str(exe),'-x',str(path)],cwd=TMP,capture_output=True,timeout=20)
     log=(p.stdout+p.stderr).decode(errors='replace')
     rows=re.findall(r'D:([0-9a-f]{18})',log)
