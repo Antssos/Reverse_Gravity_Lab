@@ -18,6 +18,7 @@ function start_fourth(retry)
  cam_x=flr(mid(0,player.x-56,128)) cam_y=flr(mid(0,player.y-56,64))
 end
 function fourth_quad(i)
+ if i==3 and player.x<24 and player.y<166 then return end
  if i==3 then return {x=7,y=166,w=12,h=6,axis="y",lo=4,hi=166,dir=-1,speed=0.3,vertical_fire=true} end
  return {x=104,y=94,w=12,h=6,axis="x",lo=96,hi=204,dir=1,speed=0.45}
 end

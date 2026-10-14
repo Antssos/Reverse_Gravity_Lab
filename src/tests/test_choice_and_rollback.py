@@ -67,7 +67,7 @@ function _init()
  end
  start_third() dialog=nil slots={} player.x=228 player.y=32 radio={text="eva approaching",x=40,y=40,life=60}
  local white=0 local progress=""
- print=function(t,x,y,c) if c==7 then white+=1 progress=t assert(x==gate.x-8 and y==gate.y-14,"progress stays above bay") end end
+ print=function(t,x,y,c) if c==7 then white+=1 progress=t assert(x==gate.x+gate.w/2-#t*2 and y==gate.y-7,"progress stays above bay") end end
  deposited=75 draw_third() assert(white==1 and progress=="75/200","only collection progress near third-level bay")
  white=0 player.x=30 player.y=130 draw_third() assert(white==0,"hide progress away from bay")
  printh("PASS: original platform physics and W edges, lower drone birth/respawn, both jet directions and only bay collection progress")

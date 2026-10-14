@@ -339,9 +339,10 @@ function draw_third()
   elseif s.craft and s.next-frame<=15 then print("!",s.craft.x,s.craft.y-6,10) end
  end
  if gate and near(gate) then
-  print(deposited.."/"..third.target,gate.x-8,gate.y-14,7)
+  local progress=deposited.."/"..third.target
+  print(progress,gate.x+gate.w/2-#progress*2,gate.y-7,7)
   if stage==4 then
-  print(charge==level.capacity and "f: deliver 25" or deposited>=third.target and "f: exit" or "need 25 cells",gate.x-20,gate.y-7,7)
+  print(charge==level.capacity and "f: deliver 25" or deposited>=third.target and "f: exit" or "need 25 cells",gate.x-20,gate.y-14,7)
   print("w: reverse",player.x-8,player.y-8,7)
   end
  end

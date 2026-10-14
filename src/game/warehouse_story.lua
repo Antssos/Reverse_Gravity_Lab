@@ -13,7 +13,7 @@ function warehouse_talk(first,last)
  dialog=warehouse_pages dialog_line=first dialog_last=last or first f_before=stat(28,9)
 end
 function warehouse_advance(edge)
- if not dialog then return false end
+ if dialog then
  if edge then
   dialog_line+=1
   if dialog_line>dialog_last then
@@ -22,6 +22,7 @@ function warehouse_advance(edge)
   end
  end
  return true
+ end
 end
 function warehouse_capture()
  if stage!=3 or state!="play" then return end
@@ -32,19 +33,22 @@ end
 function warehouse_scene(edge)
  if state=="capture" then
   if #flashes==0 then
-   eva=nil cam_x=128 cam_y=0
+   eva=eva or exit_floor
+   cam_x=mid(0,eva.x-56,128)
+   third_explosion(eva) eva=nil
    del(platforms,exit_floor) gate=nil rebuild_third_solids()
-   third_explosion({x=224,y=54,w=24,h=4},true)
   else
    flashes[1].life-=1
-   if flashes[1].life==0 then warehouse_talk(6) end
+   if flashes[1].life==0 then
+    flashes={{x=236,y=56,life=0,scar=true}} warehouse_talk(6)
+   end
   end
   step_particles(sparks,0.08)
  elseif state=="choice" then
   local a,d=stat(28,4),stat(28,7)
   if not a and not d then choice_ready=true end
   if choice_ready and a!=d then choice=a and 1 or 2 end
-  if choice_ready and edge and choice then
+  if edge and choice then
    if choice==1 then state="normal_end"
    else
     checkpoint={x=player.x,y=player.y,charge=charge,gravity=gravity}

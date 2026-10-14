@@ -865,7 +865,7 @@ function z80(first,last)
 dialog=warehouse_pages v19=first dialog_last=last or first f_before=stat(28,9)
 end
 function z81(edge)
-if (not dialog) return false
+if dialog then
 if edge then
 v19+=1
 if v19>dialog_last then
@@ -874,6 +874,7 @@ if z3("2|0|state;0|capture;4|==|2;5|1|3;2|0|v19;0|7;4|==|2")then state="choice" 
 end
 end
 return true
+end
 end
 function z82()
 if z3("2|0|stage;0|3;4|!=|2;5|0|3;2|0|state;0|play;4|!=|2")then return end
@@ -884,19 +885,20 @@ end
 function z83(edge)
 if state=="capture" then
 if z3("1|flashes;4|#|1;0|0;4|==|2")then
-z5(_ENV,"eva:n|cam_x:128|cam_y:0")
+eva=eva or exit_floor
+z2("2|0|cam_x?0|0;2|eva|x;0|56;4|-|2;0|128;4|mid|3")
+z90(eva)eva=nil
 del(platforms,exit_floor)gate=nil z97()
-z90(z4("x:224|y:54|w:24|h:4"),true)
 else
 flashes[1].life-=1
-if flashes[1].life==0 then z80(6)end
+if (flashes[1].life==0) flashes={z4("x:236|y:56|life:0|scar:t")}z80(6)
 end
 z29(sparks,0.08)
 elseif state=="choice" then
 local a,d=stat(28,4),stat(28,7)
 if (not a and not d) choice_ready=true
 if choice_ready and a!=d then z2("2|0|choice?1|1;5|1|1;0|1;5|0|1;0|2",a)end
-if choice_ready and edge and choice then
+if edge and choice then
 if choice==1 then state="normal_end"
 else
 checkpoint=z4("!x:$1|y:$2|charge:$3|gravity:$4",player.x,player.y,charge,gravity)
@@ -939,6 +941,7 @@ if not retry then z80(7)end
 z2("2|0|cam_x?0|0;2|player|x;0|56;4|-|2;0|128;4|mid|3;4|flr|1`~03a08y~03a0ey~03a0e64~03910")
 end
 function z86(i)
+if z3("1|1;0|3;4|==|2;5|1|3;2|player|x;0|24;4|<~01c12y;0|166;4|<|2",i)then return end
 if i==3 then return z4("!x:7|y:166|w:12|h:6|axis:sy|lo:4|hi:166|dir:-1|speed:0.3|vertical_fire:t")end
 return z4("!x:104|y:94|w:12|h:6|axis:sx|lo:96|hi:204|dir:1|speed:0.45")
 end
@@ -1305,8 +1308,9 @@ if z3("2|1|craft;4|not|1;5|1|3;2|1|age;0|30;4|<=|2",s)then print("!",s==slots[1]
 elseif z3("2|1|craft;5|1|5;2|1|next;2|0|frame;4|-|2;0|15;4|<=|2",s)then z3("0|!;1|1;0|-6;1|2;4|+|2;0|10;4|print|4",s.craft.x,s.craft.y)end
 end
 if gate and z110(gate)then
-z3("1|1;0|-8;1|2;4|+|2;0|-14;1|3~010097;4|print|4",deposited.."/"..third.target,gate.x,gate.y)
-if (stage==4) z3("1|1;0|-20;1|2;4|+|2;0|-7;1|3~00f097;4|print|4;0|w: reverse;0|-8;1|4~0390a8;1|5~03914",z3("2|0|charge;0|25;4|==|2;5|1|1;0|f: deliver 25;5|0|5;2|0|deposited;2|third|target;4|>~0400fexit;5|0|1;0|need 25 cells"),gate.x,gate.y,player.x,player.y)
+local progress=deposited.."/"..third.target
+z3("1|1;1|2;0|-7;1|3;4|+|2;0|7;4|print|4",progress,z3("2|gate|x;2|gate|w;0|2;4|/|2;4|+|2;1|1;4|#|1;0|2;4|*|2;4|-|2",progress),gate.y)
+if (stage==4) z3("1|1;0|-20;1|2;4|+|2;0|-14;1|3~010097;4|print|4;0|w: reverse;0|-8;1|4~03a0a8;1|5~03914",z3("2|0|charge;0|25;4|==|2;5|1|1;0|f: deliver 25;5|0|5;2|0|deposited;2|third|target;4|>~0400fexit;5|0|1;0|need 25 cells"),gate.x,gate.y,player.x,player.y)
 end
 camera()draw_charge()
 z84()
