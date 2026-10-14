@@ -203,8 +203,10 @@ third_end=third.index(' -- Integer camera',third_start)
 movement=third[third_start:third_end]
 movement=movement.replace('function third_move()','function move_on_solids(solids,rooftop)')
 movement=movement.replace(' local solids=third_solids() local dt=1/level.substeps',' local dt=1/level.substeps local tolerance=rooftop and 0.01 or 0')
-movement=movement.replace('elseif ox>=b.x+b.w then p.x=b.x+b.w p.vx=0 p.carried=0 end','elseif ox>=b.x+b.w then p.x=b.x+b.w p.vx=0 p.carried=0 end\n    if not rooftop then p.vx=0 end')
+movement=movement.replace('elseif ox>=b.x+b.w then p.x=b.x+b.w p.vx=0 end','elseif ox>=b.x+b.w then p.x=b.x+b.w p.vx=0 end\n    if not rooftop then p.vx=0 end')
+movement=movement.replace('p.ride=nil local landed=false','local landed=false\n  if rooftop then p.ride=nil end')
 movement=movement.replace('+0.01','+tolerance').replace('-0.01','-tolerance')
+movement=movement.replace('if p.grounded and not landed then','if rooftop and p.grounded and not landed then')
 third=third[:third_start]+movement+'end\nfunction third_move()\n local p=player\n move_on_solids(third_solids(),true)\n'+third[third_end:]
 if split_levels:
     overlap_start=third.index('function overlap(')

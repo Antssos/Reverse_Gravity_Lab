@@ -14,6 +14,7 @@ function _init()
  assert(dialog_line==6 and not eva and frame==0)
  keys[9]=true update_third() keys[9]=false update_third()
  assert(state=="choice") keys[7]=true update_third() keys[7]=false
+ assert(stage==3 and choice==2) keys[9]=true update_third() keys[9]=false
  assert(stage==4 and player.x==228 and player.y==32)
  assert(checkpoint.x==228 and checkpoint.y==32 and charge==17 and gravity==-1)
  assert(#flashes==1 and flashes[1].scar and flashes[1].life==0 and flashes[1].y-8==48)

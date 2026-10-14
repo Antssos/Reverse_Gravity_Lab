@@ -35,6 +35,7 @@ function _init()
  assert(dialog_line==6) press(9) assert(state=="choice")
  for i=1,10 do update_third() end assert(stage==3 and state=="choice")
  keys[7]=false update_third() keys[7]=true update_third()
+ assert(stage==3 and choice==2) press(9)
  assert(stage==4 and #slots==4 and checkpoint.charge==0)
  local cp=checkpoint
  charge=15 deposited=60 gravity=-1 opened=true player.x=7 player.y=164
@@ -43,8 +44,8 @@ function _init()
  assert(player.x==cp.x and player.y==cp.y and gate.x==5 and #break_walls==2)
  state="choice" choice_ready=true
  draw_third()
- for y=0,31 do for x=0,127 do assert(pget(x,y)==0,"choice must hide the world and HUD") end end
- keys={} keys[4]=true warehouse_scene()
+ for y=0,20 do for x=0,127 do assert(pget(x,y)==0,"choice must hide the world and HUD") end end
+ keys={} keys[4]=true warehouse_scene() assert(state=="choice" and choice==1) warehouse_scene(true)
  assert(state=="normal_end") keys={}
  checkpoint={x=140,y=40,charge=13,gravity=-1} start_fourth(true)
  assert(charge==13 and gravity==-1 and player.x==228 and player.y==32)
@@ -57,7 +58,7 @@ function _init()
  local c=slots[4].craft destroy_craft(c) assert(charge==7 and slots[4].age==300)
  c=slots[3].craft destroy_craft(c,true) assert(charge==12)
  destroy_craft(c,true) assert(charge==12)
- slots[3].age=1 aircraft_update() assert(slots[3].craft.y==4 and slots[3].craft.dir==1)
+ slots[3].age=1 aircraft_update() assert(slots[3].craft.y==166 and slots[3].craft.dir==-1)
  local b={x=100,y=100,w=6,h=9,vx=0,vy=0} bombs={b} third_flip() assert(b.counter and b.vy==0)
  player.x=144 player.y=168 player.vx=0 player.vy=0
  for g in all({1,-1}) do

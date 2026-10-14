@@ -50,14 +50,12 @@ function lab_solids()
 end
 
 function lab_transport()
- player.carried=0
  for m in all({lab.platforms[3]}) do
   local old,rider=m.x,player.grounded and touch(player,m)
   local left=64
   local right=lab.lift.x-lab.platform_width
   m.x=left+flr((right-left)*(1+sin(frame/360))/2)
-  m.dx=m.x-old
-  if rider then player.x+=m.dx player.vx+=m.dx-player.carry player.carry=m.dx player.carried=m.dx end
+  if rider then player.x+=m.x-old end
  end
  local l=lab.lift local old_y=l.y l.old_y=old_y
  l.y=lab.vertical_top+(lab.vertical_bottom-lab.vertical_top)*(1+sin(frame/360))/2
@@ -85,21 +83,21 @@ function lab_move()
  local solids=lab_solids() local dt=1/level.substeps
  for i=1,level.substeps do
   local ox=p.x local oy=p.y
-  p.x+=(p.vx-p.carried)*dt
+  p.x+=p.vx*dt
   for b in all(solids) do
    if p.y<b.y+b.h and p.y+p.h>b.y and p.x<b.x+b.w and p.x+p.w>b.x then
     if ox+p.w<=b.x then p.x=b.x-p.w
     elseif ox>=b.x+b.w then p.x=b.x+b.w end
-    p.vx=0 p.carried=0
+    p.vx=0
    end
   end
   integrate_y(p,g,dt) p.vy=mid(-8,p.vy,8) p.grounded=false
   for b in all(solids) do
    if p.x<b.x+b.w and p.x+p.w>b.x then
     if p.vy>=0 and oy+p.h<=max(b.y,b.old_y or b.y) and p.y+p.h>=b.y then
-     p.y=b.y-p.h p.vy=0 p.grounded=gravity>0 if p.grounded then p.carry=b.dx or 0 end
+     p.y=b.y-p.h p.vy=0 p.grounded=gravity>0
     elseif p.vy<=0 and oy>=min(b.y,b.old_y or b.y)+b.h and p.y<=b.y+b.h then
-     p.y=b.y+b.h p.vy=0 p.grounded=gravity<0 if p.grounded then p.carry=b.dx or 0 end
+     p.y=b.y+b.h p.vy=0 p.grounded=gravity<0
     end
    end
   end

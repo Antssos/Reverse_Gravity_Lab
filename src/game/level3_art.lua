@@ -8,8 +8,8 @@ function third_aircraft(c)
  palt(0,false) palt(15,true)
  if c==eva then
   for i=1,3 do
-   local x=c.x+c.w/2+c.dir*(11+i*2)
-   line(x,c.y+i,x+c.dir*(5+frame%3),c.y+i,12)
+   local x=c.x+c.w/2-c.dir*(11+i*2)
+   line(x,c.y+i,x-c.dir*(5+frame%3),c.y+i,12)
   end
   sspr(96,96,24,16,flr(c.x+c.w/2)-12,flr(c.y+c.h/2)-8,24,16,c.dir<0)
  else

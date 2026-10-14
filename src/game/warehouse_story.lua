@@ -17,7 +17,7 @@ function warehouse_advance(edge)
   dialog_line+=1
   if dialog_line>(dialog_last or #dialog) then
    dialog=nil dialog_last=nil
-   if state=="capture" then state="choice" choice_ready=false end
+   if state=="capture" then state="choice" choice_ready=false choice=nil end
   end
  end
  return true
@@ -30,12 +30,13 @@ function warehouse_capture()
  warehouse_talk(6,6)
  music(-1,300)
 end
-function warehouse_scene()
+function warehouse_scene(edge)
  if state=="choice" then
   local a,d=stat(28,4),stat(28,7)
   if not a and not d then choice_ready=true end
-  if choice_ready and (a or d) then
-   if a then state="normal_end" music(-1,300)
+  if choice_ready and a!=d then choice=a and 1 or 2 end
+  if choice_ready and edge and choice then
+   if choice==1 then state="normal_end" music(-1,300)
    else
     checkpoint={x=player.x,y=player.y,charge=charge,gravity=gravity}
     start_fourth(false)
@@ -44,9 +45,7 @@ function warehouse_scene()
  end
 end
 function warehouse_overlay()
- if state=="capture" then
-  print(warehouse_pages[6][2],24,44,7) print("f: continue",42,100,7)
- elseif dialog then
+ if dialog then
   local page=dialog[dialog_line]
    dialogue_page(page)
    if page[5]==1 then
@@ -55,7 +54,20 @@ function warehouse_overlay()
    elseif page[5]==2 then spr(112,100,48)
    end
  elseif state=="choice" then
-  print("A: Thanks, Eva. I'll\n   expose the illegal\n   experiments outside.\n\nD: We leave together.",12,40,7)
+  ui_text("YOUR CHOICE ?",38,24,7)
+  rect(10,46,60,82,7) rect(11,47,59,81,7)
+  rect(68,46,118,82,7) rect(69,47,117,81,7)
+  ui_text("GET OUT",22,62,7) ui_text("RETURN",82,62,7)
+  ui_text("Press",2,103,7)
+  rect(23,101,29,109,7) ui_text("A",25,103,7)
+  rect(31,101,37,109,7) ui_text("D",33,103,7)
+  ui_text("to select,",39,103,7)
+  rect(80,101,86,109,7) ui_text("F",82,103,7)
+  ui_text("to choose",88,103,7)
+  if choice then
+   local x=choice*58-48
+   rect(x,46,x+50,82,10) rect(x+1,47,x+49,81,10)
+  end
  elseif state=="normal_end" then
   camera() cls(0) print("normal end",44,55,7) print("the truth leaves the warehouse",7,69,6)
  end
