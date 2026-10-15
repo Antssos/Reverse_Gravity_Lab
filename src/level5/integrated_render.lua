@@ -152,9 +152,7 @@ function fifth_beam_draw(l)
 end
 
 function scene_draw()
- if ending then
-  camera() pal() cls(0) ui_text(ending,64-#ending*2,61,7) return true
- end
+ if ending then return ending_present_draw() end
  if not scene then return false end
  local s=scene
  camera() pal() pal(2,133,1) pal(3,134,1)

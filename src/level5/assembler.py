@@ -34,7 +34,8 @@ def source(src):
     render=(src/'level5/integrated_render.lua').read_text()
     game=game.replace('lab_camera() music(7,1200,7)','lab_camera() fifth_cache() music(7,1200,7)')
     game=game.replace('step_particles(sparks,0)\n lab_camera()','step_particles(sparks,0)')
-    code=game+'\n'+ability+'\n'+render
+    ending=(src/'ending/assets.lua').read_text()+'\n'+(src/'game/ending_presentation.lua').read_text()
+    code=game+'\n'+ability+'\n'+render+'\n'+ending
     code=replace_function(code,'fifth_key','')
     code=re.sub(r'fifth_key\((\d+)\)',r'key_pressed(\1,\1)',code)
     code=code.replace('fifth_keys={} for k','for k').replace('fifth_keys[k]=stat(28,k)','_ENV[k]=stat(28,k)')

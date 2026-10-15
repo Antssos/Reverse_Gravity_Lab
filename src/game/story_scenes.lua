@@ -19,9 +19,7 @@ function ending_resolve()
 end
 
 function ending_enter(name)
- scene=nil ending=name state="ending"
- deployed=nil reward_open=false dialog=nil fifth_story=nil
- scene_f=stat(28,9) music(7,0,7)
+ ending_present_begin(name)
 end
 
 function scene_begin(kind,phase)
@@ -78,15 +76,7 @@ end
 function scene_update()
  if not scene and not ending then return false end
  local f=stat(28,9) local edge=f and not scene_f scene_f=f
- if ending then
-  if edge then
-   ending=nil scene=nil run=nil checkpoint=nil fifth_entry=nil bridge_entry=nil
-   fifth_story=nil third_resources_ready=nil motifs_ready=nil portraits_ready=nil warehouse_portraits=nil
-   reload(0,0,0x3000) reload(0x3100,0x3100,0x1200) start_round()
-   f_before=true reward_f=true interact_before=true
-  end
-  return true
- end
+ if ending then return ending_present_update() end
  local s=scene s.age+=1
  if s.kind=="bridge" then
   if s.step=="signal" then
