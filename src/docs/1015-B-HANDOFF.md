@@ -78,3 +78,7 @@ C须调整integrate_fifth.py里覆盖fifth_talk、fifth_story、fifth_victory、
 - 第三阶段开始即有全图scale；镜头到位后fill恰15更新帧，hold恰15更新帧，再wait恰30更新帧才调用finale锁定。Sol按F后fly恰60更新帧；Terra每次最多3世界像素，最后不足3时视为碰撞并爆炸。
 - 可选fifth_cancel_charge在当前A中未定义，且phase入口已直接清空turret.charge并设置locked。C可从生成代码删除该可选分支，不影响当前规则。
 - 本次仅阅读源码、音频头和本地手册、执行git diff --check；未运行测试、启动游戏或构建。暂无需要修改的业务逻辑。
+
+### 结局重开头像缓存修正
+
+已核对bake_warehouse_dialogue.py：实际头像缓存标志为warehouse_portraits。ending的F整轮重开分支新增warehouse_portraits=nil，使后续头像解码不会误用已被第五关缓存覆盖的C000；原资源恢复字段保留。仅静态检查，未测试或构建。

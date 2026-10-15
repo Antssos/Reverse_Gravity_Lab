@@ -81,7 +81,7 @@ function scene_update()
  if ending then
   if edge then
    ending=nil scene=nil run=nil checkpoint=nil fifth_entry=nil bridge_entry=nil
-   fifth_story=nil third_resources_ready=nil motifs_ready=nil portraits_ready=nil
+   fifth_story=nil third_resources_ready=nil motifs_ready=nil portraits_ready=nil warehouse_portraits=nil
    reload(0,0,0x3000) reload(0x3100,0x3100,0x1200) start_round()
    f_before=true reward_f=true interact_before=true
   end
