@@ -275,10 +275,6 @@ function mini_world()
  sspr(0,0,16,16,player.x/2,24+player.y/2,8,8,false,gravity<0) palt()
  if collector then pal(8,10) pal(14,9) sspr(64,96,18,12,collector.x/2-3,24+collector.y/2-1.5,9,6) pal(0) end
  draw_charge()
- if gate then
-  local y=24+gate.y/2-8
-  power_hint(max(14,(gate.x+gate.w/2)/2),y,deposited,third.target,near(gate) and gravity<0 and charge>0,0,true)
- end
 end
 
 function gift_intro_done()
