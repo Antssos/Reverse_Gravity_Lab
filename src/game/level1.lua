@@ -339,7 +339,7 @@ function draw_recycler()
   line(r.x+6,r.y+8,r.x+17,r.y+8+frame%3,11)
  end
  if state=="play" then
-  power_hint(r.x+r.w/2,r.y+r.h+3,deposited,level.target,not tutorial and near_recycler() and delivery_unlocked and charge>0,cam_x)
+  power_hint(r.x+r.w/2,r.y-8,deposited,level.target,not tutorial and near_recycler() and delivery_unlocked and charge>0,cam_x,true)
  end
 end
 

@@ -32,6 +32,7 @@ RUNTIME="""
 function resource_data(data)
  local p=split(sub(data,5),":") data="!!"
  for at=0,p[2]-1,256 do
+  if bridge_loader and stat(1)>0.35 then yield() end
   local n=min(256,p[2]-at)
   reload(0x5e00,p[1]+at,n)
   for i=0,n-1 do

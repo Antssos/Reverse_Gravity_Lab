@@ -1,8 +1,10 @@
 -- Shared native materials used by both levels.
 function industrial_lamp(x,y)
+ if x+9<cam_x or x-9>cam_x+127 or y+22<cam_y or y-2>cam_y+127 then return end
+ fillp(0x5a5a)
  for dy=1,22 do
   local w=flr(dy/3)+1
-  fillp(0x5a5a) line(x-w,y+dy,x+w,y+dy,3)
+  line(x-w,y+dy,x+w,y+dy,3)
  end
  fillp()
  rectfill(x-3,y-2,x+3,y,0)

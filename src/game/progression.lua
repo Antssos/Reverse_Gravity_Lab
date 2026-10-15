@@ -143,11 +143,15 @@ function cell_step()
  local hazards={}
  for h in all(stage>=3 and stage!=5 and blades or stage>=2 and lab.pits or pits) do add(hazards,crusher_box(h)) end
  for b in all(batteries) do
+  local nearby={} local reach=abs(b.vx)+abs(b.vy)+abs(g)+8
+  for s in all(solids) do
+   if b.x+b.w+reach>s.x and b.x-reach<s.x+s.w and b.y+b.h+reach>s.y and b.y-reach<s.y+s.h then add(nearby,s) end
+  end
   for step=1,4 do
    for axis in all({"x","y"}) do
     local old=b[axis] local size=axis=="x" and "w" or "h" local velocity=axis=="x" and "vx" or "vy"
     if axis=="x" then b.x+=b.vx/4 else integrate_y(b,g,0.25) end
-    for s in all(solids) do
+    for s in all(nearby) do
      if overlap(b,s) then
       if old+b[size]<=s[axis] then b[axis]=s[axis]-b[size] elseif old>=s[axis]+s[size] then b[axis]=s[axis]+s[size]
       else b[axis]=old+b[size]/2<s[axis]+s[size]/2 and s[axis]-b[size] or s[axis]+s[size] end
@@ -266,8 +270,8 @@ function mini_world()
  if collector then pal(8,10) pal(14,9) sspr(64,96,18,12,collector.x/2-3,24+collector.y/2-1.5,9,6) pal(0) end
  draw_charge()
  if gate then
-  local y=max(16,24+(gate.y+gate.h)/2+3)
-  power_hint(max(14,(gate.x+gate.w/2)/2),y,deposited,third.target,near(gate) and gravity<0 and charge>0,0)
+  local y=24+gate.y/2-8
+  power_hint(max(14,(gate.x+gate.w/2)/2),y,deposited,third.target,near(gate) and gravity<0 and charge>0,0,true)
  end
 end
 

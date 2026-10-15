@@ -11,6 +11,8 @@ function start_lab()
  death_line=nil
  player=new_player(80,lab.platforms[1].y-16) player.immune=0
  lab.lift={x=182-lab.platform_width,y=(lab.vertical_top+lab.vertical_bottom)/2,w=lab.platform_width,h=4}
+ lab_solid_cache=nil
+ lab_solids()
  lab.pits={{x=8,w=176,y=lab.height-8,h=8},{x=8,y=0,w=176,h=8}}
  round_enter(2)
  facing_left=false dialog=nil dialog_queue={} drone=nil
@@ -46,10 +48,11 @@ end
 
 function lab_solids()
  if stage==5 and fifth_solid_cache then return fifth_solid_cache end
+ if lab_solid_cache then return lab_solid_cache end
  local out={}
  for b in all(lab.walls) do add(out,b) end
  for b in all(lab.platforms) do add(out,b) end
- add(out,lab.lift)
+ add(out,lab.lift) lab_solid_cache=out
  return out
 end
 
@@ -254,7 +257,8 @@ function draw_lab_bridge()
  end
  rectfill(0,108,127,127,0) rect(2,2,125,125,2)
  print("RED PROTOCOL / CAM-07",6,8,8)
- print(split(bridge_text,"|",false)[beat+1],6,18,8)
+ if not bridge_pages then bridge_pages=split(bridge_text,"|",false) end
+ print(bridge_pages[beat+1],6,18,8)
  if beat>=4 then
   local x=mid(-18,(bridge_age-360)/1.5-18,42)
   palt(0,false) palt(15,true)

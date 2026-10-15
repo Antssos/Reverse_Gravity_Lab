@@ -61,7 +61,10 @@ function unpack_pixels(data)
   end
  end
  local out=""
- for i=3,#data do out..=pixel_dictionary[pixel_lookup[ord(data,i)]] end
+ for i=3,#data do
+  if bridge_loader and i%128==3 and stat(1)>0.35 then yield() end
+  out..=pixel_dictionary[pixel_lookup[ord(data,i)]]
+ end
  return out
 end
 '''

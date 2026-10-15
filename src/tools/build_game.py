@@ -53,6 +53,7 @@ end
 function unpack_text(data)
  local pieces=split(data,"~",false) data=pieces[1]
  for i=2,#pieces do
+  if bridge_loader and stat(1)>0.35 then yield() end
   local p=pieces[i] local start=#data-tonum("0x"..sub(p,1,3))+1
   local count=tonum("0x"..sub(p,4,5)) local piece=sub(data,start)
   while count>0 do data..=sub(piece,1,min(count,#piece)) count-=#piece end
