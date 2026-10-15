@@ -144,7 +144,7 @@ function cell_solids()
 end
 -- One swept movement per axis, independent of the four player physics substeps.
 function register_cell(b)
- b.safe=15
+ b.safe=60
  if run.bounce then
   for s in all(cell_solids()) do
    if overlap(b,s) then b.y=b.y+b.h/2<s.y+s.h/2 and s.y-b.h or s.y+s.h end
@@ -283,6 +283,9 @@ function mini_world()
  for group in all({batteries,bombs}) do for b in all(group) do
   sspr(group==bombs and 112 or (b.value-1)*8,group==bombs and 112 or 56,b.w,b.h,b.x/2,18+b.y/2,b.w/2,b.h/2)
  end end
+ for f in all(flashes) do
+  if f.life>0 then circfill(f.x/2,18+f.y/2,1+f.life/4,10) end
+ end
  for c in all(craft_list()) do sspr(64,96,18,12,c.x/2-1.5,18+c.y/2-1.5,9,6,c.dir<0) end
  sspr(0,0,16,16,player.x/2,18+player.y/2,8,8,false,gravity<0) palt()
  if collector then pal(8,10) pal(14,9) sspr(64,96,18,12,collector.x/2-3,18+collector.y/2-1.5,9,6) pal(0) end
