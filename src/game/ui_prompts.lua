@@ -2,7 +2,7 @@
 function key_hint(key,label,x,y,c)
  c=c or 7
  local w=#key*4+4
- if not hint_clear then rectfill(x,y,x+w-1,y+7,5) end
+ rectfill(x,y,x+w-1,y+7,5)
  rect(x,y,x+w-1,y+7,c) ui_text(key,x+2,y+2,c)
  ui_text(label,x+w+4,y+2,c)
 end
@@ -15,9 +15,4 @@ end
 function pair_hint(label,x,y)
  key_hint("A","",x,y) key_hint("D",label,x+13,y)
  ui_text("/",x+9,y+2,7)
-end
-
-function choice_button(label,x,y,w,h,c)
- rect(x,y,x+w-1,y+h-1,c)
- ui_text(label,x+w/2-#label*2,y+ceil((h-5)/2),7)
 end

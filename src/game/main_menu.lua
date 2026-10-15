@@ -1,10 +1,14 @@
 -- The title bays are menu items; all dialogs share EVE's selector.
 menu_labels=split("LEVEL SELECT,ENDLESS,MULTIPLAYER,ACHIEVEMENTS,SETTINGS,EXIT",",",false)
 function menu_begin()
- if not main_menu then reload(0x3100,0x3100,0x1200) music(7,0,7) end
- ending=nil scene=nil bridge_loader=nil
+ bridge_loader=nil
+ if not main_menu then
+  music(-1)
+  if stage>2 or state=="lab_clear" or ending then cache_titles() end
+  reload(0x3100,0x3100,0x1200) menu_music=true
+ end
+ ending=nil scene=nil
  main_menu=1 menu_open=false
- cache_titles()
  mf=stat(28,9) ma=stat(28,4) md=stat(28,7)
 end
 
@@ -44,6 +48,7 @@ function menu_start(resume,n)
 end
 
 function menu_update()
+ if menu_music then music(7,500,7) menu_music=nil end
  if key_pressed(19,"menu_p") then menu_begin() return end
  local a=key_pressed(4,"ma") local d=key_pressed(7,"md")
  local f=key_pressed(9,"mf")
@@ -72,11 +77,10 @@ function menu_draw()
  memcpy(0x6000,0xa240,0x1dc0) memset(0x7dc0,0,0x240)
  local text=menu_labels[main_menu]
  local w=#text*4+8 local x=mid(1,10+(main_menu-1)*22-w/2,127-w)
- choice_button(text,x,89,w,9,11)
- for i=1,6 do choice_button("",1+(i-1)*21,101,20,15,main_menu==i and 11 or 7) end
- hint_clear=true
+ rectfill(x,89,x+w-1,97,0) rect(x,89,x+w-1,97,10)
+ ui_text(text,x+4,91,10)
+ local bx=6+(main_menu-1)*22 rectfill(bx,105,bx+8,108,3) line(bx+1,105,bx+7,105,11)
  pair_hint("Select",1,120) key_hint("F","Confirm",54,120) key_hint("P","Menu",100,120)
- hint_clear=nil
  if main_menu==1 and menu_open then flow_draw() return end
  if menu_open then
   local message="COMING SOON."
