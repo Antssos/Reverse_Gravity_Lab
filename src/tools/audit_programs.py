@@ -14,7 +14,7 @@ def audit(code):
     indices={c:i for i,c in enumerate(ALPHABET)}
     vocab=list(base)
     for at in range(0,len(defs),2):vocab.append(vocab[indices[defs[at]]]+vocab[indices[defs[at+1]]])
-    names=set(re.findall(r'function (\w+)\(',code))|RESERVED|set('empty [] + - * / % ^ .. == != < > <= >= not #'.split())
+    names=set(re.findall(r'function (\w+)\(',code))|RESERVED|set('array empty [] + - * / % ^ .. == != < > <= >= not #'.split())
     aliases=re.findall(r'\b(\w+)=(\w+)(?=\s|$)',code)
     while True:
         more={name for name,value in aliases if value in names}-names
@@ -24,7 +24,7 @@ def audit(code):
     for raw in strings:
         if raw.startswith('!!'):continue
         data=''.join(vocab[indices[c]] for c in raw[1:]) if raw.startswith('$') else raw
-        if not re.match(r'(?:[sicrvj]:|[0-6]\|)',data):continue
+        if not re.match(r'(?:[sicrvjw]:|[0-6]\|)',data):continue
         parts=data.split('~');decoded=parts[0]
         for part in parts[1:]:
             distance=int(part[:3],16);length=int(part[3:5],16)

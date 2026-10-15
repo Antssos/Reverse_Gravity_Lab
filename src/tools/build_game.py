@@ -4,6 +4,8 @@ import subprocess
 import sys
 import json
 from check_cart import token_count
+from rom_resources import bootstrap as rom_bootstrap,pack as pack_rom
+from audit_resources import audit as audit_resources
 from pack_tables import pack as pack_tables
 from pack_fields import pack as pack_fields
 from bake_motifs import bake as bake_motifs
@@ -27,6 +29,7 @@ if '--logic-level3' in sys.argv or '--single-cart' in sys.argv:
 if '--draw-templates' in sys.argv and '--calculation-plans' not in sys.argv:
     sys.argv.append('--calculation-plans')
 subprocess.run([sys.executable,str(src/'tools/build_industrial.py')],check=True)
+subprocess.run([sys.executable,str(src/'tools/build_ending_assets.py')],check=True)
 subprocess.run([sys.executable,str(src/'tools/bake_titles.py')],check=True)
 if '--single-cart' in sys.argv and '--logic-level3' not in sys.argv:
     subprocess.run([sys.executable,str(src/'tools/build_level3.py'),'--resources-only'],check=True)
@@ -58,6 +61,7 @@ function unpack_text(data)
  return data
 end
 function decode_frame(data,dest,size,delta)
+ if sub(data,1,4)=="ROM:" then data=resource_data(data) end
  if sub(data,1,1)=="!" then data=unpack_pixels(data) end
  data=unpack_text(data)
  local pos=0
@@ -324,8 +328,12 @@ first=first.replace('blast(x,y,r)\n   end','blast(left+x*z,y*z,r*z)\n   end').re
 briefing_logic=(src/'game/lab_dialogue.lua').read_text().replace('local edge,radio=f_pressed("interact_before"),lab_pages[brief_page][4]==3','local page=lab_pages[brief_page] local edge,radio=f_pressed("interact_before"),page[4]==3')
 industrial=(src/'game/industrial.lua').read_text()
 industrial=industrial[:industrial.index('function industrial_lamp(')]+'function industrial_lamp(x,y) motif(19,x-12,y-2) end\n'+industrial[industrial.index('function industrial_scene('):]
-lua='\n'.join([pixel_helpers(first+motif_helpers+warehouse+third_art+delta_frames('title_frames')),unpack_helper,logic_helpers,motif_helpers,assets,first,industrial,delta_frames('title_frames'),cinematic,second,
+rom_art=(src/'data/art.p8data').read_text()
+base_restore=rom_bootstrap(rom_art)
+first=first.replace('function start_round()\n','function start_round()\n restore_base()\n')
+lua='\n'.join([pixel_helpers(first+motif_helpers+warehouse+third_art+delta_frames('title_frames')+base_restore),unpack_helper,base_restore,logic_helpers,motif_helpers,assets,first,industrial,delta_frames('title_frames'),cinematic,second,
  briefing,briefing_logic,warehouse,third_art,third])
+lua=lua.replace('reload(0,0,0x3000)','restore_base()')
 lua=lua.replace('function iteration_draw()\n','function iteration_draw()\n if scene_draw() then return end\n')
 lua=lua.replace('function _update()', 'function base_update()').replace('function _draw()', 'function base_draw()')+'\nfunction _update() iteration_update() end\nfunction _draw() iteration_draw() end\n'
 # Remove source helpers no longer reachable after the shared implementations.
@@ -434,7 +442,7 @@ short={n:f'z{i}' for i,n in enumerate(names)}
 pattern=re.compile(r'\b('+ '|'.join(map(re.escape,short))+r')\b')
 chunks=re.split(r'("(?:\\.|[^"\\])*")',lua)
 def shorten_program(chunk):
-    if re.match(r'"(?:[0-6]\||[sicrvj]:)',chunk):
+    if re.match(r'"(?:[0-6]\||[sicrvjw]:)',chunk):
         return pattern.sub(lambda m:short[m[0]],chunk)
     return chunk
 lua=''.join(shorten_program(chunk) if i%2 else pattern.sub(lambda m:short[m[0]],chunk) for i,chunk in enumerate(chunks))
@@ -465,7 +473,8 @@ print('Packed program reference audit:',program_audit)
 from pack_bindings import pack as pack_bindings
 lua,bindings=pack_bindings(lua,[short.get("start_round","start_round")])
 print('Shared forwarding bindings:',bindings)
-art=(src/'data/art.p8data').read_text()
+lua,art,rom_manifest=pack_rom(lua,rom_art)
+(tmp/'rom-resources.json').write_text(json.dumps(rom_manifest,indent=2),encoding='utf-8')
 from radio_audio import with_scan
 audio=with_scan((src/'data/audio.p8data').read_text())
 head='pico-8 cartridge // http://www.pico-8.com\nversion 43\n__lua__\n'
@@ -474,6 +483,8 @@ lua='\n'.join(line.strip() for line in lua.splitlines() if line.strip())
 pieces=re.split(r'("(?:\\.|[^"\\])*")',lua)
 lua=''.join(p if i%2 else re.sub(r'\) +end\b',')end',p) for i,p in enumerate(pieces))
 candidate.write_text(head+lua+'\n'+art+'\n'+audio,encoding='utf-8')
+resource_audit=audit_resources(candidate)
+(tmp/'resource-audit.json').write_text(json.dumps(resource_audit,indent=2),encoding='utf-8')
 tokens,characters=token_count(candidate)
 if tokens>8192 or characters>65535:
     raise SystemExit(f'Build rejected: {tokens}/8192 tokens, {characters}/65535 characters. Previous game preserved.')

@@ -18,11 +18,16 @@ class Parser:
     def path(self):
         name=self.take()
         if not re.fullmatch(r'[A-Za-z_]\w*',name) or name in ('local','if','then','end','return','else','elseif','for','while','do','function'):raise ValueError('Not a name')
-        while self.peek()=='.':self.take();name+='.'+self.take()
-        if self.peek()=='[':
-            self.take();key=self.expr();self.need(']')
-            return ('index',name,key)
-        return ('name',name)
+        node=('name',name)
+        while self.peek() in ('.','['):
+            if self.peek()=='.':
+                self.take();key=self.take()
+                if node[0]=='name' and '.' not in node[1]:node=('name',node[1]+'.'+key)
+                else:node=('lookup',node,('string',json.dumps(key)))
+            else:
+                self.take();key=self.expr();self.need(']')
+                node=('index',node[1],key) if node[0]=='name' else ('lookup',node,key)
+        return node
     def expr(self,level=1):
         token=self.peek()
         if token=='-':
@@ -30,7 +35,16 @@ class Parser:
         elif token in ('not','#'):
             self.take();left=('call',token,[self.expr(6)])
         elif token=='{':
-            self.take();self.need('}');left=('call','empty',[])
+            self.take();items=[]
+            if self.peek()!='}':
+                while True:
+                    value=self.expr()
+                    if value[0]=='call' and value[1] not in ('record','empty','array','split'):raise ValueError('Array call may return multiple values')
+                    items.append(value)
+                    if self.peek()!=',':break
+                    self.take()
+                    if self.peek()=='}':break
+            self.need('}');left=('call','array',items) if items else ('call','empty',[])
         elif token=='(':
             self.take();left=self.expr();self.need(')')
         elif token in ('true','false','nil'):left=('literal',self.take())
@@ -58,6 +72,7 @@ class Compiler:
         if expr not in self.vars:self.vars.append(expr)
         return str(self.vars.index(expr)+1)
     def reference(self,node):
+        if node[0]=='lookup':raise ValueError('Computed owner assignment')
         if node[0]=='index':
             if node[2][0]=='number':return '4|'+self.register(node[1])+'|'+node[2][1]
             if node[2][0]!='name':raise ValueError('Computed assignment index')
@@ -69,6 +84,8 @@ class Compiler:
         return '1|'+self.register(name)
     def emit(self,node):
         kind=node[0]
+        if kind=='lookup':
+            OPCODES.add('[]');return self.emit(node[1])+self.emit(node[2])+['4|[]|2']
         if kind=='index' and (node[2][0]!='name' or '.' in node[2][1]):
             OPCODES.add('[]');return self.emit(('name',node[1]))+self.emit(node[2])+['4|[]|2']
         if kind in ('name','index'):return [self.reference(node)]
@@ -232,7 +249,7 @@ def pack(code):
 HELPERS='''
 calculation_cache={}
 calculation_ops={
- ["empty"]=function() return {} end,["[]"]=function(a,b) return a[b] end,
+ ["array"]=function(...) return {...} end,["empty"]=function() return {} end,["[]"]=function(a,b) return a[b] end,
  ["+"]=function(a,b) return a+b end,[".."]=function(a,b) return a..b end,["-"]=function(a,b) return a-b end,
  ["*"]=function(a,b) return a*b end,["/"]=function(a,b) return a/b end,
  ["%"]=function(a,b) return a%b end,["^"]=function(a,b) return a^b end,

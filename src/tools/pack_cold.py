@@ -24,6 +24,7 @@ class Body:
   p=self.p
   while p.peek() and p.peek() not in ('end','else','elseif'):
    if p.peek()=='if':self.condition();continue
+   if p.peek()=='while':self.while_loop();continue
    if p.peek()=='for':
     if self.tokens[p.i+2][0]=='in':self.each_loop()
     else:self.numeric_loop()
@@ -32,7 +33,7 @@ class Body:
     p.take()
     if not self.breaks:raise ValueError('Break outside loop')
     self.breaks[-1].append(self.emit('j',0));continue
-   if p.peek() in ('while','repeat','function','break'):raise ValueError('Native loop/function')
+   if p.peek() in ('repeat','function','break'):raise ValueError('Native loop/function')
    if p.peek()=='return':
     p.take();value=''
     if p.peek() not in ('end','else','elseif',''):value=self.expr()
@@ -55,14 +56,23 @@ class Body:
      for value in values:self.emit('v',value)
      for path in reversed(lhs):self.emit('p',ColdCompiler(self.locals).reference(path))
      continue
-    c=ColdCompiler(self.locals);target=c.reference(lhs[0])
+    c=ColdCompiler(self.locals)
+    if lhs[0][0]=='lookup' and op!='=':raise ValueError('Computed compound assignment stays native')
     if op!='=':
      values[0]=';'.join(c.emit(lhs[0]))+';'+values[0]+';4|'+op[0]+'|2'
-    self.emit('s',target,values[0])
+    if lhs[0][0]=='lookup':
+     self.emit('w',';'.join(c.emit(lhs[0][1])),';'.join(c.emit(lhs[0][2])),values[0])
+    else:self.emit('s',c.reference(lhs[0]),values[0])
    elif op=='(' and len(lhs)==1:
     p.i-=len(LEX.findall(lhs[0][1]));self.emit('c',self.expr())
    elif local and len(lhs)==1:self.emit('s',ColdCompiler(self.locals).reference(lhs[0]),'0')
    else:raise ValueError('Unsupported statement')
+ def while_loop(self):
+  p=self.p;p.need('while');start=len(self.rows)
+  condition=self.expr();p.need('do');jump=self.emit('i',condition,0)
+  self.breaks.append([]);self.block();p.need('end');self.emit('j',start)
+  self.rows[jump][2]=len(self.rows)
+  for j in self.breaks.pop():self.rows[j][1]=len(self.rows)
  def numeric_loop(self):
   p=self.p;p.need('for');name=p.take();p.need('=')
   initial=self.expr();p.need(',');limit=self.expr();step='1'
@@ -106,7 +116,7 @@ class Body:
   for j in exits:self.rows[j][1]=len(self.rows)
 
 def pack(code):
- names=set(re.findall(r'function (\w+)\(',code));PURE.update(names|set('cocreate coresume costatus assert yield compute calculate add del sfx music reload stat poke memcpy memset palt pal camera cls rect rectfill line pset spr sspr print map circ circfill fillp type tostr tonum split'.split()))
+ names=set(re.findall(r'function (\w+)\(',code));PURE.update(names|set('cocreate coresume costatus assert yield compute calculate add del sfx music reload srand stat poke memcpy memset palt pal camera cls rect rectfill line pset spr sspr print map circ circfill fillp type tostr tonum split'.split()))
  protected=set('empty touch overlap step_particles integrate integrate_y patrol player_input player_animation evaluate_calculation read_calculation calculate compute record assign unpack_text decode_frame unpack_pixels draw_portrait third_transport move_on_solids step_projectiles robot_turn reverse_text iteration_draw cell_step collector_step draw_charge deploy_update aircraft_update update_third fourth_route load_third_resources fifth_projectiles fifth_swarm fifth_full_map fifth_swarm_unit'.split())
  blocks=re.split(r'(?=\nfunction \w+\()', '\n'+code);out=[];count=0
  for block in blocks:
@@ -137,6 +147,7 @@ function execute(data,...)
   for row in all(split(unpack_text(data),"`",false)) do
    local p=split(row,":",false) local op=p[1]
    if op=="j" then p[2]=tonum(p[2])+1
+   elseif op=="w" then for j=2,4 do p[j]=read_calculation(p[j]) end
    elseif op=="p" then p[2]=split(p[2],"|")
    elseif op=="s" then p[2]=split(p[2],"|") p[3]=read_calculation(p[3])
    else p[2]=read_calculation(p[2]) if op=="i" then p[3]=tonum(p[3])+1 end end
@@ -149,6 +160,9 @@ function execute(data,...)
   local p=code[i] local op=p[1]
   if op=="j" then i=p[2]
   elseif op=="i" then if evaluate_calculation(p[2],vars) then i+=1 else i=p[3] end
+  elseif op=="w" then
+   local owner=evaluate_calculation(p[2],vars) local key=evaluate_calculation(p[3],vars)
+   owner[key]=evaluate_calculation(p[4],vars) i+=1
   elseif op=="v" then n+=1 stack[n]=evaluate_calculation(p[2],vars) i+=1
   elseif op=="s" or op=="p" then
    local target=p[2] local value=stack[n]

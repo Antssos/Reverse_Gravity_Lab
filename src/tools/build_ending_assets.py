@@ -5,7 +5,7 @@ import re
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "src/carts/walle_eva_creation.p8"
-TARGET = ROOT / "src/ending/assets.lua"
+TARGET = ROOT / "src/data/ending_assets.lua"
 
 
 def encode(pixels):

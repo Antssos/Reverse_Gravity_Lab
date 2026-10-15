@@ -8,6 +8,7 @@ PAIRS=[]
 VOCAB=[]
 PREFIXES={}
 PIXEL_SOURCES=set()
+PACKED_SOURCES=set()
 
 
 def pack(data):
@@ -24,6 +25,7 @@ def pack(data):
 
 def helpers(source):
     global PAIRS,VOCAB,PREFIXES,PIXEL_SOURCES
+    PACKED_SOURCES.clear()
     PIXEL_SOURCES=set(re.findall(r'\bdecode_frame\("([0-9a-f~]+)"',source))
     for match in re.finditer(r'\b(?:title_frames|tutorial_frames)=([^\n]+)',source):
         PIXEL_SOURCES.update(re.findall(r'"([0-9a-f~]+)"',match[1]))
@@ -69,5 +71,7 @@ def compact(code,decoder):
     def replace(m):
         try:value=json.loads(m[0])
         except ValueError:return m[0]
-        return json.dumps(pack(value),ensure_ascii=False) if value in PIXEL_SOURCES else m[0]
+        if value not in PIXEL_SOURCES:return m[0]
+        encoded=pack(value);PACKED_SOURCES.add(encoded)
+        return json.dumps(encoded,ensure_ascii=False)
     return re.sub(r'"(?:\\.|[^"\\])*"',replace,code)

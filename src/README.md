@@ -1,66 +1,27 @@
-# 源码与试玩
+# 源码与构建
 
-五关正式卡带为 [carts/practice.p8](carts/practice.p8)，完整游戏从 [launchers/run_game.cmd](launchers/run_game.cmd) 启动。
+当前正式游戏为单个[carts/practice.p8](carts/practice.p8)。关卡预览共用同一编译结果，以启动参数选择关卡；collector与二三关桥接预览只替换初始化入口。原CG[carts/walle_eva_creation.p8](carts/walle_eva_creation.p8)保留原路径。
 
-## 启动入口
-
-所有 CMD 文件位于 `launchers/`。脚本会定位到 `src/`，使用仓库根目录的 `pico-8/pico8.exe`；设置 `PICO8_EXE` 可覆盖运行程序路径。
-
-| 脚本 | 用途 |
+| 目录 | 内容 |
 |---|---|
-| [run_game.cmd](launchers/run_game.cmd) | 完整五关游戏 |
-| [preview_level2.cmd](launchers/preview_level2.cmd) | 第二关独立预览 |
-| [preview_level3_logic.cmd](launchers/preview_level3_logic.cmd) | 正式卡带第三关试玩 |
-| [preview_level3.cmd](launchers/preview_level3.cmd) | 第三关独立预览 |
-| [preview_level3_art.cmd](launchers/preview_level3_art.cmd) | 第三关独立美术预览 |
-| [preview_level4.cmd](launchers/preview_level4.cmd) | 第四关独立预览 |
-| [preview_level5.cmd](launchers/preview_level5.cmd) | 正式卡带第五关快速测试 |
-| [preview_level23_bridge.cmd](launchers/preview_level23_bridge.cmd) | 二、三关衔接预览 |
-| [preview_cinematic.cmd](launchers/preview_cinematic.cmd) | 第一关过场预览 |
-| [preview_map.cmd](launchers/preview_map.cmd) | 归档地图预览 |
+| `game/` | 五关玩法、共享物理、剧情、P单元跳过、结局时间轴 |
+| `level5/` | 正式第五关适配/渲染；仍供原型构建使用的来源文件 |
+| `data/` | 原始美术、音频、字符表及生成的结局CG流 |
+| `carts/` | 正式产物、各关预览和CG源；旧卡带在`archive/` |
+| `launchers/` | CMD启动入口 |
+| `docs/` | 当前文档和构建清单；旧验收与旧交接在`archive/` |
+| `tools/` | 本地构建工具，只有必要改动文件显式跟踪 |
 
-## 1014迭代入口
-
-- [完整五关](launchers/run_game.cmd)
-- [黄色拾取无人机](launchers/preview_collector.cmd)
-
-完整游戏与各关预览共用同一份编译结果，预览通过启动参数选择关卡。拾取无人机预览从第五关开始，预置第四关的拾取无人机奖励，保留实际移动、收集、供电和Boss战。
-
-## 文件维护
-
-编辑 `game/` 中的玩法源码和 `data/` 中的素材。`carts/` 保存构建结果，历史版本集中在 `carts/archive/`；启动脚本已使用对应的新路径。
-
-`tools/` 与 `tests/` 是本地开发辅助目录，已从 Git 跟踪中移除并加入忽略规则。现有文件和未提交修改均保留；复制工作区时可按开发需要一起复制。
-
-## 本地构建与检查
-
-在仓库根目录运行：
+在仓库根目录执行：
 
 ```powershell
-python src/tools/build_game.py
+python src/tools/build_game.py --skip-runtime-check
 ```
 
-构建刷新`carts/practice.p8`、第二/三/五关预览、衔接预览及`carts/collector_preview.p8`。`build_level2_preview.py`和`build_level3.py`调用同一套完整构建。容量或原生启动检查失败时保留此前正式卡带；使用`--candidate-only`可仅更新工作区`tmp/`中的候选文件。本轮交付格式为单个`.p8`，用户已取消PNG导出要求。
+构建生成原CG的无损资源流，复用既有精灵/音频烘焙，整合五关与结局，再做容量、程序调用引用和ROM资源还原核对。所有预览准备完、容量通过后才发布；失败保留之前正式卡带。`--candidate-only`只生成`tmp`候选，不发布。未获用户明确要求，不启动游戏、试听或运行测试。
 
-原生回归使用本地 PICO-8，例如：
+ROM资源容器使用原精灵和地图的12KiB空间。原素材先编码到容器，开始游戏或恢复基础资源时还原；资源读取使用`0x5e00..0x5eff`的256字节暂存，不覆盖字体和第五关画面缓存。运行不依赖外部文件。源美术仍在`data`，正式卡带的`__gfx__/__map__`不能作为可编辑的美术源。
 
-```powershell
-python src/tests/test_warehouse_music.py
-```
+P入口为`skip_update()`，普通流程与快进共用完成回调；结局入口为`ending_enter(name)`，统一转入`ending_present_begin`。内部接口见[结局呈现](docs/结局呈现.md)与[收尾方案](../plan/1015收尾迭代.md)。
 
-## 说明文档
-
-- [第三、四关流程](docs/第三四关流程.md)
-- [第二关试玩说明](docs/第二关试玩说明.md)
-- [物理与关卡复用约定](docs/物理与关卡复用约定.md)
-- [历史开发记录](docs/history.md)
-- [早期第三关记录](docs/archive/README.md)
-- [游戏策划](../plan/游戏策划.md)
-
-第五关已合入正式卡带，不使用 `load()` 切换卡带。整合源码由 `level5/assembler.py` 选取第五关业务，并复用主游戏的物理、输入和资源；`level5/integrated_render.lua` 提供正式版绘制。此前独立原型卡带和 PNG 位于 `carts/archive/level5-prototype/`。
-
-礼包使用 F：附近交互优先；无交互物体时打开居中弹窗，再按 F 领取固定能力。弹窗暂停游戏，剧情与演出期间不可打开。E 不再承担操作。GET OUT / RETURN 复用同一弹窗，A/D 选择、F 确认。
-
-通知铃铛与电量条同步显示，固定在原最小礼物HUD的位置；灰色常驻，待领取时每秒闪烁一次并显示F，领取后恢复灰色并隐藏提示。按用户要求，后续仅在明确要求测试时运行测试；构建可使用`--skip-runtime-check`跳过运行检查。
-
-礼包恢复为ACCEPT / REJECT：F打开，A/D选择，F确认。拒绝后奖励作废；第三关礼包的REJECT会叠加EVE定时提醒，按F返回选择，必须ACCEPT才能关闭通知。提醒与通知期间世界保持暂停。
+旧版本的测试记录只说明当时产物，不验证本轮版本。[当前构建清单](docs/current-build.json)记录静态结果；[历史五关验收](docs/archive/1014-validation/FIVE_LEVEL_VALIDATION.md)完整保留原日志和截图。

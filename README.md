@@ -1,56 +1,44 @@
 # Reverse Gravity Lab
 
-PICO-8 五关游戏。所有启动脚本集中在 [src/launchers/](src/launchers/)。
+PICO-8 单卡五关游戏。本文件对应 `codex/1015-integration` 的1015收尾版本；主协调者审查后合并，不直接覆盖主工作区。
 
-## 开始游戏
+双击 [完整游戏](src/launchers/run_game.cmd) 从第一关开始。PICO-8 位于本地 `pico-8/pico8.exe`，也可用 `PICO8_EXE` 指定。正式产物是 [practice.p8](src/carts/practice.p8)，运行时无需外部图片、音频或其他卡带。
 
-双击 [run_game.cmd](src/launchers/run_game.cmd) 启动完整游戏。本地运行程序应位于 `pico-8/pico8.exe`；也可以通过环境变量 `PICO8_EXE` 指定安装路径。
+| 按键 | 行为 |
+|---|---|
+| A / D | 移动；弹窗左右选择 |
+| 空格 | 跳跃；第五关部署时按住1秒蓄力，松开后才能再次发射 |
+| W | 解锁后反转重力，保留速度 |
+| F | 附近交互优先，其次通知；对白继续、选项确认、读信和重启 |
+| S | 获得第三份礼包后切换部署 |
+| P | 按下沿跳过当前控制单元；下一段对白或动画需要另按一次 |
 
+前四关交电目标为50、100、150、200。第五关Boss三阶段血量100、100、999；最后一阶段是终局演出。炮台蓄力消耗10电，命中伤害10。四份礼包全部接受且未过期进入Terra，否则完成第五关进入Sol；第三关选择GET OUT进入Luna。
 
-| 入口                                             | 内容                   |
-| -------------------------------------------------- | ------------------------ |
-| [完整游戏](src/launchers/run_game.cmd)           | 从第一关开始           |
-| [第二关](src/launchers/preview_level2.cmd)       | 第二关独立预览         |
-| [第三关](src/launchers/preview_level3_logic.cmd) | 正式卡带直接进入第三关 |
-| [第四关](src/launchers/preview_level4.cmd)       | 第四关独立预览         |
-| [过场](src/launchers/preview_cinematic.cmd)      | 第一关过场演出         |
+三结局共享原色CG与32秒字幕、黑屏和署名时间轴。32秒后出现浅黄色信件通知，F打开、再按F关闭，再按F开始新一轮。自然流程在爆炸音效真正结束后启动结局音乐；P跳过会先停止当前爆炸音效。新的共同音轨尚待指定，目前统一沿用已有曲目7。
 
-## 1014迭代
+P不会替玩家选择GET OUT / RETURN、接受或拒绝礼包，也不会代读尾信或重启。每次只完成当前单元，长按不重复。完整规则见[收尾方案](plan/1015收尾迭代.md)。
 
-前四关目标依次为50、100、150、200，第五关为200血Boss战，支持小额交付。F优先交互附近物体，远离交互物体时打开礼包，A/D选择ACCEPT或REJECT，F确认；S在获得奖励后切换部署，W继续反转重力。基础容量25格，容量奖励升至50格。
+| 入口 | 内容 |
+|---|---|
+| [第二关](src/launchers/preview_level2.cmd) | 同一正式卡带的第二关入口 |
+| [第三关](src/launchers/preview_level3_logic.cmd) | 同一正式卡带的第三关入口 |
+| [第四关](src/launchers/preview_level4.cmd) | 同一正式卡带的第四关入口 |
+| [第五关](src/launchers/preview_level5.cmd) | 预置能力的Boss预览 |
+| [二三关衔接](src/launchers/preview_level23_bridge.cmd) | 扫描、监控与音乐交接 |
 
-双击[完整游戏](src/launchers/run_game.cmd)试玩；[黄色拾取无人机](src/launchers/preview_collector.cmd)提供独立能力演示。本轮按用户确认交付单个`.p8`，取消PNG导出要求。
+## 构建与维护
 
-奖励、能力、剧情与音频已通过原生回归，前两关各自完成实际按键自然路线。完整五关的自动流程、物理与切关检查见 [五关整合验收](src/docs/FIVE_LEVEL_VALIDATION.md)；全程人工自然通关仍待试玩验收，实施规格和验证状态记录在[游戏策划](plan/游戏策划.md)的1014实施章节。
+```powershell
+python src/tools/build_game.py --skip-runtime-check
+```
 
-## 目录
+仅在用户明确要求时运行测试；默认构建跳过游戏启动，容量与素材生成照常执行。当前版本只做构建及静态核对，未启动、试听或完成通关。准确容量和资源哈希见[当前构建清单](src/docs/current-build.json)。
 
+`src/game`保存逻辑；`src/level5`保存正式适配和渲染及有引用的原型来源；`src/data`保存素材；`src/carts`保存正式、预览和原CG；`src/launchers`保存启动脚本；`src/docs`保存当前说明，历史验收集中在其`archive`目录；`plan`保存策划。本地日志、截图和本轮临时交接放`tmp`。
 
-| 路径                                 | 内容                        |
-| -------------------------------------- | ----------------------------- |
-| `src/game/`                          | 玩法、物理、剧情及绘制源码  |
-| `src/data/`                          | 图像、音频及烘焙数据        |
-| `src/carts/`                         | 当前正式卡带和各关预览      |
-| `src/carts/archive/`                 | 历史地图卡带与旧版 PNG 卡带 |
-| `src/launchers/`                     | 所有 CMD 启动入口           |
-| `src/docs/`                          | 流程说明与开发记录          |
-| `plan/游戏策划.md`                   | 唯一进入 Git 的策划案       |
-| `plan/level2/`、`level3/`、`level4/` | 本地各关地图、对白和截图    |
-| `music/`                             | 音乐及音效源文件            |
+卡带的精灵/地图ROM现在存放无损压缩资源，运行时恢复原素材。请编辑源码和`src/data`，不要在编译卡带内直接编辑精灵表。原CG仍为 [walle_eva_creation.p8](src/carts/walle_eva_creation.p8)。
 
-[源码说明](src/README.md)介绍构建及预览用途；[游戏策划](plan/游戏策划.md)记录关卡设计；当前玩法见[第三、四关流程](src/docs/第三四关流程.md)。
+`tools`和`tests`仍按规则忽略；必要且实际改动的构建助手单独跟踪。完整重建还需要本地既有烘焙依赖及PICO-8；没有把整个工具目录或运行时加入Git。
 
-## 本地开发文件
-
-`src/tests/` 和 `src/tools/` 保留在本地，已加入 Git 忽略并停止跟踪。新克隆的仓库需要另行复制这两个目录才能构建或运行开发测试。在当前工作区根目录执行 `python src/tools/build_game.py` 可更新正式卡带。
-
-`pico-8/`、`tmp/`、`.tmp/`、`pic/`、本地工具配置和对话附件也按现有忽略规则保留。临时文件归档及恢复清单位于 `tmp/workspace-organization-2026-10-14/`。
-
-
-## 五关完整流程
-
-正式游戏为单个 [practice.p8](src/carts/practice.p8)，从第一关到第五关、救援和 TRUE END 都在同一个 Lua 环境内运行。第三关结算选择 RETURN 后进入第四关；第四关交满目标，直接进入第五关，保留容量、能力、奖励选择和背包、重力。GET OUT 分支保留普通结局。
-
-第五关在左上充电仓倒置落脚后按 F 给右侧炮台供电。获得部署能力后按 S 部署，空格逐发射击，W 继续反转弹体重力；炮台随原升降平台移动、向左平抛。没有部署能力时可通过 W 反转敌方炸弹反击。远离充电仓时按 F 打开第四关礼包，选择 ACCEPT 领取黄色拾取无人机，或 REJECT 拒绝。Boss 固定200血。击败 Boss 后播放完整爆炸、EVE 救援和真结局，F 开始新一轮。
-
-[第五关整合画面](src/level5/previews/integrated-contact-sheet.png) · [整合与验证记录](src/docs/FIVE_LEVEL_VALIDATION.md)
+[游戏策划](plan/游戏策划.md) · [源码说明](src/README.md) · [结局呈现](src/docs/结局呈现.md) · [历史验收](src/docs/archive/1014-validation/FIVE_LEVEL_VALIDATION.md)
