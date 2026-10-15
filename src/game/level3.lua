@@ -210,7 +210,7 @@ function step_projectiles(list,harm)
    end
    if harm then
     for c in all(crafts) do
-     if (c!=b.owner or b.age>6) and touch(b,c) then destroy_craft(c,b.counter) removed=true break end
+     if (c!=b.owner or b.age>30) and touch(b,c) then destroy_craft(c,b.counter) removed=true break end
     end
    end
    for s in all(solids) do if overlap(b,s) then removed=true break end end

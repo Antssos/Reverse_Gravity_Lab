@@ -168,7 +168,8 @@ sfx(ad==3 and dg[id-15] or id,3)
 end
 function cf(ar,ao,dh,br)
 local di=br and aT or aK
-for b in all(ao)do if b!=dh and di(ar,b)then return true end end
+for b in all(ao)do
+if b!=dh and di(ar,b)then return true end end
 end
 function fA(ar,bK,br)
 local ab=ar.ab local aB=z3("$1か0れ^pサャさ",ar,ab,bK)
@@ -961,7 +962,7 @@ end
 end
 if ba then
 for c in all(da)do
-if(c!=b.aj or b.al>6)and aT(b,c)then cZ(c,b.q9)del(da,c)ai=true break end
+if(c!=b.aj or b.al>30)and aT(b,c)then cZ(c,b.q9)del(da,c)ai=true break end
 end
 end
 if bY then
