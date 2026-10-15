@@ -16,10 +16,11 @@ function save_progress()
   if run.expired[i] then expired+=2^(i-1) end
  end
  dset(1,stage) dset(2,picked) dset(3,expired) dset(0,101)
+ dset(4,max(dget(4),stage))
 end
 
-function menu_start(resume)
- local n=resume and dget(1) or 1
+function menu_start(resume,n)
+ n=n or (resume and dget(1) or 1)
  local picked=resume and dget(2) or 0
  local expired=resume and dget(3) or 0
  save_ready=false main_menu=nil bridge_age=nil fifth_story=nil
@@ -27,7 +28,7 @@ function menu_start(resume)
  state="menu" reload(0x3100,0x3100,0x1200) start_round()
  for i=1,4 do
   run.done[i]=i<n
-  run.picked[i]=band(picked,2^(i-1))!=0
+  run.picked[i]=i<n and band(picked,2^(i-1))!=0
   run.expired[i]=band(expired,2^(i-1))!=0
  end
  run.capacity=run.picked[1] and 50 or 25
@@ -44,6 +45,14 @@ end
 function menu_update()
  local a=key_pressed(4,"ma") local d=key_pressed(7,"md")
  local f=key_pressed(9,"mf")
+ if main_menu==3 and menu_open then
+  if a!=d and (a or d) then flow=(flow+(a and 4 or 1))%6 end
+  if f then
+   if flow==0 then menu_open=false
+   elseif flow<=max(1,dget(4)) then menu_start(true,flow) end
+  end
+  return
+ end
  if menu_open then
   if a!=d and (a or d) then menu_open=a and 1 or 2 end
   if f then
@@ -54,7 +63,7 @@ function menu_update()
    else menu_open=false end
   end
  elseif a!=d and (a or d) then main_menu=(main_menu+(a and -2 or 0))%6+1
- elseif f then menu_open=1 end
+ elseif f then menu_open=1 flow=0 end
 end
 
 function menu_draw()
@@ -67,6 +76,7 @@ function menu_draw()
  ui_text(text,x+4,100,10)
  rectfill(0,119,127,127,0)
  pair_hint("Select",1,120) key_hint("F","Confirm",88,120)
+ if main_menu==3 and menu_open then flow_draw() return end
  if menu_open then
   local message="COMING SOON."
   local action="CONFIRM"
@@ -76,4 +86,20 @@ function menu_draw()
   pal(1,0) pal(12,10) pal(7,10)
   modal_popup(menu_open,message,true,text,action) pal(0)
  end
+end
+
+function flow_draw()
+ cls(0)
+ local top=max(1,dget(4))
+ for i=1,5 do
+  local x=8+(i-1)*22 local c=flow==i and 7 or i<=top and 10 or 5
+  if i<5 then line(x+12,46,x+22,46,c) end
+  rect(x,40,x+12,52,c) ui_text(tostr(i),x+5,44,c)
+ end
+ line(102,53,102,65,5) line(24,65,102,65,5)
+ line(24,65,24,73,5) line(54,65,54,73,5) line(84,65,84,73,5)
+ rect(14,73,34,83,5) rect(44,73,64,83,5) rect(74,73,94,83,5)
+ ui_text("???     ???    ???",19,76,5)
+ ui_text("BACK",56,96,flow==0 and 10 or 5)
+ pair_hint("Select",1,120) key_hint("F","Confirm",88,120)
 end

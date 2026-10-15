@@ -56,7 +56,7 @@ def pack(code,art):
     archive=bytearray();refs={};manifest=[]
     for value in sorted(set(strings),key=len,reverse=True):
         data=bytes(indices[c] for c in value[2:])
-        if len(archive)+len(data)>0x3000:continue
+        if len(archive)+len(data)>0x3100:continue
         offset=len(archive);archive.extend(data)
         assert '!!'+''.join(ALPHABET[i] for i in archive[offset:])==value
         refs[value]=f'ROM:{offset}:{len(data)}'
@@ -66,10 +66,12 @@ def pack(code,art):
         except ValueError:return m[0]
         return json.dumps(refs[value]) if value in refs else m[0]
     result=re.sub(r'"(?:\\.|[^"\\])*"',replace,code)
-    used=len(archive);archive.extend(b'\0'*(0x3000-used))
+    used=len(archive);archive.extend(b'\0'*(0x3100-used))
     gfx='\n'.join(''.join(f'{b&15:x}{b>>4:x}' for b in archive[y:y+64]) for y in range(0,8192,64))
     tiles='\n'.join(archive[y:y+128].hex() for y in range(8192,12288,128))
     art=re.sub(r'(__gfx__\n).*?(?=\n__)',lambda m:m[1]+gfx,art,flags=re.S)
     art=re.sub(r'(__map__\n).*?(?=\n__)',lambda m:m[1]+tiles,art,flags=re.S)
-    print('ROM pixel archive:',used,'/ 12288 bytes,',len(refs),'streams,',len(code)-len(result),'code characters saved')
+    flags='\n'.join(archive[y:y+128].hex() for y in range(12288,12544,128))
+    art=re.sub(r'(__gff__\n).*?(?=\n__)',lambda m:m[1]+flags,art,flags=re.S)
+    print('ROM pixel archive:',used,'/ 12544 bytes,',len(refs),'streams,',len(code)-len(result),'code characters saved')
     return result,art,{'bytes':used,'streams':manifest,'code_characters_saved':len(code)-len(result)}

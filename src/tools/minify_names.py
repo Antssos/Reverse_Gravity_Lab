@@ -5,13 +5,17 @@ def pack(code):
  parts=re.split(r'("(?:\\.|[^"\\])*")',code)
  counts=collections.Counter(re.findall(r'\b[A-Za-z_]\w*\b',''.join(parts[::2])))
  literal_words={text[1:-1] for text in parts[1::2] if re.fullmatch(r'"[A-Za-z_]\w*"',text)}
+ # The game's progress table shadows the console run command.
+ shadow_run=not re.search(r'\brun\s*\(',''.join(parts[::2]))
+ if shadow_run:literal_words.discard('run')
+ reserved=RESERVED-{'run'} if shadow_run else RESERVED
  used=set(counts)|RESERVED;aliases={}
  candidates=itertools.chain(string.ascii_letters,(a+b for a in string.ascii_lowercase for b in string.ascii_letters))
  for name,n in counts.most_common():
-  if len(name)<=2 or name in RESERVED or name in literal_words or any(name.startswith(p) and name[len(p):].isdigit() for p in literal_words):continue
+  if len(name)<=2 or name in reserved or name in literal_words or any(name.startswith(p) and name[len(p):].isdigit() for p in literal_words):continue
   alias=next(v for v in candidates if v not in used);used.add(alias);aliases[name]=alias
  pattern=re.compile(r'\b('+'|'.join(map(re.escape,aliases))+r')\b')
  for i,text in enumerate(parts):
-  if not i%2 or re.match(r'"(?:[0-6]\||[sicrvjw]:|!?[A-Za-z_]\w*:)',text):
+  if not i%2 or re.match(r'"(?:[0-6]\||[sicrvjw]:|!?[A-Za-z_]\w*:)',text) or shadow_run and text=='"run"':
    parts[i]=pattern.sub(lambda m:aliases[m[0]],text)
  return ''.join(parts),aliases

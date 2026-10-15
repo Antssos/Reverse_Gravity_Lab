@@ -17,13 +17,14 @@ def pack(code,excluded=()):
         return ''
     body=WRAPPER.sub(replace,code)
     if not rows:return code,0
+    rows.sort(key=lambda row:row.split('\t')[1:])
     original=rows[:]
     runner=collections.Counter(row.split('\t')[1] for row in rows).most_common(1)[0][0]
     rows=[row.replace('\t'+runner+'\t','\t',1) if row.split('\t')[1]==runner else row for row in rows]
     assert [row.replace('\t','\t'+runner+'\t',1) if row.count('\t')==1 else row for row in rows]==original
     chunks=[];chunk=[];size=0
     for row in rows:
-        if size+len(row)+1>24000 and chunk:
+        if size+len(row)+1>30000 and chunk:
             chunks.append('\n'.join(chunk));chunk=[];size=0
         chunk.append(row);size+=len(row)+1
     if chunk:chunks.append('\n'.join(chunk))
