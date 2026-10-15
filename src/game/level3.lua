@@ -170,7 +170,7 @@ function destroy_craft(c)
    s.craft=nil s.age=300
    for b in all(bombs) do
     if b.owner==c then
-     del(bombs,b) b.value=3 b.w=8 b.h=13 add(batteries,b)
+     del(bombs,b) b.value=3 b.w=8 b.h=13 register_cell(b)
     end
    end
    cell_scatter(c)
@@ -365,7 +365,7 @@ function cell_scatter(c)
  local direction=flr(rnd(8))
  for i=1,2 do
   local angle=direction/8
-  add(batteries,{x=c.x+2,y=c.y-3.5,w=8,h=13,value=3,vx=cos(angle)*1.4,vy=sin(angle)*1.4})
+  register_cell({x=c.x+2,y=c.y-3.5,w=8,h=13,value=3,vx=cos(angle)*1.4,vy=sin(angle)*1.4})
   direction=(direction+1+flr(rnd(7)))%8
  end
  cell_budget()

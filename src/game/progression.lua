@@ -143,6 +143,15 @@ function cell_solids()
  return {{x=0,y=level.floor,w=192,h=16},{x=0,y=0,w=192,h=level.ceiling}}
 end
 -- One swept movement per axis, independent of the four player physics substeps.
+function register_cell(b)
+ b.safe=15
+ if run.bounce then
+  for s in all(cell_solids()) do
+   if overlap(b,s) then b.y=b.y+b.h/2<s.y+s.h/2 and s.y-b.h or s.y+s.h end
+  end
+ end
+ add(batteries,b)
+end
 function cell_step()
  local solids=cell_solids() local g=level.battery_g*(stage==1 and 1 or gravity)
  local width=stage>=3 and stage!=5 and 256 or 192 local height=stage>=3 and stage!=5 and 192 or stage>=2 and lab.height or 128
@@ -170,9 +179,12 @@ function cell_step()
   end
   if b.x<4 or b.x+b.w>width-4 then b.x=mid(4,b.x,width-4-b.w) b.vx=-b.vx end
   if b.y<0 or b.y+b.h>height then b.y=mid(0,b.y,height-b.h) b.vy=-b.vy end
+  b.safe=max(0,(b.safe or 0)-1)
   local lost=false
+  if b.safe==0 then
   for h in all(hazards) do if overlap(b,h) then lost=true break end end
   for bomb in all(bombs or {}) do if overlap(b,bomb) then lost=true break end end
+  end
   if lost then burst(b) del(batteries,b) else collect_cell(player,b) end
  end
 end
