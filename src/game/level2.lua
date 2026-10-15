@@ -257,8 +257,7 @@ function draw_lab_bridge()
  end
  rectfill(0,108,127,127,0) rect(2,2,125,125,2)
  print("RED PROTOCOL / CAM-07",6,8,8)
- if not bridge_pages then bridge_pages=split(bridge_text,"|",false) end
- print(bridge_pages[beat+1],6,18,8)
+ print(split(bridge_text,"|",false)[beat+1],6,18,8)
  if beat>=4 then
   local x=mid(-18,(bridge_age-360)/1.5-18,42)
   palt(0,false) palt(15,true)
