@@ -34,3 +34,5 @@
 [正式版画面](previews/integrated-contact-sheet.png) · [验收记录](../docs/FIVE_LEVEL_VALIDATION.md)
 
 原橙色礼盒保留在EVE领取弹窗的`GIFT RECEIVED`标题左侧；HUD改用铃铛。
+
+铃铛HUD直接悬浮在地图上，不绘制底板。弹窗中的F确认框始终白色；A/D选项框仍按选中状态变淡蓝。

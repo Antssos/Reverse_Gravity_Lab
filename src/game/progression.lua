@@ -41,7 +41,6 @@ function reward_update()
 end
 function draw_gift(x,y)
  x-=8 y-=4
- rectfill(x+1,y,x+15,y+8,1) rectfill(x,y+1,x+16,y+7,1)
  local c=run.pending and (fifth_ui_age or frame)%30<15 and 11 or 6
  circfill(x+7,y+3,2,c) rectfill(x+5,y+3,x+9,y+4,c)
  line(x+4,y+5,x+10,y+5,c) pset(x+7,y+7,c)
@@ -69,8 +68,7 @@ function modal_popup(selected)
   local labels={"50 CELLS","CELL BOUNCE","S: DEPLOY","COLLECTOR"}
   ui_text(labels[run.pending],23,60,7)
  end
- local c=selected and 12 or 7
- rect(23,83,77,92,c) ui_text("F: CONFIRM",30,86,7)
+ rect(23,83,77,92,7) ui_text("F: CONFIRM",30,86,7)
 end
 function draw_reward() modal_popup() end
 function choice_boxes(selected,left,right)
