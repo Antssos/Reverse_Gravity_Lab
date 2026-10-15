@@ -65,7 +65,7 @@ function warehouse_scene(edge)
   if not a and not d then choice_ready=true end
   if choice_ready and a!=d then choice=a and 1 or 2 end
   if edge and choice then
-   if choice==1 then run.expired[3]=true state="normal_end"
+   if choice==1 then run.expired[3]=true ending_enter("Luna")
    else
     checkpoint={x=player.x,y=player.y,charge=charge,gravity=gravity}
     start_fourth()
@@ -84,7 +84,5 @@ function warehouse_overlay()
    end
  elseif state=="choice" then
   modal_popup(choice)
- elseif state=="normal_end" then
-  camera() cls(0) print("normal end",44,55,7) print("the truth leaves the warehouse",7,69,6)
  end
 end

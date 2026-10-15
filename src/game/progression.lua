@@ -187,6 +187,7 @@ function deployed_move()
  player.x=deployed.x+deploy_x player.y=deployed.y+deploy_y player.vx=0 player.vy=0 player.grounded=true
 end
 function iteration_update()
+ if stage!=5 and scene_update() then return end
  if stage==5 then fifth_update() return end
  if reward_update() then return end
  if state=="gift_intro" then gift_intro_update() return end

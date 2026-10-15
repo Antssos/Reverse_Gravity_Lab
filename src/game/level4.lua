@@ -53,5 +53,5 @@ function fourth_unload() third_interact() end
 
 function fourth_complete()
  if state!="play" then return end
- run.done[4]=true state="fourth_end" bridge_age=0 deployed=nil
+ run.done[4]=true scene_begin("bridge")
 end

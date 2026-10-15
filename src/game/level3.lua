@@ -311,11 +311,7 @@ function third_interact()
 end
 
 function update_third()
- if state=="fourth_end" then
-  bridge_age+=1
-  if bridge_age>=30 then start_fifth({run=run,charge=charge,gravity=gravity}) end
-  return
- end
+ if scene_update() then return end
  local edge=f_pressed("f_before")
  if state=="dead" and edge then if stage>=4 then start_fourth(true) else start_third() end return end
  if key_pressed(19,"p_before") then
