@@ -135,6 +135,7 @@ first=first.replace(' if t>=270 and t<450 then\n  reverse_vy-=0.015\n  reverse_y
 # Both levels share the robot renderer; retain the standalone lab helper in source.
 first=first.replace('2,2,facing_left)\n','2,2,facing_left,stage==2 and gravity<0)\n')
 second=(src/'game/level2.lua').read_text()
+second=second.replace('print(split(bridge_text,"|",false)[beat+1],6,18,8)', 'local rows=split(bridge_text,"|",false) print(rows[beat+1],6,18,8)')
 second=second[:second.index('function lab_robot()')]+second[second.index('function draw_lab()'):]
 second=second.replace(' lab_robot() camera()', ' robot() camera()')
 second=second.replace(' lab_hint="space: jump to device"','')
@@ -319,10 +320,11 @@ first=first.replace('function robot()\n','function robot()\n if scene and scene.
 first=first.replace('function draw_explosion(y,t,spacing)\n','function draw_explosion(y,t,spacing,z,left)\n z=z or 1 left=left or 0\n')
 first=first.replace('circfill(p.x,p.y,p.r+(160-p.life)*0.035,p.life>60 and 5 or 1)','circfill(left+p.x*z,p.y*z,(p.r+(160-p.life)*0.035)*z,p.life>60 and 5 or 1)')
 first=first.replace('blast(x,y,r)\n   end','blast(left+x*z,y*z,r*z)\n   end').replace('rectfill(p.x,p.y,p.x+3,p.y+4,p.c)','rectfill(left+p.x*z,p.y*z,left+(p.x+3)*z,(p.y+4)*z,p.c)')
+briefing_logic=(src/'game/lab_dialogue.lua').read_text().replace('local edge,radio=f_pressed("interact_before"),lab_pages[brief_page][4]==3','local page=lab_pages[brief_page] local edge,radio=f_pressed("interact_before"),page[4]==3')
 industrial=(src/'game/industrial.lua').read_text()
 industrial=industrial[:industrial.index('function industrial_lamp(')]+'function industrial_lamp(x,y) motif(19,x-12,y-2) end\n'+industrial[industrial.index('function industrial_scene('):]
 lua='\n'.join([pixel_helpers(first+motif_helpers+warehouse+third_art+delta_frames('title_frames')),unpack_helper,logic_helpers,motif_helpers,assets,first,industrial,delta_frames('title_frames'),cinematic,second,
- briefing,(src/'game/lab_dialogue.lua').read_text(),warehouse,third_art,third])
+ briefing,briefing_logic,warehouse,third_art,third])
 lua=lua.replace('function iteration_draw()\n','function iteration_draw()\n if scene_draw() then return end\n')
 lua=lua.replace('function _update()', 'function base_update()').replace('function _draw()', 'function base_draw()')+'\nfunction _update() iteration_update() end\nfunction _draw() iteration_draw() end\n'
 # Remove source helpers no longer reachable after the shared implementations.
