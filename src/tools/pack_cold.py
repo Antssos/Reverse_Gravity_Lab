@@ -117,7 +117,7 @@ class Body:
 
 def pack(code):
  names=set(re.findall(r'function (\w+)\(',code));PURE.update(names|set('cocreate coresume costatus assert yield compute calculate add del sfx music reload srand stat poke memcpy memset palt pal camera cls rect rectfill line pset spr sspr print map circ circfill fillp type tostr tonum split'.split()))
- protected=set('ending_lines empty touch overlap step_particles integrate integrate_y patrol player_input player_animation evaluate_calculation read_calculation calculate compute record assign unpack_text decode_frame unpack_pixels draw_portrait third_transport move_on_solids step_projectiles robot_turn reverse_text iteration_draw cell_step collector_step draw_charge deploy_update aircraft_update update_third fourth_route load_third_resources fifth_projectiles fifth_swarm fifth_full_map fifth_swarm_unit'.split())
+ protected=set('bridge_backdrop ending_lines empty touch overlap step_particles integrate integrate_y patrol player_input player_animation evaluate_calculation read_calculation calculate compute record assign unpack_text decode_frame unpack_pixels draw_portrait third_transport move_on_solids step_projectiles robot_turn reverse_text iteration_draw cell_step collector_step draw_charge deploy_update aircraft_update update_third fourth_route load_third_resources fifth_projectiles fifth_swarm fifth_full_map fifth_swarm_unit'.split())
  blocks=re.split(r'(?=\nfunction \w+\()', '\n'+code);out=[];count=0
  for block in blocks:
   m=re.match(r'\nfunction (\w+)\(([^)]*)\)\n',block)

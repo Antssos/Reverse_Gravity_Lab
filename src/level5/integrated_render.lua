@@ -133,6 +133,7 @@ function fifth_portrait(p,x,y,w)
  poke(0x5f54,0) palt() memcpy(0xc000,0x1000,0x1000)
 end
 function fifth_page_draw(page)
+ camera()
  draw_speech(page[1],page[2],page[3]) fifth_portrait(page[4],4,84,32)
  key_hint("F","Next",96,118)
 end
@@ -165,7 +166,11 @@ function scene_draw()
  camera() pal() pal(2,133,1) pal(3,134,1)
  if s.step=="black" then cls(0) return true end
  if stage==5 then fifth_world(s.scale) fifth_hud()
- else cls(0) camera(cam_x,cam_y) third_art_world() camera() end
+ else
+  camera(cam_x,cam_y)
+  if s.step=="rise" then bridge_backdrop() else third_art_world() end
+  camera()
+ end
  if s.step=="signal" then
   radio_draw(s.age)
  end
@@ -188,4 +193,14 @@ function scene_draw()
   if stage==5 then fifth_page_draw(s.page) else dialogue_page(s.page) end
  end
  return true
+end
+
+function bridge_backdrop()
+  fade=min(5,scene.age/36) dim_workshop()
+  workshop() fourth_fog()
+  accident_age=scene.age+270 draw_accident()
+  pal(0) palt(0,false)
+  local y=flr(cam_y/8)*8
+  map(48,0,cam_x,y,1,17) map(79,0,cam_x+120,y,1,17)
+  palt() robot_turn(player)
 end

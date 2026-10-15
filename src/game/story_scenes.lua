@@ -90,10 +90,9 @@ function scene_update()
     else s.page=bridge_pages[s.index] end
    end
   elseif s.step=="rise" then
-   s.rotation=min(0.5,s.age/60*0.5)
    player.y=s.from_y-s.age*2 player.vx=0 player.vy=-2
    cam_y=player.y-64
-   if s.age>=60 then s.step="black" s.age=0 end
+   if s.age>=180 then s.step="black" s.age=0 end
   elseif s.step=="black" then scene_bridge_enter()
   end
  elseif s.kind=="phase" then
@@ -137,7 +136,7 @@ end
 
 function scene_bridge_depart()
  local s=scene s.step="rise" s.age=0 s.page=nil gravity=-1
- s.from_x=player.x s.from_y=player.y
+ s.from_y=player.y
 end
 function scene_sol_depart()
  local s=scene s.step="fly" s.page=nil s.age=0
