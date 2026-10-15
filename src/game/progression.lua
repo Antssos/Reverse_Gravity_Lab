@@ -216,14 +216,13 @@ function gift_intro_update()
  local edge=key_pressed(9,"f_before")
  if gift_page==1 or gift_page==5 then
   if gift_age>=45 then gift_page+=1 gift_age=0 end
- elseif edge and (gift_page!=4 or gift_age>=30) then gift_page+=1 gift_age=0 if gift_page==5 then sfx(4,3) end end
+ elseif edge and (gift_page!=4 or gift_age>=30) then gift_page+=1 gift_age=0 if gift_page==5 then radio_begin() end end
  if gift_page==6 then run.seen.gifts=true run.pending=1 state="delivery_wait" delivery_wait=30 end
 end
 function gift_intro_draw()
  local page=gift_page
  if page==1 or page==5 then
-  draw_speech("CHANNEL 42","SIGNAL INTERFERENCE",12)
-  for i=1,5 do local y=74+(gift_age*7+i*13)%44 line(2,y,125,y,i%2==0 and 5 or 0) end
+  radio_draw(gift_age)
  else
   draw_speech("E??",({"Hey, little guy,\nprepared two GIFTS.","One is for you.","Another is for RED!"})[page-1],12)
   pal(7,5) pal(6,5) pal(12,5) draw_portrait(64) pal(0)

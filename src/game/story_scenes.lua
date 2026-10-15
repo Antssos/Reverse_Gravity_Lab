@@ -30,7 +30,7 @@ function scene_begin(kind,phase)
  if kind=="bridge" then
   bridge_entry={run=run,charge=charge,gravity=gravity}
   if run.seen.fourth_bridge then scene_bridge_enter() return end
-  state="fourth_end" scene.step="signal" sfx(4,3)
+  state="fourth_end" scene.step="signal" radio_begin()
  elseif kind=="phase" then
   scene.phase=phase boss.phase=phase
   boss.max_hp=phase==3 and 999 or 100 boss.hp=0

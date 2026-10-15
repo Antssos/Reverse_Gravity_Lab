@@ -162,10 +162,7 @@ function scene_draw()
  if stage==5 then fifth_world(s.scale) fifth_hud()
  else cls(0) camera(cam_x,cam_y) third_art_world() camera() end
  if s.step=="signal" then
-  draw_speech("CHANNEL 42","SIGNAL INTERFERENCE",12)
-  for i=1,5 do
-   local y=74+(s.age*7+i*13)%44 line(2,y,125,y,i%2==0 and 5 or 0)
-  end
+  radio_draw(s.age)
  end
  if s.beam then
   local beam=s.beam

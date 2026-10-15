@@ -180,7 +180,7 @@ end
 function finish()
  if state!="play" then return end
  run.done[stage]=true
- if not run.seen.gifts then state="gift_intro" gift_age=0 gift_page=1 sfx(4,3) return end
+ if not run.seen.gifts then state="gift_intro" gift_age=0 gift_page=1 radio_begin() return end
  state="delivery_wait" delivery_wait=30
 end
 
