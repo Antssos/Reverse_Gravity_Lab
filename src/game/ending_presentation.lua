@@ -69,21 +69,19 @@ function ending_present_draw()
  local e=ending_card local t=e.age
  camera() pal() palt() fillp() poke(0x5f54,0) cls(0)
  for i=1,16 do pal(i-1,ending_palette[i],1) end
- if t<1020 or t>=1260 then
-  memcpy(0x6000,0x8000,0x2000)
-  ending_title(12,13)
- end
+ memcpy(0x6000,0x8000,0x2000)
+ ending_title(12,13)
  if t<900 or t>=1260 and e.mail==0 then
   local n=min(3,flr(t/300)+1)
   ending_lines(ending_words[ending][n],108,12)
- elseif t>=1140 and t<1260 then ui_text("by Ants.",48,61,12) end
+ elseif t>=900 and t<1260 then ui_text("by ANTS",50,108,12) end
  if t>=1500 then
   if e.mail==0 then
    pal(7,12) pal(5,10) pal(11,13) pal(6,8)
-   draw_gift(114,6,true) pal()
+   draw_gift(114,6,true) pal(0)
   else
    pal(7,12) pal(12,1) pal(1,15) pal(6,8) pal(9,6) pal(8,7)
-   modal_popup(e.choice,ending_words[ending][4],true) pal()
+   modal_popup(e.choice,ending_words[ending][4],true) pal(0)
   end
  end
  return true
