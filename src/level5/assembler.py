@@ -42,7 +42,7 @@ end''')
     code=re.sub(r'fifth_key\((\d+)\)',r'key_pressed(\1,\1)',code)
     code=code.replace('fifth_keys={} for k','for k').replace('fifth_keys[k]=stat(28,k)','_ENV[k]=stat(28,k)')
 
-    for name in ('fifth_support','fifth_deploy','fifth_full_map'):code=replace_function(code,name,'')
+    for name in ('fifth_support','fifth_deploy'):code=replace_function(code,name,'')
     code=code.replace('fifth_deploy(s)','deploy_update()').replace('fifth_full_map()','fifth_world(128/lab.height)')
     code=code.replace('fifth_ui_age=0','fifth_ui_age=0 deploy_s=stat(28,22)')
     code=code.replace('local fire=key_pressed(44,44)','local fire=deployed and key_pressed(44,"jump_before")')

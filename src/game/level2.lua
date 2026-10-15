@@ -166,9 +166,12 @@ function update_lab()
  elseif state=="lab_clear" then
   frame+=1
   bridge_age=min(450,bridge_age+1)
-  if bridge_age==45 then
-   load_third_resources()
-   music(0,1500,7)
+  if bridge_age==1 then
+   bridge_loader=cocreate(load_third_resources)
+  end
+  if bridge_loader then
+   assert(coresume(bridge_loader))
+   if costatus(bridge_loader)=="dead" then bridge_loader=nil music(0,1500,7) end
   end
   if bridge_age>=450 then run.seen.bridge=true end
   menu_continue(start_third,bridge_age>=450) return

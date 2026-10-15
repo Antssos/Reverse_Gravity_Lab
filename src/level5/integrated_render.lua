@@ -99,7 +99,6 @@ function fifth_world(s)
  end
  if state=="boss_blast" then draw_explosion(boss.y+12,blast_age,8) end
 end
-function fifth_full_map() fifth_world(128/lab.height) end
 
 function fifth_hud()
  camera() draw_charge()
@@ -108,7 +107,7 @@ function fifth_hud()
  if boss.hp>0 then rectfill(3,16,3+flr(121*boss.hp/boss.max_hp),17,boss.phase==2 and 9 or 8) end
  if run.pending==4 and state=="play" then
   local size=10+2*sin(fifth_ui_age/90)
-  draw_gift(112-size/2,7-size/2,size) print("e",121,5,7)
+  draw_gift(112,10,size)
  end
  if deployed then
   print("shells "..turret.energy.."/"..fifth_config.tank,2,112,11)
@@ -130,7 +129,7 @@ function fifth_draw()
   choice_boxes(reward_choice,"HALF BOSS HP","COLLECTOR")
   ui_text("A/D: SELECT  F: CHOOSE",20,103,7) return
  end
- if deployed then fifth_full_map() else fifth_world() end
+ fifth_world(deployed and 128/lab.height)
  fifth_hud()
  if fifth_story then fifth_page_draw(fifth_pages[fifth_page]) end
 end

@@ -347,8 +347,9 @@ function draw_third()
  camera(cam_x,cam_y)
  third_art_world()
  for s in all(slots) do
-  if not s.craft and s.age<=30 then print("!",s==slots[1] and 20 or 228,20,8)
-  elseif s.craft and s.next-frame<=15 then print("!",s.craft.x,s.craft.y-6,10) end
+  local c=s.craft
+  if not c and s.age<=30 then print("!",s==slots[1] and 20 or 228,20,8)
+  elseif c and s.next-frame<=15 then print("!",c.x,c.y-6,10) end
  end
  if gate and (stage==4 or near(gate)) then
   local progress=deposited.."/"..third.target

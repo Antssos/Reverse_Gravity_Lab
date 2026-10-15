@@ -42,8 +42,10 @@ function reward_update()
  return true
 end
 function draw_gift(x,y,size)
+ x-=size/2 y-=size/2
  rectfill(x,y,x+size,y+size,9) rect(x,y,x+size,y+size,7)
  line(x+size/2,y,x+size/2,y+size,8) line(x,y+size/3,x+size,y+size/3,8)
+ if y<20 then print("e",121,6,7) end
 end
 function draw_reward()
  camera() cls(0)
@@ -162,8 +164,8 @@ function iteration_draw()
  if stage==5 then fifth_draw() return end
  if reward_open then draw_reward() return end
  if deployed and stage==4 then mini_world() else base_draw() end
+ camera() if run.pending then draw_gift(112,10,10+2*sin(frame/90)) end
  if state=="play" or state=="lab" then
-  camera() if run.pending then draw_gift(112,3,7+sin(frame/30)*2) end
   if not deployed then draw_collector() end
  end
  if state=="gift_intro" then gift_intro_draw() end
@@ -174,8 +176,8 @@ function gift_intro_update()
  local edge=key_pressed(9,"f_before")
  if gift_page==1 or gift_page==5 then
   if gift_age>=45 then gift_page+=1 gift_age=0 end
- elseif edge then gift_page+=1 gift_age=0 if gift_page==5 then sfx(4,3) end end
- if gift_page==6 then run.seen.gifts=true state="delivery_wait" delivery_wait=30 end
+ elseif edge and (gift_page!=4 or gift_age>=30) then gift_page+=1 gift_age=0 if gift_page==5 then sfx(4,3) end end
+ if gift_page==6 then run.seen.gifts=true run.pending=1 state="delivery_wait" delivery_wait=30 end
 end
 function gift_intro_draw()
  local page=gift_page
@@ -186,9 +188,11 @@ function gift_intro_draw()
   draw_speech("E??",({"Hey, little guy,\nprepared two GIFTS.","One is for you.","Another is for RED!"})[page-1],12)
   pal(7,5) pal(6,5) pal(12,5) draw_portrait(64) pal(0)
   ui_text("F: Next",96,121,6)
-  if page==3 then draw_gift(108,101,12) end
+  if page==3 then draw_gift(112,108,8) end
+  if page==4 then draw_gift(112,108-98*min(1,gift_age/30),8) end
   if page==4 and gift_age%6<3 then line(crack_x,15,crack_x+roof_blast_width-1,15,10) end
  end
+ if page==5 then draw_gift(112,10,8) end
 end
 
 function mini_background()
