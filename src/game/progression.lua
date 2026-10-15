@@ -86,9 +86,10 @@ end
 function draw_collector()
  if not collector then return end
  local saved=drone drone={x=collector.x+3,y=collector.y+3}
- pal(8,10) pal(14,9) draw_drone() pal(0) drone=saved
+ pal(8,10) pal(14,9) draw_drone() pal(8,8) pal(14,14) drone=saved
 end
 function cell_solids()
+ if stage==5 then return fifth_solid_cache end
  if stage>=3 then return solid_cache end
  if stage==2 then return lab_solids() end
  return {{x=0,y=level.floor,w=192,h=16},{x=0,y=0,w=192,h=level.ceiling}}
@@ -96,9 +97,9 @@ end
 function cell_step()
  cell_budget()
  local solids=cell_solids() local g=level.battery_g*(stage==1 and 1 or gravity)
- local width=stage>=3 and 256 or 192 local height=stage>=3 and 192 or stage==2 and lab.height or 128
+ local width=stage>=3 and stage!=5 and 256 or 192 local height=stage>=3 and stage!=5 and 192 or stage>=2 and lab.height or 128
  local hazards={}
- for h in all(stage>=3 and blades or stage==2 and lab.pits or pits) do add(hazards,crusher_box(h)) end
+ for h in all(stage>=3 and stage!=5 and blades or stage>=2 and lab.pits or pits) do add(hazards,crusher_box(h)) end
  for b in all(batteries) do
   for step=1,4 do
    for axis in all({"x","y"}) do
@@ -140,10 +141,11 @@ function deploy_update()
  end
 end
 function deployed_move()
+ jump_before=stat(28,44)
  player.x=deployed.x+deploy_x player.y=deployed.y+deploy_y player.vx=0 player.vy=0 player.grounded=true
- if stage>=3 then check_blades(blades) else check_blades(lab.pits) end
 end
 function iteration_update()
+ if stage==5 then fifth_update() return end
  if reward_update() then return end
  if state=="gift_intro" then gift_intro_update() return end
  if stage>1 and (state=="play" or state=="lab") and not dialog and not brief_page then
@@ -157,6 +159,7 @@ function iteration_update()
  end
 end
 function iteration_draw()
+ if stage==5 then fifth_draw() return end
  if reward_open then draw_reward() return end
  if deployed and stage==4 then mini_world() else base_draw() end
  if state=="play" or state=="lab" then
@@ -194,10 +197,10 @@ function mini_background()
   local id=mget(48+x,y)
   sspr(id%16*8,flr(id/16)*8,8,8,x*4,24+y*4,4,4)
  end end
- memcpy(0xe000,0x6000,0x2000)
+ memcpy(0x8000,0x6000,0x2000)
 end
 function mini_world()
- camera() pal(2,133,1) pal(3,134,1) memcpy(0x6000,0xe000,0x2000) palt(0,false)
+ camera() pal(2,133,1) pal(3,134,1) memcpy(0x6000,0x8000,0x2000) palt(0,false)
  for y=0,23 do for x=0,31 do
   if (x<3 or x>=27 or y>=21 or x<10 and y>=18) and not fog[y*32+x] then rectfill(x*4,24+y*4,x*4+3,27+y*4,5) end
  end end

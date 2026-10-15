@@ -7,7 +7,7 @@ function start_fourth(retry)
  player.vx=0 player.vy=0 player.grounded=false player.ride=nil
  walls[5]=nil walls[6]=nil
  gate={x=5,y=8,w=18,h=20} del(platforms,exit_floor)
- walls[3].y=184 walls[3].h=8 walls[3].w=256 del(walls,walls[4])
+ local floor=walls[3] floor.y=184 floor.h=8 floor.w=256 del(walls,walls[4])
  slots={{age=0,next=60},{age=0,next=90},{age=0,next=150},{age=0,next=120}}
  slots[5]={age=0,next=120}
  for i=1,5 do slots[i].craft=new_quad(i) end
@@ -55,5 +55,5 @@ function fourth_unload() third_interact() end
 
 function fourth_complete()
  run.done[4]=true
- state="fourth_end" deposited=third.target charge=0 dialog=nil bombs={} batteries={} music(-1)
+ start_fifth({run=run,charge=charge,gravity=gravity})
 end

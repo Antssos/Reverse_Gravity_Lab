@@ -45,6 +45,7 @@ function lab_camera()
 end
 
 function lab_solids()
+ if stage==5 and fifth_solid_cache then return fifth_solid_cache end
  local out={}
  for b in all(lab.walls) do add(out,b) end
  for b in all(lab.platforms) do add(out,b) end

@@ -1,54 +1,54 @@
 pico-8 cartridge // http://www.pico-8.com
 version 43
 __lua__
-cg={}
+cb={}
 function z0(ac,...)
-local ak=cg[ac]
+local ak=cb[ac]
 if not ak then
 ak={}
-for aA in all(z3("@ '+!◝けX%n%◝XU*%$ふエ%$ろ◝▤⧗◝◆う5",ac))do
-local p=z3("@!'+<qU +!✽V+!◝い▤◝⧗◆Vな",aA)local op=p[1]
-if op=="j" then z0("@ 1!'🐱'+ ,!◝}█#$◝さう◝❎∧◝えˇ%*%$Y#",p)
-elseif op=="p" then p[2]=z3("@ '+ ,!◝}█#n%◝TW$ろ◝▤⧗◝◆う#",p)
-elseif op=="s" then p[2]=z3("@ '+ ,!◝}█#n%◝TW$ろ◝▤⧗◝◆う#",p)p[3]=z1(p[3])
-else p[2]=z1(p[2])if op=="i" then z0("@ 1!'◝T['+ B!◝}█#$◝さう◝❎∧◝えˇ%*%$Y#",p)end end
+for aV in all(z3("$サね5▒へ~34⌂エハmifq♪",ac))do
+local p=z3("$サへ~12⌂エハmifq♪",aV)local op=p[1]
+if op=="j" then z0("$pゆ/~チの}XY~}qlkrj▒⌂こ",p)
+elseif op=="p" then p[2]=z3("$サの}XY~へ~メハmifq~",p)
+elseif op=="s" then p[2]=z3("$サの}XY~へ~メハmifq~",p)p[3]=z1(p[3])
+else p[2]=z1(p[2])if op=="i" then z0("$pゆ/♪チっ}XY~}qlkrj▒⌂こ",p)end end
 add(ak,p)
 end
-cg[ac]=ak
+cb[ac]=ak
 end
-local ai={...}ai[0]=_ENV local i=1 local bD={}local n=0
+local ai={...}ai[0]=_ENV local i=1 local bC={}local n=0
 while i<=#ak do
 local p=ak[i] local op=p[1]
 if op=="j" then i=p[2]
 elseif op=="i" then if z2(p[2],ai)then i+=1 else i=p[3] end
-elseif op=="v" then n+=1 bD[n]=z2(p[2],ai)i+=1
-elseif z3("@!'+<m⌂!▤#I-59%n%◝UT$す`P",op)then
-local ag=p[2] local ap=bD[n]
-if op=="s" then ap=z2(p[3],ai)end
-if (op=="p") bD[n]=nil n-=1
-if z3("@!'+ +!◝}█#*%$す`P",ag)then ai[ag[2]]=ap
+elseif op=="v" then n+=1 bC[n]=z2(p[2],ai)i+=1
+elseif z3("$サへ~07タれ1とへ~11タ",op)then
+local af=p[2] local aq=bC[n]
+if op=="s" then aq=z2(p[3],ai)end
+if (op=="p") bC[n]=nil n-=1
+if z3("$サ⌂}XY~⌂タ",af)then ai[af[2]]=aq
 else
-local al=z3("@!'+', ,!◝}█&TKH a'い2.◝WA",ai,ag,_ENV)
-if not al then al=_ENV for aV in all(z3("@ '+ ,!◝}█#n%◝XV*%$ふエ%$ろ◝▤⧗◝◆う5",ag))do al=al[aV] end end
-al[ag[1]==3 and(z3("@!'+', B!◝}█#&T0H a'い2.◝WA",ai,ag,_ENV))or ag[3]]=ap
+local al=z3("$サるの}XY|ミˇ3ら3ネ…り4",ai,af,_ENV)
+if not al then al=_ENV for aW in all(z3("$サの}XY~へ~35⌂エハmifq♪",af))do al=al[aW] end end
+al[af[1]==3 and(z3("$サるっ}XY~|ミ✽3ら3ネ…り4",ai,af,_ENV))or af[3]]=aq
 end
 i+=1
 elseif op=="r" then return z2(p[2],ai)
 else z2(p[2],ai)i+=1 end
 end
 end
-di={"@ (Gゅ4H',(Gt◝z]!✽V+H'a(Gy3%y3%さ$Y#$つ#&ね/G&76('☉!◝`さ,H'l3-ゆ◜ +!▤&ム6<|ほ'+!た#*-◝OR&◝WS6 i>bお*%$}#&ソA8&ソ|","@!g◝S⌂◝YZ◝⌂す)/◝☉S◝⌂T◝ZY>&[x◝♥⌂け?)けg◝Y⌂ミ.b◝ZXらテ:.テ◝⌂U◝⌂●&w6◝U⌂6?86gれ◝⌂す.8ち?テK)テgちテ◝⌂U◝⌂Tテg◝⌂VらテR.◝Z♥g◝ZTテ?◝⌂Zこ>@◝Y♥O◝✽♥)◝Z✽g◝ZV◝Z웃◝⌂♥テg?◝ZZ2◝✽W◆◝✽Z)◝ZZg◝ZX◝Z♥◝⌂웃テ◝⌂☉?◝ZY.◝✽♥l◝✽Y)◝ZY◝⌂Zセ◝✽Z◝Z✽gSテ◝⌂●?◝ZY)◝✽⌂77◝✽Y)ひ◝⌂Y◝ZX◝✽Y◝ZZgちテ◝⌂✽?◝ZX.◝✽⌂◆l◝✽X)◝ZV◝⌂X◝Z✽◝✽X◝ZX◝⌂W◝ZV◝✽Wテ◝⌂Z?ひ)G7◝Z✽7◝✽W)セ◝⌂X◝Z●◝✽X◝ZX◝⌂V◝ZX◝✽Vテ◝⌂Y?◝ZX&タQL6ム◝XZハ◝WZ◝X⌂◝UZ◝Z✽◝VZg◝X⌂6DK◝●S6◝●SKD6ム◝WZ◝☉✽◝WZ◝W⌂◝VZ◝Z✽◝VZg◝W⌂6DK◝♥S6◝♥SKD6v2D◝●✽◝✽U&タ◝R●◝T✽ヒケ=v2ワj)ア7◝Z☉7◝✽V&◝S웃|&◝YSKFK◝●S@ツ2c◝●☉&◝♥웃xあANひXANs웃ケA&◝U♥0◝✽S8ま:bこ[D8ち◝✽Tひ&◝S✽xオNこ2N◝●Z◝✽X◝ZZ◝⌂SS◝VTちNSぬ◝VTち◝✽⌂◝⌂V&えmム◝YZ◝V✽◝ZZテ◝SZ=K◝UZK6&え/え◝VZN◝VZい>Dテ◝ZX◝Z●ら&ス6◝SZj6れXOs◝XUgひ◝Z●?◝VTSしS◝VTオ◝V⌂◝⌂X&モm◝V⌂◝⌂Z◝UZ◝●⌂Kj]ねけ=◝UZ]i>)ツM)◝♥Wgオ◝Z♥?N?F◝✽SせSせち?◝V⌂◝⌂✽웃◝XYm◝X⌂◝⌂Z6gれね◝W⌂j◝S⌂=웃◝♥Y[テ◝☉Zgムj◝Y⌂=Kgこlイ◝T●◝⌂ZこかDfタsv◝UU8シ.ワ◝♥Tと?mgg◝W⌂7T&://gミスsムg◝⌂W?.しD&:]gf◝T✽.◝TT?◝X웃?◝X⌂◝⌂Sらし/&:xAj◝すT◝●S0◝すT◝⌂♥Rム[◝U⌂😐◝U⌂[◝X⌂😐◝X⌂=OTl&:z.O=gこソ.▥む?◝웃Tsら◝WY?◝웃T◝YWらしDi)@イむ◝V⌂◝⌂✽◝すUb]テO20)T)02Oテ&Mz◝V⌂jix)◝⌂SA◝V⌂◝⌂●◝すV◝S✽]◝●⌂20702◝Y⌂[&zK[ムjXxD◝⌂S/ミ:8f◝VYN◝Y●ら◆sね?★むら◆slらDL웃オけシ◝V웃D◝Z☉◝⌂Uタ?ニ◝⌂Uう?◝W⌂gg◝⌂V◝すW7Q]◆◝웃⌂◆ggg◝☉す◝WV7ツ)/◝✽V◝すW8Q&.Kf◝W✽cツ)/◝✽♥◝すW◝☉Ym◝すX)M♥😐.あ)ソs.웃◝T♥|&:◝WYi▥むい)ソsAせ◝すT◝V✽|&:◝WY.O=i◝TZぬい)ソsむせ◝すTクj&:◝WYji@むミ)ソsあE◝YYい@◝YX◝●S.?X]◝♥X8しDX😐◝UY7Fみ😐◝WXシ@Nf@◝YX◝WSD/むあ◝VZ😐lあw◝UX◝●Rj◝すTRノ◝すY[g◝すY[g◝すY[g/あs◝W⌂◝⌂すE8まs◝W⌂◝⌂すs◝W⌂ら◝すY[gしis◝W⌂◝⌂すEb◝●⌂ggg◝⌂Z◝⌂W&R6gggf.lEセNこ.D◝웃✽?E)い.D◝웃♥?)いO)◝✽⌂gg◝⌂●?)い.ぬ♥:Df:ぬ◝S✽&スけこ.Nツ.c◝✽♥◝⌂Wテgg◝⌂U&◝VUQ&◝VYK◝✽⌂◝ZZg◝V⌂ヒEgあ:か◝VZ◝⌂●テ◝⌂S◝⌂YF]◝⌂U&う]&😐K◝Y⌂◝UZケ◝VZgれ◝VVけj&◝XWM&◝X✽K◝X⌂◝TZ◝V✽◝TZg]◝UV◝VZjgv=イ◝ZX◝⌂Tひ◝✽SS◝W⌂◝⌂Uせち◝✽Sちせ◝W웃&えm&◝TWK◝W⌂◝SZ◝X✽◝TZgヒけ◝T✽けヒ◝웃す6lい6Dま>lミOか◝☉Tひ◝✽Tこ68◝✽T◝V☉&え|&◝TWKあ]cち◝⌂T◝VV&◝ZY◝R●&◝Z♥K◝V⌂◝UZ◝T✽◝UZgれ◝UV◝TZ♥6ぬこ6c◝♥●テ◝⌂U◝⌂✽&モ◝R☉&ER◝ZZg◝Y⌂◝WV◝⌂す6.ツッD◝♥Xテ◝⌂●◝⌂T◝V⌂?&◝WSね◝✽⌂◝SZgggi>.◝⌂す>@◝✽⌂gg◝⌂すMlシ6D◝웃す)m=?Fらあ.D◝웃Z◝⌂SFま.む:ら◝✽Vら◝✽V&E]◝☉⌂ケ◝W⌂KX>)◝⌂す◝YWlf.sf>Nb◝すV/[◝すY◝TWケ&◝T웃x◝すX◝☉Yq◝す✽◝XUw&クR◝すXオケOX◝X●.おみ]bシ◝XVlみ◝W웃Nf.ぬみ>c◝웃す◝W✽むf.s♥T8◝⌂す◝WW.ミ.ぬf|◝UUまヤワみ27◝✽⌂◝⌂Z◝す✽◝⌂S|&うz&◝웃W7gこ◝☉UlLiw8◝웃⌂◝⌂Z◝す♥◝웃Wmi[c◝☉⌂◝⌂Zと[lgこ◝♥Sワミ6siz2i)A0◝⌂A","@  4 +!✽V+!るフ#*%aX.sl%9#959Z9W9█959そ$ろ◝い▤ネf>78","@ '+','B'U'U'a!◝い▤ネd!るフ-","play","lab","walle destroyed","@ ◝Bき◝[E'は◝ESさ◝[Er◝♪[◝EU","dead","@  ◝NR*5)$ん◝えい◝◆♥#","cinematic","level3","level4","@!◝Bき◝[E'は◝ESさ◝[Er◝♪[◝EUくチ◝EVくは ◝✽▤◝[E◝WA","@ '+', ◝NR9%$Y#95$Y&けKv.Sセ&K6a!り◝♥う◝⌂◆◝⧗⧗W","gift_intro","v13","title","@ や◝[い◝✽♥◝♥◆ヤ◝∧うく◝Q[ ◝●r◝[웃","@! ◝NR*%74!◝ˇえ◝い◆◝♥さP","vy:0|q0:t","accident","x:8|vx:0","lab_dead","lab_clear","aH:0|dialog:n","vy:0|q0:t|cw:n","approach","@ ◝☉c◝[いヤ◝⧗◆◝お웃◝あくく[J","v8","@  d'+!^, U'v)cちミ.き◝☉V&◝R☉Q'B!り◝♥う◝⌂◆◝⧗⧗W*#X2c◝☉T&◝S웃A◝▤い◝웃う5","@  d'+!^, _'v)cちミ.き◝●R5*%+!◝⧗◆ロW","@  ◝rあ◝웃い◝いA◝h[◝Af◝웃⧗◝◆お◝웃あ9%*}j9#$Y#*%+!◝😐😐Z","@! ◝h[◝Ap◝웃き◝う] ひ*%l*█$t◝😐さ◝UA","@!'+','B ほ!◝♥◆◝あ♥◝⌂◆◝⧗⧗Zナ.き◝✽U*%X.c◝☉A","@ '+ j*}+'+!^,',!^v.cs4!◝⧗◆ロW","@ '+ 4 ◝NR9%$Y#9#$Y#*#4 4!り◝♥う◝⌂◆◝⧗⧗W*-*%$ふエ%$◝さ▤ラV, j*&wA","@  けd'+ M*Z*#$ろャW","land","run","idle","launch","rise","fall","apex","@!◝◆☉◝⧗웃h◝さ⧗◝✽∧◝☉[わヘ◝え∧◝♥♪J ◝あ◆◝い웃J(◝⌂✽◝⧗⧗J!◝✽▤◝웃きヌP","@ '+', ◝NR9%$Y#95&K6U +!り◝♥う◝⌂◆◝⧗⧗W","@ !ハ◝ˇ웃◝あ✽-*-$て◝⧗い%*◝さy◝cn◝nN◝g] し*5a _!◝😐😐Z9%9#*W♥.8b◝さh◝[A◝t웃◝いうュ◝う] ◝UU*そ⌂ ⌂!◝😐😐Z","@! 4 +!✽V+!るフ#*%aX.sも","f_before","intro","delivery","@! ◝WT*のU ◝XS*%>*W$キ◝웃♥◝う⌂◝◆⧗ンa&タ|d!り◝♥うW*█U /, ★&Q64!◝⧗◆ロW*◝さc*█d ひ*そ$t◝😐さU ◝YV&◝V웃0セ&ノケ&タj&ノx◝YW&◝XZ6◝ZT&ノ[◝f] ◝YY&ノm◝WT*%O&70Aあ/ちこ2★i/ぬ▥U ◝YX&Q6&◝YWx◝ur◝ce◝gす/cs0&◝Y●z◝lえ◝ˇ▤&◝웃WKこ.き◝●A","@! 4 +!✽V+!るフ#*%aX.s◝UY*Wd ⌂ A*%A*%:&jK!◝いいャ░&◝TZ0へ","@  4 +!✽V+!るフ#*-*のd う*#_ ◝ZX*%:*%, q$ろ◝い▤ネf>N8","@ ◝Bき◝[E'は◝ESくチ◝ETくは◝EU;◝h[[ に◝EV","@ :):)O?&2◝T웃N2)2)272D=)=b=)TX)8◝●W)L)E)D)L&EK@)7)/)◝VW)い28◝●V)TD2).シ28ま)@◝YSD2)&◝☉U6♥=8◝●S&◝WY0)=f.)◝●웃)7)ケ)◝X⌂2)タ&◝YWK&:0[&◝♥SK&:0◝XW)い28◝⌂XDT):)T).&q]み.bfAc8&ッKソ&スQ&😐Q&ヤ0웃◝US6&FQ&:6&NQ&😐/&ニx8272N2vxbま|D◝♥S):8T7Tf.@ツ/b◝⌂U)Ov|Dまx)s)O&Sm웃◝⌂W0F)いK@◝●WXッD◝웃Wみ2)ま[bシAb◝YT웃◝VY]&qRi=)◝⌂す>bf[bシ0bシ◝R●イ♥.@◝♥T&◝T♥Q&セ6웃セQ웃◝Z♥6DT&DRX◝S●cまR8◝♥VみモNま=8こMb◝⌂すR8fj@◝♥TXj@◝웃す0bシ])fけ@f=)fR8ショcこ)@◝●W&q]◝すT◝YWR&qR웃@R&セ6とbmと◝ZYRと◝U♥0◝すTう0웃モR◝TWと◝VUK&:0ソ◝すTッK◝すUオ6웃:0?♥ム8◝✽U◝웃す@bお웃◝Y웃z웃[0ョとOz◝WW&◝VWQ&◝⌂웃0fRcまjc◝YWX◝US8◝웃Sf>)お)♥OイヒみスNま[Nノ7:웃え0み😐Nま>@シ◝UTぬO8>&◝☉U0)=f◝STc◝⌂すQ)◝●V)2&7QE)iKイX/@◝⌂す2)◝YTX◆Dまzbき)◝WYと◆]&/]v.)◝●X&/Q&@0あ2)ツ0@fl7シ◝T웃c◝YSX/)ま◝R웃Df◝S✽ワX2)こ>)◝YY◝すV◝VWQ◝すW◝✽♥@&2◝♥S8","@  4!◝♥⧗◝いさ+ 4 +!✽V+!るフ#9&◝R☉6&:0う9#$ん◝✽▤█","@! 4&:0'+ う*%_!リ◝▤さ◝WA","@  [*%d'+!^, + +','B +'U!◝いいャ░","@ '+', B'+!^,', d!◝⧗◆ロW","@  [*%d _ U'+','B'U!◝いいャ░","@! 4 +!✽V+!るフ#*-*のd う*#_'+'v.7ツ>Nイ5$ろ◝い▤ネ/&◝UY0へ","@! a'+!るン, m9#&AQd'い2/◝♥] X.)◝●S&/]U'♥.)◝●T&7]ほ'あ=)b9█&AQ⌂'ミ.)◝YA","@ ◝✽eCね◝さ⧗◝◆⌂◝う🐱◝う❎◝▤[オ◝さ⧗◝◆⌂◝う🐱◝●❎◝うう◝❎ˇJ7ゅ◝Z[ニゅ/Jえ","@ チL{C:さ◝[V(◝♪[Uチ/{J◝XWさゃ ◝♪[Uチニ{J◝UYさヌ&😐0ひ{⧗♥2L◝♥Y{hさ◝[V ◝♪[_チ◝VY{◝[Zv2@イ はMX.@◝☉T<は ◝か[◝UYよ◝[Y","@ チ は ◝か[わ◝♪[◆aチw♥.か| は7わ◝か[しよJミ.F◝✽UさゃよC+チAf.F◝⌂さ◝⌂⧗◝◆▤◝[う","@!チq{C:;に+チ|f./◝✽Nも","@ チセ{ヌH◝か[わ◝♪[/","@ チ/{◝[YさC!◝♪[😐","cc:0|aI:n","@! ◝NR*%F4!◝ˇえ◝い◆◝♥さP","@  4 j)*そ$ん◝えい◝◆♥5","v9","@! , mB +!るンB B m♥.D◝☉R%9#$て◝✽ˇ◝웃あˇP","@! + ,!るン, 4 +!✽V+!るフ#*Z_ /*Z*W4 j*そ$ん◝✽▤█*Z*%)*%◝ST*%T*W$キ◝웃♥◝う⌂◝◆⧗ンあ2★F*█$◝さ⧗っ◝웃さa j*&◝YWq4 ス*そ_ , ,!◝い▤ネあ2L8*5+ ◝XV*WB ◝ZV*░$キ◝웃♥◝うす0Eセf07◝ZV+ XK8ワ%$p◝◆⧗◝⧗▤%&◝TT|&◝VU0◝⌂◆◝⧗⧗W&◝S⌂6へ","@! /_ /U Aあ)D◝✽S$キ◝웃♥◝う⌂◝◆⧗ンa /ほ /a A♥)D◝ZX$キ◝웃♥Va ヨ A4&◝VZ04!ャっV◝UA","@! 4 +!✽V+!るフ#*-*のd う*#_ /, /U M*%U!◝いいャ░&◝T●0へ","@  ,'+ Ma'+',!◝⧗◆ロW","capture","@ チ/ はしさJ ◝♪[<ュJ","@  4 +!✽V+!るフ#*%aX.sソU ひ*%_ M*のX.@◝YTd う$ろ◝い▤ネ_ Av)Dひ*の*%w*%/&q6&▥6!るフ-","@! A, A4 /_!◝い▤ネな","choice","@  ◝{q◝wt◝Ae◝jq◝ke◝gA◝a] ョ*#U ⌂!◝😐😐Z","GET OUT","RETURN","@! ◝rあ◝웃い◝い] , /B ⌂!◝😐😐Z*#B /+ ◝SZ*%6*そ$キ◝웃♥Va ◝c] ね&◝T☉q▥&◝T☉6◝TX&◝T☉[◝f] ◝TT&◝T☉M'+ ◝TZ&◝VXq8&◝VX6◝YW&◝VX[◝h] fxA◝Vう◝❎A◝♥♪◝❎❎◝い웃*░f2lも","to select,","normal_end","@!!ハ◝ˇ웃◝あ✽-*-$て◝⧗い%*ふ◝❎あリ◝⧗A◝웃∧◝☉] ◝UU*Wa ⌂!ャっVU ◝う♪コ◝うあ◝えう◝♪A◝⧗웃◝✽お◝웃い◝Aう◝♪웃◝Aかュ◝웃♪◝❎え◝い웃*そ*█ほ み>8◝✽A","@!◝おきhくは ◝▥Q◝[⌂t◝z[◝∧A","@!◝BきCE{◝[V!◝か[Mよ⧗;◝●[◝いく◝さ⧗◝❎[◝VUよ♪[<ュJゆ◝j[◝QOr◝お웃◝あう◝◆♥ラ◝🐱⌂◝◆あ◝웃[◝うA","@ ◝Bき◝[X{J◝WWさJ(◝♪[<◝✽●◝[い◝くさ◝⧗❎ゃよ♪[<ュ◝[N'◝●jh◝OTく◝웃あ◝う◆ハ◝⧗🐱◝⌂◆り◝[う","@ ◝BきJ:{◝[Z!◝か[Mよ⧗;◝●[◝いき◝さ⧗◝❎[ひよ♪7!ュJゆ◝j[◝QO◝UV","@! U U ◝ST*%◝YX*W$キ◝웃♥◝う⌂◝◆⧗ンa lほ し*#せ&😐◝R●U qほ ◝XV&ウケq4 [f=おこ2ち◝UA","fourth_end","@!◝✽jh◝さ☉◝◆✽◝⧗❎◝😐[◝∧さ◝●◆◝[웃;◝∧[コ","0|-1;4|music|1","table","@ ◝B☉◝❎∧◝웃[◝ER◝さ☉◝♪[◝ESt◝g[◝ETよラ◝⌂[◝EUゆ◝▤[◝EVゆにね","@ ◝Bき◝[E'は◝ESさ⧗よ⧗","reward_e","v8:t|f_before:t","reward_f","f_before:t|v8:t","@!'+', 4'+!^,'B!◝Lす.8オ&wmほ!り◝♥う◝⌂◆◝⧗⧗Wナ:◝ZT◝✽X$キ◝웃♥Va'U','♥>A◝●Y$◝さ⧗っ◝웃すTD◝ZV&◝XWけ'あ>/◝☉A","@!'+ ソ*W4'+!^, ◝YS9#$キ◝웃♥Va i2)◝☉U⌂ ◝UZ&スzi>@◝☉A","!x:$1|y:$2","@! _ /$◝さ▤ラ#*%U こ./◝YA","0|4;0|3;4|sfx|2","CHANNEL 42","@!◝uk◝ip◝cn◝Ak◝pv◝gt◝hg◝tg◝pe◝gA","@ ◝Bき◝[E'は◝ES;◝h[Mp◝☉[◝ET","@!'+ 4',!^,'い)Nセ&ッけ M$◝さ⧗っ◝웃さ◝VA","@! ひ*のd う*%d'+'v.7◝☉T$ろ◝い▤ネ◝ZA","@  ニ9%*%_ M9#95&MxU!◝いいャの","@ チ😐{◝[Y ◝か[Mよ⧗;に'◝✽●◝[いル◝⧗❎Cわ◝♪◆C:","@ チ[!は ◝か[Mよ⧗;に'◝✽●◝[い◝くさ◝⧗❎hよ♪j!◝▥R◝Y[◝NR","@ ◝Bき◝[E'は◝ES;に◝ET◝さう◝웃ˇ◝▤❎◝あ✽◝あく◝[う","vy:0|vx:0","y","aF:360|bC:0","!x:$1|y:$2|ar:1","@ クhふ◝웃き◝う🐱◝▤❎◝あうJt◝d[ ハ◝ˇ🐱は ◝⌂z◝[⌂","@!gg??◝⌂V◝⌂VggggおO◝VXOお=?き=gg◝●⌂け◝☉✽けれ8O◝●XO8=)◝WY?あ2か[)◝W⌂L◝WW&◝UUxム◝XVけきけれFO◝⌂X|Oあ2かセ)◝W⌂◝XTLニ&うm/ケFケ/けれEO◝VXS◝VXOい2◝웃SM)◝WT◝X⌂>L◝WS&◝S웃ね|?[/i>◆せ)む◝X⌂2.F.Lむ)F6◝XX6L&◝T✽6Eヒ웃ス0/OT@モLモ@TO/=/◝XV7◝UY/◝XVi>ぬ◝●T)◝♥SL◝♥V)◝♥SL◝♥T&◝USx)◝YY&@KテEq/◝☉す>bセ◝♥V:&スQ@OE0◝X웃wEOい>ぬこTむ◝YV)むRs)ニと◆K&◝T웃Q|EモLモいM@ひ)DR8)みね8おq/◝☉すwN◝ZT웃◝YY6L◝웃YみwN◝✽U◝☉Zあ◝R☉ワ|.◝YT2◝WT.&モAとョ/Lw7[T[v>)◝☉Rかmかぬ>◝VT>◝ZTとN]Lw7♥>◝WSi▥bシ>かSス◝☉✽qムSO◝ZXOS=80EタE0ミ2ワ◝VV)★D)◝WZLD.D◝XV)◝VYR&えQミ2ワ◝⌂ZK◝YY&◝S웃|/O◝XXOi2c◝Z✽0◝YZ)◝V⌂gら◝⌂T>せxちX>l◝☉V&えッ7O◝VXOv>7◝●RF◝YV&◝TWQjEヒスLヒ/i>ぬこ◝T✽8ま>かモ)◝WTL◝W♥&😐z.せ.せ=◝VV>◝VT.◝⌂☉)むL◝W☉&◝S✽l??=?F◝WY◝すT◝웃Y0れ/◝VV/テ◝VVi2@ツ6Nツ2.i◝VZ7◝YA","@ ◝Bき◝[E'は◝ESくチ◝ETくは◝EU;◝h[A k◝EV","@ や◝[いヘ◝●さ◝☉c◝[∧;◝☉[(クh◝さ⧗◝✽●◝🐱う◝◆ˇ◝웃[ ◝●♪Jtは◝⌂さ◝おXhく◝Z[◝⌂さ◝おR◝Q[◝⌂さ◝おY◝[⌂","@!◝⌂z◝[⌂◝さ☉◝◆✽◝⧗❎◝😐[◝∧さ◝☉◆ラ◝❎😐◝🐱▥◝え웃◝え웃◝[웃p◝j[◝∧A","HALF TARGET","vx:0|vy:0|q0:t","@ ?&2g]]].せ.A@7F7L◆え7★ELえ◆★)◝VU@▥うE@EねE@Oi:@8)&ソ◝R☉T◆mqO&◝UYmこ:8ぬ)F)/@/@L.★lえ◝XSELE◆★▥@◝VUかEうEかねE@/◝YV&◝UYw7.7★7えv:N8★l★X:イlA◝YS/fM7N)あ:c◝♥S7◝XT◝ST&◝U✽RE@E)◝USMEうEFEタ◝TT/8/8&◝Z웃67=:A:2)えTv:◝♥S◝XU/s&◝UY6E▥)=@=)か=.)=/▥)む)▥)A)むミRc◝⌂T@F:F)◝VU@)@F.◝VT@◝VW@◝VW@◝VY◝UTA◝U⌂X=b◝✽S/せ)F)◝VT.F)し2i)s◝XS&0]&E0&0x/▥??)XMNこOcN)SFSし)し)FS)こO@8/8/&wMFシ>8◝YSあ2)◝☉Z=7&0Q)せ.웃◝✽S6.6l0=か=6)=)R7=7R70iOD◝YYAX.か67Rみ.Dク7v)8◝♥V/XッNS8>/b◝YS/8SF)F)せS)F.Sし)Af.)fQcf.@◝☉S&ス0MQ웃え0ッ&[6F&RA)60l??i|7fwDN&◝Y♥Q)S)bF)◝VV)SFち.A웃◝⌂U0SFち)l&◝웃U0S7お웃◝⌂웃0&[K/8mFbF8/SFS>&◝YYxA웃◝VU0&:07R7=DRvTNbRvT8オ)◝●R&◝XUx70AOヒRA)Rと◝XU0😐6wR◝UYけッ6R◝SZR◝SZR6)◝TT6R◝SZ0606R◝SZ😐6Rけツ.)オイオ◝YVイ8Sイ◝ZT◝Y⌂])E◝UTE◝XU▥lL7★7◝XT7◝XS7L@◝XU)lE◝VT)A♥ムNぬE◝UVE7◝XS◆え7L7E@EF2F★Eし.A◝U⌂)D▥D▥DLD▥◝WTムT웃え6j◝すV◝웃✽K◝S✽=7Q=>[◝TX?8j7X2@お)Nらせ.ツか7◝Y⌂R)FX◝U♥7◝✽⌂)◝⌂S)Fぬ◝●Rせ>あ2かFね)うj/A:.?Sね):&😐xし)しAせ>れ6)せ.&うz2◝すV◝☉SK&◝ZY6S=/v28きしX:イX27◝☉V)◝VX=)◝VX?X◝V☉c◝✽VA)▥=.?.)い.@◝●TM.し/)/=M)◝VXれTF=◝V⌂2と◝✽YK@)@◝VT@)れ)L◝WTL▥LDLか/Fm★むえL@2m◝XSDえL◝UTれ.◝VT.せ◝UU)あ◝W♥b◝ZV◝すV[0か).?=@:)./&◝VW0:v◝W⌂Dオ)@2/し2/@AXO)s◝STL@A◝XS7◝X⌂>)F)か)◝UT&D◝R☉웃ハ0:7=.)iOlF7L◆L◝US/L7/◝U⌂.2F/F@)せ◝すU◝WW0れ)@>bsシOcb)イき8き8イ&◝XSK@A◝♥Sき8b/)◝USれ).あ◝X☉8◝YS/♥T8まz)◝●V&cK)R7:)R)ョ&◝XU6き)か/@b)オfウN◝Z♥)l:R.ョ.?):.:lq.◝UU.:?=XzNGR&◝XU6)@fT@N◝YS)◝すY◝V✽0シTD◝●R07.)&S0v0cS.おN◝●⌂)@A◝USAミT8fz88)/か/ツ[)◝ZV.x:)x&◝X웃ケRX0)S)き&ノKイi.cS0.QKQO?:.◝UU|li/)f◆@s:.と◝VU0◝VYR0Lqx)▥R:67Aqx)◝TTR:R:mMq0:&qKム:ヒ)j.◝WV:.◝UU.iO@こTDノ&◝XSQ0:いTD◝웃T&◝XWj)8.▥とzK&[6◝T●:▥:ち:Aql)=A:A:?jみT)◝✽♥♥Oc◝●Sイ?b@オsi.7おwけM:)◝T♥れR)ョA:か:A◝VU.:iq)8=X.7こT)◝⌂Uか=:Lq.7mとS0▥&MKq)え◝VU&R6F◝UVF)/>8)あモ)8♥◝U♥@◝YS/◝U⌂2◝VV&◝W♥KXOb◝♥T)&◝W♥]Em:>Tえ&◆MTしT2)]j]T2:かq)=)いT.う=いTう◝S●)ムTQ:む=)♥◝T✽7◝Z●♥x8S.L:)=う|웃◝XW0▥&q0ウ7ヒ&◆j=F)vqb◝YX@)◝VV◝U⌂.◝V●◝すU◝♥Y0し/@F|)/F2A)/F=/F2けv.NオXKNfmD◝YX]ッ]T2??Lし◝XX◝⌂Sえ=/j)M=/j?)j/lj7A:Tjx0ッ:.??)◝♥X)T>@T)=]=2jx2=]ヒxj]=/=x&う0&◝WS0T=/l=T◆m:Tね)vO7S◝X●7)◝XVF★)/)★)F◆)◝XVXQ8ち&◝VWx7あ◝V웃)f=N◝ZT◝すX◝V✽0◝すYM0)2Tb◝XX/Qョ=◆😐◝USXGN◝YVA&RK?TM=qA=&◝VU/v=7◝✽V2b2T◆)T/AOM).◆=あO)◝●T/F.れ)★vQ7こ=ワA/)れ])LF◆◝XV)◆&◝WW|こOl◝XSvO)NiNbまO7ら)=lT)m.)m)>.:▥mX◝☉Rc◝Y●Ax)vむcf.D◝✽ZあT.)m:>j/.)A??./l2TAいO@オ/▥/Tと◝●♥0zれ)◝XS◆/@FX◝웃☉Nf◝ZZb◝YX)★l◝XS)せME@7F@せ/EL◝TX.★lE/>しと◝UU0.せ)L.◝XT◝TT◝XTヒ★◝UX=LソL)い=b8Lせ2FME@l2/EF|.★◆ELせ.あjDfひcセ):)|◝TT:ウ◝TT:◝UXqL:◝UX=T◝VT:>?Lm2=T2XOb◝✽TねlT>LT2T2◝STT2j)=>:>ね/:.:&◝♥웃jFvODNE/せ7L2せAE@E/)/F웃え6&◝W웃R◆T7Tね7=)2&◝WW/◝UX2=웃◝TWQME7L.し♥モcこけ@◝☉すO7◝YT◝TT★7@EDえ◝WS◝す♥◝YS0&0KNEDぬDお◝XX)DらDぬD◝⌂VLE◝X⌂T)▥/E7Llし/@E@EAXxNワ7◝XTEか7★7FEN?ぬ./おN?N2&R/FらDNLD◝●X)DEぬDNEしお./F◝●⌂T2EA7★>A&◝⌂♥6とMK8j)ス)ね)j2K]7.◝R●ケ/A◝R●K]/A◝R●=)ねq=L=)ヒ)=◝R●)l]Q?L◝TT/T/.:Ai◝R☉か★7◝XT▥◝XS7★7Nし2お◝✽S)MおNせ)M◝●Rし.け)웃◝⌂S0Fお/./お?◝●WL◝UV)L◝TWLョ:F)F]◝VVF)F:F)せ.&:れ=6ッ6?◝WT:TX◝♥⌂N8m:◝UX>T★:む:らせ:む:.qi)かおFA@i=b◝✽Wか◝TWLヒ/@w◝U⌂jw@A◝UV&:Q▥&◝T✽0◝TZ?&◝웃WK◝VX>T◝XV)みzDひF)せ=&:]=7=?◝VU>:Q|Q|]TO][]O>Q=ニ=)ねウjしワ)◝YX◝US=T)|◝US)TF◝VT:T.:A)MT?😐◆=0:QTOQT>QO>K>O]O/▥)A)=7◆&◝WW0◝XSXO8お>7)◝XV>E/&◝W웃mれヒ]0q=う):=)i◝♥S@◝YV)qA:=./=E◝YVワと)K=)◝VV|)T2/M)◝WXmAiOワE◝YT◆8@/2/F/とノ0)FA&◝W웃]/|XxbSl★lL7◝XV7L.◝XS◝SZ.m&◝W♥m&2g&2K◝⌂X◝⌂T◝ZT◝VUN◆◝T웃◝✽Tシ.N◝YTQ?◝ZV8◝ZT?Sせ◝ZT/◝✽X◝⌂S◝WT◝⌂Tみ.@◝YS/♥>78?◝XW?ひ8>8S◝⌂T◝ZT/N◝⌂W◝XV?◝WTL◝WS◝⌂T&ス][ム6◝S⌂◝UYA◝VY>7ヒK◝X⌂タれOT/ウOれ=7ね&ョ62らDら◝ZTらs|87ニ)F◝✽T◝⌂UむL?D★)b2LD?しXTb◝♥U?)F?L)L?Fけ87L◝WT)Fぬ◝⌂Tニ★◝WS)bL.★Dし)/)&◝U✽Qム60=]ウ02◝X⌂😐2|O7=KRタ◝WX=T7R/ウO=7A)&ソK◝S⌂6wj😐M◝✽⌂2ウO/=2R[◝XX=Tあ>イ|>◝●R★あ:7N◝⌂U◝SZ◝⌂TちcえFNb◝WY&◝T웃Q◝W⌂K?LQT◝R●mA??れ6w◝S⌂◆◝♥⌂R)6zOT.=KRAL&◝♥S0@.◝VY]K?Lい:@きノ◝⌂S◝TX◝⌂SE◝⌂TSD★/ぬらヒ7★◝WS8@?)Llスぬ&◝Y웃0◝XSvR8s?S◝YT?え8ヒ?え8Eし)7▥Fぬら◝✽T▥lLcら8@s?7ヒ&しz&◝Z✽xム◝UT◝V⌂◝UT=7&◝Z✽0◝U⌂6れ[zA06◝R웃け]zム6い:NおEv:b◝웃す6ワlむ/◝✽V?ち◝⌂UL◝웃T?ワ★?セ&セx◝す●◝XU0れ6wいm)Sせ)LDL)/◝✽W?Sむ◝웃T◝XT◝웃SL?◝ZV&◝UY/웃◝⌂YQgれ=)ウ.).KムTタ◝웃X◝W⌂Kと◝WWRョgョ6◝S⌂K◝X⌂|ム◝SZK◝S⌂i2N◝☉T?◝ZV◝YZ◝⌂V8◝ZT?◝✽Xら◝XSらS◝YSち&モ]◝U⌂6◝⌂Yョ6♥2Nオちむ)&◝S✽]◝W⌂6◝S⌂◝♥Y6み=@◝♥T[/=&モAワ8c◝⌂Y8◝ZZ?◝✽Y?◝XT?SEDs)F◝XX&えQ◝V⌂=zOTO]=◝XY6]け0◝V⌂K◝Y⌂◝VXxョx&◝TWzム[=zO)O]=Aあ>N◝☉Z◝⌂ULきs/8◝☉Y&◝T♥Q]T[れ=:zw:=wA)w6i:7◝Z✽◝⌂U◝XT◝웃Z&◝T✽z◝WT?sか7◝UU8i>lON)ま>@◝♥V?8Sか7?◝ZV8オ&EQケTあ>.Aオ&モAg◝☉す2D◝●♥?◝ZT8◝Z♥&ケA◝☉⌂6w6◝☉す.ぬれg?◝✽⌂◝⌂V◝⌂WL&wm&モ/◝⌂✽◝⌂✽","@!w6)K)>:Q)R&/QきX2)ヤ)R)])>:).6)A>:2.R&z6い.bぬ@/b8F/E@/@7@え&Rg&Rg&R◝ZYD/c)7/cX◝S⌂8◝Z✽)R)O◝すTq6)◝YS)◝U⌂X)7◝✽W)/)◝YS)bSき.Sき)DSお)sS)かS)7S★)SL)c8F)b8F)N8E.8▥)8iOD◝✽S)/)◝♥T)おS)きNL.NF)8ま>か◝S⌂z)/)あ.@◝♥⌂]:)v2N◝웃⌂]=&[◝UXEz2O)z2:)T2O)T2:)62O)K&0Q@&ョ◆&@wシ>8ツ:)シ:sf>sR&8|&b😐/い0)◝✽S웃O0おSDFおS7)?8DF?f..あ>.♥2sX>2X2)◝●RSDせS7)き8DFきf..♥2イi2かX2イシ.bこ]N◝ZY.RQE06OQE0=KQ&◝R웃け&qK&😐q&F◝U●と◝✽Wx웃◝웃Wモと◝✽WF&/0&70と◝✽WD&bx웃◝✽♥6LSDFLS7)お8DFツタDこ.)◝웃す>.♥2sX>2X22シ0>◝⌂す◝S✽◝웃Slc@&OmTzO)R&0Q@.cみ>.せ]O&7z&◝T♥/&◝UUl&E|&◝V♥q&ョxF?D)い28まz2XTlみOlf>ぬま>◆♥2イ♥x@◝웃す)c8/◝⌂す.cこ)8シz7◝YV]:◝すU◝W✽◝Z♥0=0Q&/xD◝●R&◝●U0あx7ツ|7◝⌂すウ@◝ZXX.)ま)s♥j)◝☉すmイ.と◝●Yzま)8ツウ◝♥T♥lN◝☉すOイミ😐)?いケむ@8S@ツmcf.)ツMNf.)f>2X2.X:2X0T◝☉すれN◝ZT웃◝⌂SM◝すT◝ZY😐웃◝YWう◝すT◝●Wう◝すT◝⌂Wッ◝すTノl◝すTセwE◝⌂す◝WV7◝●T]:と:0とc◝TW◝すU😐q&◝웃♥qと◝☉♥/と◝웃Uケ◝すV◝V✽7◝すU◝XYタと◝웃SK◝すV◝WSう◝すW◝USw◝すV◝W♥モ◝すV◝WW◝T✽&◝XW6웃◝☉Wソ◝すT◝♥U◝웃✽◝すV◝●웃◝R●◝す♥◝⌂S/&2g&2g&2◝VWERK]=R6].6)z.2)z.R0x)wx)O0x):0x)>0Q)O0Q).0Q&w0/06)206&z6♥)c◝ZX).0T&z0i)b◝YV)20=&z6み)cぬ)8E)@8▥X)むDF)8M)セ)@c8Fおc8F)?8FL?8あA8ワ)う)@/8/N/D/)7♥◝TZぬ=)ス)b8N/ESN/NSイAN/8Nみ>8◝웃☉)ス)8き8)EきD.b♥=c◝웃W)ノ)8きN)bきN)?きN)@cf>7◝웃S)◝VUへ","gB:0|cam_y:64","ap:3|w:8|h:13","|","s","level2","v10","x","p_before","flip_before","p",":","gX:n|q0:f|cw:n","q0:f|q1:0","@!'+', ◝NY95$Y#*█$t◝😐さ◝UA","@  4 +!✽V+!るフ#*%aX.sl%*-*5v)Fノ*░♥.E◝●Uろ◝い▤ネf>L8","\n","@ '+','B , ,'U'a!◝い▤ネ⌂!るフ-","@!'+', ◝NY95$Y#9Z$p◝cさ◝UA","emitter_fire","emitter_idle","@ '+', B'+!^, U',!^,'B!り◝♥う◝⌂◆◝⧗⧗W","@  ◝NR9%$Y#*Z9#&z6&ッzあ.b◝☉V$キ◝웃♥◝う⌂◝◆⧗ンa'+ み2E◝●R%95*%,!◝⧗◆ロ&😐j ⌂!◝▤い◝웃う5","@! 4 +!✽V+!るフ#*%7*Z_ _ /9%9#&AK!◝いいャ░&◝TX0へ","@! ◝⌂[◝Aえ◝∧⧗◝❎✽◝☉]'+ M9#$Y#*%+!ャっV◝UA","@  ◝か[◝Aあ◝웃お◝웃あ◝い웃*}M9%$Y#*}_'v)?◝ZX$◝さ▤◝あ◆◝∧うZ","@  ◝웃ˇ◝◆う◝う웃◝あ🐱◝◆☉◝⧗웃9%*}_',!^,'B!◝⌂cZ","@ '+ ◝VW9#959Z9W&/6!◝いいャ░","@  U'+ MB'+ _!◝⧗◆ロW","@ ◝Bき◝[E'は◝ES;◝j[◝ETゆ◝♪[◝EU","@ 1( u( り◝か✽◝あ☉◝🐱♥◝♪❎◝◆♥◝웃]<m4r',!◝😐l5","deploy_s","@! 4 ひ*#U 😐9%9#959Z$ろ◝い▤ネ◝YA","@! A, A,'+','B'♥.)セろ◝い▤ネ◝YA","@! ,'+!^, U'v)c◝ZY$◝さ▤◝い웃Vな","@  4 +!✽V+!るフ#*%aX.s◝VZd ◝NRd'+!^, ◝NY9#&]6U ,!◝い▤ネあ>c8","@!1( u('☉('∧r◝😐t#$◝さ▤◝い웃Vな","@ ◝BきCわはしさJ ◝♪[<ュJふ◝웃き◝う[◝ER","@  ◝B]'+ 7*░$◝さ▤◝あ◆◝∧うZ","@! ◝B]'+ ◝NW9#$Y#*%4!ャっV◝UA","@  ◝⌂[◝A☉◝웃⧗◝◆お◝웃あ9%*そ9#$Y#*そ$◝さ▤◝あ◆◝∧うZ","`",".","@  +'+ ◝WV$レ#$んっ#","@!'+ ,!ヲ,!◝⌂⧗ネも","@! ◝QO)+'+ ,!ヲ, ,!◝▒さ,i)cこ.8◝웃UY#$ろ◝▥あV+!リルP","@!(G{3;ˇ◜!^,('∧!o,!◝✽●◝いさも","@ (G{3%{$}#3%よ$}#$;◝●い%","@ (◝✽…{3;◝…さ◜!^, B!^,( ハ◝ˇ🐱∧ [$Y#$ん◝✽き#","@ ( ク*5$◝さF#*%$}#","@ (Gゅ4H',(Gt◝z]!✽V+H'a(Gy3%y3%さ$Y#$つ#&ね/G&76('☉!◝`さ,H'l3-ゆ◜ +!▤&ム6<|ほ'+!た#*-◝OR&◝WS6 i>bお*%$}#&ソA8&ソ|"}
-ci={}
-dj={["empty"]=function()return{}end,["[]"]=function(a,b)return a[b] end,["+"]=function(a,b)return a+b end,["-"]=function(a,b)return a-b end,["*"]=function(a,b)return a*b end,["/"]=function(a,b)return a/b end,["%"]=function(a,b)return a%b end,["^"]=function(a,b)return a^b end,["=="]=function(a,b)return a==b end,["!="]=function(a,b)return a!=b end,["<"]=function(a,b)return a<b end,[">"]=function(a,b)return a>b end,["<="]=function(a,b)return a<=b end,[">="]=function(a,b)return a>=b end,["not"]=function(a)return not a end,["#"]=function(a)return #a end}
+da={"$░そ^Kを~ッetエ▤き3ッuよuよtこソ~…3◆▥…🐱70きuモ~を~/も^F⌂};;いc☉4~4/とツ~つ,/カ0☉z/い`し.⌂まほ4ス0ほ4◝","$は0c67c|.◆a0c176リ😐4ふ`cユcすユは6c5😐`☉5cユcわり7は2c_ョ☉2c☉c✽🐱7は/はョ☉/c☉cˇ🐱7はc7ユは2c17はは3cユcてり7`は717はち77い2✽`.4^`🐱7^は737bc`7はは☉7.0^400^7🐱77は757`cb7はac☉6り^`ろ^6🐱76c772^77^は7☉は_c☉6🐱^cう0ˇ6🐱74c675^677は7ユは^c☉5り^c00ろ^5🐱73c57^^575c473^47は7c☉4🐱^^0☉^0ˇ4🐱72c57_^575c375^37は6c☉5…4し5🐱71c57`^475c277^37は5c☉4🐱▥0☉_0ˇ4🐱71c47a^474c377^37は4c☉4🐱^`0☉`0ˇ4🐱70…4し^^2…4/_1^13/^む0…bた3🐱ン0☉a0ˇ3…b◝◜0ˇ3🐱▥02し…bしa|`bふ3え/^☉4.え/^✽/え/^たほ`✽^メˇほ`☉え44✽☉/^174…^ふ70^☉…^し7^577c07む17/^☉ˇテ17/^は3いろ11c673^777c07むˇ27ˇ☉い0◆1037^む71い4☉c757_c/い2☉07テ☉/c.カ6◝2は747_cむ17む07む1703は5…`ラ3は727_cˇテち03ユむ27ち/い🐱_え0🐱`4は707`cˇちむˇ03ユむユ/cむは^え56ラ5は7☉は/c034cテ0cむえ`6ウ7ca7は1cテ6cむˇは7yろ`ラ_c77y2ウ✽イ46スy226て😐b/`1イcり1はは4c0🐱5|わ◆◆は5y126ラはは4c🐱テ04.|わちは6y1^り11cミbcミは0cテ0◆|わふたテy1_0✽y1c`て1cウ2cメ2cウ5cメ5cむ.4ミろ|わみ.◆4むは7y24り1ウ/cみ16/cウ6cみ164cテ04り|わてウテは^y2`🐱c7c.4.0✽す5🐱✽.う47c😐うb3cテ/|a🐱c0た3は_y30^ち_c.0✽0ロ.メcウ|みˇウ1cテ.|a4ち0◆5ほ6✽y36^✽_cスメス3cミウ/cスメ/ろcウ.キえ7ろ7`y3b4☉ac204c.42c202c.4ははは3y40🐱_ち00bc00はははay43う_|.◆^3y46🐱_|.◆^6y4^bしy4`2てy4a6スy5🐱ス2イ6り3|わ46◆/え1`◝|わ46/y1ウラ|わ46たテ/y13^◝|わ46.◆4む/y17^ラ|わ46ウテ/y1``テ|わ46テ/y2.4◝|わ46テy1✽61y2✽5_う/c🐱|c`56む04🐱イ626う3.4イ645`y2ˇ✽y2✽5404.◆4テy37メろ3y37ミ`テy1て62y6ウはy6ウはy6ウはy6ウはy6ウはy6ウはy6ウはy6ウはy1て/`はははは7c4|て☉ははは6😐ろ1☉2^☉😐4み^cリす1😐4み`cす1カ🐱^ははは_cす1😐^ヘほ4✽ほ^ス^い2ユ7😐^し😐bˇ`c47ははは2ょ2しょ6ˇ^c77は3c131ちc3ほ2テ7c_7は0c63🐱は2…2ち…6ˇ6c27/^37は/c33ユテト4スト^ˇ5c173^17はち2337テは0ょ`ユ5c174^07.4は23ユ/^07テウbいろ1い4ˇ4c075^17は13ユ1^ユ13b|7ろ1|74ˇいろ5カ2/a174^17|76ˇ13aいろ5い4ˇ3|cb☉/c133|76/_|7`ˇ3c271^27は/c23172|7^ユ|7bて_7は2c^…`/aい🐱`77は6c43c|7り_え`4て57は_c13は.カ003^c07ははは/いりcイb2◆え0ろ`y10bウ|りメ3cむちテy130◆03ˇ😐4◆2c/^3c/^3い🐱cac/^4cˇ.い🐱cy64ろ6ョ/6い^てy3◆◝y614/^いbふy5a6ヘy^52/6|``てy57ろ^.4.y5_り_.4|c`てy53ろ4y4b^✽😐^ウいbみy4^4/6ョヘト6ちy44り5😐^/6え522^yabbウy3^6◆y^cろ2…2み|b4うは7ya2ろ5りえ66みは7y`b4ラ/え4bふは7yろ4ろは7y`0b◝|76た|b.ろ|.た✽c","$ワ⌂エホオq~⌂39.ョ/ろ▒るネ♥さ♥な♥ヒネ♥x5ハpmoセい0✽.","$サるネ♥さ♥さ♥なハmoヒホオqに","play","lab","walle destroyed","!x:$1|y:$2|w:$3|h:$4","dead","$z+/っ🐱マrpf`~","cinematic","$qrqlofオ8kxsス8q","level5","level3","level4","aF:0|aI:1","$z5つ█5マrpf`♪","level2","ad:1|aI:1","$^q8bx`h8bx^CあdMあs68cxm[_bclゃ8cxs◆8c","$u86{v86ztナ{eナ6","$_Sあkbuq[mloq●xdwあ`コ[vあcN8c","!x:$1|y:$2","$コ8pmi^vxsう8kxafオld8kxs.あaM82{cU●.{cV8bxcT8bxcンb8.","$qrqlofオ8pムqolxsウ●xsス8c","$ワっ🐱█5マrpf`♪","$#u8%/xv8%░t8%1xe8%{su8%3xsvあ^n8%4","$サる█+/とこネ})😐7ˇ0😐7☉2|ˇ☉3}ゃ`qcfiiな","gift_intro","v13","title","$コ8p^``fabkqxs.あ`h8b","$z+/⌂0🐱マrpf`~","vy:0|aN:t","accident","x:8|vx:0","lab_dead","lab_clear","aF:0|dialog:n","vy:0|aN:t|q37:n","approach","$qrqlofオ8pabifsャvxsウ●","v8","$z4とこニる|み☉◝😐aふ3😐aし/♪}ゃ`qcfiiな█う…bふ1…bたmpbq♪","$z4とこュる|み☉◝😐aし/♪⌂/}iムbな","$zMゃpp!C8!Abifsャと█+テるこ⌂/}d^さ","[","/","]","$サる█+6ネこ█4}d^さ","$ワ█50⌂05|.4☉.}ゃ`qcfiiな9…4テサ}ゃ`qなるニ/█56と}d^さ","\n","$サニ/る█5}d^さ","$zC8!Kbuq█74⌂ろ█4}d^さ","$サるネ█7}`fo`cfiiさ9😐aˇ2⌂.😐bふ","$サ⌂3█+/とこるこ😐b✽◆}iムbな","$サつ█+/とこるこ█うつ}ゃ`qcfiiなつ⌂エホオq~⌂39.ョた","$zユ4と⌂0ニのハmoな","land","run","idle","launch","rise","fall","apex","$faibあi^ka86xi^rk`e●zofpb●░cオi●{^mbuヨ0","$サる█+/とこネ|ˇ☉2⌂}ゃ`qcfiiな","$サる█+6ネこ♥さフpさ","emitter_fire","emitter_idle","${`コャ^につ}`ip▒█T>II+B█30っ3ュ}d^さとる█32ョてzC8!Obpq^oqニ2█55█5}d^さ","$z0⌂11⌂ホオ♪っ⌂12😐4て","$ワ⌂エホオq~⌂39.ョた","battery_","$サ█+2るこ|ち✽1こフp♪","spark","${`コャ^にホオにの⌂11⌂ホオ♪っ⌂12😐4て","f_before","intro","delivery","$z41█72█50⌂リ█3}ゃ`qcfiiな9…4◝4}ゃ`qな█42⌂.0█5/|し☉.}iムbな█>█44█74█5}d^さュ3ょb✽72◜2/^…4テ◜2ふ64ト7☉71◜2ウAュ6◜2ラ41⌂.4…ロた3え☉ユ…5たy◆^ラヘュ5|し☉◜4ふPM>@By◆b✽/✽◜_みGrjm|b4ˇ7😐aし","$ワ⌂エホオq~⌂39.ョヘ6█34█5⌂/⌂た⌂わ😐3ˇ{ppmoセい7✽.","$ワ⌂エホオq~つ█74の2の6█75⌂わ⌂0⌂2ハpmoセい^✽.","$#u8%/xv8%░su8%1xsv8%{^>●4zo8%3","$わす2す4c.|.01b^🐱0す0す00🐱04🐱3す3`🐱3すキ|✽し4🐱5す1す4すキい🐱^2す0す/す34🐱1…6し3す54🐱0す/`…6ˇ|わ✽04🐱0🐱|a2☉2ょ6し0カ6✽す36😐🐱_b🐱0す/^🐱5c.0🐱04◜4ˇ|わ✽ウ|`0ˇ|わ✽54🐱1…6ち54🐱5す2す5す/😐2ち4😐`✽え/b✽.😐`ˇ24い2し…6し|ab✽え20☉ょ🐱_|わ☉|^🐱_…6◆カ2ふ6🐱00🐱0^🐱00|a`ˇえ54て0す26🐱50🐱56😐2しy◆`ち2す40え54ˇ|aロ/す4|7り1えc4✽3す1|^2し4え`4ち44…🐱^え4`てえ/`✽1え36ち😐2て/ょ🐱cい`✽え4`て◜`てえ_`ヘ😐2て1い`し|72☉え72しえ7`☉4🐱5カ🐱`イ_bし|`6て34イ`^ˇょ6☉え0`ち|`6✽え32て1え32ち◜`て|cロえ72✽ょロ|`6てy16b☉|わし4😐2ちy164て😐2てえ2🐱`|72☉イ`り1イ76てイ2`✽y102✽え0`て14イ32ˇ|わ✽24y1/`ˇy270☉y◆2✽cわy1c6ˇ2by2てしえ6bちえウ✽16yう4み44ょ4し|cb✽6|`bˇえ3b✽4y2メちメい🐱_す2カ`ラ34y12^ˇえ4^✽20🐱2え10✽4イ6^ˇい2てy21^◆46🐱1イ2う`6イ1bち|_🐱_3す0…🐱_1す/|^`◆y◆2ち…ロ1イ04し|b`ふす46イ0うc😐🐱c0😐🐱_5😐🐱_ほロ3…🐱_◜2✽yろう`y1bb✽うえ🐱ˇえb4✽イ^b◆…🐱7いロ6y334しy4^`2.|.0`メ.","$ワ}`ip▒つ⌂エホオq~♥😐a☉|わ✽02るマ^mヒ","$ワ9|わ✽サの2⌂6マ^mヒ","$ワ⌂エホオq~","$zウ⌂4とこ⌂⌂るネ⌂♥さハpmoセ","$サるっとこる█4}iムbな","$zウ⌂4ュニとるネ♥さハpmoセ","$ワ⌂エホオq~つ█74の2の6とる😐う_い^て/♪ハpmo▒.ほ6✽.","$z3とホオ~⌂1る😐◆_4ネ…◆`つ😐🐱_0😐🐱c2♥さ😐🐱_1…🐱c7♥なょ🐱`.♥ヒ😐◆_5♥x5😐ロ","$コ8piそqrqlofオ8kxン웃_Sあi▥[qfjbあ^F●xdt8cxs5あs78cxs◆8cxs68c","$^Aナ03xifcq[qlm87░ifcq[_んqlj●0zn02け{n03●10","$u85zv8う{t83░e829u●zv●54xt82ze829uけ{v●26xtヨ…6✽74xvけ2…5て6xvあt83ze869u836xv870…2て/zv●う😐2ふ14xvあt826xe86","$uあvあt86xeナ039u●62😐2た5zvナ✽xt83░e●5😐3ˇ{tゆe8ろ9u●/6😐3ちxcifm8q","$u●{v8う{^p●9u●56😐◆^+/","$u87{vヨ3xt86xe●.","$u●zv86xtナ{eナ6","bV:0|aG:n","$z+/⌂3🐱マrpf`~","$ワ⌂3🐱█5マrpf`♪","v9","$z/のホオ~つ⌂エホオq~ニ6⌂.ニ█3.⌂3█5マ^mヒニ⌂🐱⌂01⌂ミ█3}ゃ`qcfiiな…5テ.█4}iムbな⌂39.◜4ヘ.っ2█56ののハmoな…5✽.っ/█53█31█73ュ}ゃ`q◜1☉26◜0☉3/つ|^6みサフfiim▒い1◝ょ2✽cfiiな…c☉.","$z/✽⌂わ⌂テ|.4ˇ0}ゃ`qcfiiな⌂☉⌂む⌂ヘ|.4☉5}ゃ`qな█t⌂◆9ょ7✽.ホoムqさ","$ワ⌂エホオq~つ█74の2の6⌂.0⌂わ⌂0⌂2ハpmoセい_✽.","$z0と⌂03とる}iムbな","capture","$u●.zv83░t●zeけx^p●","$ワ⌂エホオq~⌂39.ョヘ42█74⌂6⌂0█7.😐2✽14の2ハpmoセ⌂ス|.4☉4█7⌂/6⌂◆😐2☉い/☉{mオqに","$zた0⌂◆⌂✽ハmo♪","choice","$zVLRO!@ELF@B!=っ6の2█5}d^さ","GET OUT","RETURN","$zMゃppの⌂リ█5}d^さの1⌂りの7⌂☉█5}ゃ`qな█>の3いaヘ1/いa☉15いaウAっ1いa/ろ▒っ7ょ5ヘ6.ょ5☉64ょ5ウCュ|aた3ql!`ellpbュ6…0た","to select,","normal_end","${`コャ^につ}`ip▒█klojオ!bkaニ2█33█5ホoムqさ█qeb!qorqe!ib^sbp!qeb!t^ゃelrpb█5█47█4い6ˇ","$suあsvあ^K8cxet8k","$#uナ1zv83{t●░eけx^^8pvxil83{ef●44x^p●x_D8.,1xsャqf`オ[cfゃ8q","$#u85xv●44xt●░eけx^^8pvxilゆef●44x^p8+/x_D8.,1xsャqf`オ[cfゃ8q","$#u●.{v87{t●░eけx^^8puxil874xef8う{^p●x_D8.,23","$z2ニの1⌂65█3}ゃ`qcfiiなのユ█30の3/…6/_2⌂27█53…5/^ヘ.⌂46ょ_☉…7ヘ","!run:$1|aF:$2|aI:$3","table","$#alkb8%/x`W8%░d@8%1xeオc8%{`l8%3x_mナ3","$#u8%/xv8%░tけxeけ","reward_e","v8:t|f_before:t","reward_f","f_before:t|v8:t","$サるつとこネ})ョ☉0ョラ7}ゃ`qcfiiな9ほ71^5}ゃ`qな♥さる♥さいた_6}iムbト4☉3ト4ユ/ない◆a","$サニ4█3.とこュ0る}ゃ`qな⌂…🐱a25ニ7い2み/い2ふ","$z6⌂.ホオ~⌂2█7😐/✽","$z6ュホオ~⌂2⌂2😐0✽","0|4;0|3;4|sfx|2","CHANNEL 42","SIGNAL INTERFERENCE","bp:50|eB:t|deploy:t","!aF:$1|aI:$2|x:$3|y:$4","$ン83xコ8pmi^vx_S8.","$u●3zv87░tヨ░e82","aT:e|at:e|ck:e|fW:e|fY:e","$u●4zv854xtナ{e●4xbkャdvあn◆あci^pe8.","$◆3♪7へ░61♥✽▒ス♥3z60","$#u87/xvナ5xn5웃tナ6xeナ{n48%/xme^pb●xae8.","v7:0|fQ:f|v20:n","4,7,8,9,19,22,26,44","$z5⌂0🐱█5マrpf`♪","$Ao,Obax>d^ム= Tfqe!qe^q!grkh=セx749T>IIBxBSB,!F'j!ebゃ, F'ii!pqlm!efj,▒ワ9PVPQBJxC8!`e^odb!qlm+ibcq P8!abmilv, PM>@B8!cfゃ, B8!dfcq,▒/に","$BSBxVlr!`コb!_^`h# Vlr!ゃオiv😐4ˇ,▒░429T>IIBxTb!ib^sb!qldbqeャ, Kl!jlゃ!nrん^p,▒ワ","was destroyed.","$zろっハcu~","$#u8%/xv8%░tけxe87xsuあsvあ^>ナ2zn78c","$zユっハcu~","$#u8%/xv8%░au8%1xav8%{_?8.","$zうっハcu~","q10:12|flash:3","$#u8%/xv8%░tけxe87xsu8+/,4xsvあ^>ナ2zn68q","$z00っハcu~","boss_pan","boss_blast","0|-1;4|music|1","v10","true_end","rescue","$z01っハcu~","$z0とこ⌂/る|ち☉01😐bみ3😐bふ3}ゃ`qcfiiな9ほ`0c😐bみ4}iムbな█3…^ふ0ほ5み/ほ5/`|71たほ_1^4}ゃ`qな█4…^ふ1ほ5み.😐aふえ02み7|7/◆◝…bふ6…bふ1つ}`fo`cfiiさい002/い1✽…c005ホpbq♪█+/|_^み2…_ふヘほ6/_え46たほ`0a😐aみ5えc_てほ6◆ト5み|72/a.ほ6みイ6aみえ_1み+7😐aふ7えc7テ|a`しほ`み|_cみ😐b◆|73/6","$サ⌂1るこネ⌂3😐1しz◆}iムbな","$z+ヘとこ█4る|み☉1⌂.}`fo`cfiiさ","$z76ニ.の1つ}`fo`cfiiさ9….た7}`fo`😐`ちウのい`/^ウ⌂ょa✽さュ5😐a☉☉|し✽7}iムbないc✽07|ˇ✽3/…◆a","$zbjfqqャ[faibと█+6るこネフpさ","x:18|y:20","gz:0|cam_y:0","${`コャ^に⌂3}`ip▒","x:92|y:4","$ワ⌂エホオq~⌂39.ョヘ6.ニっ4⌂4█74っ0|む✽ウハpmoセ","x:111|y:56","$ワ⌂エホオq~⌂39.ョヘ.つっ0|む✽42😐1ち{ppmoセ😐1✽…cみ74…c/^ほ_たz42|ちふい🐱_","$ワつ⌂メ⌂メとるネネハpmoセ","$zウ⌂4ュニとるネ♥さハpmoセつ⌂エホオq~⌂39.ョた","0|8;0|8;4|pal|2","$z74っ0|む✽ウとるネ♥さハpmoセ","$z6⌂.ホオ~","$ワつ█42█42とるネネハpmoセュュホオ~","$z6⌂.ホオ~⌂2█7😐◆`.0█3.⌂6⌂0とるネ♥さハpmoセュュほc◆ヘ😐0✽","$z74つっ0|む✽+0とこの3る|ちˇ2の2ハpmoセ","$サる⌂4⌂4ネ♥さ♥な♥な♥ヒ♥x5ハpmo▒.","$zAO,OBAのの/ュホoムqさと█7/😐`✽5😐`しz0⌂3⌂03⌂6█3}ゃ`qな","$z1⌂4と⌂5る}ゃ`qcfiiな","$zb⌂ろ█3█5ホoムqさ","$サの⌂ス⌂/ホoムqさ█pm^`b8!cfゃ!!!p8!bufqい/✽ろ█5い🐱^","shells ","$ワ}`ip▒█QORB!BKAニ6っ0⌂/}d^さつ⌂エホオq~⌂39.ョヘ.っ3█34ののハmoな","${mオqに█Tb!ib^sb!qldbqeャ,っ.ュ6█5}d^さ█C8!Mi^v!^d^ムっ6⌂✽█4}d^さ","$ワ}`ip▒█VLRO!CFK>I!DFCQっ2█う█5}d^さ","HALF BOSS HP","COLLECTOR","$z>-A8!PBIB@Q!!C8!@ELLPB█う⌂リ█5}d^さ","$ワ⌂エホオq~⌂39.ョ/ろ▒るっ0っ0ネ♥さ♥な♥なハpmoセ","$#u8%/xv8%░^>●░bR8%1","$サつるこネ|ˇ☉2😐`ユzス}iムbな","$z74█74の2⌂4とる😐うa1ハpmox7","$z42と⌂6⌂0るネ😐うa2ハpmox7","$uナ6xv86zt●░eけx^p●x^^8puxilナ6xef8う2","$u●4{vあt●░eけx^p●x^^8pvxilあef●3{n118+/","!x:$1|y:$2|as:$3|temporary:t","vy:0|vx:0","y","aA:360|bB:0","!x:$1|y:$2|as:1","${`コャ^にホオに9😐1ラワ}`ip▒","fourth_end","$z#と█うュホoムqさ","$z#と█+4るこ⌂.ホoムqさ","$zc8!abifsャと█5るこ█5ホoムqさ","$ははcちち3c3はははは_🐱43キ4_🐱3cふ🐱3はは_cユa^ユ/c6🐱4_キ46🐱3🐱46cむ…2た4🐱4cキ44ほ2ふ1c53ユaり7/c3🐱4c5/キ43…2ユ2🐱4c51キ42…2ラ◆/^3り^◆ユ/c1🐱4357むキ41…bろ0🐱415cリキ40…b03◝cり4◆/い003/🐱4◝c.うテ🐱/キ4/🐱3🐱755☉キい^☉1リ3え12✽/🐱4ミ2.0`キ0`2🐱キ4/🐱3◆53う26◆53/い^/_1🐱`05て3🐱`05て1ほうaロ6ほ🐱^7c1り2◆aい`☉2`3わい2し2🐱41ロ5b/61🐱41い^ユト4/63🐱4◆`6/🐱42イ00ˇいbし◝1.0`キ0`1え02☉4🐱4🐱`6す4イ36しり2◆aえ6^☉1え66☉5み64え6^ˇ2a73えabた5り61.041り…`たイ16◆5り6うウミウ0い🐱aヘた12/^◆131リ71イ^🐱c5り6う2い4ろy1/`てい2ユリ2a^ヘ1c7🐱47キ47🐱36ロ1.041ロ5…bテ3🐱5ウす47キ4🐱ウミ3🐱36ていう_5…b/c7ˇ66…b◝/🐱45キ4/…b☉^✽67🐱3はは/c1リ3◆a7◆いろa3いろ`0🐱43キ40いう_テ✽3い4しテ1リ312キ13◆/い^ユy1^6ˇい2ス`🐱41キ4`…6みり3◆テ◆333リ31りca🐱4/キ4a…^ろcち🐱3cむ.46y1b6✽/c◆33/☉c33/…2し|7^し….たy370✽","$#u8%/xv8%░su8%1xsv8%{^>●/z`8%3","$cN8cxafオld8kxafオld[nrbrb8bxec8k","HALF TARGET","vx:0|vy:0|aN:t","$c.|.0はちちちり3◆たヘ.う3.うキ0010う5ラ.キ10005/🐱322リス21わリ.031わ🐱4/ほ2✽すほ4/aミ0ろ1ヘ.4ほ6ラ7ほ6ˇ/🐱3す◆2.◆2ミ🐱◝/ろ10501.キ1.005ラヘむ22ラ.021わス31わり✽3ほ6/60🐱/う5/う100ほ^✽ミ/ろ5◆ほ`スた/6ろ✽え00ˇす3ほbて0う5101ほ^て1わリす2ろ01.021むリ.0411/✽り✽.|7b☉0🐱3わ/◆2.0🐱1う50ほ`052/✽/ほ6☉1リ/す32🐱3🐱2◆3りす3◆1/🐱4/🐱1/🐱た🐱4◝|`bち12む🐱23す322す2む🐱テ12む42む42む621た2c.ょ`ˇ0◆3/🐱3す31り3す3うろ|✽◝0|✽ちいロ|✽ふ◆1/cち🐱🐱え0^☉カbˇ🐱☉む☉む0🐱30🐱3☉🐱☉カ2✽り✽.◆ョス3てい6✽03…🐱a7むう|✽し🐱3◆/え^0☉り☉ろ✽む2◆3☉す3す`0🐱30🐱`0ロ/カ4✽6/◆😐2/☉0🐱`4😐4て`う0|✽て3/🐱え`^☉✽🐱1◆`✽ろ✽☉むす3す3ユす3🐱ユむ0🐱た6😐ロ|_b✽😐2ふ0い2✽/う_え10✽/`😐4☉3.|てた🐱☉✽ろcちりえ50✽え64ˇ.◜`し🐱7す`むす33🐱7む☉◆た/えc2✽7む☉/🐱ろ|b2✽7.う_.えcb✽😐4ˇ/✽り13てむ✽り☉む☉🐱1◜6ふたえ32✽|わ✽0🐱`0🐱34🐱`0ト^て🐱`0ト6☉0🐱_/ト2ふ0ロ/◆413てたす`イ52✽メ☉/6て26ユ/`☉て07て07て☉🐱11☉て07✽☉✽☉て07メ☉てユ_😐🐱70`ユメ3`/6☉てユ16cち🐱1わ11ミ21/ろキう5/う51う50う5わミ2🐱ろ1む1🐱た2y1c^ˇラわ31.う500010うキう1わリむ🐱03ミラむうたヘc🐱4リウリウ.キ4リウ11cミえ10☉テy3b^ˇ0^む0🐱_むリウ15c✽り30🐱…2し🐱ˇちテ◆/_y2ス✽cて🐱3🐱y2`0ˇc🐱c0🐱3ˇ/_テ◆13…2テ.03🐱02テ◆/◆2りc☉.03す2…6ふ30🐱30た3◆1/c☉🐱3◆/…2み.0y3a0ˇ|76☉7🐱3◆0…6ふむうほ`◆…うa3🐱35む🐱35c🐱y3abˇ3た🐱1◆3りc🐱/🐱1😐2し1/うテろす/🐱3ス🐱35/cミ3🐱33c.0イ^6ˇ2す2む12す/c🐱キ41キ1/キ4ミわ/◆3り15ウラ05わ🐱ろ1504リ05わ1/cり31り3ヘ2🐱3y4``☉3y3ウ✽2/す/c🐱32🐱2す/◆ょ4✽わ0y4c4☉0🐱2🐱0◆3う0◆2り◆カロス15わ.た50う5cリ🐱3す2/🐱21カりaえ`^✽わ0🐱3り🐱/カろ3.うキ005わ0◆キう◆2c.◆03.◆3わす3/y244✽/c🐱2🐱1`✽/`カbてす`/a✽ふ✽て/ト0ˇ2.た`0a✽てりす2ろcすテy5a6✽0◆2ト6ˇ|b🐱_3|b🐱^す`0🐱2す`🐱16ト2☉aす2/◆2て🐱☉メイ5^☉`🐱0◆2てり16りc🐱🐱2.◆20た2り22.◆2c🐱3.|b^ˇ^てト2☉🐱2✽ト2ˇ✽0y63^ˇ`ト4し/✽0🐱/🐱|7ロ0◜b☉🐱/_ˇしc🐱2.た20た5ト6✽|b6✽す◆2/◆_え4🐱73.◆aわすaトb/^て.◜🐱7すa.◜2ˇ`た😐b☉ロ.◆_ˇし.4c🐱2り22◝0たえ🐱✽イ02✽◆2りイ32✽36て✽5り2ふ🐱1◆`わ☉うたヘふ🐱11てわてわラ/ろ2✽わ😐2ˇ1cわ13🐱テり43わり22.たカ2☉ト4✽2トう_✽わ1ト4み1ト4テロ🐱ラ/yうbˇ😐4☉1_わ1◆27◆2たヘろす3/◆2/◆2cり34ト🐱^`2カbし0`/cてわ☉メた😐う_り6ユ/う2🐱1`/cて🐱16/◆22◆2た32.◆2/え2ロ🐱3.😐0☉ト🐱c22◆3わ5り2りうライ7ロ1/😐0ˇヘ🐱1032|て☉3わ33す/🐱16す3イ`ロわy2`2✽0◆2c.033カ`ˇ.カ`て1🐱カ`ち1り1わリミ10…ろう53うキ0すcテち.キう22た2す3🐱1トり02む1ト020_🐱1cミしわ4◆3🐱2y1^0☉_2|a6☉🐱◝🐱2す302◝え54✽1/😐2✽05う13…ろ3む3す0え2`✽52す332cり3_y2`6✽30◆2むり5🐱◆3🐱0た🐱◆3🐱3◆3🐱ろ70😐^☉う|^^✽え14✽5ち/`ち.キ0cちミむ055c01う3◆テ🐱/う3◆テcすテ◆0た3う/◆2ミテふ✽/`y554✽🐱`5すキ12🐱5す3ちむ.ろ3ふ.う3ち13ふテちむ/🐱3ふ…2✽カ0✽ミむ◆0◆3ミ0ろ1わミ03🐱0カ0☉ミ_0す533ミ/🐱/す5/🐱3.00🐱53.|_6☉/ょ4ふう3y3bロょ^☉1y53^✽y6ス✽すう5`ミ5/🐱_16む00メ20y^^^☉3た|てˇc🐱5/う3ヘ/◆3ょ2◆0ょ0ˇ3.0`🐱う500す5◆/◆4スすスう33カ🐱_1◆3🐱たc🐱5ス|_0☉ょbたたy7ス✽ミむ.0053🐱00カ4◝7カろ500カ🐱^りy^てˇカうc/す30◆5🐱ラり🐱ラす1.◆21た1ya/b☉_/◆a🐱0y4/b✽😐4ˇ73トり🐱ラわリテ/🐱/🐱たcち🐱/◆0◆う5た1カ2☉0◆1た🐱5イ_`✽み/c🐱5000◆2む🐱yba^✽y77`✽5🐱5/ろ50🐱3た01わ.う3わむ/◆1.キ15り5/ろ1り🐱130イ22✽り3/🐱5🐱◝11151135ヘ5む5わ45す1ょ`✽ミむ◆03り01わ.0◆0◆1むり5り5ス01ミむ◆テえ34✽y74b☉2す2🐱◝11わ0511わ25ヘ5🐱225むミ31わリcミり1.う3.キうカ`ˇ1030◆キ15🐱キうキ001.キろ3す3リわリ03/🐱2.◆2|`bテ3.0カ4ˇリ.◆3/う5🐱03たラわリりす◆3.え10☉カbて0う50🐱5030🐱3す0カ4◆2キう3え14しス1.う5🐱テ02イ`b☉え72ふカ0✽1115/う2リ.4リ040y`60✽|✽ˇ^リ.4ˇウしミ5🐱4ちウˇウち3キ1ミcミ🐱1/◆1.うキろ30◆2リわリり◆|a^み/う511わ/う5/う3リˇちˇ◆/◆_ˇちˇ🐱0|て◆3ちウˇ.キ4し5🐱4リˇウˇリむ0_🐱/◆3しc.キ01.たう5◆1た|c`☉yろ0ˇ6り3🐱12🐱03🐱テ.0ˇち0🐱た_/^◆た/_ˇち◆た/_む🐱03ヘむ5🐱3🐱13す3/_🐱0◆cしc.キ11/🐱5/🐱◆2た/えa2◝/う511◝0う5スˇむう0_ˇ0🐱ス_ˇむ/🐱ス_テうた7🐱えc0✽3しり🐱/◆_ちし45わ3🐱キ14キ16わ3す3🐱c333す3🐱23す3◆/|わ/cむ☉/`☉c.41わミy`c^☉り1わ2キ1ミ5◆24◆2cテ◆24◆2.た2/|わ/_む.た2りょ`ˇ42ラ4キ13◆2り62cテ/62.た23|わし1/い^✽17c.|b4ˇ3キ1ミ53🐱4|b4☉43す3◆3|わちむ0🐱3cむ2リわし◝し◝ち.キ4ちウち.4リしむ42む🐱0305テ30b/ロ52う3ミ🐱◝20す53む1わ.キ◆2た🐱/う5c.メ0う3✽わし.キ4し.キ1し.4リˇリ.4ち.4◆1/🐱たす3う00カ4✽5うカ6し🐱10す53リ1.◆カbラ/c13ち✽ヘむ02す2む🐱/y`02✽3🐱ヘ/◆2む.た🐱31✽3b/イ🐱ˇむ🐱33◝すキ0◆ス🐱45ラた/カbラ✽10メわり🐱0◆3.◆ycウˇ3.たカbち◆/キ|a`☉.ろ5/ろキう53う5🐱◝007.た1カ`ラ|.0は|.0ˇc5c17132^.001b^1`😐^✽1しc☉36☉1c☉むユ1◆^5c041c14😐2✽0◆2い0✽ちミ4c☉46🐱16☉ち171◆^ち453c.41キ40c1い2ちウ1c☉0c26た36リう13ˇ5c04/c.4ミ◆0キ4/cむう03い6☉.0cウちユ1c/6た56.う42🐱3ˇ1c24◝ち.4ミ/🐱`🐱0キ4ちむうト`て2cす3ちミす5ちむり76.うキ41🐱3ˇ/c1425ウ0🐱`ミ🐱◝ウむ0🐱/すほ^し1c☉✽むち05✽.05cメ.ろキ40🐱3ˇて0445むミ0🐱`◆0キ4むうた🐱ほ4ˇ0c☉/6テメス^c.00キ4/🐱3.う`ウ55むミ3い`たキ1_◝テほ0ˇち207c17/bリ03ˇて.46いbし4cˇcミ🐱_ミ/_ラたcちりc☉/60c00`cて🐱☉み.4.キ◆3ˇてたキ|`0✽2🐱テ6ちˇc.キ1ほ2ふ✽2c015c01ち17.4ミ/◆^/cラ3う5ウメわちすキろ12^/◜b✽500|`6✽/c☉✽1cリメリ3cリメリむ0🐱う1テˇ/c/^11/ろ5みち/6わ✽/c.う13ょうb|7^ふ1c213c21むう|7^✽2c☉/cウみた✽☉/bユちみ1c☉1ほ^しリ.0ほ`み|7b/ろ4/◆^3c☉/c25み1cみ◝/c☉2|72ふy_52✽/c☉/61え1🐱7む/🐱キ4ミす◆^4c☉.4/b151b05ち☉3ほ6◆えc6しは/cむ🐱05りす◆^1cミ04b54cˇイ44て16は16☉0cˇ5c◝1c07ˇ0c/…^ふ1c☉367c36☉1cˇ5c◝0cユ✽07/…`ち2c☉c616☉2…^☉07ウ/🐱…^ち4c☉0c`6☉4ょ2て1ウ/🐱3…`たb/6みち66☉7cˇ6cミ1c☉リ.4✽/🐱3ミ5いう_3cむみ.4.キ4ちむ56☉ちユ✽3cˇ6c35ふ16ふい4み1cウむみ.4す4ちむた3い^ふ7c25ふ✽た✽ふ6い`しちミウ/cむわみ/6わむ/6た🐱/6☉/ほ0☉^c251b7い^み41c✽ヘ/う226りい0◆4^🐱ˇい2て3c✽☉わ/うc☉36☉0い🐱_/^ミ3い.たユ0…`たはa…4し`c☉16☉`😐^たac☉/6☉a😐^たははˇは3c4キョラ…`◆c^c^","$/6☉🐱ˇす1わしす`😐🐱_a🐱…🐱abす`すcす1わす/☉🐱/◆1わ.う◆`|み☉1😐`ˇヘ.◆`✽む.◆1わ.◆2.う2リ0|ては|ては|て764.◆bすう◆b🐱イc6☉^す`す4y1ヘ☉ロ0🐱2c.|.0ˇ4🐱/🐱✽0🐱`☉ふ🐱ユふす4☉し🐱✽ユす2ユす0☉ミ/🐱7ミすb✽むす`✽む🐱ˇ✽リ🐱/6リ/ロりカ4ˇ0🐱/す`1🐱_☉すaˇミ🐱/^む🐱✽ˇい2スcみ🐱/す3😐2てcちわ🐱0…^みcちむ😐4251🐱b.う4すb.う2すキう4すキう2🐱☉.う4🐱ˇ|✽し2.い600ほり6`い6しほ🐱`ほ6/6い6◆`◜り5|`.メ◆1◜🐱^0y◆4✽_☉.4むし☉.0すc✽.4むち✽😐り3いり2…6◆い.う…🐱_ユ.4むユ.0すa✽.4むふ✽😐り2…`た…2◆…`/`😐`☉|c^☉6.◆`し1ロ☉.4し1ロむˇし😐bユ😐2ˇ…6ヘょわ_イ^4ふえb40`イ^43.😐ロ…ロイ^44.|`🐱aえ^`☉5☉.4むミ☉.0🐱し✽.4むしイ44☉😐🐱bいり2…6◆い.う….0`◜リcイ^b0ろbわ.|.4ラミみ.4す`|✽し2🐱/b.4いり3◆c.4…🐱bい`◆ほ2ろいり5ょ`ヘい6ふ3ち.4す1…6ˇ|b.うトろ4カろ6い^/^い002…`ヘ|a2み|み✽.◆c😐b☉|✽て|b0✽3ちわy24^7`✽む✽し😐🐱a4し/|_2✽3|aう_え5うcイ52☉キ😐🐱^|✽ヘえ3🐱aえ1`◆/イ_6み^|✽しイ5`12yろ^ふカ`◝イ6🐱cリえ^4ヘ✽☉わしえ1b✽😐🐱_え0^✽😐ロい.う….◆ほ.う◜ミaえc^☉1えcろ0y176メえ6402y1_402y1c4/`y162ろy172/61ちy43う_1ちわyう2✽イbリ4y2メヘ|b`ヘイa`◆イb2/^y33^うy25604y3400by42ろ6y34`0`y3441^ト4☉えa424y1`2b^y3_b/_y`c0◆|.0は|.0は|.0341🐱`ˇちむて☉ちり☉すb.◆0すb.◆`✽ふ🐱/6ふす4✽ふす2✽ふす1✽しす4✽しす/✽しョ✽/ロ☉す0✽☉|み☉2|み☉5す/✽ミ|み✽/|て✽3す0✽む|み☉4|みˇ/ロリす2✽リ◆|.4ウむ🐱✽り0🐱72🐱2み✽むしみ✽むすc✽むミち✽むえ/6み/🐱02🐱2り✽.◆^.◆4りすう2y17^◆3🐱12🐱`✽ˇ.◆1☉ˇ.◆^☉てた/^り✽ˇ.4い6みa🐱12ロふ✽す1ふ.4🐱/`わょbみ4ロ2ロふˇす`ふˇすcふˇす2み✽いうb0🐱32.","gz:0|cam_y:64","aq:3|w:8|h:13","|","s","x","p_before","flip_before","p",":","hw:n|aN:f|q37:n","aN:f|q16:0","$ワ⌂エホオq~⌂39.ョ/ろ▒つっ0|む✽2ュ2😐1し{ppmoセい5✽.","$サるネのの♥さ♥なハmox5ホオqに","$サるっとこニるこネ}ゃ`qcfiiな","$z+/とこニる|み☉😐`み3😐`ふ3}ゃ`qcfiiなと█4…1しサネ⌂0}iムb…6テz5ホpbq♪","$z0⌂11⌂ホオ♪っ⌂12😐4ふサる}`コャ^~","$ワ⌂エホオq~⌂うニ6ュ⌂.とる😐◆^{ppmoセい5✽.","$zc8!rkilンと⌂0るこ⌂/ホoムqさ","$zt8!ゃsャpb█+スとこ█+6る|ち☉5ホoムqさ","$サるニネこ♥さこ⌂.ホoムqさ","$サ█34るネ♥さ♥な😐🐱7{ppmoセ","$z2と⌂01とュ}iムbな","!x:$1|y:$2|aF:$3|aI:$4","deploy_s","!x:8|y:$1|w:176|h:8","$ワ█74の2の6とるネ♥さハpmoセ","$zた0⌂スとるネ♥さ😐🐱7{ppmoセ","$z0とこニる|み☉6ホpbq♪","$ワ⌂エホオq~⌂39.ョテ74█+ウとこ█+6る|ち☉2のハmoないb✽.","$#uナ6xv83░t●zeけx^p●xkbuq8%/","`",".","$z/と█43}-~マム~","$サの}-~フio▒","$ワ,🐱/との}-~の}Z~♥|み☉ョみ{おハnoq▒マ^u~","$░そvッeこよvま}▥p▒","$░そvよvまよeま}▥p▒","$░そ^Kを~ッetエ▤き3ッuよuよtこソ~…3◆▥…🐱70きuモ~を~/も^F⌂};;いc☉4~4/とツ~つ,/カ0☉z/い`し.⌂まほ4ス0ほ4◝"}
+cc={}
+db={["empty"]=function()return{}end,["[]"]=function(a,b)return a[b] end,["+"]=function(a,b)return a+b end,[".."]=function(a,b)return a..b end,["-"]=function(a,b)return a-b end,["*"]=function(a,b)return a*b end,["/"]=function(a,b)return a/b end,["%"]=function(a,b)return a%b end,["^"]=function(a,b)return a^b end,["=="]=function(a,b)return a==b end,["!="]=function(a,b)return a!=b end,["<"]=function(a,b)return a<b end,[">"]=function(a,b)return a>b end,["<="]=function(a,b)return a<=b end,[">="]=function(a,b)return a>=b end,["not"]=function(a)return not a end,["#"]=function(a)return #a end}
 function z1(ak)
-local af=aL(ak)
-for s in all(af)do
+local ae=aK(ak)
+for s in all(ae)do
 if s[1]==6 then
-s[1]=0 s[2]=z7(di[s[2]])
-elseif s[1]==4 then s[2]=dj[s[2]] or _ENV[s[2]]
+s[1]=0 s[2]=z7(da[s[2]])
+elseif s[1]==4 then s[2]=db[s[2]] or _ENV[s[2]]
 end
 end
-return af
+return ae
 end
 function z2(ak,ai)
 ai[0]=_ENV
@@ -61,11 +61,11 @@ local v=type(a)=="string" and _ENV or ai
 n+=1 st[n]=v[a]
 elseif op==2 or op==3 then
 local al=ai[a] or _ENV[a]
-if not al then al=_ENV for aV in all(split(a,".",false))do al=al[aV] end end
+if not al then al=_ENV for aW in all(split(a,".",false))do al=al[aW] end end
 n+=1 st[n]=al[op==2 and b or ai[b] or _ENV[b]]
 elseif op==4 then
 local bl=n-b+1
-local ap=a(unpack(st,bl,n))n=bl st[n]=ap
+local aq=a(unpack(st,bl,n))n=bl st[n]=aq
 elseif(not st[n])==(a==1)then i+=b
 else st[n]=nil n-=1 end
 i+=1
@@ -73,1229 +73,1210 @@ end
 return st[n]
 end
 function z3(ac,...)
-local pr=ci[ac]
-if (not pr) pr=z1(z7(ac))ci[ac]=pr
+local pr=cc[ac]
+if (not pr) pr=z1(z7(ac))cc[ac]=pr
 return z2(pr,{...})
 end
-function z4(aW,...)
-return z5({},aW,...)
+function z4(aX,...)
+return z5({},aX,...)
 end
-function z5(af,aW,...)
-local dk={...}
-if sub(aW,1,1)=="!" then aW=sub(aW,2)end
-for aA in all(z3("@!'+<md +!✽V+!◝い▤◝⧗◆Vな",aW))do
-local cj=z3("@!'+<qU +!✽V+!◝い▤◝⧗◆Vな",aA)local v=cj[2] local ck=sub(v,1,1)
-if ck=="$" then v=dk[tonum(sub(v,2))]
-elseif ck=="s" then v=sub(v,2)
+function z5(ae,aX,...)
+local dc={...}
+if sub(aX,1,1)=="!" then aX=sub(aX,2)end
+for aV in all(z3("$サへ~メ⌂エハmifq♪",aX))do
+local cd=z3("$サへ~12⌂エハmifq♪",aV)local v=cd[2] local ce=sub(v,1,1)
+if ce=="$" then v=dc[tonum(sub(v,2))]
+elseif ce=="s" then v=sub(v,2)
 elseif v=="t" then v=true
 elseif v=="f" then v=false
 elseif v=="e" then v={}
 else v=tonum(v)end
-af[cj[1]]=v
+ae[cd[1]]=v
 end
-return af
+return ae
 end
-bE=" !#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]^_`abcdefghijklmnopqrstuvwxyz{|}~█▒🐱░✽●♥☉웃⌂😐♪◆…★⧗ˇ∧❎▤▥あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをんっゃゅょアイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲンッャュョ◜◝"
-dl="00~00110182005020880f0044009a050070a60060d30700390110c0~0fffc00b218~15e0121~a151~181170e1d22142~5~41527113169~~22419326131a~f14~1a1f91b03a3~255ac~d09f354ac1e128b~926~a2f~293f262c5f6a6f729a~35482932a3842535994347~f2f41c274674757fa3c22f39559697afcaf3f91b4958667395a5a6d~f5fa~44f6276b1dee~~536445657687a8598aad1da3e63848899fd1e2333484d6477789ca7adc3d3~82d43475d696e8facd8e2e6f6456c8386a8b2babfdddfe3eaf8~62e4c87898aa4a9b6d4f7fb373c656d7b9bc5d2~75c5e797e8c9db3c8cfd5d9dcfc3d4e677d8d8eb5b7bcbec4c6c7ccd6d7e8e9effe~c2b3b7c8b9eaeb4b8b9cee4ecedee~a4b5babbdc9cbcddbe5e7~9~b"
+bD=" !#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]^_`abcdefghijklmnopqrstuvwxyz{|}~█▒🐱░✽●♥☉웃⌂😐♪◆…★⧗ˇ∧❎▤▥あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをんっゃゅょアイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲンッャュョ◜◝"
+dd="00~00110022008058040500409a060f0070d060a70903003110f0cff0~150ba1~1c0e012215117818~5~16220e521~411d912~1314719f9~323~1f~2183192b0b~c11961a~1a4af14~5ad0243a3f6~c~5fa225~3282a3582e1~426429aaff253566a~51c546274757f7~9394de292c347284f44476c2ca1e38464f689798a3a5d1d~~85558a6b1d3f~23272f6c6faaade~f5333e47597396a83957666e8595bfc3daf9fa2e49888f99d4f31b3643484c63647778f6fd2d375e7a869ca4a7acb2b6bac6cfd23c697b838c9db3c8e2eaf7fc~7~c454d5c5d6d7987899bb7c5d5d9dcdfe3f865677c7e8a9ea9b5dde4e6e8fe~62b3b4e7d8db9beced6d8fb~9~a8b8ebcc4ccd7e5edef~f4b5babaeb4b8bdc7c9ecee~d"
 function z6(ac)
-if not bc then
-bc={}for i=1,#bE do bc[ord(bE,i)]=i-1 end
+if not be then
+be={}for i=1,#bD do be[ord(bD,i)]=i-1 end
 end
-local af,i="",3
+local ae,i="",3
 while i<=#ac do
-local b=bc[ord(ac,i)] i+=1
-if z3("@ '+',!◝Dさ+ +!o,!▤#",b,bE)then b+=bc[ord(ac,i)] i+=1 end
-af..=sub(dl,z3("@!'+ ,!ト, +!^P",b),z3("@!'+ ,!ト, ,!^P",b))
+local b=be[ord(ac,i)] i+=1
+if z3("$サる}$▒⌂まタ",b,bD)then b+=be[ord(ac,i)] i+=1 end
+ae..=sub(dd,z3("$サの}(~⌂こ",b),z3("$サの}(~のこ",b))
 end
-return sub(af,1,#af-bc[ord(ac,2)])
+return sub(ae,1,#ae-be[ord(ac,2)])
 end
-_sp="0|4||2;4|1~01|2|00;01;2;|0011008s:02;20;|3092080;104|a6|0503f040113;:2603050aa5|;5:10a7012a0062 0b0c90074;t||50~|+|4160f+|8;=|5;c0e06;`s8~ff:01~15c:2113;6-||f143|81|g_:2~180d|x0e|y17|-|z|62`2:|8no`c4~x;~17;28i:22j:71:6a|y;`j==315~3~2432b041d0|v199~|w52|=51|7z391|<|c~23 r:a125|9y:96|n0 9;a~6~61|>1 ae|b|hf1repa1f|s8|1`|min:4|q`iadc127ot920`|rcc1ae 3`c~34944626x:b~9f*|;~64:3r|84ca35ltlaat`~7~3fd|2cde|*w;almax||/nee1/|l|1cprar38h;"
+_sb="\n !#$%'*+,-./0123456789:;<=>?ABCDEFGHIJKLMNOPQRSTUVWXYZ[]^_`abcdefghijklmnopqrstuvwxyz|~"
+_sd=".x2xy.9{x09zx/..0x.68/9/.78░█/|/x1/.|0웃z]p.^9░]`93^_8z|10.y/)~]g▒x;~84}おx2._🐱.90▥x//.c█..`♥▒x3x.+~}w█0cc⧗●.a94|2}ぬ.b.3か8∧z]f8{せきxz./♥~▤ら0/.2▤▒lq█1obkん|3ゅ▒y0/4}ア^i|45.❎ゆ;く^j/▒p★/0x6}:}ケ●▒ね1/3|580█2❎け♥♪⧗★}px4}c/2}m}j.5fk06}<あ./781/1.1]o웃そ🐱6z.れ/^a∧そbo█6😐6|6/5"
 function z7(data)
-if sub(data,1,1)!="@" then return _ut(data) end
-if not _sl then _sl={} for i=1,#bE do _sl[ord(bE,i)]=i-1 end end
-local out,i="",3
-while i<=#data do
-local b=_sl[ord(data,i)] i+=1
-if b==215 then
-out..=chr(_sl[ord(data,i)],_sl[ord(data,i+1)]) i+=2
-else out..=sub(_sp,b*2+1,b*2+2) end
+if sub(data,1,1)!="$" then return _ut(data)end
+if not _sl then
+_sl={} _sp={}
+for i=1,#bD do _sl[ord(bD,i)]=i end
+for i=1,#_sb do _sp[i]=sub(_sb,i,i)end
+for i=1,#_sd,2 do add(_sp,_sp[_sl[ord(_sd,i)]].._sp[_sl[ord(_sd,i+1)]])end
 end
-return _ut(sub(out,1,#out-_sl[ord(data,2)]))
+local out=""
+for i=2,#data do out..=_sp[_sl[ord(data,i)]] end
+return _ut(out)
 end
 function _ut(ac)
-local bF=split(ac,"~",false)ac=bF[1]
-for i=2,#bF do
-local p=bF[i] local dm=#ac-tonum("0x"..sub(p,1,3))+1
-local aB=tonum("0x"..sub(p,4,5))local bG=sub(ac,dm)
-while aB>0 do ac..=sub(bG,1,min(aB,#bG))aB-=#bG end
+local bE=split(ac,"~",false)ac=bE[1]
+for i=2,#bE do
+local p=bE[i] local de=#ac-tonum("0x"..sub(p,1,3))+1
+local aC=tonum("0x"..sub(p,4,5))local bF=sub(ac,de)
+while aC>0 do ac..=sub(bF,1,min(aC,#bF))aC-=#bF end
 ac..=sub(p,6)
 end
 return ac
 end
-dn=split("59,60,61,19,20,62,22,63")
+df=split("59,60,61,19,20,62,22,63")
 function z8(id)
-sfx(ad==3 and dn[id-15] or id,3)
+sfx(ad==3 and df[id-15] or id,3)
 end
-function z9(aq,au,dp,bm)
-local dq=bm and aM or aN
-for b in all(au)do if b!=dp and dq(aq,b)then return true end end
+function z9(ar,an,dg,bm)
+local dh=bm and aL or aM
+for b in all(an)do if b!=dg and dh(ar,b)then return true end end
 end
-function fq(aq,bH,bm)
-local ab=aq.ab local az=z3("@ r',('ュ95$ユ#$Y#",aq,ab,bH)
-if z3("@!'+((◝♪◆$め#I-W95I%5ナ2/◝☉_`P",az,aq,bm)then az=aq.hi z0("@ 1('ュh-*%$}#",aq)end
-if z3("@!'+((◝⧗❎$つ#I-W95I%5ナ2/◝☉_`P",az,aq,bm)then az=aq.lo aq.ar=1 end
-aq[ab]=az
+function fh(ar,bG,bm)
+local aa=ar.aa local az=z3("$1▒~よ^pネ}(~こ",ar,aa,bG)
+if z3("$サせ~xefモ~れ3ネを♪9…◆aケ",az,ar,bm)then az=ar.hi z0("$pナき^pヤ⌂ま",ar)end
+if z3("$サせ~xilソ~れ3ネを♪9…◆aケ",az,ar,bm)then az=ar.lo ar.as=1 end
+ar[aa]=az
 end
-function aL(ac,cl)
+function aK(ac,cf)
 ac=z7(ac)
-local af={}
-for aA in all(split(ac,";",false))do add(af,cl and cl(aA)or split(aA,"|"))end
-return af
+local ae={}
+for aV in all(split(ac,";",false))do add(ae,cf and cf(aV)or split(aV,"|"))end
+return ae
 end
-fr=aL("@!◝YT5(う░*%A#!_ A◝Zさう░3!A'う░*Z◝XさMわ_ ◝VV%😐░*█rMわ_ ★%😐░$◝Xさ え5,◝XZ-5(え*そ◝Zさえ5,えそ◝Zさえ5, M◝Xさ'+'M◝Xさ'+(M◝Xさ'+rM◝Xさ'+◝UX5(w%,◝WV5(w%,ニそ◝Zさね#a  ◝UXZ◝XA")
-function fs(id,x,y,bn,aC)
-return z0("@ ♪( ◝ˇ❎◝う◆◝⌂い◝🐱あ◝웃✽◝☉く$ふエ%ゃ●⧗#*-◝き웃)4 sオ$t◝❎さサ◝いす>ぬ◝R[X>b◝Y░…◝U░1'◝W[r◝⌂あ%eJZJZI-59█*5$◝さ}◝█さ▒k ◝Qき◝V⌂◝VU*-◝き웃4!◝▤❎◝★웃#●⧗&E6+!◝}█#9█*#&]KU'd ♥.E◝✽S959W&◝XTx&l6!た░&◝X✽]&◝XX6",id,x,y,bn,aC)
+fi=aK("$61♪0~{6⌂た~{6⌂ユ~{6せ{た/~{6ニ5▒メセ█33▒メセ█41▒メセ█5サメセ925ら1░10957ら1░10█57♪░1091░57♪░10⌂05▒▒と05▒▒せ▒05▒▒91▒05▒▒925♪0▒6▒0へ3♪0▒6▒0へ{57~3~3█z25さ5")
+function fj(id,x,y,bn,aD)
+return z0("$f★jんfcp[ゃンvエ82ヌ~つubすュユ0}dh♪⧗い^た8.い`✽め2ひヒヨxcf▒ひさ●され1♥ヒっ}XY~❎ヤu3c32つub.ホlhb~ヌい🐱7/}XY~♥ヒの|ちˇ2♥ヒニ😐1ˇ0ネ♥なト1ふ…/☉{w1セト^ちト5☉",id,x,y,bn,aD)
 end
-dr={
+fk={
 emitter_idle=88,
 emitter_fire=92,
-ft=112,
-fu=113,
-fv=114,
-fw=119,
-fx=120,
-fy=121,
-fz=122,
+fl=112,
+fm=113,
+fn=114,
+fo=119,
+fp=120,
+fq=121,
+fr=122,
 }
-function fA(ds,x,y,flip)
-return z0("@!1'◝V[r◝☉あ%eJ█JW*%)$つ#I%%*#I-%*%●⧗Z9W9#959█9Z$~r◝WA",ds,x,y,flip)
+function fs(di,x,y,flip)
+return z0("$p●なヨxch▒ひヒ●な⌂🐱ソ~を▒のヲ⌂ヌさ♥なるネ♥ヒ♥さツヒ",di,x,y,flip)
 end
-function aD(ac)
-return aL(ac,z4)
+function aE(ac)
+return aK(ac,z4)
 end
-aX=z4("ag:50|br:25|jump:0")
-z0("@!1(◝✽zゅ◝Y[ [*#$ユ#eC;◝zさ◝…え◝ˇ▤h#*-◝OTd!ト,(◝✽zゅ_ ◝QO=$Y&ョ0$ろ◝▥あVも")
-fB=aD("mass:1|ap:1|w:6|h:9;mass:2|ap:2|w:7|h:11;mass:4|ap:3|w:8|h:13")
-function fC(aV,cm)
-local bI=false
-if aV==9 then
+bf=z4("af:50|bp:25|jump:0")
+z0("$p웃_cxn01あウの}(~⧗웃_cxgrjmあ0つ,14}(~9い3✽つ,む})い7✽ハnoq▒")
+ft=aE("mass:1|aq:1|w:6|h:9;mass:2|aq:2|w:7|h:11;mass:4|aq:3|w:8|h:13")
+function fu(aW,cg)
+local bH=false
+if aW==9 then
 while stat(30)do
-local ch=stat(31)bI=bI or ch=="f" or ch=="F"
+local ch=stat(31)bH=bH or ch=="f" or ch=="F"
 end
 end
-local cn=stat(28,aV)
-local ah=z3("@!'+H +',H',rrU!✽Vも",cn,bI,_ENV,cm)
-_ENV[cm]=cn return ah
+local ci=stat(28,aW)
+local ah=z3("$サヲるを~91♪さエ",ci,bH,_ENV,cg)
+_ENV[cg]=ci return ah
 end
-function aN(a,b)
+function aM(a,b)
 return a.x<b.x+b.w and a.x+a.w>b.x and a.y<b.y+b.h and a.y+a.h>b.y
 end
-function bJ()
-return z0("@!♪( やnW$◝さB`,H'B&w6み.8N53;ˇ◝😐▤*-$め#ヌ◝░あ◝[░…サ1( ◝✽jC-;◝j] /$}#ょ&qK4!◝^さ🐱m&[0◝☉] +!▤#◝[Y●ゃp◝gさカ…i>N◝Z☉*#&う0A●⧗そ$tVを…M&MK◝|さを…jeC;ˇ◝😐▤h5カk l$~わも")
+function bI()
+return z0("$f★コへな}#くを♪9ョ☉4ョˇz1ッdjつモ~ヨル8め1ノ^C★^C⌂.まや😐2ˇ.ソ~●4😐4✽a⌂タ86クcuにか●3…2て3…2✽たクdQ…3ラ0…3☉2ヌx5}dn▒か●3😐0☉ev▒か●6⧗レdjあ1.❎あろね6▒")
 end
-function bK(au)
-for h in all(au)do
-if z3("@ 'G9%$◝さ☉◝えさ+!◝✽p#",h)then
-bJ()
-z0("@!1(G{C%{*%8$め#I-そ3-;◝☉] B!▤#I%59%9p◝😐す.DNそナ:Df:@ぬ53-ゆ◝♪す.★▥{3;ˇ◜!o,H あ.SちよI-%*░$Y#eC;ˇ◝おくC;ˇ∧('∧!◝^す=8S-3;◝zさ◝…え◝ˇ▤&◝VZQi.D◝✽A",h)z3("@!'Gn%◝UV$~HP")
+function fv(an)
+for h in all(an)do
+if z3("$/x▥と}ah▒}^J~",h)then
+bI()
+z0("$pレvナきv⌂6.モ~れ5もンっタを♪と♥xbU😐4ˇz59ほ4✽ほ2ˇ/♪も^F😐5ラ/xvッeまれ3😐7☉/xeヲュこ⧗レsvレvよvソょ6☉ワ∧_cxgrjmょ7し/😐4ˇ",h)z3("$/x▥へ~13ね3~")
 return true
 end
 end
 end
-fD={"was destroyed.","was chopped up.","was shredded to bits."}
-co=aD("x:16|y:26|ar:1;x:176|y:36|ar:-1")
-aE=aD("x:40|y:113|w:24|h:8;x:128|y:113|w:24|h:8")
-function du(h)
-return z0("@!に<_('☉ +!^,('∧H + AB('ヨ ,!o,('◝♪す27◝ZY$~!◝VA",h)
+fw={"was destroyed.","was chopped up.","was shredded to bits."}
+dj=aE("x:16|y:26|as:1;x:176|y:36|as:-1")
+bo=aE("x:40|y:113|w:24|h:8;x:128|y:113|w:24|h:8")
+function dk(h)
+return z0("$oけセよu⌂こよvヲ⌂ラよtのまよe…0☉6ね{3",h)
 end
-function cp(b)
-for h in all(aE)do
-if z3("@ ('☉((☉!◝`_#I%そナ.Ssさ$Y#3#y3#&M6!◝^_#",b,h)then return h end
+function dl(b)
+return z0("$p●♪★_lひさあ/や●さネ}$▒ソく87ひ~ヨ♪さやナきuせ~xuモく▤き59😐7✽/xtこせ~xuせ~😐0☉{:く85ル●~め5ひさ●さ⌂こめ0",b)
 end
-end
-function fE()
-return z0("@!♪( やnの$す`🐱サに❎ヌeC-く7C-p◝f] B!◝あ∧メ+!◝⌂⧗ネ+ +!^,!◝}█#eC-;◝웃[<◝Z░1(Gゅ◝Q[ +!✽Vを1( ◝☉◆ラ◝❎😐h&え0◝m[カ♪( ア*Z$◝さB`🐱A●⧗%4!た%❎Jも")
+function fx()
+return z0("$f★コへx7タヨル8め1ノsう★ctっ}oka▒フio▒⌂こ}XY~ノコけx7⧗レ^Kあ/エノafオld8.い0✽G8.や★ンニ}#く●/ヌ▒.ツ▒か●/")
 end
 function _init()
-run=nil
-z0("@ 1( u ◝Qき◝V⌂◝S☉*%$◝さ▤◝❎★◝웃さ▒&◝R웃0!◝⌂h-")
-if z3("@  d!◝いうホ%n%+!▤#")then
-z5(_ENV,"dA:n|fI:t")cq=true
-bo=100 dv()
-elseif z3("@! d!◝いうホ%n%,!▤#I-Zナ.ら>$す`P")then
-bL()
-if z3("@  d!◝いうホ%n%B!▤#")then cr=z4("aH:0|bh:1")reload(0x3100,0x3100,0x1200)z3("@! ⌂ 4 ⌂!◝ˇえ◝い◆◝♥さな")bM()end
-elseif z3("@! d!◝いうホ%n%ョ$す`P")then
-dw()z3("@! ⌂ 4 ⌂!◝ˇえ◝い◆◝♥さな")
+return z0("$シork8.❎ヤu3c0a⌂ホlhb~クcvにやあ4ハq^q▒へ▒/タ87❎●にへ▒0ね3~ノsた8.エノdMあ/🐱クcBにめ03カり11カロスクdN…`/^2タれ29😐c◆3ほ_✽ろク`A|aろ3…5ˇ.ノbkけ▒4ね{/❎ヤu1/🐱9|☉ふス🐱}ゃilン♪ヌ▒5ツ▒ク`@にめ0|`ろ76ト`☉3クdiにほ6ちgナ3")
 end
+function fy()
+return z0("$f★_K82❎ヤつつu1す}ゃilン♪⧗…7✽.め2や★コへx7}#く85ノork8.め5❎●にへ▒7ね3~ノ▥あ6.█70}aj~…`☉う…`みsヘヤょ`✽b`v`iャけ~/ね{/い_ˇ0い_✽`ゆasい4☉ecけ~1ッuの4こッv⌂6まね{1ょ2ˇ2◜c◆8ょ4✽s08.…6ˇ3…6◆/あ/エノc[_bclゃあメ█7ハq^q~❎あ/}`B▒や웃ork,`lxムqolナ3ノqrqlofオ8.め03…^てabifsャvナ7◜3て◜1ちsス😐2しgナ7クdbにクdgにヌ~4ツ▒")
 end
-function fF()
-if (bd) reload(0,0,0x3000)bd=nil
-if (ae!="dead") run=nil
-z5(_ENV,"ad:1|bh:1")
-aa=z3("@  8*の,!◝☉d#")
-z5(_ENV,"an:e|bP:e|aH:0|bo:0|v8:f|p_before:f|v10:f")dz=0
-fG=z4("x:84|y:80|w:24|h:28")
-z0("@!1( u'+<Ma!◝けV#マ.Sノ◝さ☉◝jさへ",_ENV)
-fH=z3("@ </ほ(Gy*#d!^,(G{*%_!o,!◝けU5")
-z5(_ENV,"ae:splay|v20:n|dialog:n|v0:0|ee:44|gd:104|ge:e|gc:e|fade:0")
-v1=nil v2=nil
-z5(_ENV,"dA:sintro|v16:1|fI:f")
-cq=false f_before=z3("@! 😐*の$ろ◝う✽VP")
-bN(1)
-if (run.bp.intro) dA=nil
-if (run.bp.delivery) cq=true fI=true
-z0("@ 1( u!◝😐★-マ)?◝●∧-")
-z3("@! 4 E4 ⌂!◝ˇえ◝い◆◝♥さな")
-end
-function aM(a,b)
+function aL(a,b)
 return a.x<=b.x+b.w and a.x+a.w>=b.x
 and a.y<=b.y+b.h and a.y+a.h>=b.y
 end
-function fJ(n)
-return z0("@ に'+ ◝QOa!◝^さ,H'+ +H ⌂&70f2)◝⌂SI-%*5",n)
+function fz(n)
+return z0("$oチつ,3ソ~を▒⌂れ59…ロ6…🐱c0ヲっ",n)
 end
-function dB(x,y)
-return z4("!x:$1|y:$2|w:16|h:16|vx:0|vy:0|q0:t|tread:0|q1:0|q2:0|gp:0",x,y)
+function dm(x,y)
+return z4("!x:$1|y:$2|w:16|h:16|vx:0|vy:0|aN:t|tread:0|q16:0|fA:0|gm:0",x,y)
 end
-function cs(dC)
-local ar=0
-if z3("@! 😐*Z$ろ◝う✽VP")then ar-=1 end
-if z3("@! 😐*そ$ろ◝う✽VP")then ar+=1 end
-z0("@ 1(Gく◝きす)8_ 4 ◝QO_!o,'+ ◝TO,!ト,&😐0!ov2N◝Zˇ◝◆☉5$Y#",ar)
-if z3("@! ◝UUn%◝TZ$p◝eさ,H'+(Gゅへ")then
-z0("@!1(Gくは 4'+!o,(◝✽z◝さ…◝えˇ◝▤]!トP",dC)z3("@!'Gn%ソ$~HP")z8(17)
+function dn(dp)
+local as=0
+if z3("$zメニハq^q~")then as-=1 end
+if z3("$zメ█5ハq^q~")then as+=1 end
+z0("$pレsu|✽✽つつ,6まとっ,0}(~9…6✽{ぬ…^☉jfa♪こ",as)
+if z3("$z22へ▒44フr~を▒ッ^K")then
+z0("$pレsvヤとま∧_cxgrjm}(~",dp)z3("$/x▥へ~14ね3~")z8(17)
 end
-z0("@!1(Gゅ🐱 4(Gゅ, +!o,!リルP")
+z0("$pレc>ヤッc>⌂まマ^u~")
 end
-function dD(be,bO)
-z0("@!1(G◝さうりア&QQ3;ˇ☉!^,'+!o, d!◝FさP",be)
-if not aa.q0 then z0("@!1(Gゅi)8_ +!^P")end
-if z3("@!(Gゅ4H','+!✽Vも",bO)then aa.q2=5 end
+function dq(bJ,dr)
+z0("$pレqゃン|ししッuことま█4}&~",bJ)
+if not ab.aN then z0("$pレnウ|☉☉⌂こ")end
+if z3("$░そ^Kを~とエ",dr)then ab.fA=5 end
 end
-function fK(dE,p)
-return z0("@ 1'◝T[r◝⌂d%eJZh#*-◝OZ_!ト,(rリ◝いい$レ#$ろ◝▥あVを1'◝V[<q3#y35さ*#&◝S✽6o,((∧(r◝♪す.イ◝TTさ35よ3#;◝あ]'♥T8◝●✽◝▤]!◝けUそ●C-;◝∧]'a!アメ▒♪((◝う웃◝ˇ▤◝❎あュ∧!✽V◝R[◝X░k!◝웃q-❎◝[X◝░あJW",dE,p)
+function fB(bK,p)
+return z0("$p●♪ヨxcq▒ひさあ0つ,76}(~∧1xj^pp}-~ハno…c✽3け~5せ~xu∧1xtの…^☉ぬせ~xv∧1xe😐`ラ1xt∧1xeせ~x^p♥さト6し^nね{5❎★^q♥な}ンa~やナ~xqbjmlo^ovエ85クb>にめ5ル●な",bK,p)
 end
-function ct(b)
-b.dF=b.x+b.w/2 b.dG=b.y+b.h/2
+function cj(b)
+b.ds=b.x+b.w/2 b.du=b.y+b.h/2
 for i=1,6 do
-add(bP,{x=b.dF,y=b.dG,
-vx=rnd(2)-1,vy=-rnd(2),aF=12,c=10})
+add(ck,{x=b.ds,y=b.du,
+vx=rnd(2)-1,vy=-rnd(2),aA=12,c=10})
 end
 end
-function fL(au,g)
-for p in all(au)do
-p.x+=p.vx p.y+=p.vy p.vy+=g p.aF-=1
-if p.aF<=0 then del(au,p)end
+function fC(an,g)
+for p in all(an)do
+p.x+=p.vx p.y+=p.vy p.vy+=g p.aA-=1
+if p.aA<=0 then del(an,p)end
 end
 end
-function fM(b,c)
-return z0("@!k<j3%y3%{3%さ3%よ9#$~r◝WA",b,c)
+function fD(b,c)
+return z0("$`け~6よuよvよtよeるツヒ",b,c)
 end
-function dv()
-return z0("@ ♪( やnW$◝さB`🐱サに❎ヌeヌキ◝え∧◝O☉◝❎∧◝웃さアh$ふエ%ょCキ◝え∧◝O●◝▤さ◝😐◆◝⌂う◝いす.S◝Y[AeC-;◝웃[<[eC-t◝◆⌂◝う🐱◝✽😐◝웃[ X.E◝Yrh%●hZ$~わをに❎&◝UT/◝X░1( ◝おR◝T[ E")
+function fE()
+return z0("$f★コへな}#くヨル8め1⧗ヨxork,alkbxン8.エや웃ork,`lxdfcqp😐7✽●/ノコけ~7ノdfcq[^dbヤ😐1✽Kあ/❎あ2ね6▒ル8かほ1ち1いロsラあ1.")
 end
-function fN()
-return z0("@ ♪(◝あえ◝∧O◝●▤;ク◝◆☉◝웃∧◝う[◝U░1( や⧗%◝Y░に❎ゃ●J-n%ほ!◝けV#eC;ˇ◝おきh-●⧗#4!た%")
+function fF()
+return z0("$f웃ork,`lx^``fabkq82ノコけ♪/ル8め2❎●にへ♪0ね3~⧗レsuヤヌ♪1ツ▒")
 end
-function fO()
-return z0("@ 1( クC-て◝♥] +!^▒♪(Gて◝か[◝X░k( G*-◝OTd +!◝♥え5●ゃ◝さ☉◝jさX2@◝Yg$ゆ◝mさをに❎◝[XeJ%Cp◝iさ☉(◝⌂iさ*#$レ#$Y#3;ま.L◝⌂N#eJ#C;ˇ◝き░1(GyC;ˇ☉ 4X2お_'+(Gy$}#*#$ん◝◆☉5$Y#&か0◝おす:7ち&◝WZQ(G◝さうりア&QQ3;ˇ◝おき$Y#*█$◝さF&EKは(G{3;ˇ◝おく웃◝R웃K&◝☉⌂z&8z◝くす)8f2?f[?◝☉く3;ˇ◝♪すT@ち0$め`🐱w&◝X✽K /f2b◝✽N#웃◝✽VK<l$~H▒…w웃◝✽UK◝◆す]bぬ$}#$;◝●い%*%$つ#I◝さすqc◝Z▥◝Q[◆●ゃp◝pさカ…◆")
+function fG()
+return z0("$シ_S★_S⌂こやレn1585❎★▥つ,14⌂}`i♪クasに❎★_lフs▒ル8め5ひ▒웃ゃ`v`iャxu9|ふしtの}-~こ∧▥😐5ちぬひ~レu⧗レuレuつ9.…_✽とッuまのマfa♪こほ/✽sほ0☉/カ7し░そqゃン|ししッsuこ█4}&い🐱^vレvッsvえ0^ˇ|acみ◜🐱bv|✽✽…c✽え5`ふvッeト2☉/✽モく●6ト^ˇz/✽…`ˇぬえ_◆^4♪2ね3~か●6え_🐱^f|c`ˇ/ま}▥p▒⌂ソ~▤xえ2b☉^Kナ0クcCにめ00")
 end
-function cu(b,ay,dt)
+function cl(b,ay,dt)
 b.x+=b.vx*dt
-cv(b,ay,dt)
+cm(b,ay,dt)
 end
-function cv(b,ay,dt)
+function cm(b,ay,dt)
 b.y+=b.vy*dt+ay*dt*dt/2
 b.vy+=ay*dt
 end
-function dH()
-return z0("@ 1( ◝😐dh-3;ˇ☉(Gさ*#$レ#$Y#*█U!o, け, M_!o,!◝ˇ◆メサ1( ハ◝ˇ🐱は( やn#,!▤#I%WナOb◝Zく*そX:E◝●∧#I-%*-")
+function dv()
+return z0("$シdwヤッuッtの}-~こ█42ま⌂70⌂メまマfa♪ノ`コ[v★コへ♪3タ▤き39カ`☉v█キほ1しk~ヲつ")
+end
+function fH()
+return z0("$sレ^K]sレu]m●~]mチ❎あ/}ak▒ひ♪ヤ,14ひさあ/ニ}-~ひなあ/ひヒあ2や●な♥ヒソく827ひx5レvッeこ❎★▥ネ♥さ}`i♪やレuュソ~●3…bˇ4♪4ね3~か●3い🐱^░そtこ⌂62モ~●7⧗レuあ/62…_ˇぬ😐`✽suヤか●7ょ2✽v⌂4ソ~ナ1…^✽vあウい6☉vヤッsvマ^u~かい◆_^Kあ/エょbˇえ/🐱`⌂✽モくを♪ょ2☉ワモくヨ2ひセy◆c✽{aiょ1ˇn15カ4✽を~♥セ😐うa1♥x5カ`☉:くヨ.|a7ふ✽|76ˇ+え^6て4♪2え5^ˇ11や●セヨ|b5☉n15●セめ11め12|75し822イ55✽n15イ6うb◆]m●xえ^4し░7えa/✽u9|ふ✽7えaa☉え_cてマfaイ16てサ.}#く82|7a☉えac☉21め22や★_lフs▒825め27め25ひな●な⌂こめ7❎●~と}an~クasに")
+end
+function dw()
+return z0("$f★ンっモく82クeAにル8め2や★コへヒタれ19ョ☉15😐7/66タ86クdrょ6✽6ひ▒あメ⌂7ハq^q~ト◆`3ょ6ˇサとを~もm[_bclゃエナ0ノqrqlofオ8.ノdM웃_cx^c❎●にへ♪7ね3~⧗レu웃ゃ`v`iャxu9|ふしtの}-~こ∧▥😐5ち+ほ^ˇvあ/✽ッeま❎★▥へさ.ト_ˇ1xork,alkbxン8.|``✽クcCにクasx|`^✽|c3✽…_しo8か|c`ˇ…/☉サやy◆cみ05クcQえ64✽05え4bて7え`4/6/え`4✽1/|`6✽い🐱cサもcvヲもdiフP|^1✽1|7ロecヨ2クcIにめ1イ44ふ1.カc✽24ノ_S★_S⌂こクcEえユ☉sラ|✽✽⌂}+イ2`み|^b✽82/ル8め2|7ロsラつソく822ノコけさ/め22ル8め24ょう`2え/6☉3.クcDえ37✽3.|aうaイ`6✽832クcL…7☉|c_ふ3}#く835ル8め35y◆ろ_pレdjヤッdj|caˇマ^uえ0^てy◆bヘ41ル8かけ1やカ1ˇ14}&~█|b3☉45クokaにフw▒91xagxkbuq[mloqフ?xイ6^✽😐5☉8イ2b✽…7てぬかけ5イ3/✽q⌂イa2✽}ewえ_cˇC∧_cx_mモイ5/✽0もs/い3☉853yう`☉/y12_ふ/にへさ0y1cう`zcy12_☉~6█y261しpレsu8.え^7✽53❎★`hつ,✽フ@~やあ7へさ1フr~857クcGにめ57|75☉2ヤもsヘえ^^ス")
+end
+function fI()
+return z0("$oレ^Kを♪も▥もゃ`v`iャ}^I~")
+end
+function fJ()
+return z0("$f★qrqlofオれ0もsスエれ1もコへな}#くれ0フFに…aヘCつソくヨル8め1ノdM웃_cx^cもdMい1✽{おマム~ノ^Cヤノsヘあ1.❎あウね6▒や8ほ6☉_cx^cモく●.クcBにか●.")
+end
+function fK()
+return z0("$`★ゃ`v`iャ⌂エ}aR~ひ▒★sヘつモ~ヌさ2せいa☉xu|ふてvとを▒█5ヲ⌂/ツさやチけヌさ3ほ7/_|ふふz6こも_Sっ}&~こょb✽gけや★qrqlofオ|a7☉3▒▒フFにを♪もコへなタ●1や★sス…3てCy◆1ˇ●.ヌさ4|_aユtの}-|7c☉z10ま|a6み{w1♪か●.ひ~けさ5もdM},,~へさ6|て✽░_cx^c😐_し7},,~ヌな.♥カ2み|77/c/~}$▒の}(x|^6/^2か●1")
+end
+function fL()
+return z0("$pチ★cNを♪つ⌂.まれ1ッtョ✽おひ~あスッuとこ⌂70⌂0まマfa♪や★コへ♪3タを♪もs.⌂3.モ😐^ラ0キソ~83ひ~★dw█42こめ3ひ♪レv⌂3まも_Sの3}-~ハム▒っ}(~こ|^6た#く87ひ♪あ04ネ⌂リ|a`☉g87⧗웃ecxu웃ecxuる∧ecxuまつ,ウカ`ふp웃ecxv웃ecxvネ∧ecxvい2て0い2て")
+end
+function dz()z0("$シ[★_Sニ}&~のソ~を▒⌂5ヲ⌂6∧ecxuもdwまフio▒█7ま∧ecxvも`コ[v…7た4😐0ˇg♪")end
+function dA(bL)
+if (not dB) z0("$シ[け~ユつu`す█う26}dh♪")dB=true
+z0("$シ[ヤu3c32つu`.ホlhb~")z3("$4~15とつタ▤x😐/✽3ら3と█42….◆10▤に😐aˇw1~",bL)z0("$シ[ヤu3c32つホlhb~")
+end
+function cn(dC,bM,c,bL)
+return z0("$`けな/ネとツ♪や●さ82❎●さ}a>▒め2ひなあ67ひx5●~へな0⌂エハmifq♪ひセあ/や●セ♥x5}$▒ソく●1ひヒヨx5セヌな1♥ヒ♥な◜c✽p●な●な█5こひセ●セ⌂こめ5",dC,bM,c,bL)
+end
+function fM(av)
+return z0("$`チ⌂}XY~との|ちみ1|ちみ2|ち✽{`kさヌな2ツ▒",av)
+end
+function fN(line)
+cn("Dr.Red",({"God, there's a\nfucking bomb here--","Oh no!\nThe Gravity Lab!",""})[line or 1],8,96)
+end
+function fO()
+z0("$シs.★s.⌂こノ_S★_S😐^ˇ")
+local t=v0
+if (t==270) z0("$シs/あ40もdwこノs0あ/🐱も`コ[vこ")
+if (t==450) z0("$シs1レuュこもdwまノs2レvも`コ[vまの3…_み3ょ0✽ほ6ヘ4ほ6◝")
+if t==180 then z3("$z5⌂0🐱█5マrpf`♪")end
+if (t==90) dD(18)
+z0("$シ[●xcTつフ@~]ョしVつ,スフ@~")
+if t<270 then
+z0("$pレuレuつのま∧ゃ`v`iャxu|ふてtの}-~こ∧▥😐5ち+😐5✽uまのマfa♪こ")
+elseif t<450 then
+z0("$シ[●x▥つつ,り6ま⌂}`i♪")
+z0("$pレ^Kあ/エ⧗レnウ|☉☉⌂こ")
+end
+if z3("$サのキモくを♪とニ3.ソ~",t)then
+for b in all(at)do
+z0("$シ[チつつ,り0ま⌂}`i♪",b)
+if z3("$0きvつ⌂4まソ~",b)then del(at,b)end
+end
+end
+dv()
+z0("$シcンbヤとニうま█4}-~フio▒█3マfa♪",t)
+if (t>=555) z5(_ENV,"at:e|ck:e|fY:e|fW:e|dialog:n|aF:0") run.co.accident=true am="title"
+end
+function dE(x,y,r)
+z3("$4な3とるネネの}-~ツな",x,y,r)
 end
 function fP()
-local bO,be=aa.q0,aa.x
-cs(1)
-local g=0.36
-local dt=1/4
-for i=1,4  do
-local dI=z3("@!(G{3;ˇ◜!^P")
-cu(aa,g,dt)
-if z3("@ (Gy*░$つ#")then z0("@ 1( u'Gn#B!◝けV#")end
-if z3("@!(Gy3;ˇヨ!^, wU!◝`さP")then z0("@!1(Gyh%ノ3;ˇヨ!o▒1(Gくチ へ")end
-if z3("@!(G{*%d!◝^さP")then aa.y=16  aa.vy=z3("@! 4(Gく∧!リルP")end
-aa.q0=false
-if z3("@!(G{3;ˇ◜!^, /_!◝`_#I%53;ˇ◝おく*-$め`P")then
-local bQ=cp(aa)
-if z3("@!(Gてヨ!✽V+H','i.7◝☉T9#*%0$つ`P",bQ,dI)then
-z0("@!1(G{h%03;ˇ◜!oP")z3("@ 'Gn#+!◝けV#")
-elseif bQ then
-aa.cw=bQ
+return z0("$pチ★s.やチ█7.ソ~け😐1☉4}&~っソ~83ヌな4もaMもcUツ♪め3か●3ヌな5…3ウp●~★aMひ♪8…6◆お⌂まや●~ネソく●1ヌな6るツ~ひ~●~っ0こめ7クmオqに❎あ◝9|c🐱_ぬ█うフS♪")
 end
+function dF()
+return z0("$fレc>つモ~ヨルけな7め1やレ^Kけルレsu}▥p▒つ,/モ~を▒へヒ.ヲへヒ/かけほ2✽nウっソく87ルけヒ0め7…1✽svつつ,3まソ~●0ルけヒ1か●0…cみ,3モ~●3ルけヒ2か|て☉3")
 end
-if aa.cw then
-local h,av=aa.cw,aa.x
-z0("@ 1(GyC%y3;ˇ☉&x0'ヨ!^,(Gさ$}#$ん◝◆☉5",h)
-if (aa.x!=av) aa.vx=0
-end
-if bK(aE)then break end
-end
-z0("@!1( u'+',!◝☉f#マ.Lノ◝さ☉◝jさへ",be,bO)
-end
-function dJ()
-return z0("@!♪( ア*5$め`🐱◝U░k!◝♪웃-◝░あ◝[░…◝U░♪( やn█$す`,H B&w6う&けwa!▤#◝[Y●ゃt◝きす=8◝YYeJ%h#_ け$ろ◝う✽VvT/シ>?_H'+'+H',( ◝▤🐱◝●웃◝⌂❎り$ふエ%C▒1( ◝☉cheC-ゆ◝❎[(◝✽z;◝😐░k'4<タ$~H▒1(GyCp◝iさ☉(◝⌂iさ*#$レ#$Y#3;ま.L◝⌂N&◝T웃Kは /_(Gよ$}#●C-;◝✽]<ウ&◝W⌂Kr◝あえ◝∧O◝☉❎ロ;◝☉[XQN◝Y░k!◝⌂p-●ゃ◝さ☉◝jさ&◝●웃0&◝웃T0&◝S●Qに❎&◝웃✽K&l6'を◝◆す]き◝YS◝X░k!◝😐✽웃◝W웃0ウ웃◝VWRこケワ★fケc◝YTiR7f>)ら%3-p◝h]H +( ◝☉か$p◝|す6き◝YT&◝Y✽0◝⌂jヌ◝U░k!◝⌂v-❎ヌと◝U웃x|&◝W⌂0ソeC-てk( ク*%$Y#●ゃp◝rすAE◝Zおm&00*%$}とスz&や0ゃをに❎ゃ&S0◝おRB 4!◝^_#ゃ◝U░1( や⧗#◝Y░…◝UU◝░あ◝[░…ソ&しRvA8◝ZVカk!◝⌂q웃◝VZ0F&◝SZxv2Sセ●ゃp◝yす2Sこ]お◝☉V$◝さB`🐱◝VX◝░あ◝[░…◝VX웃2◝R●1(Gt◝▤[ 4(Gt◝▤す]き◝✽]!リ◝きすMNシ/ワソサに❎⧗サ◝◆すOE◝✽Td!◝Fさ, i2N◝ZX●ゃキ◝∧☉-$p◝lさ+r◝♥❎ふ◝웃き◝う🐱◝▤❎◝あう$p◝mさとノ0&|6◝[すうcf2S◝♥N#❎⧗ミね/◝Y∧*%と◝♥웃0$よま◝R●?◝✽j3;◝zさ◝●あ$めと★0,( ◝♥▥◝すT◝웃X6◝XV웃モ0◝▥すスE◝☉R-n#こ◝T☉cbp◝すT◝UT6#_ ◝すU◝WZQ1(GくチXケL◝YX◝V░k( ◝●r*-◝OQ_!◝⌂n#ょhのn54!◝⌂e#◝[X◝Z░k!◝⌂t-❎◝[Xこ◝UXき◝Yけh-3-◝さ☉◝けすケむP")
-end
-function fQ()
-return z0("@ に(Gゅ4H'B( G3-p◝i]!◝✽o#")
-end
-function fR()
-return z0("@!♪( ◝☉cI-#3-p◝k]!✽V+H B( やnW$◝さB`,H ,!◝⌂s-&◝S☉q◝j] 4!◝^_#ヌ◝░あ◝[░…サ1( ◝●❎C;◝zさ◝✽😐3-ゆ◝❎す>EノY#$んっ#eC-;◝j[ カ1( ◝☉けh5カk [$~わを♪&◝UX6◝✽z;◝😐]!◝`_#Jカk!◝☉お-❎Jへ")
-end
-function fS()
-z0("@!1( u'◝⌂i*%$ふエ%$◝さ웃◝…さP")
-local cz=dz>0
-z3("@ <▥3p◝iさ☉(◝⌂i{9%I%%*そI-%*%+!たZ",cz)
-if (cz) z3("@!<え3p◝iさ☉(◝⌂i{&T0 _!^,( ク*5$◝さF#$Y#$~r◝UA")
-if z3("@!( ◝☉c$ふエ%I%%$p◝sさ4H'B( やnW$す`P")then
-if z3("@!( ◝⌂kI%53-;◝j] 4!◝`さP")then
-z3("@!<◝TT3p◝iさ☉(◝⌂iさ*#$レ#$Y#*5,!o,(◝⌂i{$~rな")
-end
-local bR="["..bo.."/"..aX.ag.."]"
-z3("@!<q⌂'+(◝⌂iy3p◝iさヨ ,!ヲ,!^,'+!◝Dさ+ ,!ト,!o,(◝⌂i{$~r◝UA",bR)
-end
-end
-function fT()
-return z0("@ 1'◝R[( ◝⌂zI%5*-*%4!o,H B(Gさ&w0^▒1'🐱 M3;ˇ☉'+!^, け, M$}#$ん◝◆☉5ょC-;◝웃]<◆$す`,H'B( ◝おQ*%F$め&ケmウ4!◝^さ🐱◝V░1'🐱( ◝😐d*█U!^▒…◝V░1'◝T[(G{*%a!o,( ク*#a!ヲ,!◝い◆◝∧さ+ B!ト,!^vKs◝RB`🐱◝Z░1'◝T[ タ95*%>&◝☉♥6…◝Z░1(◝⌂jyCp◝jさ☉',(◝⌂jy$}#*-◝ORみOb◝☉いCp◝jさは(◝⌂j{953p◝jさ◝くす>@◝♥S&スR")
-end
-function fU()z0("@!1( u( ク*Z$◝さF#*#$つ#I%%*%⌂H + w3p◝jさ☉( ◝😐d$}#$p◝⧗あ%*の$}#3p◝jさ∧( ハ◝ˇ🐱◝くす2ち[&MK◝いさな")end
-function cA(bq)
-if (not dK) z0("@ 1( u<Md ◝Qきb)*#:_!◝😐❎5")dK=true
-z0("@ 1( u ◝Qき◝V⌂◝VU*-◝き♥4!◝▤❎◝★웃#")z3("@!<q_'+ 4!▤#I◝さす./◝YV-W9%*█♥2.>,HX.き◝✽けrP",bq)z0("s:2|0|_:0|0x5f54;0|0;4|poke|2")
-end
-function cB(dL,bS,c,bq)
-z3("@  4 ◝XS*%ウ&O64!り◝♥う◝⌂◆◝⧗⧗Wナ2むせ%$キ◝웃♥Va', か*そ_'+!◝😐😐Z",c,dL)
-if bq then cA(bq)end
-local y=89
-for aA in all(z3("@!'+<qほ +!✽V+!◝い▤◝⧗◆Vな",bS))do z3("@!'+ か9#*そ$t◝😐さ◝UA",aA,y)y+=7 end
-end
-function fV(aG)
-return z0("@ k'+ +!◝}█#9%*#&]zい)?◝웃U&]0!◝♥dZ●⧗5U!た%",aG)
-end
-function dM(line)
-cB("Dr.Red",({"God, there's a\nfucking bomb here--","Oh no!\nThe Gravity Lab!",""})[line or 1],8,96)
-end
-function fW()
-z0("@!1( ◝おQC-く4 +!^▒1( クC-てシ.N◝✽A")
-local t=v0
-if (t==270) z0("@!1( ◝おRh█,( ◝😐d$Y#eC-く🐱 /4( ハ◝ˇ🐱∧!^P")
-if (t==450) z0("@!1( ◝おTC;ˇ☉ _!^,( ◝😐d$}#eC-く◝U[(G{3-て◝✽ˇ◝🐱く$}#*#あ2お◝웃V&し0&◝UYqみ:s◝XA")
-if t==180 then z3("@  ⌂ M)*そ$ん◝えい◝◆♥5")end
-if (t==90) dN(18)
-z0("@!1( u'◝😐♥*-$p◝nさ▒&wQ◝웃] ◝QOM$p◝nさP")
-if t<270 then
-z0("@ 1(GyC;ˇ☉ 4 ,!o,(◝⌂iy3p◝iさヨ ,!ヲ,!^,(G&|]◝Nす.L◝Yき$}#*#$ん◝◆☉5$Y#")
-elseif t<450 then
-z0("@!1( u'G*-*-◝OQw$}#*%$て◝えさな")
-z0("@!1(Gゅ◝Q[ +!✽Vを&[0i)8_ +!^P")
-end
-if z3("@ '+ ウ4!◝`_#I%59%*ZF$つ#",t)then
-for b in all(an)do
-z0("@ 1( u'+ 4 ◝QO.,!o, +!◝♥え5",b)
-if z3("@ ('∧ 4 [$}#$つ#",b)then del(an,b)end
-end
-end
-dH()
-z0("@ 1( ◝⌂✽ヤh-9%*Z7$}#*█$レ#$p◝⧗あ%*W$ん◝◆☉5",t)
-if (t>=555) z5(_ENV,"an:e|bP:e|ge:e|gc:e|dialog:n|aH:0") run.bp.accident=true ae="title"
-end
-function dO(x,y,r)
-z3("@!<ヒ9%9#9595*#$レ#$~r◝VA",x,y,r)
-end
-function dP()
-return z0("@!1'◝R[( ◝おQょJ%*の4!◝^さ🐱み.Eひ$◝さF#*5$つ#◝[V●⧗5d( ◝웃웃3-t◝☉]!た5❎◝[V❎J◝V░k<◝TX&ね[1'🐱( ◝웃웃eJ5◝[す2s◝QL#*%$}#ょJ#95$つ`🐱m●⧗5_',!た#eJ#J#*5,!^▒…◝Z░k!るフ-●h%⌂&?Qo, 7$t◝●さな")
-end
-function dQ()
-return z0("@!♪(Gゅ, 4!◝`さ🐱サに<◝TZ❎ヌマ2/8⧗◝░あC;ˇ◝おき$;◝●い%*-◝OR$め#I%%nZ4H +<か❎⧗&◝UU6+ B!◝^_#◝[Z◝░あ⧗Z▒…こ27◝Yお∧ 4 ◝QOa!o,!◝^さ🐱M◝░あ⧗Zサ…M&◝S⌂z◝OV$め#J◝V░に<◝UU❎&R6◝VA")
-end
-function cC()
-if z3("@!( ア*%$め#I%53;ˇ◝😐▤*-&wQa( ク*Z$◝さF#*#$め`P")then return end
-local cD=dQ()
-if z3("@!(Gく☉!◝✽●◝いさ+ ◝QO+!◝`さP")then z0("@ 1( ◝⌂zC;ˇ◝おき*-$つ#")end
-local id=z3("6|46;4|z4|1")[cD]
-if (cD=="run") id=2+z3("@ (G◝さうりア$p◝⧗あ%")%3*2
-if z3("@ ( やn#,!▤#I%53-く4 ウ4!◝`_#")then
-dR(aa)
+function dG()
+if z3("$░zン⌂モ~を♪ッdjつョし3も_Sニ}&~のモく")then return end
+local cp=dF()
+if z3("$░そsu}▥p▒つ,/モ~")then z0("$シcNレsuつソ~")end
+local id=z3("6|66;4|z4|1")[cp]
+if (cp=="run") id=2+z3("$░そqゃンフio▒")%3*2
+if z3("$░zコへ♪3タを♪もs.のキモく")then
+dH(ab)
 return
 end
-z3("@! 4 +!✽V+!るフ#*%aX.sも")
-local flip=fX if ad>=3 then flip=aa.vx<0 end
-z3("@!<j4'+(Gy$p◝⧗あ&]0◝くす)?ち#3-;◝☉] +!◝`さ,H'B( ◝●♪*-$つ#$~r◝WA",id,flip)
+z3("$ワ⌂エホオq~⌂39.ョた")
+local flip=fQ if ad>=3 then flip=ab.vx<0 end
+z3("$4~16とッuフio|ち✽v|ち☉/~もン⌂モ~を♪も^Fつソ~ツヒ",id,flip)
 end
-function bT(h)
-return z0("@!k<◝UX3%y3%{I-%*%m3%さ&w|◝♪す.7◝ZY$Y#*%$}#$~r◝V░1'🐱('◝き░1'◝T[&◝WZK◝かす>せカ♪','B!◝^_#◝[X●C%さ*#U!▤#I%%*-&86U( ク*%_!ヲ,('☉ ひ$レ#&◝W웃x◝Fさ, U!ト,!◝⌂⧗ネi27◝☉L#9#&◝⌂●m Mfm/ツR8s#&◝⌂☉6◝ˇ◆◝∧さ,('◜!◝⌂い웃Q6', M_!^▒…な",h)
+function cq(h)
+return z0("$`けヒ5よuよvヲ⌂ラよtョ◝e😐0☉6こ⌂まツなひ~ナきuひ♪8カ7ˇtい3◆や●~ネソく85❎ナきtの2タを▒つ◜🐱72も_S⌂6}-~よu█74}-~カbふ&~ニ}(~フio▒…うaおる|c_ラzス6え1◆_|`6✽/~|ca☉jム~よeフgy◆_☉/~⌂メこめ1",h)
 end
-function fY()
-z0("@ 1( u 4 qU!◝😐◆#")
-for h in all(aE)do bT(h)end
-z0("@!1( u +( ◝⌂✽ヤ*-$め#I%%*-I-%*%$◝さ▤ラ#マ>おノp◝uさへ")
-for i=1,2 do
-local p=co[i] local dS=z3("@!( ク*%$}#*5d!◝FさP")
-z3("@!<j+'+ B( ロ◝きう◝🐱▤◝❎あ◝う]!o,!▤#I%59#*█$つ#I%%n%しI-%n%◝VT35y9%*%&かR+ mI-%*#$}#35{9&q6▤#$~r◝VA",i,dS,p)
+function fR()
+return z0("$`ヤ⌂22}d`~ひ~★_lひ♪あ/や●♪る}$▒ソく86ひ▒ヨ~♪❎チ}`n▒ひ♪●♪⌂こめ1❎あ/もcンbつモ~を▒つヲ⌂ホオ~クcHにひさあ/ひなあ0や●さ♥な|74✽/6ひヒヨxagさひx5★_S⌂まっ4}&~ヌヒ6♥さっもkbuq[mloqまタを♪♥x5█4ソ|_^☉4ヒ7ヲへxキ∧4xu♥さ⌂いcて/⌂1|b4☉0ま∧4xv♥さ9.カcˇ{w1なひさ8ほ`ˇおか●0")
 end
-end
-function dT()
-local aB=aX.br/5 local aO=4+aB*9
+function dI()
+local aC=bf.bp/5 local aO=4+aC*9
 rect(3,2,aO,10,7)rectfill(aO+1,4,aO+2,8,7)
-for i=1,aB do
+for i=1,aC do
 local x=5+(i-1)*9
-rectfill(x,4,x+6,8,i<=aH/5 and 11 or 5)
+rectfill(x,4,x+6,8,i<=aF/5 and 11 or 5)
 end
 end
-function fZ(dU,dV)
-if z3("@  ほ<E$p◝eさ,H'U'+ +!✽V+!◝B_#",dV)then dU()end
+function fS(dJ,dK)
+if z3("$z7へさ1フr~▤き2と⌂エ}#く",dK)then dJ()end
 end
-function bU()
-return z0("@!k<◝UY3-く7*█♥)きセ◝さD%*#$ユ#$}#$~rな")
+function dL()
+return z0("$`けx5/もsう█42|ふ☉{$▒の}(~まツ♪")
 end
-function dW()
-if (ad>=3) dX()return
-if z3("@ ( やn█$す`,H B&w6う&けwa!▤#")then dY()return end
-z3("@! , mB +!るンB B m♥.D◝♥A")
-if (ae=="dead") bU()return
-if (ae=="title") z0("@!1( u!ハ◝ˇ웃◝あ✽-マ.E8W◝VV$t◝ˇさも")return
-if z3("@ ( やn#,!▤#I%53-く4 ◝UV4!◝`_#")then
-z0("@ 1( u!ハ◝ˇ웃◝あ✽-マ.E◝YS-く4!◝😐ˇ%")return
+function dM()
+return z0("$f★ンっモく82クeBにル8め2や★コへヒタれ19ョ☉15😐7/66タ86クdsょ6✽6ヌx50ツ▒カ4て7い2✽ラクaIい3✽ラ…6て1/…7☉6ク`コャ^に❎あ333}df▒ル8か●6い`ふ3|_0ˇ/♪もs.ニ3.y◆_✽01ょ4◆░zs.ょ5ふ01ひ▒ょ_017ょ^✽😐7◆た3ソ~▤き3も_Sっ}&~⌂まヲつ|`aテナ5クddにめ05❎★dwフio▒とこも`コ[v😐`☉|b`☉0クcOにヌx51え^4✽p●♪★^qひさあ/や●さネ}$▒ソく820ひ~ヨ♪さひな★chへx52せ~x^n},,~}XY~]sナ~xt]sナ~xe]m●x5]m●ヒ❎●な⌂4え/^☉6}(~9😐7し-~|a2☉…◆`4♥x5せ~xu…🐱70~xy◆0ˇ0~xtせ~xeハpmoセひさ●さ9.え1a✽め10クmオqにひx7★`hひ▒.え/^☉◆♥x7え/_み3.ひセヨx7▒.ヌx53へx54つ⌂0∧6x^>まっ|a_た1マfa♪え21✽░6xu∧6xvねえ54✽◆チ.|`🐱a23イ21ウ31クcMにか|み✽aDyう_✽5yう_✽`ゆawにクaFイ7うbほb☉40や★qrqlofオけ/クcRにかけ/かけy17_み.y22a◝2y1c🐱743クcKにいcスト`ˇ6クdeにかけ6")
 end
-local dZ=z3("@ ( やn#,!▤#I%53-く4 S$め&けmAa!◝^さ,H',<w,!た%I-%*-")
-if ae=="accident" then ea()end
-z0("@!1( u( ◝😐d$p◝⧗あ%9%$Y#3-て◝✽ˇ◝🐱く&ッ6!ハ◝ˇ웃◝あ✽#マ>cノp◝{さへ",dZ)
-z3("@! 4 +!✽V+!るフ#*%aX.sも")
-for b in all(an)do
-local a=dr["battery_"..b.ap]
-local sw,sh=b.w,b.h
-z0("@ 1( u'+ [$◝さF#*░$ユ#ナ.S◝●P#$p◝⧗あ%&lx,'B(!◝きす2)オZ{&zxヨ(!◜!◝いいャ░",a,sw,sh,b)
+function fT()
+return z0("$fあ7へx56フr~●1ノsウ|✽✽⌂こひ▒★qrqlofオへx57タを▒█4ヲっやほ5☉サモ~●0やほ4/✽.タ85◜1☉08.エめ5⧗ヨxork,`lい^☉…う_pょ1ふ8.ほ5✽6あメ█7ハq^q~カ0☉.😐`✽22😐aˇg●0か●1")
 end
-palt()
-for p in all(bP)do
-z3("@ '+ ◝NU9#$Y#&]0B!^,!◝⌂c5","spark"..z3("@! 4 M3%;◝h]!o, B!ヲ,!◝⌂⧗ネ+ B!◝ˇ◆メな",p),p.x,p.y)
+function fU()
+return z0("$pチ★sウもqrqlofオへセ.タを▒█4ヲつこ❎ヨxcW▒フJ▒やチニタ83ヌセ/ツ▒か●…4ˇ3…4✽6ヌセ0…4テ6…4✽たヌセ1…5て")
 end
-if ae=="accident" then dP()end
-cC()
-z3("@ !ハ◝ˇ웃◝あ✽-$◝さ▤ラ-*#*%◝TT*%$◝さ▤ラ5*5*%ス&[R")
-z0("@!1( u!◝⌂w-マ)?ア◝vさへ")
-if ae=="play" then
-if dA then eb()end
-elseif z3("@ ( やn%⌂!▤#I-5ナ.Sオ_!▤#")then
-dM()
-elseif ae=="accident" then
-ec()
-end
-end
-function ga()
-return z0("@!♪ ほ<F$p◝eさ🐱meC-く[&00*%$Y#eJ%C-◝さ☉◝c]<せ$す`,H'+ dH + サ◝◆す:/ち%$め#J▒◝◆す:)◝●S$す`🐱◝X░1( ◝⌂kh$ふエ%❎◝[Xeヌキ◝え∧◝O●◝▤さ◝☉c&ッQ1( ◝☉ch&◝●R0◝Y[ 😐*の$ろ◝う✽VvRbS&ッ0◝UU&◝R☉K…M❎Jな")
-end
-function eb()
-return z0("@ 1'◝R[( ◝おRd( ◝☉cnW,!▤#I%%*█I-%*-$Y#●ヌt◝⌂さ+!◝⌂x%ょJ%*Z$す`🐱◝V░k<◝VT$~rを…i2D◝✽V&タ0◝Y░k<◝VU&タjf2Dsをk<◝VV&ウR")
-end
-function dN(y)
-z5(_ENV,"gc:e|ge:e")
+function dD(y,dN)
+z5(_ENV,"fW:e|fY:e")
 for i=1,12 do
-z0("@!1( u'◝😐♥nWd( ◝웃웃3-t◝☉]!◝あ∧メ+!^,'+ f.D?-◝OV&q6 ◝QOね$}#*-*-◝OR&スRo, _ ミ:N◝⌂U~!d!アメP",y)
+z0("$シ[●xcTへセ2もaMもcU}oka▒ことュ😐4ちワ,3😐2☉ワ,03まつつ,/い2てぬュ█5ほ^ち{w{4}ンa~",y)
 end
-z0("@!1( u( ア*5$め`,H'+ ◝VYI-%*█4 B!◝い⌂ルP")
+z0("$シ[チれ5もンっモくを▒█36ヲ█4.っハcu~",dN)
 for i=1,32 do
-z0("@ 1( u'◝😐웃n%ウ3-◝さ웃◝웃]( ◝😐☉$キ◝∧☉%$Y#9%*W&[6 ◝SOa!o, v.8ち#*5$◝さF#*-$す`,H'+ /I-&◝U웃6◝けU█$;◝☉☉#",y,i)
+z0("$シ[●xcVへ~うもaMもcU}oka▒こと█3😐4☉z0,3まのョ☉/~っ}&~つタを▒⌂.▤にほb☉w{4}ンa~",y,i)
 end
 end
-function gb(y,t,ed)
-for p in all(gc)do
-z0("@!1( u('☉('∧('◝あ] [4('◝✽h$}#*-◝OQヒ$ユ#$Y#&l0 D$め#I%%*WI-%*%$て◝◆あ◝♥⌂◝◆⧗ン◝UA",p)
+function fV(y,t,dO)
+for p in all(fW)do
+z0("$シ[ナきuよvよo⌂4.よ^>まつ,リ3}(~こ…/✽z4.モ~を▒█3ヲ⌂}`fo`cfiiさ",p)
 end
 if t<40 then
-local r=z3("@  + ◝US9%*-◝OY$ユ#$}#$ん◝✽き#",t)
-for x=ee+8,ee+gd-8,ed do
-dO(x,y,r)
+local r=z3("$z/ニ0とつ,6}(~まマ^u~",t)
+for x=dP+8,dP+fX-8,dO do
+dE(x,y,r)
 end
 end
-for p in all(ge)do
-z3("@ <jU('☉('∧('◝♥]!たZ",p)
+for p in all(fY)do
+z3("$4~17よuよvよ`ツさ",p)
 end
 end
-gf=aL("Dr.Red|Hey.|8|96;Dr.Red|WALL-E!|8|96;Dr.Red|Move it. Or do you\nwant to end up in\nthat shredder?|8|96;Dr.Red|Use|8|96;Dr.Red|Go collect those\nscrap batteries.|8|96;Dr.Red|Move, move!|8|96;Dr.Red|Got them all, huh?|8|96;Dr.Red|Take them to the\ncharging station.|8|96;Dr.Red|Press F to deliver\nat the station.|8|96")
-function gg(bS,x,y,c)
-if (not ef) z0("@ 1( u<◝VX*-◝きVD4 ◝Qき84!◝😐❎5")ef=true
-print("\014"..bS.."\015",x,y,c)
+fZ=aK("$Ao,ObaxEbv,セx749Ao,ObaxT>II+B#セx749Ao,ObaxJlsb!fq,!Lo!al!vlr t^kq!ql!bka!rm!ム qe^q!peゃaaャ=セx749Ao,ObaxRpbセx749Ao,ObaxDl!`liib`q!qelpb p`o^m!_^qqャfbp,セx749Ao,ObaxJlsb*!jlsb#セx749Ao,ObaxDん!qebj!オi*!ere=セx749Ao,ObaxQ^hb!qebj!ql!qeb `e^odムd!pq^qflk,セx749Ao,ObaxMゃpp!C!ql!abifsャ ^q!qeb!pq^qflk,セx74")
+function ga(bM,x,y,c)
+if (not dQ) z0("$シ[けセ3つu34🐱つu6🐱}dh♪")dQ=true
+print("\014"..bM.."\015",x,y,c)
 end
-function gh(x,y)z0("@ 1( u け9%*%,!o,', &z0!◝⌂い5",x,y)end
-function gi(aG,aC)
-return z0("@ k<◝VY9%*#U!ト,', _!ヲ,!◝♥웃◝◆⧗%$~rサ♪( ハ◝ˇ🐱∧ 4!◝^さ🐱◝Z░1'◝T[ 4 ◝UT,!o▒1'◝U[ 4 qU!o▒♪'B'U!◝^_#◝[Y●⧗Wほ'B!た#eJ5J5&◝T●6^▒…◝U░…◝Z░k!るフ-",aG,aC)
+function gb(x,y)z0("$シ[あユと⌂0まる█|み✽{cg♪",x,y)end
+function gc(av,aD)
+return z0("$`けセ4との2}(~るュ}-~}`bfi▒ツ♪や★`コ[vつソ~87ひ♪ヤニ10まひさヤ⌂22まや●♪♥さソく86ヌセ5ネツ~ひ♪●♪い_☉おめ2め7クmオqに",av,aD)
 end
-function eg(b,eh)
-if (b.ei) return
-z3("@  4 +!✽V+!るフ#")
+function dR(b,dS)
+if (b.dT) return
+z3("$ワ⌂エホオq~")
 if b.w==4 then
-for x=0,3 do z3("@ <D9%3#y3#p◝⧗◆◝▤]H'B B'+!o,H +'+!^,((∧((◜!たW",x,b)end
-z3("@!<む3%y3%{$~rな",b)
+for x=0,3 do z3("$4セ7とせ~xuせ~xcifmを♪っとまヲとこせ~xvせ~xeツな",x,b)end
+z3("$4x7.よuよvツ♪",b)
 else
-z3("@!<◝WS3%y3%{3%さ3%よ$~r◝VA",b)
+z3("$4x7/よuよvよtよeツな",b)
 end
 palt()
-if eh then
+if dS then
 for x=b.x+5,b.x+b.w-5,b.w-10 do
-z3("@!<ja'+((∧((∧ ほ!^,( ク*#$◝さF#$Y#$~r◝UA",x,b)
+z3("$4~2.とせ~xvせ~xv█7こも_Sの}&~こツさ",x,b)
 end
 end
 end
-function ej(p,ek)
-z3("@!<◝WT3%y3%{9#$~r◝UA",p,ek)
+function dU(p,dV)
+z3("$4x70よuよvるツさ",p,dV)
 end
-gj={"!!++++!))!$$!VVD5!EE!YY!Yゅ_(☉g#&s くちl=, ム='=ち9て!ラ.W8&█ フ!%.B#*ん ら あ@あ=あて)/トG@ロ;GLテ G;u=あて./◝CG;あ;GL◝N /1/😐G1/█Gり 92/り/😐G◝C/😐u4!$5MDモ$け5i5-ら5|M る$けM けM+にる5i56ホ5|Mに けMるM+i-f5iB(*よンT!%@ i◝8+ n-n5n◝,i5&i5nソュ ●1<(&e,ワ!♥.fMnM7i5$|5nM$K-bK<1-dト,Gム1L/ミG'/り'/◝B/りたG#/◝!/◝2u5く#5G◝2u'/k'G◝0G❎u /◝!/ミu;く(5G◝2Gk!ヨ@fK25nM 1け5モ$けM+ る5 ホM$i5iM bK●5fMKる5モ$ホM+ けシけM$ホシb1n5f51 けシ に!ヨ)らイn◝8&ホM K●◝ K$らイ る5n◝8+$らシ$f◝,&らM 1fソKM$らシ6◝ i5fW)?*nM/█シ1I░2け0ソi5nM+*け&n5e█5K n5 K50けei5n5+9i |$i や&f fM1$●ュb5n i |&n や5i や+ f$5|$f$や6b$fシめ2$●5fF(J:コG!み. 2M ら █M$2 iM&f I◝K)!●2| ● █5f █MDnM にiM&|M6█5●MnM$にn▒ア)nM2$にfM&iP8 …=あ!6. イ2&っイ-◝ 0ミ$イ6っイ$ミ 5+◝42-っ◝4-ソ3ミ$イ-っ◝4$ミ$5+ b+ぬD;+3Mとラ3W◝5*フ ◝`!L.◆イD◝_W(3ム==2!2.+P ?r *B##<#JB#JB#JB#JB#JB#JB /ちななな!))!&$え6えg *B##<(#v,p, {( 0(う# H & う, & w ⌂(& {((ゅ H 웃 ソ!れゅ$'3N ' っ◝7<,Y&' ⌂'さ.E:さw( (:え ◝Q:!$;⌂'す:Eす5`Rえ2す'◝]2wE:◝E2!∧2さ⌂:え Z2P, 99u9り$}:$9キ9H/オロdAEd/エロ9&'l('9 ❎9SG!レ.A4`#え ' #F,?99 0(!S.レ ' w6に|6P8*レ!せ)Iq)M^4`<K W'ナ◝)$n+3n$.!◝(%R4へ'メ.$2++ 2$.-<'*`$S$◝ !◝'&か/!◝PMす!◝'$A'`<'/+dH/エあ0か<'3kw$き0キ$w '!◝OE^'I|$. C<'*9 u /!3=#EXN./7_4Rウ$QK#A Q4NNA%dS]おWZ&*!&)IふU`a%#&2 C|$F%#&#I◝V22C$y$C!%L!❎6b$'|.&, <6pF4 GH#s]d#Q♥/_1]◝>E3Eも$ぬせ2<83J🐱u9!や=やすN:wy Z&2&Zy!Y2▒モ$R4#4A4BセD*b1b$'●♪ルb1や.2P4&ワ&C2C&y'!◝B.9u!そ@.2P4/eEもぬ/)#/T/ /#0/-:-/#H<5*p9S]#H&GA0(3 0:😐#✽1Q53?$|ぬ◝?5$mI◝=), O|,X[OZ' .$'[2['$.!7)7b&IヲゃX[23f g4p9!チ@☉2a4Dひち 0(u sHXカゃ웃 0#0 G#049▒◝*C!は) 'S2S!$2!は)n&h<1Rヤ /H#Hス#0<4pm .F4?rC W4?9S(Q4?J$ミ$◝%!~U3C ' ' h&CF1]9 🐱Y,!ナ@!は2h<13◝aり'!はEm7h&'(#h!ニOy!ノLyFれDンて!|.#('EG('Eユ,$wb13' C$( C!%)!オ$タ$1$タ!❎E a⧗-r1░のワ N Q1#3<LJp(0<1]A$◝C!やc3m (# CX◝<C0IトK!を$Q)R◜!わ$ タb1i*(:$'bぬ*2'<z#Td/❎✽つ,9!そ.!))Q# ✽9つd/▤_M**#9#Qむ-へえojむ/ケつ 9u!オM.2ルb1レ*Z&'!ト.ぬ◝Kしユま)!る%:5P5D?I◝.;レ3m/Fし/り9S3<お*_◝'3░IホゅIい;!や2X∧Oレ. '*◝7F)RQウot)のj##<)Gニ 0 ンT!s:◝&🐱M!◝+웃 EQ:G[9/Hサ-@$'サ☉2!◝+チ◝cれN!を◝5N:j)]6◆あい<)ヒ/)_#R=!オCへ4&マ!i@wBる-GN:タ_ /d ✽H ✽H!せC<(&v◝3]  0'0'!))!$$!&&!;@2 Z^ H A.2. .EA ^9wN A$. ⌂ ⌂ .$P8-d 0 9S!2.!◝(.k8Is)9H!2. !チ) Zm お hP)&ゆ ネB)&ゆ+-h hZ$h.&h!☉@!|. C.F /9#WOG8,&'&8& 0'&'&'& 08&(う,(!y=☉P8DW,&?!O@!◝5;!OO!&ゃ!◝N$ f$fF *B##<((<#JHud8d8!))!$$!&&!OUPVoF##=ゅ&{Y&{Y!;;&{うy!&M[+&'F *B##<# e &=00 H!;;!%%!%E& ソ F#3_##<((<(#~ '?# !⧗;!EE!YY!YZ& S か/9:!Y5!%%!66!6h& S)s!Y=!EE!YY!YK!そそ!ゃし$っっっイF8p◝0 K!ゃ50#35+++&5a(Rめ & 🐱 %!ゃ5-#◆,&コ!YC*( '6#W#Dコ % コ(◝)#T#7#T(7(7#T 7 7(た ◝%!∧C9( '$:_#Dり#Z コ た ▤ ~!🐱.1 1$1&<4?r#?つ k!むC/( ' #j#Dk し コ#◝)!7シK-5!0Oj4DJと#?pj5メv'#5 Pす/◝V0コ ◝!I/.!i2$P4/ひ◆b*◝9!れ.なほを)EXヨ;vせ-りPz/B#*へ⌂o░&","! ++++!))!$$!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%?2!$;65+92?K-ˇ-ˇ-1 <##1*13ˇ-ˇB8/◝# は![.!))1 10131Q,&と(-◝D ム )0キ웃 は#▤!オ@!∧2P)-ひT10ト{  ◝Z!せ=!◝?;!☉)7!わ⧗92r$ と) つ(!))オIY=*5I|$!$$!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!%%!$$?"}
-function gk()
-el=aL("@! 4'4(4r4 +!+ ,!, B'B(BrB U(U ara d!d<+◝Xさ4わ4◝Zさ4/-n#n5nZ◝]X5◝]Y5◝]Z5nWn█nそ◝]X█◝]Y█◝]Z█9 dM-9<+M%9<,M#9<BM59<UMZ9<amW9Haq█9わ4け-3 4l-3(4w%9わ,w59◝ZさB753'BwZ9わaw█9◝Zさd7█3'd◆█3!4ね-3<+ウ-3!+😐%3!,😐#3!Bね53<Uウ53!UタW3!aウW3!d😐█◝]T'4え-◝]Tr4ス-◝]T +E#◝]T'Bえ5◝]TrBスZ◝]T!aE█◝]T'dえ█◝]Trd◝TW%◝]T◝Xさ4ョ-◝]T◝Zさ4@-◝]T<,◝TW5◝]T<U◝TX5◝]TわB◝TZ5◝]T<a◝TW█◝]T<⌂◝TX█◝]Tわd◝TZ█$ d◝UT-$r+◝UT#$rB◝UTW$r◝WA")
+gd={"! 0!%❎C2!Dやf8웃え █をW:, ◝+:(:を6と!シ-X8&~ ら!^-I#)オ へ す?す:すと'.◝E@?ノ;@Mヒ @;s:すと-.◝N@;す;@M◝V .1.★@1.~@そ 64.そ.★@◝N.★s3!$2QCロ$お2k2*へ2✽Q ゃ$おQ おQ0ょゃ2k27ホ2✽Qょ おQゃQ0k*n2kI%)しカV!^? k◝@0 h*h2hラk2&k2h◜ト w1=%&a,◝4!き-nQhQ5k2$✽2hQ$G*gG=1*R◝E,@◝+1M.◝6@(.そ(.◝D.そゆ@#.ヤ.◝*s2█#2@◝*s(.l(@◝(@⌂s .ヤ.◝6s;█%2@◝*@l!ア?nG42hQ 1お2ロ$おQ0 ゃ2 ホQ$k2kQ gGw2nQGゃ2ロ$ホQ0 おテおQ$ホテg1h2n21 おテ ょ!ア'へュh◝@&ホQ Gw◝ G$へュ ゃ2h◝@0$へテ$nラ&へQ 1n◜GQ$へテ7◝ k2nX'B)hQ.~テ1Ay4お+◜k2hQ0)お&h2a~2G h2 G2+おak2h206k ✽$k ニ&n nQ1$wトg2h k ✽&h ニ2k ニ0 n$2✽$n$ニ7g$nテる4$w2nO%H9に@!い- 4Q へ ~Q$4 kQ&n A◝0'!w4✽ w ~2n ~QChQ ょkQ&✽Q7~2wQhQ$ょj❎)★@l@:す@ム(s!7:&ょZ8 6,ls:カカ3◝(2そ,に:カそ2l ◝+8lノ:にカ(◝D2そ,カ:にそ2そ ◝+ #█=◝> ミ3#◝6{マ-{◝94)2b Cさ{⧗;◝){チTf☉.ま░)ぬ w◝5!%:!&:りZ コb,z, r% +%は# F & は, & ˇ や%& r%%ね F 🐱 ◜!めね$(/L ( ツ◝?=,m+(6r6RE[`6& ET6?RO# ◝'6☉R9m6◝+UT6ノ6ョ6sREか6f,/█をRT6#6s!*--4ˇ293i9-4◝!(g1◝2イD9ˇg1ニイ% や0&や 1イ(wO'.`$ふ$T6 + 9!シ-- ( S(&し. +%…:とす%!き'f()ID)Hに$ふ$A5-!ナのR,█3,@ X(z▥$ろ!ナ7R █:  @ ★ !て:9(E3た(え-✽=?HカX(c%$r$!k:->g1ニx-/!░2%R-😐4V%6 J?Pね$JK@ 6#+!て- 4&4=3 09SL&~14!セKP(A5D$(!웃LL9◝$>|>やA`'=% IQzoUA)D .#░@#A)D OかC.@F%e#J#)ま1コ#@ ░.` * uM9!/4>$d|d$>u◝24!う♥P|#|H=ャ).!ケ'>hˇ=1.ワノ`ED`/#` s#`p%*fめ@,$/$웃$こ{◝1'#.V@ NすサR.ソ.6s!웃4`#+@N%/J2/オ4S3/bイ.I3.)Dこ{.'#.Vf♥*).*9*.#F=2)z6Ne#F&@E+%/ +9★#…1J2/B$✽{マ2$xA◝B', U✽,]YUd( -$(Y4Y($-!5'5g&Aヘか]Y4/n Z3z6!ろ?}4j3Cなを +%s `F]ネか🐱 +#+ @#+3Xトzp1/) つ&せS# f1/▥s%+!⌂[)4($>U7> !ろT!レ-!ひ'A+-!ひ-(&t●う?◝6$ム!▤T/> ( ( t&>O1e6 ☉m,!レ?!う4t=1/◝Oそ(!うDx5t&(%#SMeNp3Bレeu◝^2hp3.6$&Fw$&FS/P%R.う +#F &#J#)I1H3R V3X1P&,A◝L?!タ|w6%&(!5K!◝9&$t !うD92◆1@チ8+ &$#J◝<cJQHX'H(!▥KJ'P 3R.😐ら E9 Jサ q∧#@R.⌂…せ,6!れ-!''J# …6せR.😐fQ))#6#J░*まりcq░.っせ=░*I1H.6らR.タら#` J2)Xもcbス/I2@H$ム!⧗;Aル2◝2/x.Oつ@D/●て?●マ'ン^MAホKAえ;!ニ4]くU◝G★')◝?O'PJセcp'웃q HZ'@ヘ + カV!`9ン☉Q!ヨ🐱 DJ9@Y6.Fち*?$(ち}4!ヨろ◝GめL!ウ◝>L9q'eZすえS'ヌ.'f#P:!タ>ま3&んッヲ2Iゃ*@L9モf .R …J /X(H7!L:◝Rマ$ ( J い5.#…◝R◝I'$6.6 RL$8d%`&%9 6(6(6 R%!❎-$( -(S .X(Cラ Zd&◝$(O .6=3C)#…+(+%N!y'+,て!y'r,%+%FR%+`%J,&b3.6#+R!4- dAh$7} N Y ( N!,4( Y L0*S%/あL!め-!};=#*b コま[Hね@!,Fgˇ$Z い▒Aひ9!%9ね&rm!3G▒p%#には% F!'ね % み( (O っ웃 (l#!K4!$も& ョ O◝&&H!D☉& N よ.69!m2!^◝ & N'`!m:!Dュ!れH$ツツツュO8z◝( G!か2+#/2000&2j%Pる & ☉ ^!か2*#◆,&に!m>)% (7#X#Cに ^ に%◝!#V#5#V%5%5#V 5 5%ゆ ム!く>6% ($9f#Cそ#d に ゆ 😐 ▤!☉-1 1$1&=3Bb *せ l!░>fyC6♥!か2 #a27GX1%そ⌂ た(#シ!ろ'Q!♥M♥!⧗o!+$たシ@か+に ヤA.-!k4$S3.なAら-まュ)bて)HSLCミ●▥2D]お'!^M●ネ^L","! 0!%<!%<!%BB4!$;72064BG*の*の*1 =##^ う%⌂%タ!n-a1p8&X )◝O う 😐!}2!mM)20 わ4😐71/GJ1)b,/s!▥?G$😐2わ0 4b'P⌂%!}-◆'P◝) ◝UA 2!)4+S )しAm:)2]k<!%<!%<!%<!%◝7B"}
+function ge()
+dW=aK("$ワ♥に∧.91に⌂}/の}0っネ∧191♪ニ∧2█391な█4}4へ▒95に96に97に♥ワへ~へ♪へさ95♪96♪97♪へなへヒへx595ヒ96ヒ97ヒ♥z4♥░.♥4▒♥0▒♥4~♥0~♥4♪♥░1♥4さ♥░2♥4な♥1な♥3な♥{4♥6に♥7にせワせ/にせ░.♥6▒♥6~♥6♪♥7♪せz1せ/♪♥6さ♥6な♥6ヒ♥7ヒせz4せ/ヒせ░4せ{.せ3にせ4▒せ5にせ{/せ6▒せ{0せ6~せ{1せ3♪せ4させ5♪せ{2せ4なせ{3せ5なせ{4せ6ヒ91/に91░.911に91{.91z/91z091/♪91░1911♪91{291{391z491/ヒ91░4911ヒ914▒915に916に917に92ワ914~914♪914さ915♪916♪917♪914な914ヒ914x5915ヒ916ヒ917ヒ92z4921に921▒921~921♪921な921ヒ")
 end
-function gl(cx,cy,aY,aP,c,em)
+function gf(cx,cy,aY,aP,c,dX)
 local ca,sa=cos(aP),sin(aP)
-for p in all(el)do
-if (p[1]<43 or em) local dx,dy=(p[1]-20)*aY,(p[2]-3)*aY local x,y=cx+dx*ca-dy*sa,cy+dx*sa+dy*ca rectfill(x,y,x+max(0,aY-1),y+max(0,aY-1),c)
+for p in all(dW)do
+if (p[1]<43 or dX) local dx,dy=(p[1]-20)*aY,(p[2]-3)*aY local x,y=cx+dx*ca-dy*sa,cy+dx*sa+dy*ca rectfill(x,y,x+max(0,aY-1),y+max(0,aY-1),c)
 end
 end
-function ea()
-return z0("@ 1'◝R[( ◝⌂✽ヤょJ%*-$つ`🐱◝U░に❎ゃ●⧗█U'+ ,!◝`_#I◝さす>)◝YV-%*%&◝ST◆a'+ い2えう&◝WZ◆&◝ST◝R●&◝✽⌂0あ2▥◝✽Z&◝ST◆d!た░")
+function gg()
+return z0("$pチ★cンbやチつソく82ル8め2ヌx71とのモく▤xいロ3ら/⌂…1003とっ…1002カ700…1/_2と█3…1/^7…1004ツセ")
 end
-function en(t)
-return z0("@ 1'🐱 4'+ ウ4!o,!リル▒♪', D$つ#ゃ◝░あh-◝OVナ.S◝●P#$ユ#❎ゃ&ス6M&ヒ0ミ>F◝Y░◝…す)b◝✽]&O0+&ER◝Nす=★◝Qˇっ&◝V⌂0$Y#",t)
+function dY(t)
+return z0("$p●~ヤとのキまマ^u~や●~█4.ソ~82ルヤ,39😐7し-~}(~め2い2☉スい3✽5い3✽か|てˇ9|.4✽/9い🐱`+ょ5◆jムょc✽こ",t)
 end
-function ec()
-return z0("@ 1'◝R[( ◝おQょJ%*#L$つ#◝[YeJ#J%*の4!ヲ,!◝⌂⧗ネ+ +!^▒k',!◝☉o%ょJ#*5$す`🐱◝X░k ◝WS*%)*-◝OX*-*░*$ふエ%$tン◝W░…◝X░…qeJ5&セxo▒1'◝U[ +'B い6D◝✽ˇっ#eJWC-く+H B(Gy*░$Y#*%9Z$}#$ユ#&ねM'U!ト,!^▒1'◝W[( ◝おS&◝VZR∧ ね$}&◝V✽ッ&タx&◝V●q◝X['B /$つ#I%%*░I-そ95*#&れ/ほH + /●JW3-t◝dすObひ3-て◝✽ˇ◝🐱く&◝✽W6◝QO⌂ ◝QOい0イ4'+!◝웃∧%9そ웃NA")
+function gh()
+return z0("$pチ★s.やチのキソ~86ひ~チ█7.}-~フio▒⌂こ❎●~フK▒や●~っタ85❎あ40⌂🐱つ,5つュ9.エ}dcヒめ5か●2ひ♪|72ふぬひさあ/ネっ|74ˇjム~ひな★s/れ1ッuュこ⌂♥さま}(~…3/ろさ}(~こひヒ★s0ょ7てvの3}+ょ^/`…4ふょ_ヘ5●♪⌂.ソ~を▒ュれ5ネの😐c/☉ヲ⌂.❎●なもdwカ`☉4も`コ[v|^4☉.,5つ,1◜`◆と}aV▒♥x5え^.た")
 end
-function eo(t)
-local dt=z3("@! 4'+ ◝UV4!o,!リルP",t)
-local ep=z3("@  +'+ 7$レ#$んっ#",dt)
-local bs=z3("@! + 4'+ 7$}#*Za!ヲ,!リル,!◝ˇ◆◝∧さP",dt)
+function dZ(t)
+local dt=z3("$ワとニ3.まマ^u~",t)
+local ea=z3("$z/と█う}-~マム~",dt)
+local bq=z3("$z/つと█うまニ3}-~マ^u~マム~",dt)
 local sx=v5 or 56
 local sy=v6 or 70
-return sx+(16-sx)*bs,sy+(66-sy)*ep,bs
+return sx+(16-sx)*bq,sy+(66-sy)*ea,bq
 end
-function gm(t)
-if (t>=515) z0("@!1( u ◝QきD)9%*W◝UV$め`,H'+ ◝QきN)I-%*-◝きY)4 ◝Qき7)$ん◝웃ˇ◝♥▤◝くさな",t) return
+function gi(t)
+if (t>=515) z0("$シ[ヤu4すと█323モくを▒つu^すヲつu6すつu0すマbj`mv♪",t) return
 cls(0)
-local dt=z3("@! 4'+ ◝UV4!o,!リルP",t)
-local aP=z3("@  +<|d'+!た#$Y#",dt)
-local aY=z3("@! +<|d'+!た#*%◝OWa!ト,!^P",dt)
-local cE=z3("@  +'+ ◝WV$レ#$んっ#",dt)
-local cy=z3("@ ( ◝おUI-%*Za +'+!o,!ト, タ9%$ユ#$Y#",cE)
-local cx=z3("@ ( ◝おTI-%*█U +'+!o,!ト, ニ9%$ユ#$Y#",cE)
+local dt=z3("$ワとニ3.まマ^u~",t)
+local aP=z3("$z/へ~36とツ~こ",dt)
+local aY=z3("$z/へ~36とツ~⌂,43}(~こ",dt)
+local cr=z3("$z/と█43}-~マム~",dt)
+local cy=z3("$░zs2ヲニ3⌂とま}(~の4と}(~こ",cr)
+local cx=z3("$░zs1ヲ█42⌂とま}(~█42と}(~こ",cr)
 if dt<65 then
-z0("@!1( u'+','B'U /*%$ふエ%$tン◝WA",cx,cy,aY,aP)
-local rx,ry=eo(t)
-z3("@! 4 +!✽V+!るフ#*%aX.s@9%9#*#*#$ろャW&ね0へ",rx,ry)
+z0("$シ[チるネ♥さ⌂.⌂エ}dcヒ",cx,cy,aY,aP)
+local rx,ry=dZ(t)
+z3("$ワ⌂エホオq~⌂39.ョヘ.とるののハmoな…3✽.",rx,ry)
 else
-z0("@!1( u ◝QきD)9%*W◝UV$め`,H'+ ◝QきN)I-%*-◝きY)4 ◝Qき7)$ん◝웃ˇ◝♥▤◝くさな",t)
+z0("$シ[ヤu4すと█323モくを▒つu^すヲつu6すつu0すマbj`mv♪",t)
 end
 end
-function gn()
-return z0("@!k( ◝😐…*%$◝さ}◝█さ, ◝Qき8)*-◝きS)4!◝😐❎5●h-◝き✽&◝R●0&う/◝ˇ웃◝ˇ♥◝▤く5マ=F◝●S&◝VVR&◝T✽67)*$ふエ%$t◝❎さ◝UA")
+function gj()
+return z0("$`★da⌂}XY~つu6すつu0す}dh♪❎ヤu^😐_✽…2◆jbj`mv♪]ょ3し0ょ3てい^☉0す9.エ}dhさ")
 end
-function go(ac,cF,ao,bt)
+function gk(ac,cs,ao,br)
 if sub(ac,1,1)=="!" then ac=z6(ac)end
 ac=z7(ac)
 local az=0
-if not bt then memset(cF,0,ao)end
+if not br then memset(cs,0,ao)end
 for i=1,#ac,2 do
-local cG=tonum("0x"..sub(ac,i,i+1))
-local aB,c=z3("@ '+ [$レ#$p◝⧗あ%",cG)+1,cG%16
-for j=1,aB do
-local cH=z3("@ '+<|⌂',!た#$Y#",cF,az)
-poke(cH,bxor(peek(cH),shl(c,z3("@!'+ ,!◝Fさ, U!トP",az))))az+=1
+local ct=tonum("0x"..sub(ac,i,i+1))
+local aC,c=z3("$サ⌂4}-~フio▒",ct)+1,ct%16
+for j=1,aC do
+local cu=z3("$サへ~37るツ~こ",cs,az)
+poke(cu,bxor(peek(cu),shl(c,z3("$サの}&~ニ}(~",az))))az+=1
 end
 end
 end
-lab=z4("ag:100|br:25")
-function dw()
-if (bd) reload(0,0,0x3000)bd=nil
-z0("@!1( u!◝😐▥-マ)?s%n%😐$~HP",_ENV)p_before=z3("@  😐*%ほ!◝いうホ#")
-z5(_ENV,"aH:0|bo:0|an:e|bP:e|next_port:1|v20:n")
-aa=dB(80,lab.aZ[1].y-16)aa.gp=0
-lab.cI=z4("x:150|y:98|w:32|h:4")
-lab.aE=aD("x:8|y:217|w:176|h:8;x:8|y:0|w:176|h:8")
-z0("@!1( u ,!◝●p%マ.Es%n%◝SZ$~Hv.Sセtネへ",_ENV)
-aI=1 if run.bp.lab then aI=nil end
-v8=z3("@! 😐*の$ろ◝う✽VP")
-if aI then cJ()end
+lab=z4("af:100|bp:25")
+function gl()
+if (bN) z3("$ワつつu1す}ゃilン♪")bN=nil
+z0("$シ[ゆdkに]|ち✽サへx72ね3~",_ENV)p_before=z3("$zメ⌂7ハq^q~")
+z5(_ENV,"aF:0|gP:0|at:e|ck:e|next_port:1|v20:n")
+ab=dm(80,lab.aZ[1].y-16)ab.gm=0
+lab.cv=z4("x:150|y:98|w:32|h:4")
+lab.bo=aE("x:8|y:217|w:176|h:8;x:8|y:0|w:176|h:8")
+z0("$シ[あ0}`B▒]😐1✽サへ~ろね3~😐7☉{dlに",_ENV)
+aG=1 if run.co.lab then aG=nil end
+v8=z3("$zメ█7ハq^q~")
+if aG then cw()end
 end
-function gq()
-return z0("@ 1( ◝▤⧗ホ◝⌂❎◝あˇ◝🐱😐◝✽▤h#◝Y░k( ヘ◝●]<◝WV$~H▒1(ヘ◝●さ◝✽|⧗█d!◝✽f%&|K◝l[<◝WX&|/◝♥❎⧗█f.★z1<◝WZ$~♥:F◝♥s⧗そ4!◝けU%")
+function gn()
+return z0("$シmi^qcloj[d^mあメ❎★i▥へx73ね3~⧗웃iそ^Wけx74}^B▒😐5☉_^けx75😐5◆agけx76😐5◆baけx77ね2ほ3てeけ▒🐱ね{/")
+end
+function go()
+return z0("$シdwヤッuュこ█42ま⌂70⌂メまマfa♪ノ`コ[vほ4ˇvほ4ふ50ま∧iそ^Aほ7ヘ")
+end
+function cz()
+if z3("$░zン█3タを▒と",bO)then return bO end
+local ae={}
+for b in all(lab.ba)do add(ae,b)end
+for b in all(lab.aZ)do add(ae,b)end
+z0("$シ[チ∧iそ`s}ンa~",ae)
+return ae
+end
+function gp()
+for m in all({lab.aZ[3]})do
+local aH,bs=m.x,ab.aN and aL(ab,m)
+local aO=lab.cv.x-32
+z0("$pナきuあ42る█42ま⌂も_Sっ4.}-~ハム▒こ}(~の😐b☉cio😐b✽",m,aO)
+if bs then z0("$pレuレuよuるまこ",m,aH)end
+end
+local l=lab.cv local bb=l.y z0("$pナき__●~⧗ナきv웃iそn029|ˇ✽3|ˇ☉2ま⌂も_Sっ4.}-~ハム▒こ}(~の😐b☉お",l,bb)
+if z3("$░そ^K▤き6♥x▥へセよuるよtよeね{3}^I~",l,bb)then
+z0("$pレvレvよvるまこ⧗レsvヤ",l,bb)
+end
+end
+function gq(bg)
+return z0("$シコけ♪5ノs00チ|み☉.★ctっ}oka▒フio▒⌂こ}XY~❎あろね6▒",bg)
 end
 function gr()
-return z0("@ 1( ◝😐dh-3;ˇ☉ _!^, ニ$}#*%オ*%😐$}#$ん◝◆☉5eC-て◝✽ˇ◝🐱く&ソK◝くす:D◝☉X,!o,(ヘ◝●さ◝✽e&◝UZq")
-end
-function cK()
-local af={}
-for b in all(lab.aJ)do add(af,b)end
-for b in all(lab.aZ)do add(af,b)end
-z0("@ 1( u'+(ヘ◝●さ◝♥k$;◝☉☉#",af)
-return af
+return z0("$`ゆ`wに⌂エ}es~やレsu}▥p▒つ,/モ~82ノcN…5☉ワソ~め2クdlに❎웃iそ_lフs▒")
 end
 function gs()
-for m in all({lab.aZ[3]})do
-local av,bu=m.x,aa.q0 and aM(aa,m)
-local aO=lab.cI.x-32
-z0("@!1('チ ニ9#*█U!o, +( ク*5D$レ#$ろっ%$Y#$ユ#*#&◝R웃6◝⌂⧗◝あす.c◝YA",m,aO)
-if bu then z0("@!1(GyC;ˇ☉('☉',!o,!^P",m,av)end
+return z0("$f★^Fつモくれ0ッ^Kエれ2も▥∧iそ_e}^I~…3✽ヨル8め1や★^Cつタけル8かけノdM웃iそ^cもdMも^Cこマム~ノ^Cヤ❎あ01ね6▒や8い7☉iそ^cモく●0クdqにか●0")
 end
-local l=lab.cI local q3=l.y z0("@ 1('◝▥TJ#eC%{C◝さ⧗◝✽●ゅほ(ヘ◝●さ◝▥RX)N◝YZ$}#*%3-て◝♥] ◝TW4!ヲ,!◝い◆◝∧さ+!^,!ト, v.c◝ZL#",l,q3)
-if z3("@ (Gゅ4H'_'Gn░3%y9#3%さ3%よ$~!a!◝✽o#",l,q3)then
-z0("@!1(G{C;ˇ∧('∧',!o,!^▒1(Gくは へ",l,q3)
-end
-end
-function gt(bV)
-return z0("@ 1( や⧗#◝U░1( ◝おS🐱'i)cSC-p◝f] B!◝あ∧メ+!◝⌂⧗ネ+ +!^,!◝}█#●h#+!◝けY%",bV)
+eb="GRAVITY LAB\nSYSTEM FAILURE\n\nCORE STATUS: OFFLINE|REMOTE ACCESS DETECTED\n\nDR.RED NETWORK\nCONNECTED|CAM-07 ONLINE\nTARGET FOUND\n\nUNIT: WALLE\nLOCATION: OUTDOOR STORAGE|DR.RED // COMMAND\n\nYOU BROKE MY LAB.|DEPLOY HUNTERS.\n\nHUNTER-01 ONLINE\nHUNTER-02 ONLINE|TARGET: WALLE\n\nPURSUIT START"
+function gt()
+return z0("$pゆork,alkb~8.エノコけ♪6ノ_f웃ork,`lx_ofadbを▒ニ3.ヲつ❎●にへ▒りね3~ノdM웃iそ^cカ0✽Cヤヌ▒.0ツ▒]カ7た●/クep…a☉1…a✽g●/")
 end
 function gu()
-return z0("@ k!◝♥m-*%$ふエ%$t◝yさ▒♪(Gく☉!◝✽●◝いさ+ ◝QO+!◝`さ🐱◝U░1( ◝⌂z&ウ6 4!◝^さ▒…◝U░k!◝😐あ-●C◝さ⧗◝✽●;◝g]!◝●m%")
+return z0("$pチあメ⌂7ハq^q~や★コへヒタを▒とを~もm[_bclゃエ85クdqに❎あ01ね6▒⧗8い🐱`8.い0✽ル8め5….◆サ◜3✽D●0クduにル8か●|^うa15タ●4❎★diフPょc✽07い🐱a6いロ07ノ_S★_S⌂こ😐^✽fあ23.も_f…🐱^マムえ0`☉_fニ3ょ^☉1クepにヌ▒リツ▒め01い3み.モくナ4⧗웃ork,`lx_ofadえ0_てgナ|b/✽pq^oq[qefoa|7^ˇほ^ˇフP~|cb☉pレdjヤッdj⌂まマ^u|c2☉i▥[qfjb|ふふえ/^スえ12ユs5ヤもs5カ4ラ`ゆdmにやあ04へ▒わフr~ヨ5クbWにか|み✽doにイ73◆#く82/ル8め2イ0c✽dtえ0c✽を♪も▥∧iそba}^I~823ノdtえ4う_`あうイ_2✽g823え^^✽S⌂6}&~⌂えb7✽3.クokaにフw▒91xi▥,agxkbuq[mloqフ?~❎웃.😐5しほ7ˇを▒⌂7ヲの0っハcえ7aˇいa☉あ19ほcみ{ぬめ3.❎★^カ1✽ア}ew◜4☉`hつフ@~やあ7へさ1え67✽33クdpにめ33")
 end
 function gv()
-return z0("@ ♪( ◝●♪*-$め`,H ,(Gゅ4!✽V+H U( G3◝さ⧗◝✽●;◝s]!◝✽o#&ね0ヌ◝░あ◝[░…サ♪( ◝✽j*-$す`🐱◝W░に❎⧗eC-ゆ◝❎[(ヘ◝●さ◝✽😐3-ゆ◝❎]( ◝✽j$Y#$んっ#eC-;◝j[ カk ◝ST$~わを♪&◝TZ6ヘ◝●さ◝✽😐$め`🐱M●ゃt◝かさカ…M")
-end
-eq="GRAVITY LAB\nSYSTEM FAILURE\n\nCORE STATUS: OFFLINE|REMOTE ACCESS DETECTED\n\nDR.RED NETWORK\nCONNECTED|CAM-07 ONLINE\nTARGET FOUND\n\nUNIT: WALLE\nLOCATION: OUTDOOR STORAGE|DR.RED // COMMAND\n\nYOU BROKE MY LAB.|DEPLOY HUNTERS.\n\nHUNTER-01 ONLINE\nHUNTER-02 ONLINE|TARGET: WALLE\n\nPURSUIT START"
-function gw()
-return z0("@!1!◝あえ◝∧O◝☉❎ロ#h$ふエ%eC-;◝웃[<ねeC-ゆ◝⌂[(◝あえ◝∧O◝●▤ゆ◝あ◆◝☉😐◝웃]H'+ ◝UV4H + カk'4<★$~Hv:/◝Y❎C◝さ⧗◝✽●;◝😐すO/◝Yjh-●⧗そ,!た%ょ&◝WX/Jをk!◝😐v&モ0い2b◝Y…Jも")
-end
-function gx()
-return z0("@!1'◝R[ 😐*%ほ!◝いうホ#ょC-;◝웃]<d!▤#I%%9%I%#3-◝さ▤◝🐱●◝웃⌂◝❎あ◝웃]!✽V◝R[◝X░k!◝😐か-●h#B!◝けY%e◝[す>)kX>7◝Y░に❎◝[X&7/'i0F◝YkJ▒k!◝😐け-◝░あ◝[░…iK7◝☉SU!▤#J◝W░k( ◝☉か$p◝|す=?◝YSこ>)◝☉V&E0◝SZeC-てk( ク*%$Y#eC-ゆ◝⌂[ ◝UV4( ◝●⌂&7K$んっ웃モ6◝●⌂*Z&◝V✽Kサk!◝😐v-●⧗そB!た%❎Cい>@c$め`🐱タeCキ◝え∧◝O●◝▤さ◝●あ◝◆☉◝😐すMN◝♥…C&c0◝いうュ◝う🐱◝う♪◝◆あ◝☉す6Sま:N◝✽]!◝⌂|#&◝⌂☉61(Gt◝▤[ 4(Gt◝▤] +!o,!リ◝きす]E◝Z⧗◝✽●◝🐱う◝◆ˇ◝웃す)き◝☉すAちim▥◝✽お◝X[ 4( ◝おX&◝WWmk!◝😐い-ょh#d<◝XU$p◝eさ🐱◝TX●ゃp◝◆さカ◝…す)c◝Y😐◝えさX◝SZ▥◝QB`🐱か◝░あ◝[░…♥◆き◝Y😐◝くすMc_H'B( G3◝さ⧗◝✽●◝さ웃◝い]!◝✽o#ゃ◝V░1( ◝😐く웃むQk 7と◝●S0…◝UVょ&◝웃VQ_!◝Fさ, i◝R웃L◝YVカk!◝あ∧メ4!◝⌂l%◝]T◝さ⧗◝✽●◝O♥◝❎さロ◝きう◝🐱▤◝❎あ◝う]!◝⌂m#●C-&|Q&◝UZKI%%*%ほH + ◆*5$ろ◝⌂すけbま>き◝Z[ B&◝U⌂z!o▒…F●C-;◝∧] iA7セよま0D◝Z●◝r] 4!◝⌂n#ょhのn5XwS◝YV◝V░k!◝😐お-❎◝[V◝VA")
-end
-function dY()
-z0("@ 1( u!ハ◝ˇ웃◝あ✽-マ.E◝✽▤ラ-")
-if ae=="lab_dead" then
-bU()return
-elseif ae=="lab_clear" then
-er()
+z0("$シ[ゆ`コャ^に]😐1ˇmオに")
+if am=="lab_dead" then
+dL()return
+elseif am=="lab_clear" then
+ec()
 return
 end
-z3("@!<◝XV3-t◝d]!◝⌂⧗ネ+( ハ◝ˇ🐱◝くす.7セ~rな")z0("@!1( u +(ヘ◝●さ◝✽e$t◝◆さP")
-for h in all(lab.aE)do bT(h)end
-z0("@ 1( u 7*そa |$p◝いさサ&◝R웃K◝YW*の_!◝😐♪#&けQ[4 /&ケ/(ヘ◝●さ◝✽l*5$◝さ}◝█さ, a!◝⌂o#")
-for i,b in ipairs(lab.aZ)do z3("@!'+', B!▤#$◝さ웃◝😐さP",b,i)end
-for i=4,5 do eg(lab.aJ[i])end
-z0("@!1( u(ヘ◝●さ◝♥k*$ふエ%$◝さ웃◝😐さP")
-if (not gy) local d=lab.es z3("@ <jd('☉('∧!た5",d)
-local aQ=lab.aQ
-ej(aQ,true)
-if aM(aa,aQ)then z3("@ <j⌂('☉('∧!た5",aQ)end
-if z3("1|aa;2|lab|es;4|aM|2")then z3("@ <j_('☉('∧!た5",lab.es)end
-z3("@ '+', U'B!^,'U!^, /$◝さ▤◝あ◆◝∧うZ",bo.."/"..lab.ag,aQ.x,aQ.y,aQ.h)
-for cL=1,2 do local et=lab.co[cL]
-z3("@!<jほ('☉', +!▤#I%%*%BH + ,!o,('∧', v>)ノ~r◝UA",et,cL)
+z3("$4~2/もdwフio▒も`コ[v😐0☉{w1♪")z0("$シ[あ/∧iそ^A}d`~")
+for h in all(lab.bo)do cq(h)end
+z0("$シ[あう█53⌂5フg♪]😐bˇ64█76}d_~😐7しウ.⌂.😐^◆░iそ_^っ}XY~█3フA~")
+for i,b in ipairs(lab.aZ)do z3("$サるっタ}aO~",b,i)end
+for i=4,5 do dR(lab.ba[i])end
+z0("$シ[웃iそ`s9.エ}aO~")
+if (not gw) local d=lab.ed z3("$4~20よuよvツ♪",d)
+local bh=lab.bh
+dU(bh,true)
+if aL(ab,bh)then z3("$4~21よuよvツ♪",bh)end
+if z3("$/x▥∧iそba}^I~")then z3("$4~22よuよvツ♪",lab.ed)end
+z3("$4~23もdMへさ6},,~∧iそ^c😐🐱^/xuよvよeツな",bh)
+for cA=1,2 do local ee=lab.dj[cA]
+z3("$4▒52よuる⌂タを▒⌂1ヲのまよvるのいロ{w1さ",ee,cA)
 end
-z3("@! 4 +!✽V+!るフ#*%aX.sも")
-for b in all(an)do
-z3("@!<[4('◝✽▤*%$}#*░$ユ#3%さ3%よ3%y3%{$~r◝WA",b)
+z3("$ワ⌂エホオq~⌂39.ョた")
+for b in all(at)do
+z3("$4~24よ^n⌂まュ}(~よtよeよuよvツヒ",b)
 end
 palt()
-for p in all(bP)do z0("@ 1( u('☉('∧('◝♥]!◝▤い◝웃う5",p)end
-z0("@ 1( u!◝♥e-マ)?◝●✽◝ˇ웃◝あ✽&mx◝☉v-")
-if aI then eu()end
+for p in all(ck)do z0("$シ[ナきuよvよ`ホpbq♪",p)end
+z0("$シ[ゆaDに]|ちˇ`コャ^😐1ふaFに")
+if aG then ef()end
+end
+function ec()
+local bP=z3("$░z_f█7.}-~フio▒")
+cls(0)
+if bP>=2 then
+z3("$4▒むも_S█4}&~っソ~を▒つu3^3^ヲつu^3^3ツ~")
+if z3("$░z_S█7.}&~⌂3ソ~")then z3("$zX!!OB@Y█72█32█5ホoムqさ⌂り█34⌂ュ}`fo`cfiiさ")end
+end
+z3("$ワ⌂✽⌂05|.4☉.}ゃ`qcfiiなのの⌂03|.4☉0}ゃ`qな█OBA!MOLQL@LI!-!@>J+ミ█4ュュホoムqさと█4⌂😐_ち",z3("$サへ~メ⌂エハmifq♪",eb)[bP+1])
+if (bP>=4) local x=z3("$ワ⌂6まも_fっ4.ま⌂,3}-~…^てz20マfa♪") z3("$ワ⌂エホオq~⌂39.ョヘ42█74⌂6⌂0と█40😐1し{ppmoセいり3z/◆とまい`◆ト4てppmox7トc✽.",x)
+z3("$4~25も_S█3.}&~|し✽おツ~")
+if (bi>=450) z3("$z17⌂スニ5⌂う█5}ゃ`qな█cニ0⌂ヘ█5ホoムqさ█@lkqムrb█3…2みd^さ")
+end
+bQ=aK("$T>IIBxDo^sfqv!pbkplo!ャolo# Tebゃ!コ!F=▒zワ9BSBxVlro!pbkplo!fp!cムb, Qeb!_i^pq!p`oコ_iba qeb!i▥!clo`b!cfbia,▒░z429T>IIBxElt!al!F!dbq!_^`h ql!tloh=▒zワ9BSBxClodbq!p`o^m!tloh, Vlr!`^k!bp`^mb!qefp grkhv^oa,!Dl!cムa,,,▒░z429BSBxEb!fp!`ljムd#!Ifpqbk lk!oンfl!mloq!20, F!pbkq!vlr!qeb!hbv,▒░z429PFDK>IxXOンfl!pq^qf`Yヒx{429Ao,ObaxQeb!i▥!fp!^!jbpp# Cムa!qeb!do^sfqv pbkplo,!T!ゃsャpbp do^sfqv!lk`b!clrka,セき749Ao,ObaxQebk!ゃpqlゃ!mltャ, @liib`q!_^qqャfbp* ゃqrok!ebゃ!rmpfab altk!^ka!mゃpp!C,セ~x749PFDK>IxXOンfl!pq^qf`Yヒx{42")
+function cw()
+eg=0
+if bQ[aG][4]==3 then z3("0|4;0|3;4|sfx|2")end
+end
+function gx()
+eg+=1
+local ah,eh=z3("0|9;6|43;4|fu|2"),bQ[aG][4]==3
+if z3("$サを♪もbdニ3モくれ2とエを▒る",eh,ah)then
+aG+=1
+if aG>#bQ then
+run.co.lab=true
+aG=nil v10=z3("$zメニ2ハq^q~")v9=z3("$zメの4ハq^q~")
+else cw()end
+end
+end
+function ef()
+return z0("$pチヨx_Nx^D❎チ⌂}XY~との|ちみ1|ちみ2|ち✽z1}#くを♪と█3…ロ{`kさや8い6た/タ83ヌ▒.4ツ▒か●5いろ20い0✽6ヌ▒ミい0う1い0✽◝ひ~あ/ひ♪あ3や●~ネソく●4ひさあ52もbd█5}(~る⌂1}(~こニ2}&😐/✽ヌ▒✽♥さ♥|_^☉&~つ};え0b✽/█3ヲつツ♪ひ~●え04☉おか●|b5/b#く8うヌな2えユˇう")
+end
+gy=aK("$Ao,ObaxAコk!fq*!T>IIB# Vlr!tゃ`hba!jv!i▥#セx74▒9Ao,ObaxAolkbp#!?lj_!qe^q p`o^m!eb^m#セx74~9BSBxAlk'q!tloov* F'j!lk!qeb!t^v,▒░4{.9BSBxObsャpb!do^sfqv!ql ゃqrok!cfゃ, Aolkb!altk8 )3!bkャdv,▒░4{/9BSBxT>IIB#!?^qqャfbp ム`ljムd#▒░4{09BSBx@e^odb!qeb!_^v!^q qeb!qlm!ofdeq!ql lmbk!qeb!t^ゃelrpb allo#▒░4{19BSBxAlk'q!tloov!▥lrq!jb, Q^hb!qeb!do^sfqv absf`b,!Dbq!lrq#▒░4{.9T>IIBxTb!ib^sb!qldbqeャ# Eャ!_i^pq!lmbkba!^ ofdeq+e^ka!qrkkbi, Mltャ!qeb!ibcq!_^v,▒zワ9Ao,ObaxVlr!a^ゃ!`ljb!_^`h= Tfqelrq!eャ!ql!d^qeャ p`^qqbゃa!_^qqャfbp* vlr!pq^ka!kl!`e^k`b#セx74▒9Ao,ObaxVlr!aコk!qeムd, Qov!qefp#セx74▒")
+function ei(bl,ej)
+return z0("$p●~●~ヲとやヨxork,`l▒87やチるソ~83❎チ⌂こる}bf~め5ノafオld8.ノd?●~い3ˇル8め7…aみ░zdvいう`/…◆a[i^pq|^bちシc[_bclゃあメ█7ハq^q~",bl,ej)
+end
+function ek(ah)
+return z0("$f★afオld●.やチ86⧗ヨxork,`lxd?8.エノd?★d?⌂こや😐1✽ょ◆^[i^pqモ~85⧗カ_て.め5め6ルょbしg●.",ah)
+end
+function el()
+return z0("$f★ンっ}#くれ1もコへな}#くヨル8め1⧗ゆork,alkb♪8.エノコけ▒☉|ち✽t★^tれ0へ▒◆ね2い0☉d>웃^txuもdwソ~れ59😐^☉^txtこ…5✽zス6こモ~▤き4つい5✽z37ま…b☉jfa♪ヲもdw❎あ◆}bf▒")
+end
+function em(ah)
+if am=="capture" then
+z0("$シdw★dwニまもd>9ョふおマfa♪")
+if (gz!=gA) return
+if aw then
+if (gB!=8) ei(7)return
+bc={aw}
+z0("$p웃^txu웃^txu∧^txtの}-~こ⧗웃^txv웃^txv∧^txe…5/6^>あウ.ノaMょb✽z02まノcUあ26")
+z3("0|-1;4|music|1")
+z0("$シ[웃^txv⌂こ}aA▒")aw=nil
+z0("$シ[●x^W♥xeq}abi~")aj=nil bt()
+else
+local f=bc[1]
+f.aA-=1 z3("1|fW;0|0;4|fC|2")z0("$シ[●xcVつ,スフ@~")
+if (f.aA==0) z3("$ワu1/🐱9|☉ふス🐱}ゃilン♪")z3("$z5⌂3🐱█5マrpf`♪") bc={z4("x:236|y:56|aA:0|eU:t")} am="choice" cB=false choice=nil
+end
+elseif am=="choice" then
+local a,d=z3("$zメニハq^q~"),z3("$zメ█5ハq^q~")
+if (not a and not d) cB=true
+if cB and a!=d then z0("$シ`elf`bチを▒⌂ヲの",a)end
+if ah and choice then
+if choice==1 then run.gC[3]=true am="normal_end"
+else
+en=z3("$4~26ッuッvも^Cも^Fね{3")
+cC()
+end
+end
+end
+end
+function gD()
+return z0("$f★afオld●.ひ▒ヨxafオldxd?❎チフJ▒やチ█3}XY~⌂タけヌ▒たツ▒め7いた20い/✽7ヌ▒スい◆`g●6や★コへ▒ラいロテヌ▒ヘい/✽`★`elf`bへ▒テへ▒ウ}dF♪ヌ▒◝へ▒/6ツ~カろ17カ0☉6ヌ▒う|71ˇ/6")
+end
+function cC(gE)
+local aQ=en z5(aQ,"x:228|y:32")
+bi=true cD()
+ad=4 cE(4)z5(_ENV,"aw:n|dialog:n")p_before=z3("$zメ⌂7ハq^q~")
+aF=aQ.aF aI=aQ.aI ab.x=aQ.x ab.y=aQ.y
+z0("$シ[●x▥へ▒ろね3~")
+ba[5]=nil ba[6]=nil
+aj=z4("x:5|y:8|w:18|h:20")z0("$シ[●x^W♥xeq}abi~")
+local eo=ba[3] z5(eo,"y:184|h:8|w:256")z0("$シ[●x_^♥x_^ニ}XY~}abi~")
+ap={z4("bB:0|next:60"),z4("bB:0|next:90"),z4("bB:0|next:150"),z4("bB:0|next:120")}
+ap[5]=z4("bB:0|next:120")
+for i=1,5 do ap[i].ax=cF(i)end
+bu(ap[1].ax,au[3].bv)
+ep={bR[3],bR[2]}
+bc={z4("x:236|y:56|aA:0|eU:t")}
+eq=false cG={}bt()z0("$シ[ゆャに]|ちˇdL|ちしz6█7}bf~")
+z0("$シdwヤッu█34ま⌂メマfa♪フio▒ノ`コ[vい6ˇvい6み42い5◆")
+end
+function gF(i)
+return z0("$fチ█3タヨルけ▒00ね{/め1]…4✽1タを♪ッuの2ソョみv⌂44ソ~けル8かけほ_た87ルけ▒01ト◆^😐1✽2ね{/",i)
 end
 function er()
-local bW=z3("@!( ◝●⌂*の4!ヲ,!◝⌂⧗ネも")
-cls(0)
-if bW>=2 then
-z3("@ <◝XW3-て◝♥] d!◝Fさ, B!◝^さ,H'+ ◝Qき◝V✽◝V✽I-%*-◝き✽◝V✽a!た#")
-if z3("@ ( ク*の4!◝Fさ, j$つ#")then z3("@! ◝}A◝At◝ge◝█] セ*WU ⌂!ャっVU /+ ◝VW*%*░$て◝◆あ◝♥⌂◝◆⧗ン◝UA")end
+if z3("$░zbnエを♪ッu⌂30ソく😐^てv⌂46モく")then
+eq=true
+for es in all(ep)do z0("$シ[チ9.エ}_U~]😐aˇ_Oと}abi~",es)end
+bt()
 end
-z3("@! 4 /_ Mミ)DS$キ◝웃♥◝う⌂◝◆⧗ンa , , Mあ)Dオ$キ◝웃♥Va ◝tg◝fA◝rt◝qv◝qe◝qn◝AP◝Ae◝co◝NQ⌂ d _ _!ャっVU'+ d i.お◝⌂A",z3("@!'+<md +!✽V+!◝い▤◝⧗◆Vな",eq)[bW+1])
-if (bW>=4) local x=z3("@! 4 w$}#3-ゆ◝⌂] ◝TW4!o, ◝ROa!ヲv2NbZ,!◝ˇ◆メな") z3("@! 4 +!✽V+!るフ#*%aX.sソU ひ*%_ M9%*█v.E◝●Uろ◝い▤ネf>.F%/9%$}#&◝T♥/&◝XWR◝いいャの&◝X⌂0へ",x)
-z3("@!<[+( ク*W4!◝Fさv)お◝YL#$~rP")
-if (bf>=450) z3("@  ◝TZ*%M*Z⌂ M4 ⌂!り◝♥うW*p*Z, AU ⌂!ャっVU ◝e❎◝∧うっ◝え웃*W&うz◝😐😐Z")
-end
-bX=aL("WALLE|Gravity sensor error!\nWhere am I?|10|0|0;EVE|Your sensor is fine.\nThe blast scrambled\nthe lab force field.|12|0|64;WALLE|How do I get back\nto work?|10|0|0;EVE|Forget scrap work.\nYou can escape this\njunkyard. Go find...|12|0|64;EVE|He is coming! Listen\non radio port 42.\nI sent you the key.|12|0|64;SIGNAL|[Radio static]|6|4|64;Dr.Red|The lab is a mess!\nFind the gravity\nsensor. W reverses\ngravity once found.|8|1|96;Dr.Red|Then restore power.\nCollect batteries,\nreturn here upside\ndown and press F.|8|2|96;SIGNAL|[Radio static]|6|4|64")
-function cJ()
-ev=0
-if bX[aI][4]==3 then z3("0|4;0|3;4|sfx|2")end
-end
-function gz()
-ev+=1
-local ah,ew=z3("0|9;6|30;4|fC|2"),bX[aI][4]==3
-if z3("@ '+H'B( ◝웃お*Za!◝`_#I-Z9%$ふエ%I%%9#",ew,ah)then
-aI+=1
-if aI>#bX then
-run.bp.lab=true
-aI=nil v10=z3("@  😐*ZU!◝いうホ#")v9=z3("@  😐*#d!◝いうホ#")
-else cJ()end
-end
-end
-function eu()
-return z0("@!1'◝R[r◝●z;◝k░k'+ +!◝}█#9%*#&]zい)?◝웃U&]0 B!◝B_#I%59%*W&70!◝♥dZょ◝[す>sA$す`🐱◝V░k<◝XX$~rを…|&▥qv>/◝YY●⧗そf>M>&▥0|eJ#h%eJ5hWょJ#95$つ`🐱[eJZhそU( ◝웃お*そ$ユ#9#*%B!ト,!^, ◝UU$◝さF&A0●⧗そほ'UiQ8◝ZF#*-$す웃◝S●0+ aH + 4!た5eJ#J웃◝ST6^▒…izむ◝웃B`🐱7●⧗5♥A8◝✽Sへ")
-end
-gA=aL("Dr.Red|Damn it, WALLE!\nYou wrecked my lab!|8|96|1;Dr.Red|Drones! Bomb that\nscrap heap!|8|96|2;EVE|Don't worry,\nI'm on the way.|12|64|0;EVE|Reverse gravity to\nreturn fire.\nDrone down:\n+5 energy.|12|64|1;EVE|WALLE! Batteries\nincoming!|12|64|2;EVE|Charge the bay at\nthe top right to\nopen the warehouse\ndoor!|12|64|3;EVE|Don't worry about me.\nTake the gravity\ndevice. Get out!|12|64|0;WALLE|We leave together!\nHer blast opened a\nright-hand tunnel.\nPower the left bay.|10|0|0;Dr.Red|You dare come back?\nWithout her to gather\nscattered batteries,\nyou stand no chance!|8|96|1;Dr.Red|You damn thing.\nTry this!|8|96|1")
-function ex(bl,ey)
-return z0("@ 1'🐱',H +'を♪r◝あえ◝∧O◝●▤%◝[ZょJ%9#$つ#◝[V●J%*%$Y#9#$◝さ웃ル▒…◝X░1( ◝☉◆ラ◝❎😐heC-t◝f['v>F◝✽░に❎◝[Z&◝S☉z( ◝😐c&えRi2/◝☉🐱ヘ◝いう&や]1( ◝⌂🐱◝●웃◝⌂❎りh#_ ほ!◝いうホ#",bl,ey)
-end
-function ez(ah)
-return z0("@!♪( ◝☉◆ラ◝❎😐Jカ♪'◝R[◝Y░1r◝あえ◝∧O◝●▤t◝f[4!✽Vを1( ◝😐fC-t◝f] +!^▒◝◆す.Ef=/◝✽🐱ヘ◝いう$め#◝[Xe&◝W●Rカ…◝X░…◝Y░◝あす=c◝●…Jへ",ah)
-end
-function eA()
-return z0("@!♪( ア*5$◝さB`,H B( やnW$◝さB`🐱サに❎ヌeゃキ◝え∧◝O☉◝❎∧◝웃さ◝T[4!✽Vを1( や⧗░X)c◝YかC-;ヨH ,<s$~♥>)◝Z😐◝e[(◝✽かy3-t◝d]!◝^さ,H ⌂&ケ6◝✽かさ$Y#&ウ0 M_!^,!◝`さ,H'd X>L8Wほ!ov2c◝Zˇ◝◆☉5I-%3-t◝d░k /$◝さ웃ルも")
-end
-function eB(ah)
-if ae=="capture" then
-z0("@ 1( ◝😐dC-t◝d] U!o,( ◝😐eナ.8◝☉L#$ん◝◆☉5")
-if (gB!=gC) return
-if aw then
-if (gD!=8) ex(7)return
-ba={aw}
-z0("@ 1(◝✽かyC;◝かさ☉(◝✽かさ*#$レ#$Y#eC;◝かさは(◝✽か{3;◝かさ◝♪す2★◝Y✽◝h[ [カ1( ◝웃웃&◝V웃0 う$}#eC-t◝☉[ ◝UY")
-z3("0|-1;4|music|1")
-z0("@!1( u(◝✽か{*%$Y#$◝さ☉◝pさも")aw=nil
-z0("@!1( u'◝✽|9t◝w]!ヤンP")aj=nil bv()
-else
-local f=ba[1]
-f.aF-=1 z3("1|gc;0|0;4|fL|2")z0("@ 1( u'◝😐웃*-◝OR,!◝⌂n#")
-if (f.aF==0) reload(0x3100,0x3100,0x1200)z3("@  ⌂ j)*そ$ん◝えい◝◆♥5") ba={z4("x:236|y:56|aF:0|fd:t")} ae="choice" cM=false choice=nil
-end
-elseif ae=="choice" then
-local a,d=z3("@! 😐*Z$ろ◝う✽VP"),z3("@! 😐*そ$ろ◝う✽VP")
-if (not a and not d) cM=true
-if cM and a!=d then z0("@ 1( ◝♥♪◝❎◆◝♥웃J%I%%*%I-%*#",a)end
-if ah and choice then
-if choice==1 then run.gE[3]=true ae="normal_end"
-else
-cr=z3("@ <[,(Gy3;ˇ∧( ◝✽j3-ゆ◜!◝けUW")
-bM()
+local cx,cy=z3("$░そuュこュ}-~フio▒"),z3("$░そvュこュ}-~フio▒")
+for y=z3("$ワとっまマ^u~",cy),z3("$z01とっこマム~",cy)do
+for x=z3("$ワとっまマ^u~",cx),z3("$z1/とっこマム~",cx)do
+if z3("$サるま}▥p▒ネ♥さ😐4ち{おニソく",x,cx,y,cy)then cG[y*32+x]=true end
 end
 end
 end
+function cH()
+return z0("$f★ンっタ82ヌ▒03ツ▒ル8め2ひ▒★`コ[vュ}-~フio▒ひ~あ019…5てス5こい1スマム~やチるソく8ろひ♪★dwカb◝2あ1/9…2☉カ_メ1♥さカ_✽ユや●♪っソ~れ1ネの5モ;😐4し/の/😐4て5ネ⌂.ほ/☉/…_☉/6…_ˇ/セも`Dとっ0}(~ネこ}XY~エ●5ひなチュ}(|`5☉z1ょaて|_2✽◜6✽●3いa☉3⌂3.マ^u~か●3❎●♪ょ4ˇ♥な9😐うbzえ31✽◜🐱aョしz3}ゃ`qcfiiなか|_2✽1●♪⌂こめ7ひ▒チョふ4")
 end
-function eC()
-return z0("@ ♪( ◝☉◆ラ◝❎😐Jカ1'◝R[r◝☉◆ラ◝❎😐t◝f░k'+!◝⌂x%ょJ%*W$◝さ}◝█さ, +!▤#⧗●⧗░,!た%❎◝[Z&Eqv>)◝YZ●⧗░い>)◝♥…J◝Y░♪( やn░♥2cs◝V░k<◝YV&◝S⌂0k( ◝♥♪◝❎◆◝♥웃n░d<◝YX$t◝lさサk<◝YYn░ほ!た#&◝V♥AS&◝V♥6◝Y░k<ち&◝Y●Kw")
+function et()
+return z0("$pゆork,alkbさ8.エヌ▒04もorkも^Cも^Fね{2}dN▒")
 end
-function bM(gF)
-local bg=cr z5(bg,"x:228|y:32")
-bf=true bL()
-ad=4 bN(4)z5(_ENV,"aw:n|dialog:n")p_before=z3("@  😐*%ほ!◝いうホ#")
-aH=bg.aH bh=bg.bh aa.x=bg.x aa.y=bg.y
-z0("@ 1( u'Gnの,!◝けV#")
-aJ[5]=nil aJ[6]=nil
-aj=z4("x:5|y:8|w:18|h:20")z0("@!1( u'◝✽|9t◝w]!ヤンP")
-aJ[3].y=184 aJ[3].h=8 aJ[3].w=256 z3("@ '◝✽l9;◝l] U!◝}█#$◝さ☉◝웃⧗#")
-am={z4("bC:0|next:60"),z4("bC:0|next:90"),z4("bC:0|next:150"),z4("bC:0|next:120")}
-am[5]=z4("bC:0|next:120")
-for i=1,5 do am[i].as=cN(i)end
-bw(am[1].as,at[3].bx)
-eD={bY[3],bY[2]}
-ba={z4("x:236|y:56|aF:0|fd:t")}
-eE=false cO={}bv()z0("@!1( u!◝웃h-マ)?◝✽😐◝sす)?お░*の$◝さ웃ルP")
-z0("@!1( ◝😐dh-3;ˇ☉ ◝VW$}#*%😐$ん◝◆☉5$p◝⧗あ%eC-て◝✽ˇ◝🐱く&ョK◝くす>8◝웃W♥>★へ")
+function cE(n)
+return z0("$f★ork}qvmb▒へ▒05}#くヨ⧗…0✽け▒メ}bjmqvに|ˇ0_w{4め1や웃orkxdJ▤き39|ち☉サ⌂まトb✽5⧗ヨxork,d@xork,dJ8.エ⧗ほa☉8.め5ょb☉alkbょた/XY~▤き4∧orkx`W…2ウ{ア…`ふd@…`/a●.◜bて…_ふか😐b✽zi▥|✽✽ヲえ04ˇ⧗웃_cx_m웃orkx_m⧗웃i▥😐2ち/~チ█3.}(~91xork,eオc▒を▒の▤に◜^☉-~や|7^しケ●5ト5✽^c●~めろ…5☉0…5✽う◜_☉…6てp웃bN😐1✽シ^G8|ba✽^O웃orkx`liib`q▤き2へ▒07ッuッvね{1|_ロノdIあ/えbbふzゃt^oa[`elf`b8.",n)
 end
-function gG(i)
-return z0("@!♪'+ a!▤#ヌ◝░あ⧗のB!◝けU%❎ヌマ2F◝YT$す`,H'B(Gy*#U!◝^す.8◝웃く*%◝WW$つ#⧗◝░あ◝[░…み:◝●R◝R[◝Z░に<セ&LK◝Z░に<◝ZV$~!も",i)
-end
-function eF()
-if z3("@ ( ◝웃g$ふエ%I%53;ˇ☉ j,!◝^_#&ケR∧ [_!◝`_#")then
-eE=true
-for eG in all(eD)do z0("@!1( u'+4!✽V+!◝♥☉#マ.き◝✽●◝{]'+!ヤンP",eG)end
-bv()
-end
-local cx,cy=z3("@ (Gy*░$Y#*░$レ#$p◝⧗あ%"),z3("@ (G{*░$Y#*░$レ#$p◝⧗あ%")
-for y=z3("@! 4'+ B!o,!リルP",cy),z3("@  ◝ST9%*5$Y#$んっ#",cy)do
-for x=z3("@! 4'+ B!o,!リルP",cx),z3("@  ▥9%*5$Y#$んっ#",cx)do
-if z3("@!'+',!o,!◝✽●◝いさ+'B'♥.D◝⌂UY#*Z$つ`P",x,cx,y,cy)then cO[y*32+x]=true end
-end
-end
-end
-function cP()
-return z0("@!♪( ア*5$す`🐱◝U░k<ひ$~rをに❎ゃeJ%C-て◝✽ˇ◝🐱く*░$レ#$p◝⧗あ%eJ#h#B&ウRM⌂!^v>▥,!◝ˇ◆◝∧さ▒♪'+',!◝^_#Cを1'◝T[( ◝😐d&◝W웃|◝U[ ▥ナ2@こO◝●S◝YT9Z&◝W●0けょJ5*5$つ#I-595*#⌂!◝`_&[Q+ l&[R⌂'B /&か6i2おちf2おぬ░3-て◝q]'+ え$ユ#95$Y#$◝さ}◝█さ,!✽V◝R[|eJWJ%*░$ユ&◝♥X6 い=きシQ@f08◝Y[j&◝T☉6a j4!リル▒…j●J5&◝VWK9Wナ.7c◝さすjEf0)◝☉す.8おW$キ◝웃♥◝う⌂◝◆⧗ン◝V░◝…すQ@◝YTJ5*%$Y#❎◝[ZeJ%J%&wx◝WA")
-end
-function eH()
-return z0("@!1!◝あえ◝∧O◝☉❎ロZh$ふエ%eC-;◝웃[<◝ZXeC-ゆ◝❎[(◝♥{;◝😐░k'4<◝ZY$~H▒k<◝ZZ$~rも")
-end
-function bN(n)
-return z0("@ ♪( ◝あえ◝∧]!◝うく◝▤웃%n%)$◝さB`🐱サ◝いす27◝Y[</+!◝웃ˇ◝▤う◝くさX)◝✽S◝●け!◝W░…サ♪(◝あえ◝∧さ◝😐qI%Wナ)?ち%*%$}#&◝X웃0◝X░1r◝あえ◝∧O◝😐gキ◝え∧◝O😐◝q[4!✽Vを◝いす:き◝Z[カ…ミ=c◝Z☉◝❎∧◝웃す=A◝R}◝█さ,H'd(◝あえ◝∧さ◝☉♪&う[!✽Vi2b◝☉😐◝gす2イ◝☉[/&◝Y웃R&◝S●x❎&◝R웃0 ヘツ)8_H 웃◝U웃QeC;◝zさ◝●あCキ◝え∧ゆ◝あ░1(ヘツ.@ら#J%*W4!ト,r◝あえ◝∧O◝♪✽◝⧗⌂%I%%*#I-&◝Y✽6ヲ▒◝◆す6N◝●_`🐱|&◝XX0◝✽😐J#❎Ci2Lオ&ウ07&◝Y●6&😐R1(◝♥{&m01( ◝✽m◝[すzき◝Y✽◝t[(◝あえ◝∧さ◝♥❎◝⧗⧗◝웃♥◝う]H'U</,(Gy3;ˇ∧!◝けU5&お0eC-t◝p[ i◝R웃cきキ◝웃かュ◝☉🐱◝♥♪◝❎◆◝♥웃h",n)
+function gG()
+return z0("$o★ン⌂タを▒∧_cx^cれ39…4☉0…4◆i▥…5✽/∧bNx^c")
 end
 function gH()
-return z0("@!に( ア*%$す`,H'+(◝✽z;◝😐]H a&タ6v2む◝Q⧗◝✽●&ウ0+(◝♥{;◝😐A")
+return z0("$f★dM}dDにソ~ヨル8め1や★ン⌂タけクcBにか●…2ふ0…2✽7クdq…2ラ1…2✽スクbi…3✽`ゆbqに")
 end
-function gI()
-return z0("@ ♪( ◝●❎$t◝jさ4!◝^さ🐱サに❎ヌょC-;◝☉] +!▤#⧗●ゃ◝さ☉◝おさカ…i2@◝☉S&う0◝Z░k!◝😐か&うmい2@s▒k!◝웃c&ね0k!◝웃j-")
+function eu()
+return z0("$pチあ6へ▒1.フr~や★dIエ●.やチ😐/✽れ0∧orkxdJ😐5ふ/もqrqlofオ😐1し^D|ふしafオldれ5もコへな}#くを♪ョˇ4}#く83ル8.◜6ˇめ3ノdI8.😐5☉シゃt^oa[`elf`b8.😐4みゃンvほ`ふ`●にへ▒1/ね3~か●.]sあメニハq^q~😐2ˇ5😐2ˇm●♪]m●~や●~え◝し/~ネえ3◆^5◜bテ|a6し◝や…0たを♪9ほbˇ#くナ|a_ち`elf`b●~を▒9.え7_☉z0めうやあ7へ▒10フr…`☉ほ6ス22ひさ8えbc✽⧗ヨxork,`Wさト7ス|_6み`elf`b⌂タナ4ほ/☉eオcxン|c7ふ15や●さい1ふ7⧗웃orkx_mあ3.…7み0…7✽10…7☉b?ょ5/61…b☉3…b☉abmilえ6うb15😐b☉`liib`qイ40た^Oけ▒07ッuッvね{1いb☉dJ8.ひな★^O❎★ン}`Bほbて/なy11う`Oイ73し1イ73✽`ゆdEにめ22ル|73ˇ")
 end
-function eI()
-return z0("@!1'◝R[ _</B!◝⌂e#ょC-t◝p]!✽V◝R[/ょJ%&A0I-#3キ◝え∧t◝qす.L◝☉R3-◝さ☉◝cす)き◝●✽◝kす.N◝♥◆ラ◝❎😐I-そ3-;◝웃]<a!◝B_#I%5&wKd!◝B_#◝[V◝░あh&◝YSK❎◝[VeC-t◝p[X.L◝ZいC-キ◝웃かュ◝☉🐱◝♥♪◝❎◆◝♥웃h&[zりア◝くす:b◝☉♥J-n%:$~H▒…/◝░おh#_ U!◝いうホ#&qKミ.@◝✽▤J5◝░▤J#ょJ#웃AQ','いqお◝✽X&◝Y웃j&◝☉YQ|ょ&◆AI%5ナ:c◝✽B`🐱vxお◝⌂♥◝♪❎◝◆♥◝웃[',H'+XけFS#❎Cカ♪ ほ</a!◝⌂e&モ6&◝UYM◝UUeJZ◝[す◝R웃S◝Y░1r◝あえ◝∧O◝☉♪Z&◝XZM&◝●Yz◝♥♪◝❎◆◝♥웃*%$す`🐱タ&か6◝♪✽◝⧗⌂;◝☉す]S◝☉T◝X░♪'♥>E◝☉ZeCキ◝え∧ゆに F&◝SZzv2S◝YTv2S◝Z웃◝rす=★◝YT&◝S웃6あ2c◝Z☉◝웃▤◝⧗❎웃◝YSz◝TX&◝R웃6◝♥❎◝⧗⧗◝웃♥◝うすタlケ◝t[</,(Gy3;ˇ∧!◝けU5&◝T웃6◝😐qheJWC-;◝t░k( ア$ゆ◝pす:cイW◝すTえR◝tす◝SZF◝●Wと◝ZV0k!◝😐k-❎ゃ◝U░◝あす6F◝✽A")
+function ev(x,y,ao)
+return z0("$`け▒12とるネとネの}-~こ…🐱7z1ョふ{w1ヒ",x,y,ao)
 end
-function eJ(x,y,ao)
-return z0("@ k</⌂'+','B'+'B ,!ヲ,!^v2)S5&wx!た█",x,y,ao)
+function ew()
+z3("${`コャ^につ}`ip▒█@ELLPB!VLRO!DFCQっ2の0█5}d^さ")
+local ex={"50 CELLS","CELL BOUNCE","S: DEPLOY","COLLECTOR"}
+z0("$シ[★ゃt^oa[`elf`bへ~00と∧orkxdJ}XY~}dF♪",ex)
+z3("$z>-A8!PBIB@Q!!C8!@ELLPB█う⌂リ█5}d^さ")
 end
-function eK()
-z3("@ !ハ◝ˇ웃◝あ✽-*-$て◝⧗い%*◝さe◝jq◝qu◝gA◝{q◝wt◝Ai◝kh◝v] ス*#, ⌂!◝😐😐Z")
-local eL={"50 CELLS","CELL BOUNCE","S: DEPLOY","COLLECTOR"}
-z3("@!<[B'+(◝あえ◝∧さ◝😐q$~ な",eL)
-z3("0|A/D: SELECT  F: CHOOSE;0|20;0|103;0|7;4|gg|4")
+function gI(ey,bq,aO)
+return z0("$p●さあ/ひなあ0や●さ♥なソく●.ひヒあ◆♥さ⌂ま█36}(~こひx5チ♥さタを▒⌂.ヲ█5ヌ▒13♥ヒ♥x5ツ♪ひセ8カ4ˇほ◆_/~ヲネ❎●セ♥ヒの3こ♥セ}$▒の|77☉ぬ█40♥x5}d^さひさカ6しおめ0",ey,bq,aO)
 end
-function gJ(eM,bs,aO)
-return z0("@!1'◝U[ を1'◝V[ ▒♪'U'a!◝^_#Jカ1'◝W[ /9Z*%$}#*W_!ト,!^▒1'◝X['+'U!▤#I%%*%4H + ◝X░k</_'d'⌂!た5eJ░◝[すODま:/◝●R#I-%95●J░9█*#a!^,'_!◝Dさ+ v6S◝ZN#*█,'⌂!◝😐😐ZeJZ&◝WYQ^▒…P",eM,bs,aO)
+function cI(ez,b)
+if bf.bp<=aF or not aL(ez,b)then return false end
+aF=min(bf.bp,aF+b.aq)del(at,b)sfx(ad==3 and 59 or 16,3)return true
 end
-function cQ(eN,b)
-if aX.br<=aH or not aM(eN,b)then return false end
-aH=min(aX.br,aH+b.ap)del(an,b)sfx(ad==3 and 59 or 16,3)return true
+function eA()
+if (not run.eB) return
+local bS=0
+for b in all(at)do bS+=b.aq end
+while bS>25 do local b=at[1] bS-=b.aq del(at,b)end
 end
-function eO()
-if (not run.eP) return
-local bZ=0
-for b in all(an)do bZ+=b.ap end
-while bZ>25 do local b=an[1] bZ-=b.ap del(an,b)end
-end
-function eQ()
-if z3("@ ( ◝✽t$ふエ%I-53-;◝j](◝✽zゆ◝あ]!◝`_#")then return end
-local ag,cR=nil,32767
-for b in all(an)do
+function eC()
+if z3("$░z^Oエれ1も^C∧_cx_mモく")then return end
+local af,cJ=nil,32767
+for b in all(at)do
 local dx,dy=b.x+b.w/2-aR.x-3,b.y+b.h/2-aR.y-3
-local cS=z3("@!'+ ,!ヲ, ,!◝▒さ,i)cこ.8◝웃UY#$ろ◝▥あVも",dx,dy)
-if (cS<cR) ag=b cR=cS
+local cK=z3("$サの}-~の}Z~♥|み☉ョみ{おハnoq▒",dx,dy)
+if (cK<cJ) af=b cJ=cK
 end
-if (not ag) return
-local dx,dy=ag.x+ag.w/2-aR.x-3,ag.y+ag.h/2-aR.y-3
-local d=z3("@ <|_'+',!た5*#$ユ#",dx,dy)local bH=min(1.6,d)
-z0("@!1(◝✽tyC;◝tさ☉'+',!ヲ,'B!ト,!^▒1(◝✽t{C;◝tさ∧'♥2ワ◝✽A",dx,d,bH,dy)cQ(aR,ag)
+if (not af) return
+local dx,dy=af.x+af.w/2-aR.x-3,af.y+af.h/2-aR.y-3
+local d=z3("$4~4.とるツ♪の}(~",dx,dy)local bG=min(1.6,d)
+z0("$p웃^Oxu웃^Oxuとる}-~ネ}(~こ⧗웃^Oxv웃^Oxv♥さ…b/^",dx,d,bG,dy)cI(aR,af)
 end
-function eR()
-return z0("@ ♪( ◝✽t$ふエ%ヌ◝░あ◝[░…サ1( ◝⌂j⧗%63;◝tさ☉ B!^,(◝✽t{&AQ!◝けU5●⧗%/$~rをk!◝⌂w-●h-$◝さ▤ラ%&◝V웃K( ◝⌂j")
+function eD()
+return z0("$f★^Oエヨル8め1ひ▒★ecノecけ~1∧^Oxuっこ∧^Oxv😐◆_{w{1ヌ▒14ツ▒クawにヌ▒15ョ✽ょb☉サ")
 end
-function by()
+function bw()
+if (ad==5) return bO
 if (ad>=3) return aS
-if ad==2 then return cK()end
+if ad==2 then return cz()end
 return{z4("x:0|y:108|w:192|h:16"),z4("x:0|y:0|w:192|h:16")}
 end
-function eS()
-eO()
-local aT=by()local g=0.012*(ad==1 and 1 or bh)
-local bn=ad>=3 and 256 or 192 local aC=ad>=3 and 192 or ad==2 and lab.aC or 128
-local cT={}
-for h in all(ad>=3 and bz or ad==2 and lab.aE or aE)do add(cT,du(h))end
-for b in all(an)do
-for gK=1,4 do
-for ab in all({"x","y"})do
-local av=b[ab] local ao=ab=="x" and "w" or "h" local cU=ab=="x" and "vx" or "vy"
-if ab=="x" then b.x+=b.vx/4 else cv(b,g,0.25)end
-for s in all(aT)do
-if aN(b,s)then
-if av+b[ao]<=s[ab] then b[ab]=s[ab]-b[ao] elseif av>=s[ab]+s[ao] then b[ab]=s[ab]+s[ao]
-else b[ab]=av+b[ao]/2<s[ab]+s[ao]/2 and s[ab]-b[ao] or s[ab]+s[ao] end
-local cV=ab=="x" and s.eT or s.eU
-b[cU]=2*(cV and s[ab]-cV or 0)-b[cU] break
+function eE()
+eA()
+local aB=bw()local g=0.012*(ad==1 and 1 or aI)
+local bn=ad>=3 and ad!=5 and 256 or 192 local aD=ad>=3 and ad!=5 and 192 or ad>=2 and lab.aD or 128
+local cL={}
+for h in all(ad>=3 and ad!=5 and bT or ad>=2 and lab.bo or bo)do add(cL,dk(h))end
+for b in all(at)do
+for cM=1,4 do
+for aa in all({"x","y"})do
+local aH=b[aa] local ao=aa=="x" and "w" or "h" local cN=aa=="x" and "vx" or "vy"
+if aa=="x" then b.x+=b.vx/4 else cm(b,g,0.25)end
+for s in all(aB)do
+if aM(b,s)then
+if aH+b[ao]<=s[aa] then b[aa]=s[aa]-b[ao] elseif aH>=s[aa]+s[ao] then b[aa]=s[aa]+s[ao]
+else b[aa]=aH+b[ao]/2<s[aa]+s[ao]/2 and s[aa]-b[ao] or s[aa]+s[ao] end
+local cO=aa=="x" and s.eF or s.eG
+b[cN]=2*(cO and s[aa]-cO or 0)-b[cN] break
 end
 end
 end
 if (b.x<4 or b.x+b.w>bn-4) b.x=mid(4,b.x,bn-4-b.w)b.vx=-b.vx
-if (b.y<0 or b.y+b.h>aC) b.y=mid(0,b.y,aC-b.h)b.vy=-b.vy
-local cb=false
-for h in all(cT)do if aN(b,h)then cb=true break end end
-for eV in all(bi or{})do if aN(b,eV)then cb=true break end end
-if (cb) ct(b)del(an,b)break
-if cQ(aa,b)then break end
+if (b.y<0 or b.y+b.h>aD) b.y=mid(0,b.y,aD-b.h)b.vy=-b.vy
+local bU=false
+for h in all(cL)do if aM(b,h)then bU=true break end end
+for eH in all(aT or{})do if aM(b,eH)then bU=true break end end
+if (bU) cj(b)del(at,b)break
+if cI(ab,b)then break end
 end
 end
 end
-function cW()
-local ah=z3("@! ◆n%ニ$p◝eさP")
-if aK then
-local cX=false
-for s in all(by())do if s==aK then cX=true end end
-if z3("@!'+!✽V+H +',H ⌂( やnW$◝さB`,H'い.8◝✽W$◝さB`P",cX,ah)then aK=nil return end
-z0("@!1(GyC;◝mさ☉( ◝😐n$Y#eC;ˇは(◝✽m{3-t◝o]!^P")
-z0("@!1( u'Gn%▥$~HP")
-elseif z3("@!'+H'+(◝あえ◝∧さヤ◝▤⧗◝❎く&m6Gゅへ",ah)then
-for s in all(by())do
-if z3("@!(Gy3%y3%さ$Y#$つ#I%Wナ2F◝Z✽ま2)オ%y$め#I%%⌂(G{3;ˇ◝♪す2L◝●く$}#$;◝●い%*-◝OすO/N░&◝T✽K&◝S☉K('◝♪す>ち◝✽A",s)then
-z0("@ 1( ◝✽mJ%eC-t◝n[(Gy3%y$}#&ッ0◝o[(G{3%{$}#",s)break
+function cP()
+local ah=z3("$z00へ~27フr~")
+if aJ then
+local cQ=false
+for s in all(bw())do if s==aJ then cQ=true end end
+if z3("$サエヲるれ5もコへな}#くを♪ョˇ4}#く",cQ,ah)then aJ=nil return end
+z0("$pレu웃^GxuもdGこ⧗レv웃^GxvもdHこ")
+z0("$シ[●x▥へ~01ね3~")
+elseif z3("$サを▒∧orkxabmilv😐1☉そ^K",ah)then
+for s in all(bw())do
+if z3("$░そuよuよtこソ~▤き39…3☉▥…🐱70きuモ~を▒5ッvッe…5しvま}▥p▒つ,カ◆^z6い^ˇ…aˇ0きeい7/^",s)then
+z0("$シ^GチノdGレuよuま😐`✽Hレvよvま",s)break
 end
 end
 end
 end
-function eW()
-aa.x=aK.x+gL aa.y=aK.y+gM aa.vx=0 aa.vy=0 aa.q0=true
-if ad>=3 then bK(bz)else bK(lab.aE)end
+function eI()
+v10=stat(28,44)
+ab.x=aJ.x+gJ ab.y=aJ.y+gK ab.vx=0 ab.vy=0 ab.aN=true
 end
-function eX()
-if eI()then return end
-if (ae=="gift_intro") eY()return
-if z3("@ ( ア*%$め#I%そ3-;◝웃]<a!▤#I-5&wKみ.8ぬ#9◝さ☉◝◆✽◝⧗❎◝😐]!✽V+H',( ◝✽k&j0")then
-cW()
-for s in all(by())do s.eT=s.x s.eU=s.y end
+function eJ()
+if (ad==5) eK()return
+if eu()then return end
+if (am=="gift_intro") eL()return
+if z3("$░zン⌂モ~▤き5もコへなタれ1ョˇ4ョˇ/~♥xafオldエを~も^D😐3✽")then
+cP()
+for s in all(bw())do s.eF=s.x s.eG=s.y end
 end
-dJ()
-if z3("@ ( やnW$す`,H B&w6d!▤#")then
-eQ()
-if aK then cW()end
+dw()
+if z3("$░zコへなタれ19ョ☉4タ")then
+eC()
+if aJ then cP()end
 end
 end
-function eZ()
-if (gN) eK()return
-if aK and ad==4 then fa()else dW()end
-if ae=="play" or ae=="lab" then
-camera()if run.gO then eJ(112,3,7+sin(cc/30)*2)end
-if not aK then eR()end
+function eM()
+if (ad==5) eN()return
+if (gL) ew()return
+if aJ and ad==4 then eO()else dM()end
+if am=="play" or am=="lab" then
+camera()if run.gM then ev(112,3,7+sin(bV/30)*2)end
+if not aJ then eD()end
 end
-if ae=="gift_intro" then fb()end
+if am=="gift_intro" then eP()end
 end
-function eY()
-return z0("@!1( ◝😐◆◝⌂う◝🐱✽◝😐웃&xx*%$Y#eJ%hのnW4!◝⌂e#ょC-t◝r] +!▤#I-5ナ.8◝ZV$す`🐱f2cf=き◝✽Ua!◝`_#◝[XeC-t◝rす=7◝웃L#&ケ0&ぬ0 カ…◝X░…jょJ%Jあ>◝⌂S◝웃すQLツ6?ち◝U░k<A+!た%❎J♥ODf>)ひ&E07eCキ◝え∧◝O●◝▤さ◝😐◆◝⌂う14!✽Vを1( や⧗%&◝☉♥0◝おR◝T[ E❎Cへ")
+function eL()
+return z0("$シdfcq[^db|ふふ⌂こひ▒あ7へx56フr~や★dK⌂タれ19ョ☉3タ86…b✽ょaˇ23モく85ノdKょうbお😐^✽|^/✽ワめ5か●3やチ●3いc0b|_5し|7c☉ヘヌ▒16ツ▒か●2カ4✽い🐱74いロう⧗웃ork,`lxdfcqp8.エノコけ♪.ノsラあ1.めう")
 end
-function fb()
-local aG=gP
-if z3("@!'+ +!▤#I-59%*W$す`P",aG)then
-z0("@!1( u<A,<AB M$て◝dさな")
-for i=1,5 do local y=z3("@! ◝XU3-t◝◆⌂◝う🐱◝✽😐◝웃] ⌂!ト,'+ m$ユ#$Y#*ZU!◝Fす./◝YA",i)z3("@ <◝XZ9%9#*#$◝さF#*-$す`,H'+ aH + 4!た5",y,i)end
+function eP()
+local av=gN
+if z3("$サ⌂タれ1と█3タ",av)then
+z0("$シ[け▒17へ▒2.⌂0}`k♪")
+for i=1,5 do local y=z3("$z52もdfcq[^db█5}(~と⌂1}(~こニ2}&😐/✽",i)z3("$4▒✽とるの}&~つタを▒█3ヲつツ♪",y,i)end
 else
-cB("E??",({"Hey, little guy,\nprepared two GIFTS.","One is for you.","Another is for RED!"})[aG-1],12)
-z3("@! ⌂ a!るン, み.)らv./◝♥A")cA(64)z3("@! 4!るン+ ◝h[◝Ap◝웃き◝う] ひ*%l*█$t◝😐さ◝UA")
-if aG==3 then z0("@!1( u /_ /+ M$◝さ웃◝lさな")end
-if z3("@!'+ U!▤#I%W3-t◝◆⌂◝う🐱◝✽😐◝웃] d!◝Fさ, B!◝^さP",aG)then z3("@!<◝TW3-◝さ웃◝웃]( ◝😐☉$~rな")end
+cn("E??",({"Hey, little guy,\nprepared two GIFTS.","One is for you.","Another is for RED!"})[av-1],12)
+z3("$z5█3ホオ~█4😐🐱cス😐◆`")dA(64)z3("$ワホオ▒█C8!Kbuq█74⌂ろ█4}d^さ")
+if av==3 then z0("$シ[あ/✽⌂り⌂0}bs♪")end
+if z3("$サニタ▤き3もdfcq[^db█4}&~っソ~",av)then z3("$4な4もaMもcUツ♪")end
 end
 end
-function gQ()
+function gO()
 camera()cls(0)palt(0,false)
 for y=0,23 do for x=0,31 do
 local id=mget(48+x,y)
 sspr(id%16*8,flr(id/16)*8,8,8,x*4,24+y*4,4,4)
 end end
-memcpy(0xe000,0x6000,0x2000)
+memcpy(0x8000,0x6000,0x2000)
 end
-function fa()
-camera()pal(2,133,1)pal(3,134,1)memcpy(0x6000,0xe000,0x2000)palt(0,false)
+function eO()
+camera()pal(2,133,1)pal(3,134,1)memcpy(0x6000,0x8000,0x2000)palt(0,false)
 for y=0,23 do for x=0,31 do
-if(x<3 or x>=27 or y>=21 or x<10 and y>=18)and not cO[y*32+x] then rectfill(x*4,24+y*4,x*4+3,27+y*4,5)end
+if(x<3 or x>=27 or y>=21 or x<10 and y>=18)and not cG[y*32+x] then rectfill(x*4,24+y*4,x*4+3,27+y*4,5)end
 end end
 for s in all(aS)do
-if not s.ei then sspr(16,16,8,4,s.x/2,24+s.y/2,s.w/2,s.h/2)end
+if not s.dT then sspr(16,16,8,4,s.x/2,24+s.y/2,s.w/2,s.h/2)end
 end
-for h in all(bz)do
-for x=h.x,h.x+h.w-2,4 do rectfill(x/2,24+h.y/2,x/2+1,25+h.y/2,cc%4<2 and 7 or 6)end
+for h in all(bT)do
+for x=h.x,h.x+h.w-2,4 do rectfill(x/2,24+h.y/2,x/2+1,25+h.y/2,bV%4<2 and 7 or 6)end
 end
 if aj then sspr(0,96,24,28,aj.x/2,24+aj.y/2,aj.w/2,aj.h/2)end
 palt(15,true)
-for bj in all({an,bi})do for b in all(bj)do
-sspr(bj==bi and 112 or(b.ap-1)*8,bj==bi and 112 or 56,b.w,b.h,b.x/2,24+b.y/2,b.w/2,b.h/2)
+for bj in all({at,aT})do for b in all(bj)do
+sspr(bj==aT and 112 or(b.aq-1)*8,bj==aT and 112 or 56,b.w,b.h,b.x/2,24+b.y/2,b.w/2,b.h/2)
 end end
-for c in all(bA())do sspr(64,96,18,12,c.x/2-1.5,24+c.y/2-1.5,9,6,c.ar<0)end
-sspr(0,0,16,16,aa.x/2,24+aa.y/2,8,8,false,bh<0)palt()
+for c in all(bx())do sspr(64,96,18,12,c.x/2-1.5,24+c.y/2-1.5,9,6,c.as<0)end
+sspr(0,0,16,16,ab.x/2,24+ab.y/2,8,8,false,aI<0)palt()
 if aR then pal(8,10)pal(14,9)sspr(64,96,18,12,aR.x/2-3,24+aR.y/2-1.5,9,6)pal(0)end
-dT()
+dI()
 if aj then
 local y=max(16,24+(aj.y+aj.h)/2)
-print(bo.."/"..cY.ag,aj.x/2,y,7)
-if fc(aj)then print("f: deliver",aj.x/2,y+7,7)end
+print(gP.."/"..eQ.af,aj.x/2,y,7)
+if eR(aj)then print("f: deliver",aj.x/2,y+7,7)end
 end
 end
-gR=split("9,9,9,9,10,10,10,10,7,7,7,7")
-function cd(b,fd)
-return z0("@!k( ◝●✽n%q3%y3%さ*#$レ#$Y#3%{3%よ&ッA',!◝けUZ$;◝☉☉#●J%$てVも",b,fd)
+function gQ(aQ)
+return z0("$pチチヲ}bjmqvにノorkナきorkヲもorkやョ☉{アけ⧗ゆork,alkbさ8.😐_✽❎ほa✽へ▒2/ね3~かけ⧗웃orkxalkb|しし|7り3orkx`W|☉☉…2ユeオc|ししほ`/^l|☉☉…2ユd@|☉☉…2たf😐_✽Jを♪9|ち☉z2}#く●3⧗ヨxork,d@xork,dJえ/_しカ6☉J8.か●3ょ4☉alkbニ}XY~▤き29|ca☉😐^し{ア…うad@…ろ1●6ト◆aさか😐2✽zcfcqe[bkqovけ▒20よ^Cヲつよ^F😐/☉/よu😐🐱76.よvね{3クdOに",aQ)
 end
-function fe(c)
-return z0("@!k<◝UZ$~rを♪'+( ◝✽か$す`🐱AeJ#h%eJ5h5ょJ#95$つ`🐱◝Z░1'◝U[('☉('ヨ ,!ヲ,!^,('ュ*%+', ,!◝Kす2)こ)b◝YN#●⧗%j9Z3%{9#&z6ュ*W3-て◝♥] B!◝Fす:sU!たWeJ#J#*%$Y#❎ゃ●⧗%[ナQ★◝♥Up◝⧗あ%*%&◝VW0('∧('◝♪す2ら◝●Y&◝S웃Qュ*-$つ&◝ZV0◝U░…izS◝YX&クKU!◝FすAc◝Z^#I%%*のdH + AvQ◝US◝XZ&◝●T◝S☉みQ▥◝☉V●ゃ◝さ▤ラVへ",c)
+function gR()
+return z0("$`ヤつつu1す}ゃilン♪❎ヤu1/🐱9|☉ふス…6みシ_K8.❎●にへ▒21ね3~ノ^F웃cfcqe[bkqovx^Fノi▥ゆbjmqvに⧗웃_cx_m웃orkx_mヲの3⧗웃iそ_m…5✽トa✽L8.クdkに…5☉`sけ▒22ね{/いcˇlゆdWにいbˇ{`w😐🐱^l…7☉|aう_3|a0ˇサ웃iそ^W⌂}XY|b`ˇ_|b`ちu9😐🐱bvれ1よv⌂4ま}ajほ5ˇC|b3✽いcち^Cマム…^☉dM8.|_a☉qroゃqけ▒24|c7てz_lpp[olrqbけ▒25}^H😐b☉`Oけ▒26の🐱∧orkxeオc█3}XY~を▒のえ74☉/}-~ね{0⧗웃`Oxem웃`Oxn4えb4☉pャ8|^2✽^G|しˇO웃orkx`liib`q▤き2へ▒07ッuッvね{1ト^✽|c`✽Iあ/}ゅ|``☉ゃt^oa[`elf`bカ_☉s◆あメニ2ハq^q~えbう_7えbう`1け▒3.ハmifq▒ひさあ/や●さネ}$▒ソくヨ5ひ~ヨ♪さ⧗ヨら0あメるト1ˇp●さ●さ⌂こめ1えaロcfcqe[rf[^dbえa^しabmilv[p|`3✽0ょうa░zkbuq[mloq8.y◆`☉prmmiv[`il`hほaし_lj_😐3た^qq^`h😐5し`ゆdlにクegにヌ▒3/ツ▒や웃ork,`lxcfcqe[ムqolえ6c✽827ヌx57}dP▒め27")
 end
-function gS()
-z3("@  , mB +!るンB B m♥.D?*%$ふエ&w0V, ◝UY*-&:Qえ*#U!リ◝▤さみ2b8")
-z0("@!1( u @*%し$t◝♪さ▒&ケK◝ST, ◝ZX$t◝♪さP")
-if ad==4 then cP()end
-for h in all(bz)do bT(h)end
-for b in all(aS)do z0("@ 1( u'+('◝▥S4!◝웃😐#",b)end
-if ad==3 then cP()end
-z3("@  4 +!✽V+!るフ#")
-if aj then z3("@ <[a(◝✽…y3;◝…さ∧(◝✽…さ3;◝…さ◜!たW")end
-z3("@! j*$ふエ%$◝さ▤ラVP")
-for b in all(an)do z3("@!<[4('◝✽▤*%$}#*░$ユ#3%さ3%よ3%y3%{$~r◝WA",b)end
-for b in all(bi)do
-z3("@ <[d('ヨ('◜('☉('∧!たW",b)
-if z3("@ ('◝●e*░$◝さF#*Z$つ#",b)then z3("@ <[⌂('☉('∧!た5",b)end
+function gS(bK)
+return z0("$シcfcqe[pqlovチ]😐4てm^db8.😐3ラpチへx57タを▒へ▒30ヲへ▒31}^H▒",bK)
+end
+function gT(bg)
+return z0("$f★コへな}#くヨル8め1ノコけx7ノsうチヲへ▒32…5✽G8.ノdIあ/エヌ▒33ツ▒",bg)
+end
+function gU()
+return z0("$pチけ▒34∧`Oxu⌂/こ∧`Oxv∧`Oxeこね{1❎★^Qと}ンa~ヌ▒35ツ▒")
+end
+function gV()
+local aB=bO local g=0.012*aI
+for b in all(aT)do
+b.aA-=1 local ag=false
+for cM=1,4 do
+eS(b,g,0.25)
+if(b.q8 or b.q9)and by(b,cR)then
+z0("$シ[●x^Qと}abi~]😐7ˇ/}`g▒",b)z0("$p웃`Oxemヤ∧`Oxemのまマ^u~⧗웃`Oxaeあ2")z3("$zろっハcu~")
+if z3("$░`Oxemつタ")then eT()return end
+ag=true break
+elseif not b.q8 and by(ab,b)then z0("$シ[ゆ_Fに]|ち✽サ}`g▒😐1し^Qと}abi~",b)ag=true break
+else
+if cM==4 then for s in all(aB)do
+if by(b,s)then z0("$シ[チ}`g▒]😐1ˇ^Qと}abi~",b)ag=true break end
+end
+end
+end
+if (ag) break
+end
+if z3("$サエを▒/せ~x^>つソくれ1せ~xv😐5✽😐4ち░iそ^Aモ~",ag,b)then del(aT,b)end
+end
+end
+function gW()
+return z0("$pチ★_lpp[olrqb∧`Oxn5}XY~]sチ⌂}XY~∧`Oxuま⌂2}+…7し0…7ふv…7ˇ0ま]m●♪]m●~ひさ●~ネ}e^~や●さつ,23ソく●/⧗웃`Oxu|7/◆◜2しp웃`Oxv◜_◆トbしp웃`Oxn5|✽✽ニ}&~⌂こか●1ト◆^░`Oxuる♥さ}-~|^🐱^(~})トcて░`Oxvネいス3aeヤ∧`Oxae⌂まマ^u…6ˇme^pb웃`Oxem∧`Oxn4の}-~ソく▤x|は✽3ら/⌂ノ_lj_[`il`h|ちち|c_しシ^qq^`h…`し😐◆`…bふ/な|7bしの};◜6て4.◜7☉7.やト_◆/なモくナトc✽|^7しワクdRにめ00や★i^pャエを♪9|^7ラ0◆ょb✽13|aaヘワ]sえb1✽zヘこ😐2✽vイ1a✽お]m●x5]m●ヒ]sレuュこ♥ヒy1ふ☉░そv😐aふ5y1.た56あ/9y1むみえc_ふzi^pャけ▒36♥ヒ♥x5る♥セ}-~ネ|みし{w{3め13え0cて830⧗웃i^pャx_?|ししえa2しf😐5み23タ82.ヌ▒37ツ▒め2.y◆^ヘほ/✽uえ◆/^…1✽vえウし◆]m●x7ひ▒/●x7…6☉au}(~と.😐4ˇvy13◆a|__ヘ<イ6`✽1と/█yろ0✽😐4み1うy12うa.9トcふカ7✽トcみ|73✽y1_ロ▥p▒█7ソ~826ク_Fにめ26|^ろ1イ4🐱^イ^7✽3y1_ロi^pャ8.め3/め3イc`✽▥も`O}^J~833カ5て33")
+end
+function gX()
+return z0("$f웃qroゃqxbkャdvつソくれ19…/☉n◆つモ~ヨル8め1⧗ほ1◆ょ1ラ/ま❎★qroゃqへ▒4.ね3😐^☉^Qへ▒4/ト3ˇu⌂4ま😐4ˇvのこね{1}ンa~ヌ▒40ツ▒")
+end
+function eT()
+return z0("$f★コへな}#くヨル8め1ノコけ▒4|ち☉G8.ノi^pャ|み☉^Qゆbjmqvに⧗웃`Oxemあ…/✽_i^pq[`コ[uヤ∧`Oxu⌂2こ█42ま⌂70⌂メまマfax◜5✽ほaˇvほaˇv⌂0ほaˇ.ま∧iそ^Aょり2")
+end
+function gY()
+return z0("$シコけ▒42ノ_i^pq[^dbヤノaM웃`Oxu⌂0まノcUあ26ヌ▒43ツ▒❎웃`Oxvい/✽お█4.}aA~")
+end
+function eK()
+return z0("$シcfcqe[rf[^db😐た/⌂こひ▒★^Gを♪ニ2へ▒44フr~]sあ6ュ😐◆`7█7😐◆`04のい3ふユ⌂…4☉m●な]m●さ]m●♪]m●~や★コへx7タ●4や●♪●2クdOにか●2ル8か●4い4てウ5い6✽0い6✽02❎ヤつつu1す}ゃilン♪ノjんfcp[ゃンv8.ノmloqo^fqョ◆ork8.クcvにめ02ル8め0◜c✽cfcqe[pqlov827や●♪825]え74てmえ72みmえ7うbほ6てm^db9|ちみp}$▒モ~82ト6ラへ▒46え/ロ11⧗웃ork,`lxcfcqe[ゃp`rb8.エめ12…5スムqol…4しカ^/c21や웃orkxdJニ◜1☉7⧗ゆork,d@さょう_pい🐱78.か…7てalkbな…_ちzコけ▒45ヌ▒3/ツ▒め2えa/✽え6う`え_6✽s◆あメニ2ハq^q~め24め25ル8め27イ32み1|`/✽3え`ロdw★dwニまも_i^pq[`コ[u9…◆aおマfイ5🐱^`コ[v|ˇˇほ7ユv9…2◆ほ`てf◜6✽トb◆{ケを♪ほう_ょ`◆|a7✽3クdVにめ33ル8め35え✽みえ`7☉4え✽✽_i^pqy23_☉|み☉イ`4し`★cTつフ@😐2ˇVつ,ス😐5✽fほ3ス4.モくけ3えc^み6❎8イ54✽dP▒かけ3ル8かけ5や●~9えb^✽えb7☉😐0✽5😐0ˇ/♪}e_さ8キル8めキや●な852クbQx😐^✽2|c6✽S★_Sy32うc4웃iそ^Wっ}XY~⧗웃4xbC웃4xu⧗웃i▥,`sxbD|てˇvクdmに⧗웃qroゃqxu…◆^u⌂.カb☉…1☉vほ2し⌂4まク`Mxイc`☉5ヤもs5⌂まマ^u~⧗レdjヤッdj…6ラf●さ865クbWにか|み✽doにイ11て3}#く87/ル8め7/や●♪872クe`にめ72|a🐱`ci^peヤ9😐1み|_2◝qroゃqxn◆い2みn◆|_bテy4b2し/と877クdUにめ7y1caふ|`0☉◆0ル8か●.0クdT|b`◝◆4…^✽4クdS…^/6◆ル8か●/え^3✽prmmiv[`il`h😐た/y4/aた😐aち02y10b✽たy1^0✽ょ◆aワひx5ゆokaにフw▒91xi▥,agxkbuq[mloqフ?~⧗웃5xsvヤ,0⧗웃.…4ˇあ19😐うaまか●◝❎★^q⌂y3`/✽}ew~クb@に❎★`hy20う_")
+end
+function gZ()return{z3("$4~3.∧iそ^Aュまね{0"),z4("x:8|y:0|w:176|h:8")}end
+function ha(dx,dy)
+return z0("$oチニ}-~の}Z~るョテ{おハnoqい_☉(~",dx,dy)
+end
+function hb(e,a,d,f)
+return z0("$f★dIエ87やチ😐ロれ1∧orkxdJニ}#く82ル8.…^ˇめ2ノdI8.😐5☉シゃt^oa[`elf`b8.😐4みゃンvほ`ふoほ◆_g87や●~|72し/~ネ|_4☉スょろ3ほ2しスや…0たを♪9ほbˇ#く●3|_3テ/~を▒⌂ヲのか●3や●さを▒9い_ス1/⧗ゆork,`Wさょaス⧗8え41✽え/a☉dIえラふ|_bふ`elf`b⌂タナ6カ1☉eオcなえ61ふ/な웃`Oxn4∧`Oxemま⧗ョ✽あ0🐱の}-😐^ˇemヤ9いb✽/なまマ^u~や…6✽つ◜c☉5クbQにめ05め1.|b4☉`liib`qイ04た^Oけ▒07ッuッvね{1め1yろ^ふ",e,a,d,f)
+end
+function hc()
+return z0("$f★^Fつモくれ0ッ^Kエれ2も▥∧iそ_e}^I~…3ふ1も^Cつソくヨルヤめ1ひ▒8…2☉3.∧qroゃqxbkャdvまマム~やチほaて5ほa☉5⧗8いaち😐.◆とこノ^Cト`✽サまヌ▒47ツ▒ルチ")
+end
+hd=z4("idle:0|land:8|launch:10|rise:12|fall:14|apex:32")
+function he(x,y)
+local a=z3("$░z_S⌂🐱}-~とるこ█7😐7✽{お",x,y)
+x=cR.x+14+x+sin(a)*0.5 y=cR.y+12+y+cos(a)*0.5
+if z3("$サもdwまつ⌂.まソ~れ39…`ララ6モ~れ5るも`コ[vょうa4ょた3…bヘラ2モ~",x,y)then return end
+hf=z4("!x:$1|y:$2",x,y)dz()
+end
+function hg()
+return z0("$s웃qroゃqxu]|ふしv]m●~]mチヌ▒キとるツ♪ひ♪ヤひさあ0や●♪♥さソく●いc✽/と█3こネ█3}(~😐2☉0と█5…4/_{w1さひ♪●♪⌂こめ5や|`5ˇci^peつモ~●2ヌ▒50|``◆g●2")
+end
+function hh()
+return z0("$`あ/∧iそ^A}d`~ひ~웃iそ_lひ♪あ/や●♪る}$▒ソく86ひ▒ヨ~♪❎チ}`n▒ひ♪●♪⌂こめ1ヌ▒51ツ▒❎あ64█76}d_~❎あウ.⌂.😐2ˇ░iそ_^っ}XY~█3フA~ひな웃iそ^Wひヒ|_^☉4♥な|_^みろひさヨなヒや●さy◆c✽Wカ2て{#く●7❎●さ⌂エ}aO~か●7ひヒ●ヒ|c🐱aヘひx5あ2ひセあ3や●x5♥セ◜c☉5❎ヨxi▥,_^x5}aO▒ひx5●x5ょ3ふ01え/🐱^e9.◜cてR~ひx7あ/ひ▒.あ0や●x7と.ト1✽13ひ▒/ヨxi▥,agx7ヌ▒52せ▒/xu♥x7⌂タを▒⌂1ヲのませ▒/xv♥x7のい/✽{w1さひx78ほaˇおめ1.")
+end
+function hj()
+return z0("$`ゆmオにノjんfcp[ゃンv8😐3✽mloqo^fqョˇ`ヤ}a>▒❎ヤu31🐱つu/すっうマbj`mv♪]s웃`Oxu|☉✽v]s★dw]s★`コ[v]m●さ]m●♪]m●~]mチ❎★`Oへ▒53ね3~❎●にへ▒54😐1ˇ4▒55ツ▒ひなあ/ひヒあ4.や●な♥ヒソくナ2ひx5●なつ,4/6}(~ひセ●な█4.}-~ハnoq▒の4}(~❎●x5}`lp▒♥セ}(~♥x5ハム😐4ふ{eb~ひな●な⌂こか●6]s웃qroゃqxu|ふてv]mチ.]m●x7❎★qroゃqへ▒56え✽ˇ{edにえ7b✽c32つu4.ホlhbえ0`☉7え0`✽…^み…5ˇシecけ▒6.ね{/クawカた0`カた✽/カ/う`ゆmオqに⧗|c6し●x7😐◆`vチトロ2イ4c✽4.イ56てイ5う_pチ/ヤひ▒0あ1やチ/と0えcb✽3.❎チ/の}&~⌂0え`0ˇ😐_☉-~フio▒…1ふ{`コャ^え57✽eえ/6☉6すほ0✽.u0すい1☉お|`うb0|`ろ4サ/イ0🐱a22⧗웃`Oxuチ|ふ✽v●え^b☉dw●♪⧗y13_ˇ●さ")
+end
+function hk(s)
+return z0("$シ_Tチヲ⌂ノemチ▤き5⌂メ⌂70と}(~まの}-~ほ1☉.やチ83ク`コャ^にかけ❎★dwフio▒も`コ[v😐0☉い0☉0ヌセ6ツ▒ひ~ヤひ♪あ1や●~ネソく●2❎ヤu3c32つu6.るつuう|_^☉おホlhb~ヌ▒60もem♥|a4☉&~⌂メ}(~も_Tほ3ふ…aˇ-~|`3☉い3ユzス6ほ6◆w1さひ~●~⌂こめ7|`cち|_3ˇp●さ웃iそ^Wっ}XY~ヌx7/|`b✽░{u|_^ヘ░{v|7b◆|7`ちz2|ンラ3ひな웃iそ`sヌ▒61ト1ˇ3ト1/63ト117`ヤu/すつu31🐱っうマbj`mv♪❎★^q9.█34}el😐5ˇQ⌂ス⌂ス😐`ˇ4▒62イ44✽カ5ち`|☉✽/🐱カ^ち😐cふ21…6ユ4x51ょbみイ7`☉`えa🐱_`け▒63え22ˇqroゃqxu⌂y14a✽え32テqroゃqえ37ス1イ5`ス4え3_テf★コへ▒42}#くを♪9😐^し6😐^ユ5}#くヨ2や웃`Oxaeつモ~ヨ|ac✽4え☉✽g😐2ˇ5|c1ˇ`Oxu⌂6|bc/``Oxv█う…3ヘz4イ1cヘ2か|7`✽z^Oヨ5ヌ▒66トaˇ^Oxu█4ト`/`^Oxvっト_ウ/イ`_た/ほ6たw1なめ15え54み6タ82/ひヒ웃iそ_eヌ▒67∧4xu∧4xvツ♪め2イ32◆イ3◆`イ`た0イ^000p●x5ゆaCにひセヨxeax5や●x5へヒ.|^`☉7ひセあ0ッqゃンy3.4し1y323☉0え2^てめ27やレdj█ょ2✽れ3も_Sニほ◆a:~831ひx7★_Tヌ▒7.♥セ⌂4い/☉y36ロ😐7しy3^1みy3^◆`emッu♥x7えc3◆_xv😐5しzウ|ちし░zcNも^Fつソえb_✽6め31クmオqにや★i^pャけ/ひ▒.😐2ˇ|a`みfナ▒z_?ニ3モえ01034.❎8|a4☉◆|a4テ◆|a4ふ…cみ0▒zauy34/☉y4c🐱`ほ7テ0▒zavいたa|``ウサ⌂.y61c☉6}iムbなかけ.かけ/y2^1スケけ2❎8y2ス☉/|72ˇz_i^pq[^dbュフS♪かけ2",s)
+end
+function hl()
+return z0("$`ゆ`コャ^にクaFにヌ▒7/∧`Oxemへさ6},,~∧`Oxn4|ち✽{w1~や8…`✽ワモ~けヌ▒70っ⌂0ょ0ˇ{(ほ`ふ-~フio▒})😐`✽me^pbのタを▒█7ヲュツ♪かけや웃orkxdJニい3て1もコへなタ●/ひ▒あ◆のもcfcqe[rf[^db█7.|7c☉pム▒}(~こ❎あた0との…^☉ぬ█5ョテサ}bs♪ヌ▒71ツ▒か●/や★^G●2ヌ▒72へ▒73∧qroゃqxbkャdvえ60✽え7aてz3.え7^ちg●2")
+end
+function eN()
+return z0("$`けx55ツ▒や★コへx7タ83クaIにル8め3…4てウ5…6✽たヌ▒74ほb✽`あ42█50█30の2}ejさヌ▒7ト^☉o8か●◜0✽dI●5ヌ▒76ほcˇ░zゃt^oa[`elf`bへ▒77へ~🐱}dF♪ヌ~りょ7み5|_3✽G8う❎あス6∧iそ^A}-~}eh▒めろクehにクeiにや★cfcqe[pqlovナ3❎ヨxcfcqe[m^dbp|てし}ek▒め03")
+end
+function hm(p,x,y,w)
+return z0("$`ヤu/すつu`|☉✽/すマbj`mv♪❎8😐cふ21…6/a3c32つu`.ホlhb~ヌ~.0と█42タを▒█74▤に😐a✽😐2☉…4ち10…4☉.るネ♥さツヒ◜◆cトbて{mオqに|``◆|ca☉|``ち",p,x,y,w)
+end
+function hn(av)
+return z0("$`チ⌂}XY~との|ちみ1|ち✽{`k♪]い4✽2ョ✽z2ュ2っ0}ejさヌな2ツ▒",av)
+end
+function ho(an,sx,sy)
+for b in all(an)do
+pal(8,b.q8 and 10 or 8)
+sspr(sx or(b.aq-1)*8,sy,b.w,b.h,hp+(b.x)*bW,(b.y)*bW,(b.w)*bW,(b.h)*bW)
+end
+pal(8,8)
+end
+by=aM eS=cl
+hq=split("9,9,9,9,10,10,10,10,7,7,7,7")
+function bX(b,eU)
+return z0("$`★_`へ~リよuよtの}-~こよvよe😐`た/~ね{2}ンa~❎チ}`g▒",b,eU)
+end
+function eV(c)
+return z0("$`けx51ツ▒やチも^tタ●/ひ~あ/ひ♪あ1や●~ネソく87ひさナきuよtの}-~こよ^p⌂/るの}(…🐱7|て✽ぬヌ~わ♥さよvる|み☉^p█3も_Sっ}&ほ6ヘツなひ~●~⌂こめ2ヌ~む9|_5/`{cio▒⌂ょ4✽0きvよe…c/_6…bし^pつソ|73✽2か●|b7✽4|``ˇ2}&え/b☉:~を▒█74ヲ⌂ス|_2057|_10a4|_1/a3クmオqに",c)
+end
+function hr()
+z3("$z0⌂11⌂ホオ♪っ⌂12😐4ち.⌂}ゅョ✽q~ニ6つ|わし10の2マ^mヒ…`✽.")
+z0("$シ[あ2.⌂30}d_~]😐^ˇ010█75}d_~")
+if ad==4 then cH()end
+for h in all(bT)do cq(h)end
+for b in all(aS)do z0("$シ[チよn13}aO~",b)end
+if ad==3 then cH()end
+z3("$ワ⌂エホオq~")
+if aj then z3("$4~3/∧^gxu∧^gxv∧^gxt∧^gxeツな")end
+z3("$zテ9.エホオq~")
+for b in all(at)do z3("$4~24よ^n⌂まュ}(~よtよeよuよvツヒ",b)end
+for b in all(aT)do
+z3("$4~30よtよeよuよvツな",b)
+if z3("$0き_?ュ}&~ニソ~",b)then z3("$4~31よuよvツ♪",b)end
 end
 palt()
-for f in all(ba)do
-if f.aF>0 then
-if z3("@!( やn░4!▤#I%#9;ヨ!✽Vも")then z0("@!1( u('∧ [4('◝✽h$}#*░$t◝●さな",f)
-else z0("@ 1( u ほ B M3%;◝h]!o, B!ヲ,!◝⌂⧗ネ+!◝ˇ◆◝∧さ,!^,('☉ [$}#3%{&AR!◝⌂い5",f)end
-else z3("@ <[_('☉('∧!た5",f)end
+for f in all(bc)do
+if f.aA>0 then
+if z3("$░zコへ▒☉タを~♥x^tエ")then z0("$シ[ナきv⌂4.よ^>まュフS♪",f)
+else z0("$シ[あ7っ⌂0よ^>まっ}-~フio▒マム~こよu⌂4まよv😐◆`{cg♪",f)end
+else z3("$4~32よuよvツ♪",f)end
 end
-for p in all(bP)do z3("@!<[ほ'+('◝✽h$~ な",p)end
-for c in all(bA())do fe(c)end
-if z3("@!(Gt◝▤] 4!▤#I-W3-て◝♥] U!◝Fさ, ,!◝^さP")then cC()end
+for p in all(ck)do z0("$シ[ナきuよv♥xenよ^>}XY~ホpbq♪",p)end
+for c in all(bx())do eV(c)end
+if z3("$░そdjつタれ3も_Sニ}&~のソ~")then dG()end
 end
-function gT()
-if (not bd) z0("@!1( u<m, 4 ◝Qき7)*$ふエ%$t◝❎さ◝UA")bd=true
-if bf!=true then z0("@ 1( u<mB ◝Qき▥)*-◝きR74!◝😐❎5")end
+function hs()
+if (not bN) z0("$シ[け~02つつu0す9.エ}dhさ")bN=true
+if bi!=true then z0("$シ[け~03つu1/🐱つuス🐱}dh♪")end
 end
-cY={ag=150}
-function bL(ff)
-srand(ff or 31415)
-z5(_ENV,"ae:splay|ad:3|cc:0|bh:1|aH:0|bo:0|an:e|bi:e|ba:e|bP:e")
-aa=z3("@  う*█$Y#*%ソ*%d!o,!◝☉d#")
+eQ={af=150}
+function cD(eW)
+srand(eW or 31415)
+z5(_ENV,"am:splay|ad:3|bV:0|aI:1|aF:0|gP:0|at:e|aT:e|bc:e|ck:e")
+ab=z3("$z02█4こ⌂24⌂4ま}aj~")
 z5(_ENV,"v10:f|flip_before:f|f_before:t|p_before:f|v7:0|dialog:n|aw:n")
-am={z4("bC:0|next:60"),z4("bC:0|next:90")}
-for i=1,2 do am[i].as=cN(i)end
-aZ=aD("x:24|y:146|w:56|h:4;x:136|y:164|w:32|h:4;x:216|y:48|w:40|h:4;x:24|y:0|w:56|h:4|q19:t;x:216|y:0|w:40|h:4|q19:t;x:4|y:0|w:20|h:4|q19:t")
-at=aD("x:112|y:0|w:32|h:4|ar:1|ab:sx|lo:112|hi:184|bH:1|q19:t|q20:t;x:112|y:122|w:32|h:4|ar:1|ab:sx|lo:112|hi:184|bH:1|q20:t;x:80|y:168|w:32|h:4|ar:-1|ab:sy|lo:0|hi:168|bH:1|wait:60|hold:60|bx:0|q20:t")
-bY=aD("x:24|y:4|w:4|h:142;x:76|y:146|w:4|h:42|flip:t;x:136|y:164|w:4|h:24;x:216|y:48|w:4|h:120")
-aJ=aD("x:0|y:0|w:4|h:192;x:252|y:0|w:4|h:192;x:0|y:188|w:80|h:4;x:136|y:188|w:120|h:4;x:24|y:150|w:52|h:38|ei:t;x:140|y:168|w:112|h:20|ei:t")
-bv()
-fg=z4("x:168|y:164|w:48|h:4")
-bz={fg,z4("x:4|y:0|w:248|h:4"),z4("x:4|y:188|w:248|h:4")}
+ap={z4("bB:0|next:60"),z4("bB:0|next:90")}
+for i=1,2 do ap[i].ax=cF(i)end
+aZ=aE("x:24|y:146|w:56|h:4;x:136|y:164|w:32|h:4;x:216|y:48|w:40|h:4;x:24|y:0|w:56|h:4|hF:t;x:216|y:0|w:40|h:4|hF:t;x:4|y:0|w:20|h:4|hF:t")
+au=aE("x:112|y:0|w:32|h:4|as:1|aa:sx|lo:112|hi:184|bG:1|hF:t|q35:t;x:112|y:122|w:32|h:4|as:1|aa:sx|lo:112|hi:184|bG:1|q35:t;x:80|y:168|w:32|h:4|as:-1|aa:sy|lo:0|hi:168|bG:1|wait:60|hold:60|bv:0|q35:t")
+bR=aE("x:24|y:4|w:4|h:142;x:76|y:146|w:4|h:42|flip:t;x:136|y:164|w:4|h:24;x:216|y:48|w:4|h:120")
+ba=aE("x:0|y:0|w:4|h:192;x:252|y:0|w:4|h:192;x:0|y:188|w:80|h:4;x:136|y:188|w:120|h:4;x:24|y:150|w:52|h:38|dT:t;x:140|y:168|w:112|h:20|dT:t")
+bt()
+eX=z4("x:168|y:164|w:48|h:4")
+bT={eX,z4("x:4|y:0|w:248|h:4"),z4("x:4|y:188|w:248|h:4")}
 aj=z4("x:228|y:28|w:16|h:20")
-z0("@!1( u'+<mU!◝けV#マ.Sノt◝vさへ",_ENV)
-if not bf then z3("@! 4 4 ⌂!◝ˇえ◝い◆◝♥さな")end
-if bf!=true then bN(3)end
-bw(am[1].as,0)
-gU=aZ[3] z3("0|3;0|4;4|ex|2")bf=nil
+z0("$シ[チへ~04ね3~]😐7✽{epに",_ENV)
+if not bi then z3("$ワつ█5マrpf`♪")end
+if bi!=true then cE(3)end
+bu(ap[1].ax,0)
+ht=aZ[3] z3("0|3;0|4;4|ei|2")bi=nil
 end
-function bw(c,bx)
-return z0("@ 1'◝T[', D$Y#*Z◝VW$◝さF#eC%;に'B ◆_!◝^さ,H'+ +H B 4 +!o▒1'♥>か★5&ス6◝UVd'い>Dオ%yC%◝さ⧗◝❎]('◝♪◆3%◝さ⧗◝❎]!o,'U!トv=S◝ZP#$Y#",c,bx)
+function bu(c,bv)
+return z0("$p●♪●~█4.こニ34}&~⧗ナき^p●♪のメソ~を▒⌂れ1つ⌂まひさい2◝/♪い2☉234ネい4☉0きuナきilよefよilま♥さ}(~ょ7☉-~こ",c,bv)
 end
-function cN(i)
-return z0("@ ♪( ア*Z$す`,H'B'+ B!◝`_#ヌ◝░あJ%$t◝iさを◝…す./S%&◝TZR+<A_H +<Aほ!◝けU%",i)
+function cF(i)
+return z0("$f★ンニタを♪とっモくヨルチ}dC▒か😐/☉z/い7て/へ~ミヲへ~✽ね{/",i)
 end
-function bv()
+function bt()
 aS={}
-for bj in all({aZ,at,bY,aJ})do
+for bj in all({aZ,au,bR,ba})do
 for b in all(bj)do add(aS,b)end
 end
 end
-function gV()
-local cZ,da,fh,db,dc=at[1].x,at[1].ar,aa.x,false,false
-for m in all(at)do
-m.q3=m.y
-if z3("@ ('◝か✽◝◆うI-%*-*-$め#",m)then z0("@ 1('◝か✽◝◆う&66*%$}#eC%ゆチ('◝●きI-%*-*%$Y#*Z◝VW$◝さF#",m)
+function hu()
+local cS,cT,eY,cU,cV=au[1].x,au[1].as,ab.x,false,false
+for m in all(au)do
+m.bb=m.y
+if z3("$0きt^fqヲつつモ~",m)then z0("$pナきt^fq|☉☉⌂ま⧗ナき_sナき_sヲつ⌂こニ34}&~",m)
 else
-local av,ce=m[m.ab],m.ar
-local bu=z3("@!(Gt◝z]'+!▤#I-5n%◝YT9%$~rP",m)
-z0("@!1( u'+('◝●j*$ふエ%$p◝▥さな",m)
-local bt,aU=m[m.ab]-av,false
-if bu then
-if (m.ab=="x") dc=true
-aa[m.ab]+=bt
-if z3("@ ( ◝●♪*%$す`,H'B(G{*Z$つ#")then aU=true ce=1 end
-for s in all(aS)do if z3("@ '+',!◝B_#I%59;◝✽]'+!◝✽p#",s,m)then aU=true break end end
-if (aU) aa[m.ab]-=bt
-elseif aN(aa,m)then aU=true end
+local aH,bY=m[m.aa],m.as
+local bs=z3("$░そetとタれ1へ~41とツ~",m)
+z0("$シ[チよ_D9.エフe♪",m)
+local br,aU=m[m.aa]-aH,false
+if bs then
+if (m.aa=="x") cV=true
+ab[m.aa]+=br
+if z3("$░z^F⌂タを♪ッvニソ~")then aU=true bY=1 end
+for s in all(aS)do if z3("$サる}#くを♪♥x▥と}^J~",s,m)then aU=true break end end
+if (aU) ab[m.aa]-=br
+elseif aM(ab,m)then aU=true end
 if aU then
-if (m.ab=="x") db=true
-m[m.ab]=av m.ar=ce
-elseif bu then
-aa.vy=0
+if (m.aa=="x") cU=true
+m[m.aa]=aH m.as=bY
+elseif bs then
+ab.vy=0
 end
-if z3("@!'+!✽V+H'B((ュ95$◝さB`P",aU,m,ce)then z0("@!1('◝か✽◝◆うC%よ◝❎⧗◝☉]H + へ",m)end
-if not aU then z0("@!1('◝●きC%ゆ☉H + 4 +!^, ◝UVd!◝FさP",m)end
-end
-end
-if db then
-at[1].x=cZ at[2].x=cZ
-at[1].ar=da at[2].ar=da
-if (dc) aa.x=fh
+if z3("$サエを♪せ~x^pネ}#く",aU,m,bY)then z0("$pナきt^fqナきeliaヲつ",m)end
+if not aU then z0("$pナき_sナき_sヲつ⌂こニ34}&~",m)end
 end
 end
-function fi()
-if z3("@!( ◝おX*-$め#I-█3-;◝☉] ,!▤#I%#3-t∧!✽Vも")then return false end
-z0("@!1( ◝●♪h-3-ゆ◜!o▒1( ◝おXh5カ1(Gゅ◝Q[ +!✽Vも")z8(18)
-for b in all(z3("1|bi;5|0|1;4|empty|0"))do b.fj=true end
-return true
+if cU then
+au[1].x=cS au[2].x=cS
+au[1].as=cT au[2].as=cT
+if (cV) ab.x=eY
 end
-function gW(aT,bB)
-if (aK) eW()return
-local fk,be=aa.q0,aa.x
-cs(bh)
-local dt=1/4  local dd=z3("@ '+H'+ ◝QO.I-%*-",bB)
+end
+function eZ()
+return z0("$f★s5つモ~れ4もンのタを~もdtエヨルあ/😐ロめ1ノ^Fヤも^Fまノs5あ1.⧗レ^Kほうa`あ/6ね6▒ひ~★^Qヲ}bjmqvにひ♪あ/や●♪る}$▒ソく●2ひ▒ヨ~♪⧗ナきn78.カb☉p●♪●♪⌂こめ7ル…2ˇ")
+end
+function hv(aB,bz)
+if (aJ) eI()return
+local fa,bJ=ab.aN,ab.x
+dn(aI)
+local dt=1/4  local bA=z3("$サを▒つ,りヲつ",bz)
 for i=1,4  do
-local ox,oy=aa.x,aa.y
-z0("@!1(GyC;ˇ☉(Gく☉'+!ト,!^P",dt)
-for b in all(aT)do
-if aN(aa,b)then
-if z3("@!'+(Gさ$Y#3#y$つ`P",ox,b)then z0("@!1(GyC%y3;ˇヨ!o▒1(Gくチ へ",b)
-elseif z3("@ '+((☉((ヨ!^,!◝`_#",ox,b)then z0("@ 1(GyC%y3%さ$Y#eC;ˇ◝おきh-",b)end
-if (not bB) aa.vx=0
-end
-end
-z0("@!1( u'G*-◝OTd( ◝●♪$ユ#9%$て◝おさな",dt)
-z0("@!1(Gくは 4 _!o,(Gく∧ _!◝ˇ◆メサ1(Gゅ◝Q[ +!✽Vも")local de=false
-if (bB) aa.gX=nil
-for b in all(aT)do
-if z3("@ (Gy3%y3%さ$Y#$つ#I%Wナ2F◝Z✽ま2)オ%y$め#",b)then
-if z3("@!(Gく∧ 4!◝`_#I%#3%ゅけ$ふエ%I%%+',(Gよ$Y#3%{3%ゅBH +('∧!リル,'B!^,!◝^すO)◝YV3;ˇ◝くす:イ◝UUめ`P",b,oy,dd)then
-z0("@!1(G{C%{3;ˇ◜!o▒1(Gくは X)c◝Y▥X)8_H B( ◝●♪*%$す`P",b)
-elseif z3("@!(Gく∧ 4!◝^_#I%%+'+((∧((◝▥TI-&m6!◝ˇ◆◝∧さ,((◜!^,'B!o,!◝`す:S◝YV3;ˇ◝くす:おツ>)ノつ`P",oy,b,dd)then
-z0("@ 1(G{C%{3%よ$Y#eC;ˇ◝おくh-&z0◝▥Q&00I-W3-ゆ◜ 4 +!o,!▤#",b)
-end
-if z3("@!'+H'+(Gゅ4H',',!✽Vも",bB,de)then z0("@!1(Gt◝z[('◝▥S4H'+'+H +へ",b)de=true end
+local ox,oy=ab.x,ab.y
+if z3("$░そsuつ}#く")then z0("$pレuレuッsuと}(~こ",dt)
+for b in all(aB)do
+if by(ab,b)then
+if z3("$サッtこせ~xuソく",ox,b)then z0("$pレuナきuッtま⧗レsuヤ",b)
+elseif z3("$サせ~xuせ~xtこモく",ox,b)then z0("$pレuナきuよtこ⧗レsuヤ",b)end
+if (not bz) ab.vx=0
 end
 end
 end
-dD(be,fk)
+z0("$シ[●x▥つ,14も^F}(~と}`j♪",dt)
+z0("$pレsvヤュまッsvュマfa♪⧗レ^Kあ/エ")local cW=false
+if (bz) ab.hw=nil
+for b in all(aB)do
+if z3("$░そuよuよtこソ~▤き39…3☉▥…🐱70きuモ~",b)then
+fb(ab,b,oy,bA)
+if z3("$サを▒ッ^Kを~るエ",bz,cW)then z0("$pレetナきn13を▒とヲ9.",b)cW=true end
 end
-function gY()
-return z0("@ k( ◝✽u*$ふエ%$t◝yさ▒1( ◝😐dh-3;ˇ☉ _!^, ニ$}#*%😐$ん◝◆☉5$p◝⧗あ%eC-て◝✽ˇ◝🐱く&◝USK◝くす:l◝YW♥:AッC-ゆ◝け]!◝●m%")
 end
-function gZ(bV)
-return z0("@!♪( やnW$◝さB`🐱サに❎ヌeC-くlJ%●ゃp◝gさカk l$~わも",bV)
 end
-function fl(c)
-return z0("@ 1'🐱 +<M4('☉('ヨ ,!ヲ,!^,('∧('◜!^, み.b◝●▥wI-%3%;◝あ]!◝けUZ$p◝mさ▒♪('◝お웃◝あう◝◆♥ラ◝🐱⌂◝◆あ◝웃[◝W░1((チ&◝XZR((ヨ!ov0せカ1((は&◝Y☉q&う0k',<M+!◝けV#❎Jカ♪('◝✽●n%◆$す`🐱/&◝YVA&◝X⌂/◝NすTちミMl◆&[]◝NすTb◝YいC#p…( ◝●♪*-$つ#●C-;◝∧]',!ヤ◝⧗すOc◝Z✽◝⧗['ix)◝●T&き0k( ◝●◆9#$;◝☉☉#",c)
+dq(bJ,fa)
 end
-function df(c,fm)
+function hx()
+return z0("$`★^P9.エ}es~ノdwヤッuュこ█42ま⌂メマfa♪フio▒ノ`コ[vほ0ˇvほろ642ほた/`★_Qフs▒")
+end
+function hy(bg)
+return z0("$f★コへな}#くヨル8め1ノsろチクcuに❎あろね6▒",bg)
+end
+function fc(c)
+return z0("$p●~あ/へ~☉よuよtの}-~こよvよeこ█4😐`しn11ヲよ^pね{2フ?~やナきsャqf`オ[cfゃけ⧗ナ~xu8ト7て0~xtま◜3◆⧗ナ~xv8◜aヘ…2✽`●~へ~◆ね3~か●.やナき^^へ~たタ●.◜3たトc◆+ト7◝え0ろ00😐4ち+ト`✽pナ~xn7★^Fつソ~❎★^qる}abiカb☉オチ|a🐱_0|aロ`★^Qる}ンa~",c)
+end
+function cX(c,fd)
 if (aw==c) return
-for s in all(am)do
-if s.as==c then
-z5(s,"as:n|bC:300")
-if z3("@!( ア*5$す`,H'B( やnW$す`P")then z0("@!1( ◝✽jC;◝zさ◝●あ3-;◝j] a!^,!◝ˇ◆◝∧さP")
-elseif fm then
-for b in all(bi)do
-if (b.al==c) z0("@!1( u'◝●◆9%$◝さ☉◝웃⧗#マ.Sぬn%ヒ$~あ.S◝☉✽◝∧]'+!ア◝☉す.S◝●U◝さ웃◝qさへ",b)
+for s in all(ap)do
+if s.ax==c then
+z5(s,"ax:n|bB:300")
+if z3("$░zンっタを♪もコへなタ")then z0("$シ^C웃_cx_mも^C█3こマム~")
+elseif fd then
+for b in all(aT)do
+if (b.al==c) z0("$シ[●x^Qと}abi~]😐7ˇ/へ~05ね3😐7ふ^qと}ンa😐7し{b>に",b)
 end
 end
-cd(c)
+bX(c)
 return
 end
 end
 end
-function bA()
-local af={}
-for s in all(am)do if s.as then add(af,s.as)end end
-if aw then add(af,aw)end
-return af
+function bx()
+local ae={}
+for s in all(ap)do if s.ax then add(ae,s.ax)end end
+if aw then add(ae,aw)end
+return ae
 end
-function ha(au,bb)
-if (not bb and run.eP) eS()return
-local cf,bk=ad>=3,ad==2
-local aT=cf and aS or bk and cK()or{}
-local dt,g=1/4,0.012*(ad==1 and 1 or bh)
-local dg=bb and bA()
-for b in all(au)do
-if (cf) b.aF=(b.aF or 600)-1 b.bC=(b.bC or 0)+1
+function hz(an,bd)
+if (not bd and run.eB) eE()return
+local bZ,bk=ad>=3 and ad!=5,ad==2 or ad==5
+local aB=bZ and aS or bk and cz()or{}
+local dt,g=1/4,0.012*(ad==1 and 1 or aI)
+local cY=bd and bx()
+for b in all(an)do
+if (bZ) b.aA=(b.aA or 600)-1 b.bB=(b.bB or 0)+1
 for i=1,4  do
-local ax,dh=false,false
-if not bk or not b.hb then
-cu(b,g,dt)
-if bk then ax=z9(b,aT,nil,true)end
+local ag,cZ=false,false
+if not bk or not b.hA then
+cl(b,g,dt)
+if bk then ag=z9(b,aB,nil,true)end
 end
-if bk and(b.y+b.h>=lab.aC or b.y+b.h<=0 or b.x<8 or b.x+b.w>184)then ax=true end
-if bb and aw and aM(b,aw)then
-cd(b)z8(17)del(au,b)break
+if bk and(b.y+b.h>=lab.aD or b.y+b.h<=0 or b.x<8 or b.x+b.w>184)then ag=true end
+if bd and aw and aL(b,aw)then
+bX(b)z8(17)del(an,b)break
 end
-if not ax and aM(aa,b)then
-if bb then bJ()ax=true
-elseif aH<aX.br then
-aH=min(aX.br,aH+b.ap)ax=true dh=true z8(16)
-end
-end
-if bb then
-for c in all(dg)do
-if(c!=b.al or b.bC>6)and aM(b,c)then df(c,b.fj)del(dg,c)ax=true break end
+if not ag and aL(ab,b)then
+if bd then bI()ag=true
+elseif aF<bf.bp then
+aF=min(bf.bp,aF+b.aq)ag=true cZ=true z8(16)
 end
 end
-if cf then
-if (z9(b,aT)or b.x<0 or b.x+b.w>256  or b.y<0 or b.y>192  or b.aF<=0) ax=true
-elseif ad==1 and not ax then
-ax=(b.y+b.h>=108  and not cp(b))or b.y>=140 or b.y<=16  or b.x<=8  or b.x+b.w>=184
+if bd then
+for c in all(cY)do
+if(c!=b.al or b.bB>6)and aL(b,c)then cX(c,b.q9)del(cY,c)ag=true break end
 end
-if ax then
+end
+if bZ then
+if (z9(b,aB)or b.x<0 or b.x+b.w>256  or b.y<0 or b.y>192  or b.aA<=0) ag=true
+elseif ad==1 and not ag then
+ag=(b.y+b.h>=108  and not dl(b))or b.y>=140 or b.y<=16  or b.x<=8  or b.x+b.w>=184
+end
+if ag then
 if bk or ad==1 then
-if not dh then ct(b)end
-elseif bb then cd(b)z8(17)end
-del(au,b)break
+if not cZ then cj(b)end
+elseif bd then bX(b)z8(17)end
+del(an,b)break
 end
 end
 end
 end
-function hc()
-for i=1,#am do
-local s=am[i] local c=s.as
+function hB()
+for i=1,#ap do
+local s=ap[i] local c=s.ax
 if c then
-local ab=c.ab
-if z3("@!'+<q4!▤#I%59#*%$す`P",ab,i)then bw(c,at[3].bx)
+local aa=c.aa
+if z3("$サへ~1.タを♪る⌂タ",aa,i)then bu(c,au[3].bv)
 else
-z0("@ 1r'🐱r',('ュ3%ゆ◝j]H + ◝QO◝UV$ユ#$Y#",c,ab)
-if z3("@ r',('◝⧗❎$つ#",c,ab)then c[ab]=c.lo c.ar=1 end
-if z3("@ r',('◝♪◆$め#",c,ab)then z0("@!1r'🐱('◝♪◆eC%;に 4 +!oP",c,ab)end
+z0("$pヨ▒~ヨ▒~よ^pよ_Dヲつ,23}(~こ",c,aa)
+if z3("$1▒~よilソ~",c,aa)then c[aa]=c.lo c.as=1 end
+if z3("$1▒~よefモ~",c,aa)then z0("$pヨ▒~ナきef⧗ナき^pヤ⌂ま",c,aa)end
 end
 else
-s.bC-=1
-if s.bC<=0 then
-z0("@ 1('◝✽いJ#$て◝pさを1('ロ◝きうC-て◝♥] D$Y#",s,i)
-if i==1 then bw(s.as,at[3].bx)end
+s.bB-=1
+if s.bB<=0 then
+z0("$pナき^u●~}`C▒⧗ナきkbuq★_S█4.こ",s,i)
+if i==1 then bu(s.ax,au[3].bv)end
 end
 end
-c=s.as
+c=s.ax
 if c then
-for fn in all(aS)do
-if aN(c,fn)then z0("@ 1( u'+!◝☉⌂%マ.E8%⌂!◝けY%",c)break end
+for fe in all(aS)do
+if aM(c,fe)then z0("$シ[チ}`U▒]😐1✽z◝ね6▒",c)break end
 end
-if z3("@!('◝✽いI%53-て◝♥]('ロ◝きう$め`P",s)then fl(c)z0("@ 1('ロ◝きうC-て◝♥] D$Y#",s)end
+if z3("$0き^uを♪も_Sよkbuqモく",s)then fc(c)z0("$pナきkbuq★_S█4.こ",s)end
 end
 end
-if z3("@!( ア*5$す`,H'B( ク*5)$す`P")then
-aw=z3("@ <|4( ク*54!^,!◝けU#")
-z0("@ 1( u a d!◝웃き#")
+if z3("$░zンっタを♪も_Sっ🐱タ")then
+aw=z3("$4~33も_Sっ.こね{0")
+z0("$シ[あ3█4}bf~")
 end
 if aw then
-fo()
-for s in all(am)do
-if z3("@!('◝✽いI%59;ヨ('◝✽い$;◝oさP",s)then df(s.as)end
+ff()
+for s in all(ap)do
+if z3("$0き^uを♪♥x^tよ^u}^I~",s)then cX(s.ax)end
 end
 end
-for c in all(bA())do if z3("@!'+'◝✽か$◝さB`,H'B'+'G$;◝oさP",c)then bJ()end end
+for c in all(bx())do if z3("$サ♥x^t}#くを♪と♥x▥}^I~",c)then bI()end end
 end
-function hd(tx,ty)
-return z0("@!1'◝T['+(◝✽かy$}#eJZh%9595$ユ#$ろ◝▥あV+!リル▒1'◝V[ ◝RO,'U!◝ˇ◆◝∧さ▒1'◝W[<f=8s59Z$レ#9W&し6^,(◝✽か{3;◝かさヨ(◝✽かよ$~!◝V░1'◝X[( ホ*5$◝さ}◝█さ▒1'◝Y[<_(◝Xさ☉(◝Xさ∧ ◝XO,!o,(◝Xさヨ(◝Xさ◜ q◝OU$Y#&◝V✽R◝Z[(◝✽かy&◝UVQ◝かす2D◝Z^#I%W&◝♥W0(◝✽か&76(◝Xさ☉!◝`さ▒♪'d( ◝✽u$~◝Zさ,H d'ほ!✽V+H'B'd'_!◝✽p#Jを1(◝✽かゅlh&◝S☉0◝░あh%&z6◝…す28◝●きC█y&◝TXx&◝S●Qに'B!◝✽●◝いさ+ ◝ROB!◝^さP",tx,ty)
+function hC(tx,ty)
+return z0("$p●♪チ∧^txuまひさあ/ネネ}(~ハnoq▒マ^u~ひなあ/,0♥さマム~ひヒけセょ6✽/♪♥さ}-~♥なょ0☉お∧^txv∧^txt∧^txeね{3ひx5★^rっ}XY~ひセけセ∧5xu∧5xv█5,0ま∧5xt∧5xe⌂2,2こょ^て7웃^txuほ3しt…4☉:~▤き3|`4✽░^t…🐱7░5xuモ~や●ヒも^Pね7~れ4♥x7エを♪♥ヒ♥セ}^J~●/⧗웃^txn148.…a✽ルあ/|み☉g…6しu웃4xuい5ふ…_しo●♪}▥p▒⌂,1ソ~",tx,ty)
 end
-function fo()
-return z0("@ ♪(◝✽か;◝あ] +!▤#I%%*#OI-%*#_ し$よメ🐱サ◝いす>N◝Y[ 4&ソ0!o▒…サ♪( ク3;◝かさロ◝きう$め`🐱◝Y░1'◝R[!◝あ∧メ4!◝⌂l%●J%n%う3;◝かさ☉(◝✽かさ$Y#*Z$Y#3;◝かさ∧(◝✽かよ*#$レ#$Y#$~!B!◝⌂m#&◝✽X0ロ◝きう&ち0 E$Y#❎◝[Y")
+function ff()
+return z0("$f웃^tx^p⌂タを▒█う4ヲの6█30}e@~ヨ⧗い^✽ヤ9ほ4✽{ぬめ1や★_S∧^txkbuqモく86ひ▒ゆokaにフw▒❎チへ~ラ∧^txu∧^txtこニこ∧^txv∧^txeの}-~こね{1フ?~|^5✽kbuq|7/✽z1.こめ6")
 end
-function fc(b)
-return z0("@!に(Gy*░$Y#3%y$}#3%さ*#$レ#$}#$;◝●い%*#d!◝^さ,H'M3;ˇ◝くす:き◝⌂く&◝U☉Q◝♪す:◝☉Sな",b)
+function eR(b)
+return z0("$oレuュこよuまよtの}-~ま}▥p▒の4ソ~を▒0ッvほaちvほaしeほa01",b)
 end
-function fp()
-return z0("@ ♪( やnW$◝さB`🐱サに❎ヌょC-;◝…]!◝⌂♥%I%%3;ˇ◝▥QI%53-;◝j] 4!◝`さ,H'⌂( ア*5$す`,H B( ◝●♪*-$つ#J◝U░1( ◝●❎Cて◝{さ◝✽😐3-ゆ◝❎す=おノY#$んっ#eC-;◝j[ カk ◝ST$~わを♪&◝TZ6◝♥{;◝😐]!◝`_#J&ハ6&ちRJをk!◝웃c-❎J▒k!◝웃j-❎Jサ…q")
+function fg()
+return z0("$f★コへな}#くヨル8め1や★^g}bO▒を▒ッ^Kを♪も^Cつモ~▤き5もンっタ▤に…c✽Fつソ~●2ノdM웃bNx^cもdMょ_✽{おマム~ノ^Cヤ❎あ01ね6▒や8い7☉bNx^cモく●|`^☉|7◆`●/クbiにか●0クbqにか●1か●2")
 end
-function he()
-local ah=z3("0|9;6|50;4|fC|2")
-if z3("@!( やnの$す`,H'+'も",ah)then if ad>=4 then bM(true)else bL()end return end
-if z3("@! けn%か$p◝eさP")then
-if ad==3 then eA()elseif ae=="play" then eH()end
+function hD()
+local ah=z3("0|9;6|78;4|fu|2")
+if z3("$░zコへx7タを▒と",ah)then if ad>=4 then cC(true)else cD()end return end
+if z3("$zユへ~1/フr~")then
+if ad==3 then el()elseif am=="play" then et()end
 return
 end
-if ez(ah)then return end
-if z3("@!( やn░4!▤#I-5ナ.S◝✽U$す`P")then eB(ah)return end
-if (ae!="play") return
-if cc==30000 then
-cc=15000
-for s in all(am)do s.next-=15000 end
-if aw then z0("@!1(◝✽かふ◝웃き◝うす)N◝✽] j)4!oP")end
+if ek(ah)then return end
+if z3("$░zコへ▒☉タれ19😐^ˇラタ")then em(ah)return end
+if (am!="play") return
+if bV==30000 then
+bV=15000
+for s in all(ap)do s.next-=15000 end
+if aw then z0("$p웃^txkbuq|ˇˇ⌂3すま")end
 end
-z0("@!1( クC-て◝♥] +!^▒1( ◝おXh-3-く⌂ +!o,!リル▒1(Gt◝▤[ 4(Gt◝▤す2sP")
-if z3("@! タn%◝US$p◝eさP")then fi()end
-z0("@ 1( u!◝😐x-マ)?◝●{-")
-if ad==4 then eF()end
-z0("@ 1( u!◝♪♥-マ)?s;◝∧] +!✽V+!◝♪✽#&7Q◝●◆*&◝R웃]")
-if ah then fp()end
-if (ae!="play") return
-for b in all(ba)do z0("@!1('◝✽hh-3%;◝h] +!o,!リルP",b)if z3("@ ('◝✽h*-$つ`,H',('◝⌂☉$ふエ%",b)then del(ba,b)end end
-z0("@ 1( u'◝●r*-◝OQ_!◝⌂n#")
+z0("$シ_S★_S⌂こノs5ヤもs5⌂まマ^u~⧗レdjヤッdj…6ス")
+if z3("$z04へ~10フr~")then eZ()end
+z0("$シ[ゆerに]|ちしuに")
+if ad==4 then er()end
+z0("$シ[ゆe?に]|ち✽/x^q⌂エ}ew~…🐱`Q9.😐bち")
+if ah then fg()end
+if (am!="play") return
+for b in all(bc)do z0("$pナき^>ヤよ^>⌂まマ^u~",b)if z3("$0き^>つソくを~よbRエ",b)then del(bc,b)end end
+z0("$シ[●x`hつ,✽フ@~")
 end
-function dX()
-z3("@ !ハ◝ˇ웃◝あ✽-$◝さ▤ラ-ナ.▥E-$て◝⧗い%")
-if (ae=="dead") bU()return
-if (ae=="fourth_end") return
-if z3("@ ( やnの4!▤#I-5ナ.S◝ZYU!▤#")then eC()return end
-z0("@ 1( u( ◝😐d3-て◝✽ˇ◝🐱く$て◝✽ˇ◝웃あˇ▒&う0!◝😐u-")
-for s in all(am)do
-if z3("@!('◝✽い$ふエ%I%53%ゆ◝e] E$つ`P",s)then z3("@ <|+'+'◝✽ˇ*%$◝さ}◝█さ,!▤#I%%*#4H + ◆_!た#",s)
-elseif z3("@ ('◝✽いI%W3%ふ◝웃き◝う]( ク$}#*%a!◝^_#",s)then z3("@ <|,('☉('∧!た5",s.as)end
+function hE()
+return z0("$`け~ヘツ▒や★コへx7タ83クaIにル8め3…4てろ3…6✽6ル8め6😐cてたほ5✽れ19😐^し1い7✽スクdAカ0✽ス❎★dwも`コ[v}`コャ^~クeoにひ~★^mひ♪あ/や●♪る}$▒ソくナ4ひ▒ヨ~♪やナき^uエを♪よ_?っ.い7☉/ヌ~ウとも^m⌂}XY~|b2ˇサ█うヲのメツ~め02ト3ˇ3き3よkbuqも_Sま⌂3ト`☉2ヌ~◝∧p,^uxu|☉✽vツ♪め02ひ♪●♪⌂こか●4え7ロg▤き4もンニえ7_て0も^g}bO▒ヨ2ひさ★dMへさ6},,~∧bNx^c},,~ひな8ょ5ヘ/x7∧^gxv∧^gxeこっこえacしzウこマ^uイ11し^gxv█5ま❎●さ∧^gxu∧^gxtの}-~こ♥さ}$▒の}(~ま♥な█5ホoムqさえ0ロ|_`たえラた1ヌ~/6トa✽/なえ61ˇ11め12❎8イ^^☉.クaFにイb0☉")
 end
-if z3("@ '◝✽…I%█3-;◝☉] U!▤#I-#9;◝…]!◝⌂♥%")then
-local bR=bo.."/"..cY.ag
-local y=z3("@!( ア*Z$す`,H',<w+!た%I-53;◝…さ∧ ⌂!oP")
-z0("@!1( u'+(◝✽…y3;◝…さヨ ,!ヲ,!^,'+!◝Dさ+ ,!ト,!o,', ⌂!ャっV◝UA",bR,y)
-if z3("@!( ア*Z$す`,H','◝✽…$p◝♥さも")then z3("@!<|B(◝✽…y9%$~rな",y)end
-end
-z0("@!1( u!ハ◝ˇ웃◝あ✽-マ.Eア◝vす)?ヤ◝eさへ")
-end
-function _update()eX()end
-function _draw()eZ()end
-function dR(p)
-local aP=en(v0)
+function _update()eJ()end
+function _draw()eM()end
+function dH(p)
+local aP=dY(v0)
 local ca,sa=cos(aP),sin(aP)
 for y=-11,11 do for x=-11,11 do
 local sx=flr(x*ca+y*sa+8)
@@ -1305,6 +1286,13 @@ local c=sget(sx,sy)
 if c!=15 then pset(flr(p.x)+8+x,flr(p.y)+8+y,c)end
 end
 end end
+end
+function fb(p,b,oy,bA)
+if p.vy>=0 and not b.hF and oy+p.h<=max(b.y,b.bb or b.y)+bA and p.y+p.h>=b.y then
+p.y=b.y-p.h p.vy=0 p.aN=p.aN or aI==1
+elseif p.vy<=0 and oy>=min(b.y,b.bb or b.y)+b.h-bA and p.y<=b.y+b.h then
+p.y=b.y+b.h p.vy=0 p.aN=p.aN or aI==-1
+end
 end
 __gfx__
 ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff9aaaaaaa9fffffff9aaaaaaa9fffffffffffffffff

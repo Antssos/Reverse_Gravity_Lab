@@ -30,7 +30,7 @@ function contact_hurt()
  if state!="play" and state!="lab" or player.immune>0 then return end
  charge-=10
  if charge<0 then
-  if stage==1 then die() elseif stage==2 then lab_fail("walle destroyed") else third_fail("walle destroyed") end
+  if stage==1 then die() elseif stage==5 then fifth_fail() elseif stage==2 then lab_fail("walle destroyed") else third_fail("walle destroyed") end
  else player.immune=30 sfx(21,3) end
 end
 function check_blades(list)
@@ -676,13 +676,13 @@ function draw_tutorial()
  end
 end
 
-function explosion_start(y)
+function explosion_start(y,sound)
  smoke={} debris={}
   for i=1,12 do
    add(smoke,{x=crack_x+rnd(roof_blast_width),y=y+rnd(8),
     vx=rnd(0.5)-0.25,vy=-rnd(0.18),life=160,r=8+rnd(7)})
   end
-  sfx(stage>=3 and 58 or 60,3)
+  sfx(sound or (stage>=3 and 58 or 60),3)
   for i=1,32 do
    add(debris,{x=crack_x+rnd(roof_blast_width),y=y,vx=rnd(5)-2.5,
     vy=rnd(2),life=110,c=i%3==0 and 10 or 5})
