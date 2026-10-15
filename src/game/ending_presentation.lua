@@ -73,22 +73,17 @@ function ending_present_draw()
   memcpy(0x6000,0x8000,0x2000)
   ending_title(12,13)
  end
- if t>=120 and t<1020 then
-  local n=flr((t-120)/300)+1 local u=(t-120)%300
-  local fade=min(1,min(u/15,(299-u)/15))
-  local inks={0,15,10,8,12} local ink=inks[1+ceil(max(0,fade)*4)]
-  local words=ending_words[ending]
-  ending_lines(words[n],108-flr(u/150),ink)
+ if t<900 or t>=1260 and e.mail==0 then
+  local n=min(3,flr(t/300)+1)
+  ending_lines(ending_words[ending][n],108,12)
  elseif t>=1140 and t<1260 then ui_text("by Ants.",48,61,12) end
  if t>=1500 then
-  local c=e.mail==0 and 13 or 12
-  rectfill(115,15,126,24,0) rect(116,16,125,23,c)
-  line(116,16,121,20,c) line(121,20,125,16,c)
-  if e.mail==0 then key_hint("F","Read",96,27,12)
+  if e.mail==0 then
+   pal(7,12) pal(5,10) pal(11,13) pal(6,8)
+   draw_gift(114,6,true) pal()
   else
-   for i=0,15 do pal(i,i,1) end
-   cls(0) ending_title(7,10)
-   modal_popup(e.choice,ending_words[ending][4])
+   pal(7,12) pal(12,1) pal(1,15) pal(6,8) pal(9,6) pal(8,7)
+   modal_popup(e.choice,ending_words[ending][4],true) pal()
   end
  end
  return true
@@ -104,8 +99,8 @@ function ending_title(ink,accent)
   for y=1,5 do for col=0,4 do
    if band(shr(ord(rows,y)-64,4-col),1)==1 then
     local px=x+(i-1)*12+col*2+flr((5-y)/2)
-    rectfill(px+1,6+y*2,px+2,7+y*2,accent)
-    rectfill(px,5+y*2,px+1,6+y*2,ink)
+    rectfill(px+1,12+y*2,px+2,13+y*2,accent)
+    rectfill(px,11+y*2,px+1,12+y*2,ink)
    end
   end end
  end

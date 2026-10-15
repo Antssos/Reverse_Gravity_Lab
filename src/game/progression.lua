@@ -54,15 +54,15 @@ function reward_update()
  interact_before=true f_before=true _ENV[9]=true
  return true
 end
-function draw_gift(x,y)
+function draw_gift(x,y,notice)
  x-=8 y-=4
- local c=run.pending and (fifth_ui_age or frame)%30<15 and 11 or 6
+ local c=(notice or run.pending) and (fifth_ui_age or frame)%30<15 and 11 or 6
  circfill(x+7,y+3,2,c) rectfill(x+5,y+3,x+9,y+4,c)
  line(x+4,y+5,x+10,y+5,c) pset(x+7,y+7,c)
- if run.pending then key_hint("F","",x+12,y) end
+ if notice or run.pending then key_hint("F","",x+12,y) end
 end
-function modal_popup(selected,letter)
- camera() pal() rectfill(16,28,111,99,1)
+function modal_popup(selected,letter,overlay)
+ camera() if not overlay then pal() end rectfill(16,28,111,99,1)
  rect(16,28,111,99,12) rect(17,29,110,98,12) rect(19,31,108,96,12)
  line(22,35,36,35,12) line(22,37,28,37,7)
  line(95,91,105,91,12) line(101,89,105,89,7)
