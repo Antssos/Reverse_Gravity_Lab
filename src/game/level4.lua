@@ -9,8 +9,7 @@ function start_fourth(retry)
  gate={x=5,y=8,w=18,h=20} del(platforms,exit_floor)
  local floor=walls[3] floor.y=184 floor.h=8 floor.w=256 del(walls,walls[4])
  slots={{age=0,next=60},{age=0,next=90},{age=0,next=150},{age=0,next=120}}
- slots[5]={age=0,next=120}
- for i=1,5 do slots[i].craft=new_quad(i) end
+ for i=1,4 do slots[i].craft=new_quad(i) end
  quad_phase(slots[1].craft,movers[3].clock)
  break_walls={structures[3],structures[2]}
  flashes={{x=236,y=56,life=0,scar=true}}
@@ -19,7 +18,6 @@ function start_fourth(retry)
  cam_x=flr(mid(0,player.x-56,128)) cam_y=flr(mid(0,player.y-56,64))
 end
 function fourth_quad(i)
- if i==5 then return {x=230,y=54,w=12,h=6,axis="y",lo=54,hi=166,dir=1,speed=0.3,vertical_fire=true} end
  if i==3 and player.x<24 and player.y<166 then return end
  if i==3 then return {x=7,y=166,w=12,h=6,axis="y",lo=4,hi=166,dir=-1,speed=0.3,vertical_fire=true} end
  return {x=104,y=94,w=12,h=6,axis="x",lo=96,hi=204,dir=1,speed=0.45}

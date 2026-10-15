@@ -101,14 +101,11 @@ function fifth_world(s)
 end
 
 function fifth_hud()
+ if state!="play" then return end
  camera() draw_charge()
  print("DR.RED",2,21,8) print(boss.hp.."/"..boss.max_hp,91,21,7)
  rect(2,15,125,18,5)
  if boss.hp>0 then rectfill(3,16,3+flr(121*boss.hp/boss.max_hp),17,boss.phase==2 and 9 or 8) end
- if run.pending==4 and state=="play" then
-  local size=10+2*sin(fifth_ui_age/90)
-  draw_gift(112,10,size)
- end
  if deployed then
   print("shells "..turret.energy.."/"..fifth_config.tank,2,112,11)
   print("space: fire   s: exit",2,121,7)

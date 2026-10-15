@@ -1,0 +1,11 @@
+RUNNING: C:\Users\Ants\Desktop\GameJam\tmp\fourth-spawn-safe.p8
+
+INFO: PASS: zero-charge spawn survives and leaves corridor, no immunity
+
+INFO: PASS: zero-charge spawn survives and leaves corridor, no immunity
+
+INFO: PASS: zero-charge spawn survives and leaves corridor, no immunity
+
+INFO: PASS: zero-charge spawn survives and leaves corridor, no immunity
+
+INFO: PASS: both gravity entries and repeated F respawns are safe

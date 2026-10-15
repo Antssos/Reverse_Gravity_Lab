@@ -85,6 +85,7 @@ end
 function start_round()
  if state!="dead" then run=nil end
  stage=1 gravity=1
+ fifth_ui_age=nil
  player=new_player(80,92)
  -- First-level exit disabled; retain its placement for later use.
  -- door={x=148,y=76,w=32,h=32}
@@ -570,6 +571,8 @@ function charge_bars(n)
 end
 
 function draw_charge()
+ if state!="play" and state!="lab" then return end
+ if run.pending then draw_gift(114,6,1+sin((fifth_ui_age or frame)/90)) end
  local count=level.capacity/5 local right=4+count*9
  rect(3,2,right,10,7) rectfill(right+1,4,right+2,8,7)
  for i=1,count do
