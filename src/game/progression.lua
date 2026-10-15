@@ -84,8 +84,8 @@ function modal_popup(selected)
   ui_text(title,51-#title*2,49,7)
   choice_boxes(selected,"ACCEPT","REJECT")
  end
- pair_hint("Select",24,104)
- key_hint("F","Confirm",80,104)
+ pair_hint("Select",16,104)
+ key_hint("F","Confirm",73,104)
 end
 function draw_reward()
  modal_popup(reward_choice)

@@ -562,6 +562,7 @@ function draw_charge()
  if state!="play" and state!="lab" then return end
  draw_gift(114,6)
  local count=level.capacity/5 local right=4+count*9
+ rectfill(3,2,right,10,0)
  rect(3,2,right,10,7) rectfill(right+1,4,right+2,8,7)
  for i=1,count do
   local x=5+(i-1)*9

@@ -183,6 +183,7 @@ function draw_crusher(h)
 end
 function draw_charge()
  local count=level.capacity/5 local right=4+count*9
+ rectfill(3,2,right,10,0)
  rect(3,2,right,10,7) rectfill(right+1,4,right+2,8,7)
  for i=1,count do
   local x=5+(i-1)*9
