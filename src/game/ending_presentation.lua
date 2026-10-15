@@ -75,7 +75,7 @@ function ending_present_draw()
  ending_title(12,13)
  if t<900 then
   ending_lines(ending_words[ending][flr(t/300)+1],108,12)
- elseif t<1200 then ui_text("by ants",50,108,12) end
+ elseif t<1200 then ui_text("by Ants",50,108,12) end
  pal(7,12) pal(5,10) pal(11,14) pal(6,8)
  draw_gift(114,6,t>=1500)
  if t>=1200 and t<1500 then key_hint("F","Menu",96,118,12) end
