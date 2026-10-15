@@ -168,14 +168,7 @@ function destroy_craft(c,credited)
  for s in all(slots) do
   if s.craft==c then
    s.craft=nil s.age=300
-   if stage==3 and state=="play" then charge=min(level.capacity,charge+5)
-   elseif credited then
-     for b in all(bombs) do
-      if b.owner==c then
-       del(bombs,b) b.value=3 b.w=8 b.h=13 add(batteries,b) cell_budget()
-      end
-     end
-   end
+   if credited and (stage==3 or stage==4) then cell_scatter(c) end
    third_explosion(c)
    return
   end
@@ -210,7 +203,7 @@ function step_projectiles(list,harm)
    end
    if harm then
     for c in all(crafts) do
-     if (c!=b.owner or b.age>30) and touch(b,c) then destroy_craft(c,b.counter) removed=true break end
+     if (c!=b.owner or b.age>30) and touch(b,c) then destroy_craft(c,true) removed=true break end
     end
    end
    for s in all(solids) do if overlap(b,s) then removed=true break end end
@@ -368,3 +361,14 @@ function _init()
 end
 function _update() update_third() end
 function _draw() draw_third() end
+
+-- Two distinct compass directions; diagonal speed equals cardinal speed.
+function cell_scatter(c)
+ local direction=flr(rnd(8))
+ for i=1,2 do
+  if i==2 then direction=(direction+1+flr(rnd(7)))%8 end
+  local angle=direction/8
+  add(batteries,{x=c.x+c.w/2-4,y=c.y+c.h/2-6.5,w=8,h=13,value=3,vx=cos(angle)*1.4,vy=sin(angle)*1.4})
+ end
+ cell_budget()
+end

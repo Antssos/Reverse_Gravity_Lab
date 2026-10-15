@@ -142,38 +142,38 @@ function cell_solids()
  if stage==2 then return lab_solids() end
  return {{x=0,y=level.floor,w=192,h=16},{x=0,y=0,w=192,h=level.ceiling}}
 end
+-- One swept movement per axis, independent of the four player physics substeps.
 function cell_step()
- cell_budget()
  local solids=cell_solids() local g=level.battery_g*(stage==1 and 1 or gravity)
  local width=stage>=3 and stage!=5 and 256 or 192 local height=stage>=3 and stage!=5 and 192 or stage>=2 and lab.height or 128
  local hazards={}
  for h in all(stage>=3 and stage!=5 and blades or stage>=2 and lab.pits or pits) do add(hazards,crusher_box(h)) end
  for b in all(batteries) do
-  local nearby={} local reach=abs(b.vx)+abs(b.vy)+abs(g)+8
-  for s in all(solids) do
-   if b.x+b.w+reach>s.x and b.x-reach<s.x+s.w and b.y+b.h+reach>s.y and b.y-reach<s.y+s.h then add(nearby,s) end
-  end
-  for step=1,4 do
-   for axis in all({"x","y"}) do
-    local old=b[axis] local size=axis=="x" and "w" or "h" local velocity=axis=="x" and "vx" or "vy"
-    if axis=="x" then b.x+=b.vx/4 else integrate_y(b,g,0.25) end
-    for s in all(nearby) do
-     if overlap(b,s) then
-      if old+b[size]<=s[axis] then b[axis]=s[axis]-b[size] elseif old>=s[axis]+s[size] then b[axis]=s[axis]+s[size]
-      else b[axis]=old+b[size]/2<s[axis]+s[size]/2 and s[axis]-b[size] or s[axis]+s[size] end
-      local previous=axis=="x" and s.previous_x or s.previous_y
-      b[velocity]=2*(previous and s[axis]-previous or 0)-b[velocity] break
-     end
+  b.vy+=g
+  for axis in all({"x","y"}) do
+   local size=axis=="x" and "w" or "h" local velocity=axis=="x" and "vx" or "vy"
+   local cross=axis=="x" and "y" or "x" local span=axis=="x" and "h" or "w"
+   local old=b[axis] local speed=b[velocity] local target=old+speed local hit=nil
+   for s in all(solids) do
+    if b[cross]<s[cross]+s[span] and b[cross]+b[span]>s[cross] then
+     if speed>0 and old+b[size]<=s[axis] and target+b[size]>=s[axis] then target=s[axis]-b[size] hit=s
+     elseif speed<0 and old>=s[axis]+s[size] and target<=s[axis]+s[size] then target=s[axis]+s[size] hit=s
+     elseif old<s[axis]+s[size] and old+b[size]>s[axis] and target<s[axis]+s[size] and target+b[size]>s[axis] then
+      target=old+b[size]/2<s[axis]+s[size]/2 and s[axis]-b[size] or s[axis]+s[size] hit=s end
     end
    end
-   if b.x<4 or b.x+b.w>width-4 then b.x=mid(4,b.x,width-4-b.w) b.vx=-b.vx end
-   if b.y<0 or b.y+b.h>height then b.y=mid(0,b.y,height-b.h) b.vy=-b.vy end
-   local lost=false
-   for h in all(hazards) do if overlap(b,h) then lost=true break end end
-   for bomb in all(bombs or {}) do if overlap(b,bomb) then lost=true break end end
-   if lost then burst(b) del(batteries,b) break end
-   if collect_cell(player,b) then break end
+   b[axis]=target
+   if hit then
+    local previous=axis=="x" and hit.previous_x or hit.previous_y
+    b[velocity]=2*(previous and hit[axis]-previous or 0)-speed
+   end
   end
+  if b.x<4 or b.x+b.w>width-4 then b.x=mid(4,b.x,width-4-b.w) b.vx=-b.vx end
+  if b.y<0 or b.y+b.h>height then b.y=mid(0,b.y,height-b.h) b.vy=-b.vy end
+  local lost=false
+  for h in all(hazards) do if overlap(b,h) then lost=true break end end
+  for bomb in all(bombs or {}) do if overlap(b,bomb) then lost=true break end end
+  if lost then burst(b) del(batteries,b) else collect_cell(player,b) end
  end
 end
 function deploy_update()
