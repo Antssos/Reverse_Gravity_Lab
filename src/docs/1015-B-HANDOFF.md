@@ -71,3 +71,10 @@ C须调整integrate_fifth.py里覆盖fifth_talk、fifth_story、fifth_victory、
 ## 检查与容量
 
 仅静态检查；遵照AGENTS未运行任何测试、游戏启动或构建。静态核对了A当前turret.charge/locked、lasers、fifth_scene_wait字段及现有全图投影、SFX手册。模块约5.2K字符（未做整卡token统计），完整卡带token与字符容量由C整合后统一校验。本分支不提交生成产物。
+
+## C合入后的静态复核
+
+- PICO-8本地手册明确46..49为声道0..3当前SFX索引；因此stat(49)对应爆炸所在声道3。explosion_start显式接收60并调用sfx(60,3)，音频数据第60槽头部00090000（speed=9、loop start/end=0），没有循环。scene_blast先停止music，演出暂停期间不会有普通战斗音效抢占。blast前两帧不结束，此后仅在stat(49)!=60时切标题并播放曲目7；没有沿用旧160帧计时。
+- 第三阶段开始即有全图scale；镜头到位后fill恰15更新帧，hold恰15更新帧，再wait恰30更新帧才调用finale锁定。Sol按F后fly恰60更新帧；Terra每次最多3世界像素，最后不足3时视为碰撞并爆炸。
+- 可选fifth_cancel_charge在当前A中未定义，且phase入口已直接清空turret.charge并设置locked。C可从生成代码删除该可选分支，不影响当前规则。
+- 本次仅阅读源码、音频头和本地手册、执行git diff --check；未运行测试、启动游戏或构建。暂无需要修改的业务逻辑。
