@@ -488,6 +488,13 @@ lua=''.join(p if i%2 else re.sub(r'\) +end\b',')end',p) for i,p in enumerate(pie
 # Named function headers end with a delimiter; their line break is optional.
 pieces=re.split(r'("(?:\\.|[^"\\])*")',lua)
 lua=''.join(p if i%2 else re.sub(r'(function [A-Za-z_]\w*\([^\n)]*\))\n',r'\1',p) for i,p in enumerate(pieces))
+# A call's closing delimiter separates it from the following end keyword.
+# Preserve lines containing control flow, including PICO-8's line-scoped shorthand.
+pieces=re.split(r'("(?:\\.|[^"\\])*")',lua)
+masked=''.join(' '*len(p) if i%2 else p for i,p in enumerate(pieces))
+cuts={m.start()+1 for m in re.finditer(r'\)\n(?=end\b)',masked)
+      if not re.search(r'\b(if|while|for)\b',masked[masked.rfind('\n',0,m.start())+1:m.start()])}
+lua=''.join(c for i,c in enumerate(lua) if i not in cuts)
 candidate.write_text(head+lua+'\n'+art+'\n'+audio,encoding='utf-8')
 resource_audit=audit_resources(candidate)
 (tmp/'resource-audit.json').write_text(json.dumps(resource_audit,indent=2),encoding='utf-8')

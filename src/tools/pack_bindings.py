@@ -25,6 +25,10 @@ def pack(code,excluded=()):
     # Registration order is independent: forwarding runners resolve on use.
     orders=[rows,sorted(rows,key=lambda row:row.split('\t')[-1][::-1]),
             sorted(rows,key=lambda row:(len(row.split('\t')[-1]),row.split('\t')[-1]))]
+    orders += [sorted(rows), sorted(rows,key=lambda row:row.split('\t')[-1])]
+    orders += [sorted(rows,key=lambda row:(row.split('\t')[-1][-n:],row)) for n in (2,4,8,16)]
+    orders += [sorted(rows,key=lambda row:(len(row)//n,row)) for n in (16,64,256)]
+    orders += [list(reversed(order)) for order in orders[:]]
     candidates=[]
     for order in orders:
         chunks=[];chunk=[];size=0

@@ -112,11 +112,13 @@ end
 -- x, y, parent, entry chapter, glyph, label, entry action, action argument.
 function flow_prepare()
  flow_x=0
- flow_nodes=dialog_rows("24|48|0|1|1|LEVEL 1|0|0;66|48|1|1|D|EVE TRANSMISSION|1|0;108|84|2|2|G|GIFT 1|2|1;158|48|3|2|2|LEVEL 2|0|0;200|48|4|2|D|SURVEILLANCE|3|0;242|84|5|3|G|GIFT 2|2|2;292|48|6|3|3|LEVEL 3|0|0;334|48|7|3|D|EVE DIALOGUE|4|0;376|48|8|3|?|SAVE EVE OR GET OUT|5|0;376|84|9|3|L|LUNA|10|Luna;420|48|9|4|G|GIFT 3|2|3;470|48|11|4|4|LEVEL 4|0|0;512|48|12|4|D|RESCUE TRANSMISSION|6|0;554|84|13|5|G|GIFT 4|2|4;604|48|14|5|5|LEVEL 5|0|0;646|48|15|5|D|BOSS DIALOGUE|7|0;688|48|16|5|2|BOSS PHASE 2|8|0;730|48|17|5|?|FINAL REWARD CHECK|9|0;776|76|18|5|T|TERRA|10|Terra;776|92|18|5|S|SOL|10|Sol;24|20|1|1|*|CLEAR LEVEL 1|11|1;158|20|4|2|*|CLEAR LEVEL 2|11|2;292|20|7|3|*|CLEAR LEVEL 3|11|3;470|20|12|4|*|CLEAR LEVEL 4|11|4;604|20|15|5|*|CLEAR LEVEL 5|11|5")
- flow_mask=dget(5)
- if dget(6)!=1 then
-  flow_mask=0
-  for i=1,#flow_nodes do if flow_nodes[i][4]<=max(1,dget(4)) then flow_mask=bor(flow_mask,flow_bit(i)) end end
+ flow_nodes=dialog_rows("24|48|0|1|1|LEVEL 1|0|0;66|48|1|1|D|EVE TRANSMISSION|1|0;108|84|2|2|G|GIFT 1|2|1;158|48|3|2|2|LEVEL 2|0|0;200|48|4|2|D|SURVEILLANCE|3|0;242|84|5|3|G|GIFT 2|2|2;292|48|6|3|3|LEVEL 3|0|0;334|48|7|3|D|EVE DIALOGUE|4|0;376|48|8|3|?|SAVE EVE OR GET OUT|5|0;376|84|9|3|L|LUNA|10|Luna;420|48|9|4|G|GIFT 3|2|3;470|48|11|4|4|LEVEL 4|0|0;512|48|12|4|D|RESCUE TRANSMISSION|6|0;554|84|13|5|G|GIFT 4|2|4;604|48|14|5|5|LEVEL 5|0|0;646|48|15|5|D|BOSS DIALOGUE|7|0;688|48|16|5|2|BOSS PHASE 2|8|0;730|48|17|5|D|FINAL SCENE|9|0;688|84|17|5|T|TERRA|10|Terra;776|48|18|5|S|SOL|10|Sol;24|20|1|1|*|CLEAR LEVEL 1|11|1;158|20|4|2|*|CLEAR LEVEL 2|11|2;292|20|7|3|*|CLEAR LEVEL 3|11|3;470|20|12|4|*|CLEAR LEVEL 4|11|4;604|20|15|5|*|CLEAR LEVEL 5|11|5")
+ flow_tip=1
+ flow_mask=dget(6)==1 and dget(5) or 0
+ for i=1,#flow_nodes do
+  local n=flow_nodes[i]
+  if n[7]==0 and n[4]==stage or n[8]==ending then flow_tip=i end
+  if dget(6)!=1 and n[4]<=max(1,dget(4)) then flow_mask=bor(flow_mask,flow_bit(i)) end
  end
 end
 function flow_bit(i) return shl(0x0.0001,i-1) end
@@ -124,6 +126,7 @@ function flow_enabled(i) return band(flow_mask,flow_bit(i))!=0 end
 function flow_toggle()
  local on=not flow_enabled(flow) local i=flow
  if on then
+  if flow_nodes[i][7]!=11 then flow_tip=i end
   while i>0 do flow_mask=bor(flow_mask,flow_bit(i)) i=flow_nodes[i][3] end
  else
   for j=i,#flow_nodes do
@@ -160,23 +163,27 @@ end
 function flow_draw()
  pal(10,15) cls(0) ui_text("SELECT LEVEL",2,1,15)
  clip(0,10,128,94) camera(flr(flow_x),0)
+ local path={} local ancestor=flow_tip
+ while ancestor>0 do path[ancestor]=flow_enabled(ancestor) ancestor=flow_nodes[ancestor][3] end
  for i=1,#flow_nodes do
   local n=flow_nodes[i] local p=flow_nodes[n[3]]
-  if p then flow_link(p,n,flow_enabled(i) and 10 or 5,n[7]>=10 and 1 or 2) end
+  if p then flow_link(p,n,path[i] and 10 or flow_enabled(i) and 3 or 5,n[7]>=10 and 1 or 2) end
  end
- fillp(0x5a5a)
+ fillp(0x5a5a) line(108,100,776,100,5)
  for j=1,4 do
   local n=flow_nodes[j==3 and 11 or j==4 and 14 or j*3]
-  line(n[1],n[2],n[1],100,5) line(n[1],100,730,100,5)
+  local c=run.expired[n[8]] and 10 or 5
+  line(n[1],n[2],n[1],100,c)
+  if c==10 then line(n[1],100,776,100,c) end
  end
- line(730,100,730,48,5) fillp()
+ line(776,100,776,48,dget(3)>0 and 10 or 5) fillp()
  for k=1,#flow_nodes do
   local n=flow_nodes[k] local x,y=n[1],n[2] local kind=n[7]
-  local c=flow==k and 7 or flow_enabled(k) and 10 or 5
+  local c=flow==k and 7 or path[k] and 10 or flow_enabled(k) and 3 or 5
   if kind==11 then
    local earned=band(dget(7),shl(1,n[8]-1))!=0
    circfill(x,y,7,earned and 3 or 0) circ(x,y,7,c)
-  elseif kind==2 or kind==5 or kind==9 then
+  elseif kind==2 or kind==5 then
    for d=-7,7 do local w=7-abs(d) line(x-w,y+d,x+w,y+d,0) pset(x-w,y+d,c) pset(x+w,y+d,c) end
   else
    local w,h=kind==0 and 20 or 11,kind==0 and 12 or 6
@@ -192,5 +199,5 @@ function flow_draw()
   if n[7]==11 then label=label..(band(dget(7),shl(1,n[8]-1))!=0 and " DONE" or " TODO") end
  end
  ui_text(label,2,110,(flow==0 or flow_enabled(flow)) and 7 or 5)
- pair_hint("Select",1,120) key_hint("F","Confirm",52,120) key_hint("P","Toggle",92,120)
+ pair_hint("Select",1,120) key_hint("F","Confirm",54,120)
 end
