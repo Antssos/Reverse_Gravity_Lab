@@ -22,6 +22,7 @@ function start_fifth(entry)
 end
 
 function fifth_reset()
+ scene=nil ending=nil
  stage=5 state="play" frame=0 gravity=fifth_entry.gravity
  lab={width=192,platform_width=32,fixed_width=40,lift_travel=28}
  level.capacity=run.capacity or 25 lab.capacity=level.capacity
