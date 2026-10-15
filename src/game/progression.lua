@@ -76,7 +76,7 @@ function modal_popup(selected,letter,overlay)
  if letter then
   ui_text("EVE",45,42,7)
   ending_lines(letter,52,7,14,51)
-  choice_boxes(selected,"CONFIRM","RESTART")
+  rect(42,86,85,94,12) ui_text("CONFIRM",50,88,7)
  elseif state=="choice" then
   ui_text("YOUR CHOICE?",22,42,7)
   choice_boxes(selected,"GET OUT","RETURN")
