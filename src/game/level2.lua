@@ -145,13 +145,14 @@ function lab_unload()
  if deposited>=lab.target then lab_complete() end
 end
 
--- Six surveillance beats; keep the established 15-second music/input handoff.
+-- Scan audio ends on the same frame that the surveillance feed appears.
 bridge_text="GRAVITY LAB\nSYSTEM FAILURE\n\nCORE STATUS: OFFLINE|REMOTE ACCESS DETECTED\n\nDR.RED NETWORK\nCONNECTED|CAM-07 ONLINE\nTARGET FOUND\n\nUNIT: WALLE\nLOCATION: OUTDOOR STORAGE|DR.RED // COMMAND\n\nYOU BROKE MY LAB.|DEPLOY HUNTERS.\n\nHUNTER-01 ONLINE\nHUNTER-02 ONLINE|TARGET: WALLE\n\nPURSUIT START"
 function lab_complete()
  run.done[2]=true
  state="lab_clear" bridge_age=run.seen.bridge and 450 or 0 frame=0 brief_page=nil deposited=lab.target charge=0
- music(-1,1500)
- if run.seen.bridge then load_third_resources() music(0,1500,7) end
+ music(-1)
+ if run.seen.bridge then load_third_resources() music(0,0,7)
+ else sfx(5,3) end
 end
 function update_lab()
  local p_down=stat(28,19)
@@ -171,10 +172,12 @@ function update_lab()
   end
   if bridge_loader then
    assert(coresume(bridge_loader))
-   if costatus(bridge_loader)=="dead" then bridge_loader=nil music(0,1500,7) end
+   if costatus(bridge_loader)=="dead" then bridge_loader=nil end
   end
-  if bridge_age>=450 then run.seen.bridge=true end
-  menu_continue(start_third,bridge_age>=450) return
+  if bridge_age<180 and bridge_age%50==0 then sfx(5,3) end
+  if bridge_age==180 then sfx(-1,3) music(0,0,7) end
+  if bridge_age>=450 and not bridge_loader then run.seen.bridge=true end
+  menu_continue(start_third,bridge_age>=450 and not bridge_loader) return
  end
  player.immune=max(0,player.immune-1)
  lab_time+=1 frame+=1 flip_cooldown=max(0,flip_cooldown-1)

@@ -63,7 +63,7 @@ function decode_frame(data,dest,size,delta)
  local pos=0
  if not delta then memset(dest,0,size) end
  for i=1,#data,2 do
-  if bridge_loader and i%64==1 then yield() end
+  if bridge_loader and i%128==1 then yield() end
   local byte=tonum("0x"..sub(data,i,i+1))
   local count,c=flr(byte/16)+1,byte%16
   for j=1,count do
@@ -192,7 +192,7 @@ if third_art and not logic_level3:
     first=first.replace('spr(id,flr(p.x),flr(p.y),2,2,facing_left,stage==2 and gravity<0)',
         'local flip=facing_left if stage>=3 then flip=p.vx<0 end\n spr(id,flr(p.x),flr(p.y),2,2,flip,stage>1 and gravity<0)')
 if third_art:
-    third=third.replace(' if not bridge_age then music(0,0,7) end',' load_third_resources()\n if not bridge_age then music(0,0,7) end')
+    third=third.replace(' if not carry then music(0,0,7) end',' if not carry then load_third_resources() music(0,0,7) end')
 third=third.replace('function draw_third()\n','function draw_third()\n camera() pal()\n')
 # Lab and rooftop movement retain their different contact tolerances while
 # sharing horizontal clipping, four-substep integration and floor resolution.
@@ -352,7 +352,7 @@ if face:
     lua=lua[:face.start()]+'    land_on(p,b,oy,tolerance)'+lua[face.end():]
     lua+='\nfunction land_on(p,b,oy,tolerance)\n'+body+'\nend\n'
 hot={}
-for name in ('radio_begin','fifth_items','fifth_beam_draw','land_on','robot_turn','reverse_text','iteration_draw','cell_step','mini_world','mini_background','step_projectiles','hit_solid','collect_cell','burst','draw_charge','deployed_move','effect'):
+for name in ('fourth_fog','fourth_route','fifth_items','fifth_beam_draw','land_on','robot_turn','reverse_text','iteration_draw','cell_step','mini_world','mini_background','step_projectiles','hit_solid','collect_cell','burst','draw_charge','deployed_move','effect'):
     a=lua.index('function '+name+'(')
     m=re.search(r'\nfunction ',lua[a+1:]);b=a+1+m.start() if m else len(lua)
     endfunc=lua.rfind('\nend',a,b)+4
@@ -463,7 +463,8 @@ from pack_bindings import pack as pack_bindings
 lua,bindings=pack_bindings(lua,[short.get("start_round","start_round")])
 print('Shared forwarding bindings:',bindings)
 art=(src/'data/art.p8data').read_text()
-audio=(src/'data/audio.p8data').read_text()
+from radio_audio import with_scan
+audio=with_scan((src/'data/audio.p8data').read_text())
 head='pico-8 cartridge // http://www.pico-8.com\nversion 43\n__lua__\n'
 candidate=tmp/('game-split-build.p8' if split_levels else 'game-build.p8' if single_cart else 'game-optimized.p8')
 lua='\n'.join(line.strip() for line in lua.splitlines() if line.strip())

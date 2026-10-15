@@ -1,8 +1,8 @@
 {
   "baseline": "509b4e6",
   "capacity": {
-    "tokens": 8015,
-    "characters": 65049
+    "tokens": 8192,
+    "characters": 65204
   },
   "resources": [
     {
@@ -31,20 +31,28 @@
       "sha256": "3bddb08d0803254c3f6c122c49af8872601a3a1781ece5a7017a3cac6825a5db"
     }
   ],
-  "cartridge_gfx_map_audio_sections_equal": true,
+  "cartridge_gfx_map_audio_sections_equal": false,
   "packed_program_audit": {
-    "programs_inspected": 514,
-    "distinct_call_targets": 208,
+    "programs_inspected": 502,
+    "distinct_call_targets": 207,
     "unresolved_calls": []
   },
   "runtime_tests_run": false,
   "gameplay_launched": false,
   "artifacts": {
-    "src/carts/practice.p8": "9abc5750c6f22165f0e09b44b3e2a8eb848e53cd96f435bc402cbe9a0c514b34",
-    "src/carts/level2_preview.p8": "9abc5750c6f22165f0e09b44b3e2a8eb848e53cd96f435bc402cbe9a0c514b34",
-    "src/carts/level3_preview.p8": "9abc5750c6f22165f0e09b44b3e2a8eb848e53cd96f435bc402cbe9a0c514b34",
-    "src/carts/level5_preview.p8": "9abc5750c6f22165f0e09b44b3e2a8eb848e53cd96f435bc402cbe9a0c514b34",
-    "src/carts/collector_preview.p8": "fc97173c0d6dbfa62004b4febd7feade7dcfce47ebcda4f130fc5559a2ab9973",
-    "src/carts/level23_bridge_preview.p8": "3e4eabf968042b6596b4e98c8a1310375c828b5d04208517388cc28562bc45e2"
+    "src/carts/practice.p8": "b6759992f06ac888c5e8a118761d7654ef12a38b1370af9e72a999793220e5c2",
+    "src/carts/level2_preview.p8": "b6759992f06ac888c5e8a118761d7654ef12a38b1370af9e72a999793220e5c2",
+    "src/carts/level3_preview.p8": "b6759992f06ac888c5e8a118761d7654ef12a38b1370af9e72a999793220e5c2",
+    "src/carts/level5_preview.p8": "b6759992f06ac888c5e8a118761d7654ef12a38b1370af9e72a999793220e5c2",
+    "src/carts/collector_preview.p8": "4af9714f40cc9e6b5419295cfca792b40b76971cdb782128d48921ca67dab342",
+    "src/carts/level23_bridge_preview.p8": "7a998fc7683c783c2f9b14b51ccb73824993402aff292652ae73acfef4c1febd"
+  },
+  "cartridge_resource_changes": {
+    "sfx_slots": [
+      5
+    ],
+    "music_equal": true,
+    "gfx_equal": true,
+    "map_equal": true
   }
 }

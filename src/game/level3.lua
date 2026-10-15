@@ -6,6 +6,7 @@ third={width=256,height=192,gap=28,moving_width=32,fixed_width=40,target=150,
  eva_y=52,eva_lo=28,eva_hi=206,eva_interval=30}
 
 function start_third(seed)
+ local carry=state=="lab_clear" or bridge_age==true
  local gap=third.gap local fixed=third.fixed_width local moving=third.moving_width
  local birth_y=third.birth_y local low_y=third.low_y
  srand(seed or 31415)
@@ -38,7 +39,7 @@ function start_third(seed)
  blades={shredder,{x=4,y=0,w=248,h=4},{x=4,y=188,w=248,h=4}}
  gate={x=228,y=third.right_y-20,w=16,h=20}
  cam_x=0 cam_y=64
- if not bridge_age then music(0,0,7) end
+ if not carry then music(0,0,7) end
  if bridge_age!=true then round_enter(3) end
  quad_phase(slots[1].craft,0)
  exit_floor=platforms[3] warehouse_talk(3,4) bridge_age=nil

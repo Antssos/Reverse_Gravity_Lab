@@ -27,9 +27,8 @@ function draw_lab_briefing()
  ui_text("F: Next",96,121,6)
 end
 
--- Every radio interruption restores and plays the same static effect.
+-- Every radio interruption plays the same static effect.
 function radio_begin()
- reload(0x3310,0x3310,68)
  sfx(4,3)
 end
 function radio_draw(age)
