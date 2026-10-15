@@ -14,7 +14,7 @@ def source(src):
     game=game.replace('boss_route={{105,39},{62,83},{108,112},{150,82}}','boss_route=dialog_rows("105|39;62|83;108|112;150|82")')
     game=replace_function(game,'fifth_talk','''function fifth_talk(kind)
  fifth_story=kind fifth_page=1
- fifth_pages=dialog_rows(kind=="intro" and "Dr.Red|Again?\\nWith that junk?|8|96;WALLE|EVE. I'm here.\\nI'll stop him.|10|0;SYSTEM|F: charge top-left\\nS: deploy.\\nSPACE: fire.\\nE: gift.|11|0" or "EVE|You came back!\\nYou really came back.|12|64;WALLE|We leave together.\\nNo more quotas.|10|0")
+ fifth_pages=dialog_rows(kind=="intro" and "Dr.Red|Again?\\nWith that junk?|8|96;WALLE|EVE. I'm here.\\nI'll stop him.|10|0;SYSTEM|F: charge top-left\\nS: deploy.\\nSPACE: fire.\\nF: gift.|11|0" or "EVE|You came back!\\nYou really came back.|12|64;WALLE|We leave together.\\nNo more quotas.|10|0")
 end''')
     game=game.replace('lab_layout() lab.lift=', 'fifth_solid_cache=nil lab_layout() lab.lift=')
     game=game.replace('stage=5 state="play" frame=0 gravity=fifth_entry.gravity','reload(0,0,0x3000) reload(0x3100,0x3100,0x1200) third_resources_ready=nil\n stage=5 state="play" frame=0 gravity=fifth_entry.gravity')
@@ -28,7 +28,7 @@ end''')
     game=game.replace('run.seen["fifth_"..fifth_story]=true','if fifth_story=="rescue" then run.seen.fifth_rescue=true else run.seen.fifth_intro=true end')
     game=game.replace('if fifth_on_complete then fifth_on_complete(run) end','')
     game=game.replace('lab.pits={{x=8,y=lab.height-8,w=176,h=8},{x=8,y=0,w=176,h=8}}','lab.pits=fifth_pits() fifth_solid_cache=lab_solids()')
-    game=game.replace('all({4,7,8,9,19,22,26,44})','all(split("4,7,8,9,19,22,26,44"))')
+    game=game.replace('all({4,7,9,19,22,26,44})','all(split("4,7,9,19,22,26,44"))')
     game+='\nfunction fifth_pits() return {{x=8,y=lab.height-8,w=176,h=8},{x=8,y=0,w=176,h=8}} end\n'
 
     ability=(src/'level5/abilities.lua').read_text()
@@ -46,7 +46,7 @@ end''')
     code=code.replace('fifth_deploy(s)','deploy_update()').replace('fifth_full_map()','fifth_world(128/lab.height)')
     code=code.replace('fifth_ui_age=0','fifth_ui_age=0 deploy_s=stat(28,22)')
     code=code.replace('local fire=key_pressed(44,44)','local fire=deployed and key_pressed(44,"jump_before")')
-    code=code.replace('local e,f,s,w,p=key_pressed(8,8),key_pressed(9,9),key_pressed(22,22),key_pressed(26,26),key_pressed(19,19)','local e,f,w,p=key_pressed(8,8),key_pressed(9,9),key_pressed(26,26),key_pressed(19,19)')
+    code=code.replace('local f,s,w,p=key_pressed(9,9),key_pressed(22,22),key_pressed(26,26),key_pressed(19,19)','local f,w,p=key_pressed(9,9),key_pressed(26,26),key_pressed(19,19)')
 
 
     original=re.search(r'function fifth_projectiles\(\).*?\nend',code,re.S)[0]

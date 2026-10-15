@@ -94,10 +94,7 @@ function fifth_hud()
  print("DR.RED",2,21,8) print(boss.hp.."/"..boss.max_hp,91,21,7)
  rect(2,15,125,18,5)
  if boss.hp>0 then rectfill(3,16,3+flr(121*boss.hp/boss.max_hp),17,boss.phase==2 and 9 or 8) end
- if run.pending==4 and state=="play" then
-  local size=10+2*sin(fifth_ui_age/90)
-  draw_gift(112-size/2,7-size/2,size) print("e",121,5,7)
- end
+ if state=="play" then draw_gift(114,6) end
  if deployed then
   print("shells "..turret.energy.."/"..fifth_config.tank,2,112,11)
   print("space: fire   s: exit",2,121,7)
@@ -113,13 +110,9 @@ function fifth_draw()
   ui_text("We leave together.",30,88,7)
   ui_text("F: Play again",38,108,6) return
  end
- if reward_open then
-  cls(0) ui_text("YOUR FINAL GIFT",34,20,7)
-  choice_boxes(reward_choice,"HALF BOSS HP","COLLECTOR")
-  ui_text("A/D: SELECT  F: CHOOSE",20,103,7) return
- end
  if deployed then fifth_full_map() else fifth_world() end
  fifth_hud()
  if fifth_story then dialogue_page(fifth_pages[fifth_page]) end
+ if reward_open then draw_reward() end
 end
 function _draw() fifth_draw() end

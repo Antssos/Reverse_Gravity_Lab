@@ -4,17 +4,15 @@ fifth_config={hp=200,tank=50,shot_interval=12,damage=2,
  blast_frames=160}
 
 function fifth_default_run(profile)
- local abilities=profile!="half"
- return {done={true,true,true,true},picked={abilities and 2 or 1,abilities and 2 or 1,abilities and 2 or 1},
-  expired={},half={[2]=not abilities,[3]=not abilities,[4]=not abilities},seen={},capacity=abilities and 50 or 25,
-  bounce=abilities,deploy=abilities,pending=4}
+ return {done={true,true,true,true},picked={true,true,true},
+  expired={},seen={},capacity=50,bounce=true,deploy=true,pending=4}
 end
 
 -- Integration entry: preserve the caller's run table; snapshot entry inventory.
 function start_fifth(entry)
  entry=entry or {}
  run=entry.run or fifth_default_run(entry.profile)
- run.done=run.done or {} run.picked=run.picked or {} run.half=run.half or {}
+ run.done=run.done or {} run.picked=run.picked or {}
  run.seen=run.seen or {} run.expired=run.expired or {}
  if run.pending and run.pending!=4 then run.expired[run.pending]=true run.pending=nil end
  if run.done[4] and not run.picked[4] and not run.expired[4] then run.pending=4 end
@@ -33,12 +31,12 @@ function fifth_reset()
  charge=min(level.capacity,fifth_entry.charge) deposited=0
  turret={x=160,y=76,w=24,h=16,energy=0,cooldown=0,flash=0}
  boss_route={{105,39},{62,83},{108,112},{150,82}}
- boss={x=91,y=27,waypoint=2,w=28,h=24,max_hp=fifth_config.hp/(run.half[5] and 2 or 1),phase=1,hit=0}
+ boss={x=91,y=27,waypoint=2,w=28,h=24,max_hp=fifth_config.hp,phase=1,hit=0}
  boss.hp=boss.max_hp laser=nil deployed=nil
  collector=run.collect and {x=player.x,y=player.y,w=6,h=6} or nil
- reward_open=false reward_choice=nil jump_before=stat(28,44)
+ reward_open=false reward_f=stat(28,9) jump_before=stat(28,44)
  flip_cooldown=0 facing_left=false death_line=nil
- fifth_keys={} for k in all({4,7,8,9,19,22,26,44}) do fifth_keys[k]=stat(28,k) end
+ fifth_keys={} for k in all({4,7,9,19,22,26,44}) do fifth_keys[k]=stat(28,k) end
  fifth_ui_age=0
  next_port=1 supply_clock=0 bomb_clock=0 attack_clock=0
  lab_camera() music(7,1200,7)
@@ -50,7 +48,7 @@ function fifth_talk(kind)
  local pages={
   intro={{"Dr.Red","Back in my lab?\nYou brought a\nscrap heap to war.",8,96},
    {"WALLE","EVE. I'm here.\nI'll shut him down.",10,0},
-   {"SYSTEM","Charge top-left: F.\nS: deploy to aim.\nSPACE: fire shells.\nE opens your gift.",11,0}},
+   {"SYSTEM","Charge top-left: F.\nS: deploy to aim.\nSPACE: fire shells.\nF: interact / gift.",11,0}},
   rescue={{"EVE","You came back...\nYou really came back.",12,64},
    {"WALLE","We leave together.\nNo more quotas.",10,0}}
  }
@@ -158,10 +156,11 @@ function fifth_key(k)
 end
 
 function fifth_update()
+ if reward_update() then return end
  fifth_ui_age+=1
  local fire=fifth_key(44)
  local a,d=fifth_key(4),fifth_key(7)
- local e,f,s,w,p=fifth_key(8),fifth_key(9),fifth_key(22),fifth_key(26),fifth_key(19)
+ local f,s,w,p=fifth_key(9),fifth_key(22),fifth_key(26),fifth_key(19)
  if state=="dead" then if f then fifth_reset() end return end
  if state=="true_end" then if f then start_fifth({profile=stat(6)}) end return end
  if fifth_story then
@@ -190,7 +189,6 @@ function fifth_update()
   if blast_age>=fifth_config.blast_frames then state="rescue" fifth_talk("rescue") end
   return
  end
- if fifth_reward_update(e,stat(28,4),stat(28,7),f) then return end
  if p then fifth_victory() return end
  frame+=1
  for b in all(fifth_solids()) do b.previous_x=b.x b.previous_y=b.y end

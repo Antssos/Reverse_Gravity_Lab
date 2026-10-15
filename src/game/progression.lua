@@ -1,14 +1,14 @@
 -- Round progression, rewards and shared battery abilities.
 function round_enter(n)
- if type(run)!="table" then run={done={},picked={},expired={},half={},seen={},capacity=25} end
+ if type(run)!="table" then run={done={},picked={},expired={},seen={},capacity=25} end
  if run.pending and run.pending!=n-1 then run.expired[run.pending]=true run.pending=nil end
  if run.done[n-1] and not run.picked[n-1] and not run.expired[n-1] then run.pending=n-1 end
  lab=lab or {}
  level.capacity=run.capacity lab.capacity=run.capacity
- local target=n*50/(run.half[n] and 2 or 1)
+ local target=n*50
  if n==1 then level.target=target elseif n==2 then lab.target=target else third.target=target end
  deployed=nil collector=run.collect and {x=player.x,y=player.y,w=6,h=6} or nil
- reward_open=false reward_choice=nil
+ reward_open=false reward_f=stat(28,9)
 end
 function round_goal()
  return stage==1 and level.target or stage==2 and lab.target or third.target
@@ -19,49 +19,66 @@ function round_complete()
  elseif stage==3 then warehouse_capture() else fourth_complete() end
 end
 function reward_update()
- local e=key_pressed(8,"reward_e")
  if not reward_open then
-  if not e or not run.pending or tutorial or brief_page or dialog or state!="play" and state!="lab" then return false end
-  reward_open=true reward_choice=nil reward_ready=false
-  interact_before=true f_before=true
+  if not run.pending or stage==1 and tutorial or stage==2 and brief_page or dialog or fifth_story or state!="play" and state!="lab" or stage==1 and near_recycler() or (stage==2 or stage==5) and touch(player,lab.pod) or (stage==3 or stage==4) and near(gate) then
+   reward_f=stat(28,9) return false
+  end
  end
- local a,d=stat(28,4),stat(28,7)
- if not a and not d then reward_ready=true end
- if reward_ready and a!=d then reward_choice=a and 1 or 2 end
- if key_pressed(9,"reward_f") and reward_choice then
-  local n=run.pending run.picked[n]=reward_choice
-  if reward_choice==1 then run.half[stage]=true
-  elseif n==1 then run.capacity=50
+ local f=key_pressed(9,"reward_f")
+ if not reward_open then
+  if not f then return false end
+  reward_open=true
+ else
+  if not f then return true end
+  local n=run.pending run.picked[n]=true run.pending=nil reward_open=false
+  if n==1 then run.capacity=50 level.capacity=50 lab.capacity=50
   elseif n==2 then run.bounce=true
   elseif n==3 then run.deploy=true
   else run.collect=true collector={x=player.x,y=player.y,w=6,h=6} end
-  run.pending=nil
-  local saved=collector round_enter(stage) collector=saved or collector
-  f_before=true interact_before=true round_complete()
  end
+ interact_before=true f_before=true _ENV[9]=true
  return true
 end
-function draw_gift(x,y,size)
- local w,h=16+size*2,8+size*2
- x-=w/2 y-=h/2
- rectfill(x,y,x+w/2,y+h,9) rect(x,y,x+w/2,y+h,7)
- line(x+w/4,y,x+w/4,y+h,8) line(x,y+h/3,x+w/2,y+h/3,8)
- rectfill(x+13*w/16,y+2*h/8,x+14*w/16-1,y+7*h/8-1,7)
- for i=0,2 do rectfill(x+13*w/16,y+(2+i*2)*h/8,x+w,y+(3+i*2)*h/8-1,7) end
+function draw_gift(x,y)
+ x-=8 y-=4
+ rectfill(x+1,y,x+15,y+8,1) rectfill(x,y+1,x+16,y+7,1)
+ local c=run.pending and (fifth_ui_age or frame)%30<15 and 11 or 6
+ circfill(x+7,y+3,2,c) rectfill(x+5,y+3,x+9,y+4,c)
+ line(x+4,y+5,x+10,y+5,c) pset(x+7,y+7,c)
+ if run.pending then ui_text("F",x+12,y+2,7) end
 end
-function draw_reward()
- camera() cls(0)
- ui_text("CHOOSE YOUR GIFT",34,22,7)
- local labels={"50 CELLS","CELL BOUNCE","S: DEPLOY","COLLECTOR"}
- choice_boxes(reward_choice,"HALF TARGET",labels[run.pending])
- ui_text("A/D: SELECT  F: CHOOSE",20,103,7)
+function modal_popup(selected)
+ camera() pal() rectfill(16,28,111,99,1)
+ rect(16,28,111,99,12) rect(17,29,110,98,12) rect(19,31,108,96,12)
+ line(22,35,36,35,12) line(22,37,28,37,7)
+ line(95,91,105,91,12) line(101,89,105,89,7)
+ line(83,42,83,86,12)
+ -- EVE's white shell, floating arms and blue visor.
+ ovalfill(87,58,104,84,7)
+ ovalfill(85,45,106,63,7) ovalfill(87,49,104,59,0)
+ rectfill(90,52,93,55,12) rectfill(98,52,101,55,12)
+ ovalfill(85,64,88,77,6) ovalfill(104,64,107,77,7)
+ if state=="choice" then
+  ui_text("YOUR CHOICE?",22,42,7)
+  choice_boxes(selected,"GET OUT","RETURN")
+  ui_text("A/D: SELECT",23,75,7)
+ else
+  rectfill(22,41,28,47,9) rect(22,41,28,47,7)
+  line(25,41,25,47,8) line(22,43,28,43,8)
+  ui_text("GIFT RECEIVED",30,42,7)
+  local labels={"50 CELLS","CELL BOUNCE","S: DEPLOY","COLLECTOR"}
+  ui_text(labels[run.pending],23,60,7)
+ end
+ local c=selected and 12 or 7
+ rect(23,83,77,92,c) ui_text("F: CONFIRM",30,86,7)
 end
+function draw_reward() modal_popup() end
 function choice_boxes(selected,left,right)
  for i=1,2 do
-  local x=10+(i-1)*58 local c=selected==i and 10 or 7
-  rect(x,46,x+50,82,c) rect(x+1,47,x+49,81,c)
+  local x=21+(i-1)*30 local c=selected==i and 12 or 7
+  rect(x,55,x+28,70,c)
   local label=i==1 and left or right
-  ui_text(label,x+25-#label*2,62,c)
+  ui_text(label,x+14-#label*2,61,7)
  end
 end
 function collect_cell(who,b)
@@ -164,12 +181,12 @@ function iteration_update()
 end
 function iteration_draw()
  if stage==5 then fifth_draw() return end
- if reward_open then draw_reward() return end
  if deployed and stage==4 then mini_world() else base_draw() end
  if state=="play" or state=="lab" then
   if not deployed then draw_collector() end
  end
  if state=="gift_intro" then gift_intro_draw() end
+ if reward_open then draw_reward() end
 end
 -- EVE's first-level gift transmission precedes the existing accident.
 function gift_intro_update()
@@ -189,8 +206,8 @@ function gift_intro_draw()
   draw_speech("E??",({"Hey, little guy,\nprepared two GIFTS.","One is for you.","Another is for RED!"})[page-1],12)
   pal(7,5) pal(6,5) pal(12,5) draw_portrait(64) pal(0)
   ui_text("F: Next",96,121,6)
-  if page==3 then draw_gift(114,108,0) end
-  if page==4 then draw_gift(114,108-102*min(1,gift_age/30),0) end
+  if page==3 then draw_gift(114,108) end
+  if page==4 then draw_gift(114,108-102*min(1,gift_age/30)) end
   if page==4 and gift_age%6<3 then line(crack_x,15,crack_x+roof_blast_width-1,15,10) end
  end
 end

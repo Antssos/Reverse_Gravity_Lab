@@ -343,7 +343,7 @@ function draw_third()
  camera() pal() cls(0)
  if state=="dead" then draw_death() return end
  if state=="fourth_end" then return end
- if state=="normal_end" or state=="choice" then warehouse_overlay() return end
+ if state=="normal_end" then warehouse_overlay() return end
  camera(cam_x,cam_y)
  third_art_world()
  for s in all(slots) do

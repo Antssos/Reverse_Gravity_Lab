@@ -121,14 +121,10 @@ function fifth_draw()
   ui_text("We leave together.",30,88,7)
   ui_text("F: Play again",38,108,6) return
  end
- if reward_open then
-  cls(0) ui_text("YOUR FINAL GIFT",34,20,7)
-  choice_boxes(reward_choice,"HALF BOSS HP","COLLECTOR")
-  ui_text("A/D: SELECT  F: CHOOSE",20,103,7) return
- end
  fifth_world(deployed and 128/lab.height)
  fifth_hud()
  if fifth_story then fifth_page_draw(fifth_pages[fifth_page]) end
+ if reward_open then draw_reward() end
 end
 function fifth_portrait(p,x,y,w)
  memcpy(0x1000,0xc000,0x1000) memcpy(0xc000,0x4300,0x1000)

@@ -1,16 +1,4 @@
--- Compatible helpers from the 1014 progression snapshot.
-function choice_boxes(selected,left,right)
- for i=1,2 do
-  local x=10+(i-1)*58 local c=selected==i and 10 or 7
-  rect(x,46,x+50,82,c) rect(x+1,47,x+49,81,c)
-  local label=i==1 and left or right
-  ui_text(label,x+25-#label*2,62,c)
- end
-end
-function draw_gift(x,y,size)
- rectfill(x,y,x+size,y+size,9) rect(x,y,x+size,y+size,7)
- line(x+size/2,y,x+size/2,y+size,8) line(x,y+size/3,x+size,y+size/3,8)
-end
+-- Historical collector helpers; modal UI is shared from game/progression.lua.
 function collect_cell(who,b)
  if level.capacity<=charge or not touch(who,b) then return false end
  charge=min(level.capacity,charge+b.value) del(batteries,b) sfx(stage==3 and 59 or 16,3) return true

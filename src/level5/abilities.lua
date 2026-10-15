@@ -82,28 +82,6 @@ function fifth_cells()
  end
 end
 
-function fifth_reward_update(e,a,d,f)
- if not reward_open then
-  if not e or run.pending!=4 then return false end
-  reward_open=true reward_choice=nil reward_ready=false
-  return true
- end
- if not a and not d then reward_ready=true end
- if reward_ready and a!=d then reward_choice=a and 1 or 2 end
- if f and reward_choice then
-  run.picked[4]=reward_choice run.pending=nil reward_open=false
-  if reward_choice==1 then
-   run.half[5]=true
-   local damage=boss.max_hp-boss.hp
-   boss.max_hp=fifth_config.hp/2 boss.hp=max(0,boss.max_hp-damage)
-   if boss.hp==0 then fifth_victory() end
-  else
-   run.collect=true collector={x=player.x,y=player.y,w=6,h=6}
-  end
- end
- return true
-end
-
 function fifth_feed()
  if gravity>=0 or not player.grounded or not touch(player,lab.pod) or charge<=0 then return 0 end
  local n=min(charge,fifth_config.tank-turret.energy)

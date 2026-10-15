@@ -83,14 +83,7 @@ function warehouse_overlay()
    elseif page[5]==2 then spr(112,110,108)
    end
  elseif state=="choice" then
-  ui_text("YOUR CHOICE ?",38,24,7)
-  choice_boxes(choice,"GET OUT","RETURN")
-  ui_text("Press",2,103,7)
-  rect(23,101,29,109,7) ui_text("A",25,103,7)
-  rect(31,101,37,109,7) ui_text("D",33,103,7)
-  ui_text("to select,",39,103,7)
-  rect(80,101,86,109,7) ui_text("F",82,103,7)
-  ui_text("to choose",88,103,7)
+  modal_popup(choice)
  elseif state=="normal_end" then
   camera() cls(0) print("normal end",44,55,7) print("the truth leaves the warehouse",7,69,6)
  end

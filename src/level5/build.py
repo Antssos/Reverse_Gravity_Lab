@@ -12,8 +12,14 @@ def runtime():
     return next(p.resolve() for p in candidates if p.is_file())
 
 def source():
-    names=['shared.lua','industrial.lua','assets.lua','reward_helpers.lua','abilities.lua','handoff.lua']
-    return '\n'.join((HERE/name).read_text(encoding='utf-8') for name in names)+'\n'+(
+    names=['shared.lua','industrial.lua','assets.lua','abilities.lua','handoff.lua']
+    progression=(ROOT/'src/game/progression.lua').read_text(encoding='utf-8')
+    shared=[]
+    for name in ('reward_update','draw_gift','modal_popup','draw_reward','choice_boxes'):
+        shared.append(re.search(r'^function '+name+r'\(.*?(?=^function |\Z)',progression,re.M|re.S)[0])
+    helpers=(HERE/'reward_helpers.lua').read_text(encoding='utf-8')
+    helpers=helpers[helpers.index('function collect_cell'):]
+    return '\n'.join((HERE/name).read_text(encoding='utf-8') for name in names)+'\n'+helpers+'\n'+'\n'.join(shared)+'\n'+(
         ROOT/'src/game/level5.lua').read_text(encoding='utf-8')+'\n'+(HERE/'render.lua').read_text(encoding='utf-8')
 
 def fixture_source(render=False):
