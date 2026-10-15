@@ -1,58 +1,47 @@
 {
-  "baseline": "90eb61d",
-  "branch": "codex/1015-integration",
-  "source_commits": {
-    "skip": "909cd06",
-    "ending": "c6e2b84"
-  },
+  "baseline": "afd4c7c",
+  "branch": "codex/fifth-transition-fix",
   "capacity": {
-    "tokens": 7652,
+    "tokens": 8157,
     "token_limit": 8192,
-    "characters": 64106,
-    "character_limit": 65535,
-    "free_tokens": 540,
-    "free_characters": 1429
+    "characters": 65440,
+    "character_limit": 65535
   },
   "program_reference_audit": {
-    "programs_inspected": 507,
-    "distinct_call_targets": 239,
+    "programs_inspected": 532,
+    "distinct_call_targets": 257,
     "unresolved_calls": []
   },
   "rom_resources": {
-    "bytes": 12219,
+    "bytes": 12284,
     "streams": [
       {
         "offset": 0,
-        "bytes": 3359,
-        "encoded_sha256": "462b2194319f606390ebe3a54f8075168ea245bcfcc4460d40bfc331c9569e24"
+        "bytes": 3332,
+        "encoded_sha256": "c8f63c9058ab3619de67cba9e31edd2b5811d7dcc19ca19927b23ffe4232200b"
       },
       {
-        "offset": 3359,
-        "bytes": 2872,
-        "encoded_sha256": "1207efb71f528aaeeceecf050110f4ac0ab8a8d7e88dde0b7c0ebdafe2d05942"
+        "offset": 3332,
+        "bytes": 2887,
+        "encoded_sha256": "712da5b4e9269811f6005589acbf4614f261f8fa6d626609e8e383bc45892d63"
       },
       {
-        "offset": 6231,
-        "bytes": 2825,
-        "encoded_sha256": "adb325f88c803ebd73f584eb1a46c3ab3368849c7525f1de6f956f1b313f9661"
+        "offset": 6219,
+        "bytes": 2832,
+        "encoded_sha256": "859b23692b629f0d06410f6cc0e672e131d11093339d2c8ba7fa39aafd051ec2"
       },
       {
-        "offset": 9056,
-        "bytes": 2143,
-        "encoded_sha256": "137244ca2a2bde38d2c15d512022be7a4a3d96ce881f1910731279c8a9348bdb"
+        "offset": 9051,
+        "bytes": 2007,
+        "encoded_sha256": "d00fda16db3240cfe506bd3b7cf0868dcd350b7bed3ea345a895fc4fb60baecf"
       },
       {
-        "offset": 11199,
-        "bytes": 892,
-        "encoded_sha256": "d987cb5594e43f00c28dde715c0cdc92dab31e504994266a9cedae83a13725c1"
-      },
-      {
-        "offset": 12091,
-        "bytes": 128,
-        "encoded_sha256": "e94641c64bfbe5cebc1dfe9a6edf724ac325cbe8ea9335f0776a15b7f2d1ef6b"
+        "offset": 11058,
+        "bytes": 1226,
+        "encoded_sha256": "1757b924b17354bc511e3dc26aa1c32082bcbc52c605c14b5cf96d43bbcb3ad3"
       }
     ],
-    "code_characters_saved": 12156
+    "code_characters_saved": 12231
   },
   "source_resource_round_trip": {
     "base_sprite": {
@@ -68,46 +57,12 @@
     "ending_cg": {
       "nibbles": 16384,
       "exact": true,
-      "sha256": "37e1746244c2eab9b0c162cd0461a1c8913933c2c11bed0ac8f1a1ad379f1f65"
+      "sha256": "e2b38adcbfabe948a54fe0b6fdbb2b8405211b66d150e8adfd674bd46c9a1692"
     }
-  },
-  "audio_equal_to_baseline": true,
-  "fourth_hot_loops_native": {
-    "fourth_fog": true,
-    "fourth_route": true
-  },
-  "preserved_user_files": {
-    "src/data/title_frames.lua": {
-      "sha256": "42efcb038af3c487279bbaf674e491c64065744fc15dfbc76d5cf0117d6dcee9",
-      "bytes": 16461
-    },
-    "src/carts/walle_eva_creation.p8": {
-      "sha256": "eeee84c2215fb4d0806dcedb78afe976a18c31bff3eecf1c4868f8fca2a6ab7f",
-      "bytes": 17049
-    }
-  },
-  "artifacts": {
-    "src/carts/collector_preview.p8": "52c92ea54bad4edfd907b16b997f98250073a1d7d454d2ed73976381d45a02f2",
-    "src/carts/level23_bridge_preview.p8": "1fd82c10ad5b9d09699309e220910029228e6783a4ab8bbc9ef118d2beed5322",
-    "src/carts/level2_preview.p8": "10d222a8b7fe0104a084e86bc313ac8d22f1c63b76d1ed27fa36f2822f03aa3a",
-    "src/carts/level3_preview.p8": "10d222a8b7fe0104a084e86bc313ac8d22f1c63b76d1ed27fa36f2822f03aa3a",
-    "src/carts/level5_preview.p8": "10d222a8b7fe0104a084e86bc313ac8d22f1c63b76d1ed27fa36f2822f03aa3a",
-    "src/carts/practice.p8": "10d222a8b7fe0104a084e86bc313ac8d22f1c63b76d1ed27fa36f2822f03aa3a"
   },
   "build_command": "python src/tools/build_game.py --skip-runtime-check",
   "runtime_tests_run": false,
   "gameplay_launched": false,
   "audio_auditioned": false,
-  "ending_music": {
-    "current_pattern": 7,
-    "new_track_pending": true,
-    "local_stay_house_draft_integrated": false
-  },
-  "unverified": [
-    "ROM loading and reset in native gameplay",
-    "P press/release and all controller boundaries",
-    "caption layout and fade in native renderer",
-    "letter close and full restart",
-    "native frame rate and natural complete playthrough"
-  ]
+  "notes": "fifth-transition-fix.md"
 }

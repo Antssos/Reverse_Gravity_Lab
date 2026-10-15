@@ -26,14 +26,14 @@ function scene_begin(kind,phase)
  scene={kind=kind,age=0,step="pan"} scene_f=stat(28,9)
  deployed=nil reward_open=false dialog=nil
  if kind=="bridge" then
-  bridge_entry={run=run,charge=charge,gravity=gravity}
+  bridge_entry={run=run,charge=charge,gravity=1}
   if run.seen.fourth_bridge then scene_bridge_enter() return end
   state="fourth_end" scene.step="signal" radio_begin()
  elseif kind=="phase" then
   scene.phase=phase boss.phase=phase
   boss.max_hp=phase==3 and 999 or 100 boss.hp=0
   boss.x=98-boss.w/2 boss.y=40-boss.h/2 boss.hit=0
-  bombs={} lasers={} shells={} laser=nil emitter_laser=nil port_laser=nil
+  bombs={} lasers={} laser=nil
   turret.charge=0 turret.locked=stat(28,44)
   if fifth_cancel_charge then fifth_cancel_charge() end
   if phase==3 then scene.ending=ending_resolve() scene.scale=min(128/lab.width,128/lab.height) end
@@ -50,12 +50,16 @@ function scene_begin(kind,phase)
  end
 end
 
-function scene_bridge_enter()
+function scene_bridge_enter(hold)
+ local paused=scene
  run.seen.fourth_bridge=true scene=nil
+ bridge_entry.keep_music=hold
  start_fifth(bridge_entry)
+ if hold then scene=paused end
 end
 
 function scene_pan(x,y)
+ if scene.age>=45 then cam_x=x cam_y=y end
  cam_x=mid(cam_x-4,x,cam_x+4) cam_y=mid(cam_y-4,y,cam_y+4)
  return cam_x==x and cam_y==y
 end
@@ -84,16 +88,18 @@ function scene_update()
   elseif s.step=="speech" then
    if edge then
     s.index+=1
-    if s.index==8 then music(0,0,7) end
     if s.index>8 then
      scene_bridge_depart()
     else s.page=bridge_pages[s.index] end
    end
   elseif s.step=="rise" then
-   player.y=s.from_y-s.age*2 player.vx=0 player.vy=-2
+   player.y=s.from_y-s.age*1.5 player.vx=0 player.vy=-1.5
    cam_y=player.y-64
-   if s.age>=180 then s.step="black" s.age=0 end
-  elseif s.step=="black" then scene_bridge_enter()
+   if s.age>=240 then s.step="black" s.age=0 music(-1,500) end
+  elseif s.step=="black" then
+   if s.age==15 then music(-1) scene_bridge_enter(true) end
+   if s.age==30 then music(7,500,7) end
+   if s.age>=45 then scene_resume() end
   end
  elseif s.kind=="phase" then
   if s.step=="pan" then

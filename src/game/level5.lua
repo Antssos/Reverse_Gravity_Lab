@@ -18,15 +18,16 @@ function start_fifth(entry)
  if run.pending and run.pending!=4 then run.expired[run.pending]=true run.pending=nil end
  if run.done[4] and not run.picked[4] and not run.expired[4] then run.pending=4 end
  fifth_entry={charge=entry.charge or 0,gravity=entry.gravity or 1,x=entry.x or 80,y=entry.y}
- fifth_reset()
+ fifth_reset(entry.keep_music)
  save_progress()
 end
 
-function fifth_reset()
+function fifth_reset(keep_music)
  scene=nil ending=nil
  stage=5 state="play" frame=0 gravity=fifth_entry.gravity
  lab={width=192,platform_width=32,fixed_width=40,lift_travel=28}
  level.capacity=run.capacity or 25 lab.capacity=level.capacity
+ lab_solid_cache=nil
  lab_layout() lab.lift={x=150,y=92,w=32,h=4}
  lab.pits={{x=8,y=lab.height-8,w=176,h=8},{x=8,y=0,w=176,h=8}}
  pits=lab.pits bombs={} batteries={} sparks={} smoke={} debris={}
@@ -44,7 +45,8 @@ function fifth_reset()
  fifth_keys={} for k in all({4,7,9,19,22,26,44}) do fifth_keys[k]=stat(28,k) end
  fifth_ui_age=0
  next_port=1 supply_clock=0 bomb_clock=0 attack_clock=0
- lab_camera() music(7,1200,7)
+ lab_camera()
+ if not keep_music then music(7,1200,7) end
  if not run.seen.fifth_intro then fifth_talk("intro") end
 end
 

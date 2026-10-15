@@ -32,7 +32,7 @@ def source(src):
     ability=replace_function(ability,'deployed_move','')
     ability=replace_function(ability,'fifth_cells','')
     render=(src/'level5/integrated_render.lua').read_text()
-    game=game.replace('lab_camera() music(7,1200,7)','lab_camera() fifth_cache() music(7,1200,7)')
+    game=game.replace('lab_camera()\n if not keep_music', 'lab_camera() fifth_cache()\n if not keep_music')
     game=game.replace('step_particles(sparks,0)\n lab_camera()','step_particles(sparks,0)')
     ending=(src/'data/ending_assets.lua').read_text()+'\n'+(src/'game/ending_presentation.lua').read_text()
     ending=ending.replace('local inks={0,15,10,8,12}', 'local inks=split("0,15,10,8,12")').replace('row..=', 'row=row..')

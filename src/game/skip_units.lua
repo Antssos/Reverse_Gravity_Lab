@@ -92,7 +92,6 @@ end
 function skip_scene()
  if scene.kind=="bridge" and (scene.step=="signal" or scene.step=="speech") then
   skip_radio()
-  if scene.step=="signal" or scene.index<8 then music(0,0,7) end
   scene_bridge_depart()
  elseif scene.kind=="finale" and scene.step=="speech" then scene_sol_depart()
  elseif scene.kind=="finale" then

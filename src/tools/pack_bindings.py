@@ -17,6 +17,7 @@ def pack(code,excluded=()):
         return ''
     body=WRAPPER.sub(replace,code)
     if not rows:return code,0
+    rows.sort(key=lambda row:row.split("\t")[1:])
     original=rows[:]
     runner=collections.Counter(row.split('\t')[1] for row in rows).most_common(1)[0][0]
     rows=[row.replace('\t'+runner+'\t','\t',1) if row.split('\t')[1]==runner else row for row in rows]
