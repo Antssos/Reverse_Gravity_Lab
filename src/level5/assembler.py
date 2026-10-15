@@ -14,7 +14,7 @@ def source(src):
     game=game.replace('boss_route={{105,39},{62,83},{108,112},{150,82}}','boss_route=dialog_rows("105|39;62|83;108|112;150|82")')
     game=replace_function(game,'fifth_talk','''function fifth_talk(kind)
  fifth_story=kind fifth_page=1
- fifth_pages=dialog_rows(kind=="intro" and "Dr.Red|Again?\\nWith that junk?|8|96;WALLE|EVE. I'm here.\\nI'll stop him.|10|0;SYSTEM|F: charge top-left\\nS: deploy.\\nSPACE: fire.\\nF: gift.|11|0" or "EVE|You came back!\\nYou really came back.|12|64;WALLE|We leave together.\\nNo more quotas.|10|0")
+ fifth_pages=dialog_rows(kind=="intro" and "Dr.Red|Again?\\nWith that junk?|8|96;WALLE|EVE. I'm here.\\nI'll stop him.|10|0" or "EVE|You came back!\\nYou really came back.|12|64;WALLE|We leave together.\\nNo more quotas.|10|0")
 end''')
     game=game.replace('lab_layout() lab.lift=', 'fifth_solid_cache=nil lab_layout() lab.lift=')
     game=game.replace('stage=5 state="play" frame=0 gravity=fifth_entry.gravity','reload(0,0,0x3000) reload(0x3100,0x3100,0x1200) third_resources_ready=nil\n stage=5 state="play" frame=0 gravity=fifth_entry.gravity')

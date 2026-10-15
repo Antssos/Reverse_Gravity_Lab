@@ -52,6 +52,6 @@ end
 function fourth_unload() third_interact() end
 
 function fourth_complete()
- run.done[4]=true
- start_fifth({run=run,charge=charge,gravity=gravity})
+ if state!="play" then return end
+ run.done[4]=true state="fourth_end" bridge_age=0 deployed=nil
 end

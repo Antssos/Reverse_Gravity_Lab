@@ -47,8 +47,7 @@ function fifth_talk(kind)
  fifth_story=kind fifth_page=1
  local pages={
   intro={{"Dr.Red","Back in my lab?\nYou brought a\nscrap heap to war.",8,96},
-   {"WALLE","EVE. I'm here.\nI'll shut him down.",10,0},
-   {"SYSTEM","Charge top-left: F.\nS: deploy to aim.\nSPACE: fire shells.\nF: interact / gift.",11,0}},
+   {"WALLE","EVE. I'm here.\nI'll shut him down.",10,0}},
   rescue={{"EVE","You came back...\nYou really came back.",12,64},
    {"WALLE","We leave together.\nNo more quotas.",10,0}}
  }
