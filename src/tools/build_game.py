@@ -477,7 +477,8 @@ print('Shared forwarding bindings:',bindings)
 lua,art,rom_manifest=pack_rom(lua,rom_art)
 (tmp/'rom-resources.json').write_text(json.dumps(rom_manifest,indent=2),encoding='utf-8')
 from radio_audio import with_scan
-audio=with_scan((src/'data/audio.p8data').read_text())
+from ending_audio import with_ending_theme
+audio=with_ending_theme(with_scan((src/'data/audio.p8data').read_text()))
 head='pico-8 cartridge // http://www.pico-8.com\nversion 43\n__lua__\n'
 candidate=tmp/('game-split-build.p8' if split_levels else 'game-build.p8' if single_cart else 'game-optimized.p8')
 lua='\n'.join(line.strip() for line in lua.splitlines() if line.strip())

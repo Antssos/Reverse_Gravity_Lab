@@ -13,14 +13,14 @@ function ending_present_begin(name)
  ending_present_music()
 end
 
--- Program 4 may replace this one entry when the shared ending track arrives.
+-- Restore the cartridge audio bank before playing the shared ending theme.
 function ending_present_music()
- music(7,0,7)
+ music(-1) reload(0x3100,0x3100,0x1200) music(19,0,7)
 end
 
 function ending_present_skip()
  if not ending or not ending_card then return false end
- ending_card.age=960 ending_card.f=stat(28,9)
+ ending_card.age=1500 ending_card.f=stat(28,9)
  return true
 end
 
@@ -28,7 +28,7 @@ function ending_present_update()
  if not ending then return false end
  local e=ending_card
  local held=stat(28,9) local edge=held and not e.f e.f=held
- if e.age<960 then e.age+=1 return true end
+ if e.age<1500 then e.age+=1 return true end
  if e.mail==1 then
   local a,d=stat(28,4),stat(28,7)
   if a!=d then e.choice=a and 1 or 2 end
@@ -53,7 +53,7 @@ function ending_present_reset()
  f_before=true reward_f=true interact_before=true scene_f=true p_before=stat(28,19)
 end
 
--- Wrap by words; each semantic caption keeps its full 120-frame slot.
+-- Wrap by words; each semantic caption keeps its full 300-frame slot.
 function ending_lines(text,y,c,width,center)
  local row="" local lines={}
  for word in all(split(text," ",false)) do
@@ -69,18 +69,18 @@ function ending_present_draw()
  local e=ending_card local t=e.age
  camera() pal() palt() fillp() poke(0x5f54,0) cls(0)
  for i=1,16 do pal(i-1,ending_palette[i],1) end
- if t<480 or t>=720 then
+ if t<1020 or t>=1260 then
   memcpy(0x6000,0x8000,0x2000)
   ending_title(12,13)
  end
- if t>=120 and t<480 then
-  local n=flr(t/120) local u=t%120
-  local fade=min(1,min(u/15,(119-u)/15))
+ if t>=120 and t<1020 then
+  local n=flr((t-120)/300)+1 local u=(t-120)%300
+  local fade=min(1,min(u/15,(299-u)/15))
   local inks={0,15,10,8,12} local ink=inks[1+ceil(max(0,fade)*4)]
   local words=ending_words[ending]
-  ending_lines(words[n],108-flr(u/60),ink)
- elseif t>=600 and t<720 then ui_text("by Ants.",48,61,12) end
- if t>=960 then
+  ending_lines(words[n],108-flr(u/150),ink)
+ elseif t>=1140 and t<1260 then ui_text("by Ants.",48,61,12) end
+ if t>=1500 then
   local c=e.mail==0 and 13 or 12
   rectfill(115,15,126,24,0) rect(116,16,125,23,c)
   line(116,16,121,20,c) line(121,20,125,16,c)
