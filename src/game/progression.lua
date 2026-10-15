@@ -70,11 +70,15 @@ function modal_popup(selected,letter,overlay,caption,action)
  line(22,35,36,35,12) line(22,37,28,37,7)
  line(95,91,105,91,12) line(101,89,105,89,7)
  line(83,42,83,86,12)
+ if caption then
+  palt(0,false) palt(15,true) sspr(0,0,16,16,85,52,22,22) palt()
+ else
  -- EVE's white shell, floating arms and blue visor.
  ovalfill(87,58,104,84,7)
  ovalfill(85,45,106,63,7) ovalfill(87,49,104,59,0)
  rectfill(90,52,93,55,12) rectfill(98,52,101,55,12)
  ovalfill(85,64,88,77,6) ovalfill(104,64,107,77,7)
+ end
  if letter then
   local title=caption or "EVE"
   ui_text(title,51-#title*2,42,7)
@@ -108,7 +112,7 @@ function draw_reward()
 end
 function choice_boxes(selected,left,right)
  for i=1,2 do
-  local x=21+(i-1)*30 local c=selected==i and 12 or 7
+  local x=21+(i-1)*30 local c=selected==i and (main_menu and 15 or 12) or 7
   rect(x,78,x+29,93,c)
   local label=i==1 and left or right
   ui_text(label,x+15-#label*2,84,7)

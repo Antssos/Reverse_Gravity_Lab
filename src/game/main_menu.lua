@@ -66,7 +66,7 @@ function menu_update()
   if a!=d and (a or d) then menu_open=a and 1 or 2 end
   if f then
    if menu_open==2 then menu_open=false
-   elseif main_menu==6 then extcmd("shutdown")
+   elseif main_menu==6 then printh("REVERSE_EXIT") extcmd("shutdown")
    else menu_open=false end
   end
  elseif a!=d and (a or d) then main_menu=(main_menu+(a and -2 or 0))%6+1
@@ -75,12 +75,12 @@ end
 
 function menu_draw()
  camera() pal() palt() fillp() poke(0x5f54,0)
- pal(2,133,1) pal(3,3,1)
+ pal(2,133,1) pal(3,3,1) pal(15,135,1)
  memcpy(0x6000,0xa240,0x1dc0) memset(0x7dc0,0,0x240)
  local text=menu_labels[main_menu]
  local w=#text*4+8 local x=mid(1,10+(main_menu-1)*22-w/2,127-w)
  local disabled=main_menu==2 or main_menu==3
- rectfill(x,89,x+w-1,97,disabled and 5 or 0) rect(x,89,x+w-1,97,disabled and 5 or 10)
+ rectfill(x,89,x+w-1,97,disabled and 5 or 0) rect(x,89,x+w-1,97,disabled and 0 or 10)
  ui_text(text,x+4,91,disabled and 0 or 10)
  for i=2,3 do local bx=6+(i-1)*22 rectfill(bx,105,bx+8,108,5) line(bx+1,105,bx+7,105,6) end
  if not disabled then local bx=6+(main_menu-1)*22 rectfill(bx,105,bx+8,108,3) line(bx+1,105,bx+7,105,11) end
@@ -138,7 +138,7 @@ function flow_enter()
  elseif k==10 then ending_enter(arg) end
 end
 function flow_draw()
- cls(0)
+ pal(10,15) cls(0)
  for i=1,#flow_nodes do
   local n=flow_nodes[i] local p=flow_nodes[n[3]] local c=flow_enabled(i) and 10 or 5
   if p then
