@@ -34,7 +34,7 @@ function fifth_backdrop()
  end
 end
 function fifth_cache()
- pal() motifs_ready=nil portraits_ready=nil draw_portrait(0)
+ pal() motifs_ready=nil warehouse_portraits=nil draw_portrait(0)
  memcpy(0x5300,0x1000,320)
  local x,y,cx,cy=boss.x,boss.y,cam_x,cam_y
  boss.x=18 boss.y=20 cam_x=0 cam_y=0 camera() cls(15)
@@ -60,6 +60,7 @@ end
 function fifth_world(s)
  fifth_scale=s or 1 fifth_left=s and (128-lab.width*s)/2 or 0
  if s then camera() else camera(flr(cam_x),flr(cam_y)) end
+ cls(0)
  palt(0,false)
  for i=0,3 do
   poke(0x5f54,0x80+i*0x20)
@@ -76,51 +77,43 @@ function fifth_world(s)
  memcpy(0x1000,0xc000,0x1000) memcpy(0xc000,0x4300,0x1000)
  palt(0,false) palt(15,true) poke(0x5f54,0xc0)
  sspr(96,32,32,16,fifth_left+(turret.x-12)*fifth_scale,(turret.y)*fifth_scale,(32)*fifth_scale,(16)*fifth_scale)
- if state!="boss_blast" and state!="rescue" and state!="true_end" then
+ if not scene or scene.step!="blast" then
   if boss.hit>0 then pal(8,10) end
   sspr(0,0,64,64,fifth_left+(boss.x-18)*fifth_scale,(boss.y-20)*fifth_scale,(64)*fifth_scale,(64)*fifth_scale) pal(8,8)
  end
  if collector then pal(8,10) pal(14,9) sspr(102,50,18,12,fifth_left+(collector.x-6)*fifth_scale,(collector.y-3)*fifth_scale,(18)*fifth_scale,(12)*fifth_scale) pal(8,8) pal(14,14) end
- if state=="rescue" then local pod=lab.pod sspr(96,0,32,32,pod.x-2,pod.y+25,24,24) end
  poke(0x5f54,0) memcpy(0xc000,0x1000,0x1000)
  palt(0,false) palt(15,true)
  local pose=robot_pose() local id=fifth_poses[pose]
  if pose=="run" then id=2+flr(player.tread)%3*2 end
- if player.immune==0 or frame%4<2 then
+ if scene or player.immune==0 or frame%4<2 then
   local z=fifth_scale
-  sspr(id%16*8,flr(id/16)*8,16,16,fifth_left+player.x*z,player.y*z,16*z,16*z,facing_left,gravity<0)
+  if scene and scene.rotation then robot_turn(player,scene.rotation,z,fifth_left)
+  else sspr(id%16*8,flr(id/16)*8,16,16,fifth_left+player.x*z,player.y*z,16*z,16*z,facing_left,gravity<0) end
  end
  palt()
- if laser then
-  local l=laser local z=fifth_scale
-  if l.age>=fifth_config.laser_warn or frame%4<2 then
-   line(fifth_left+l.x*z,l.y*z,fifth_left+(l.x+l.dx*320)*z,(l.y+l.dy*320)*z,l.age>=fifth_config.laser_warn and 10 or 8)
-  end
- end
- if state=="boss_blast" then draw_explosion(boss.y+12,blast_age,8) end
+ for l in all(lasers) do fifth_beam_draw(l) end
 end
 
 function fifth_hud()
- if state!="play" then return end
- camera() draw_charge()
- print("DR.RED",2,21,8) print(boss.hp.."/"..boss.max_hp,91,21,7)
+ if state!="play" or fifth_story then return end
+ camera()
+ if not scene then draw_charge() end
+ local colors={11,13,8} local c=colors[boss.phase]
+ print("DR.RED",2,21,c) print(flr(boss.hp).."/"..boss.max_hp,91,21,7)
  rect(2,15,125,18,5)
- if boss.hp>0 then rectfill(3,16,3+flr(121*boss.hp/boss.max_hp),17,boss.phase==2 and 9 or 8) end
+ if boss.hp>0 then rectfill(3,16,3+flr(121*boss.hp/boss.max_hp),17,c) end
  if deployed then
-  print("shells "..turret.energy.."/"..fifth_config.tank,2,112,11)
-  print("space: fire   s: exit",2,121,7)
+  print("power "..turret.energy.."/"..fifth_config.tank,2,112,11)
+  print("hold space: charge",2,121,7)
+  rect(121,38,125,96,turret.energy<fifth_config.shot_cost and 8 or 7)
+  if turret.charge>0 then rectfill(122,95-flr(56*turret.charge/fifth_config.charge_frames),124,95,11) end
  end
 end
 
 function fifth_draw()
  camera() pal() pal(2,133,1) pal(3,134,1)
  if state=="dead" then draw_death() return end
- if state=="true_end" then
-  cls(0) ui_text("TRUE END",48,32,11)
-  palt(0,false) palt(15,true) spr(0,35,56,2,2) fifth_portrait(64,72,52,24) palt()
-  ui_text("We leave together.",30,88,7)
-  ui_text("F: Play again",38,108,6) return
- end
  fifth_world(deployed and 128/lab.height)
  fifth_hud()
  if fifth_story then fifth_page_draw(fifth_pages[fifth_page]) end
@@ -143,4 +136,54 @@ function fifth_items(list,sx,sy)
   sspr(sx or (b.value-1)*8,sy,b.w,b.h,fifth_left+(b.x)*fifth_scale,(b.y)*fifth_scale,(b.w)*fifth_scale,(b.h)*fifth_scale)
  end
  pal(8,8)
+end
+
+function fifth_beam_draw(l)
+ if l.age<fifth_config.laser_warn and frame%4>=2 then return end
+ local z=fifth_scale local x=fifth_left+l.x*z local y=l.y*z
+ local width=fifth_config.laser_width*z local count=max(1,ceil(width))
+ local c=l.age>=fifth_config.laser_warn and 10 or 8
+ if l.age<fifth_config.laser_warn then fillp(0x5a5a) end
+ for i=0,count-1 do
+  local o=(i+0.5)*width/count-width/2
+  line(x-l.dy*o,y+l.dx*o,x+l.dx*320*z-l.dy*o,y+l.dy*320*z+l.dx*o,c)
+ end
+ fillp()
+end
+
+function scene_draw()
+ if ending then
+  camera() pal() cls(0) ui_text(ending,64-#ending*2,61,7) return true
+ end
+ if not scene then return false end
+ local s=scene
+ camera() pal() pal(2,133,1) pal(3,134,1)
+ if s.step=="black" then cls(0) return true end
+ if stage==5 then fifth_world(s.scale) fifth_hud()
+ else cls(0) camera(cam_x,cam_y) third_art_world() camera() end
+ if s.step=="signal" then
+  draw_speech("CHANNEL 42","SIGNAL INTERFERENCE",12)
+  for i=1,5 do
+   local y=74+(s.age*7+i*13)%44 line(2,y,125,y,i%2==0 and 5 or 0)
+  end
+ end
+ if s.beam then
+  local beam=s.beam
+  camera() rectfill(beam.x-32,0,beam.x+31,127,8)
+  rectfill(beam.x-30,0,beam.x+29,127,7)
+ end
+ if s.actor then
+  local a=s.actor local z=s.scale
+  fifth_portrait(64,fifth_left+(a.x-8)*z,(a.y-8)*z,16*z)
+ end
+ if s.step=="blast" then
+  if s.ending=="Terra" then pal(9,12) pal(10,7) pal(5,6) pal(1,12)
+  else pal(9,5) pal(10,0) pal(1,0) end
+  draw_explosion(s.blast_y,s.age,8,s.scale,fifth_left)
+  pal() pal(2,133,1) pal(3,134,1)
+ end
+ if s.page then
+  if stage==5 then fifth_page_draw(s.page) else dialogue_page(s.page) end
+ end
+ return true
 end

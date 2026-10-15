@@ -279,7 +279,9 @@ first=replace_function(first,'draw_portrait',dialogue_art())
 warehouse=pack_dialogue((src/'game/warehouse_story.lua').read_text(),'warehouse_pages')+'\n'+(src/'game/level4.lua').read_text()+'\n'+(src/'game/progression.lua').read_text()
 sys.path.insert(0,str(src/'level5'))
 from assembler import source as fifth_source
-warehouse+='\n'+fifth_source(src)
+warehouse+='\n'+pack_dialogue((src/'game/story_scenes.lua').read_text(),'bridge_pages')+'\n'+fifth_source(src)
+warehouse=warehouse.replace('  if fifth_cancel_charge then fifth_cancel_charge() end\n','')
+third=third.replace(' if state=="normal_end" then warehouse_overlay() return end\n','')
 briefing=(src/'data/lab_dialogue_data.lua').read_text()
 logic_helpers='''function dialog_rows(data,reader)
  local out={}
@@ -313,10 +315,15 @@ first=replace_function(first,'workshop',"""function workshop()
  end
 end""")
 first,second,motif_helpers=bake_motifs(first,second)
+first=first.replace('function robot()\n','function robot()\n if scene and scene.rotation then robot_turn(player,scene.rotation) return end\n').replace('if stage>1 and player.immune>0','if not scene and stage>1 and player.immune>0')
+first=first.replace('function draw_explosion(y,t,spacing)\n','function draw_explosion(y,t,spacing,z,left)\n z=z or 1 left=left or 0\n')
+first=first.replace('circfill(p.x,p.y,p.r+(160-p.life)*0.035,p.life>60 and 5 or 1)','circfill(left+p.x*z,p.y*z,(p.r+(160-p.life)*0.035)*z,p.life>60 and 5 or 1)')
+first=first.replace('blast(x,y,r)\n   end','blast(left+x*z,y*z,r*z)\n   end').replace('rectfill(p.x,p.y,p.x+3,p.y+4,p.c)','rectfill(left+p.x*z,p.y*z,left+(p.x+3)*z,(p.y+4)*z,p.c)')
 industrial=(src/'game/industrial.lua').read_text()
 industrial=industrial[:industrial.index('function industrial_lamp(')]+'function industrial_lamp(x,y) motif(19,x-12,y-2) end\n'+industrial[industrial.index('function industrial_scene('):]
 lua='\n'.join([pixel_helpers(first+motif_helpers+warehouse+third_art+delta_frames('title_frames')),unpack_helper,logic_helpers,motif_helpers,assets,first,industrial,delta_frames('title_frames'),cinematic,second,
  briefing,(src/'game/lab_dialogue.lua').read_text(),warehouse,third_art,third])
+lua=lua.replace('function iteration_draw()\n','function iteration_draw()\n if scene_draw() then return end\n')
 lua=lua.replace('function _update()', 'function base_update()').replace('function _draw()', 'function base_draw()')+'\nfunction _update() iteration_update() end\nfunction _draw() iteration_draw() end\n'
 # Remove source helpers no longer reachable after the shared implementations.
 while True:
@@ -333,7 +340,11 @@ lua=re.sub(r'\bedge_key\(', 'key_pressed(',lua)
 a=lua.index('  local angle=reverse_angle(accident_age)',lua.index('function robot()'))
 b=lua.index('  return',a)
 turn=lua[a:b]
-lua=lua[:a]+'  robot_turn(p)\n'+lua[b:]+'\nfunction robot_turn(p)\n'+turn+'end\n'
+turn=turn.replace('local angle=reverse_angle(accident_age)','angle=angle or reverse_angle(accident_age) z=z or 1 left=left or 0\n  local radius=ceil(11*z)')
+turn=turn.replace('for y=-11,11 do for x=-11,11 do','for y=-radius,radius do for x=-radius,radius do')
+turn=turn.replace('flr(x*ca+y*sa+8)','flr((x*ca+y*sa)/z+8)').replace('flr(-x*sa+y*ca+8)','flr((-x*sa+y*ca)/z+8)')
+turn=turn.replace('flr(p.x)+8+x,flr(p.y)+8+y','flr((p.x+8)*z+left)+x,flr((p.y+8)*z)+y')
+lua=lua[:a]+'  robot_turn(p)\n'+lua[b:]+'\nfunction robot_turn(p,angle,z,left)\n'+turn+'end\n'
 # Keep the collision face resolver native; it runs at every physics substep.
 face=re.search(r'    if p.vy>=0 and not b.ceiling_only.*?\n    end',lua,re.S)
 if face:
@@ -341,7 +352,7 @@ if face:
     lua=lua[:face.start()]+'    land_on(p,b,oy,tolerance)'+lua[face.end():]
     lua+='\nfunction land_on(p,b,oy,tolerance)\n'+body+'\nend\n'
 hot={}
-for name in ('fifth_items','land_on','robot_turn','reverse_text','iteration_draw','cell_step','mini_world','mini_background','step_projectiles','hit_solid','collect_cell','burst','draw_charge','deployed_move','effect'):
+for name in ('fifth_items','fifth_beam_draw','land_on','robot_turn','reverse_text','iteration_draw','cell_step','mini_world','mini_background','step_projectiles','hit_solid','collect_cell','burst','draw_charge','deployed_move','effect'):
     a=lua.index('function '+name+'(')
     m=re.search(r'\nfunction ',lua[a+1:]);b=a+1+m.start() if m else len(lua)
     endfunc=lua.rfind('\nend',a,b)+4
@@ -444,6 +455,10 @@ for name in ('calculate','compute','draw_plan','execute'):
     lua=pattern_data.sub(compact_data,lua)
 from pack_scripts import pack as pack_scripts
 lua=pack_scripts(lua,[short.get(n,n) for n in ('calculate','compute','execute','dialog_rows')],short.get('unpack_text','unpack_text'),identifiers.get('pixel_alphabet','pixel_alphabet'),identifiers.get('calculation_literals','calculation_literals'),identifiers.get('pixel_lookup','pixel_lookup'))
+from audit_programs import audit as audit_programs
+program_audit=audit_programs(lua)
+(tmp/'program-audit.json').write_text(json.dumps(program_audit,indent=2),encoding='utf-8')
+print('Packed program reference audit:',program_audit)
 from pack_bindings import pack as pack_bindings
 lua,bindings=pack_bindings(lua,[short.get("start_round","start_round")])
 print('Shared forwarding bindings:',bindings)
@@ -472,9 +487,7 @@ if '--skip-runtime-check' not in sys.argv:
     (tmp/'built-level2-startup-output.txt').write_text(runtime_log,encoding='utf-8')
     if 'RUNNING:' not in runtime_log or 'error' in runtime_log.lower() or 'program too large' in runtime_log or 'out of memory' in runtime_log:
         raise SystemExit('Build rejected: compiled second-level startup failed. Previous game preserved.\n'+runtime_log)
-if '--candidate-only' not in sys.argv:
-    for name in ('practice','level2_preview','level3_preview','level5_preview'):
-        (src/('carts/'+name+'.p8')).write_bytes(candidate.read_bytes())
+publish={src/('carts/'+name+'.p8'):candidate.read_bytes() for name in ('practice','level2_preview','level3_preview','level5_preview')}
 def fixture_lua(code, init):
     a=code.index('function _init()')
     b=code.index('function '+short.get('start_round','start_round')+'()',a)
@@ -487,7 +500,7 @@ bridge_body='start_round() start_lab() lab_complete()'
 for filename,body in [('collector_preview',collector_body),('level23_bridge_preview',bridge_body)]:
     preview=head+debug_init(lua,body,fixture_lua,short)+'\n'+art+'\n'+audio
     (tmp/(filename+'-build.p8')).write_text(preview,encoding='utf-8')
-    if '--candidate-only' not in sys.argv:(src/'carts'/(filename+'.p8')).write_text(preview,encoding='utf-8')
+    publish[src/'carts'/(filename+'.p8')]=preview.encode('utf-8')
 smoke="""
 function _init()
  start_round() _draw() start_lab() brief_page=nil update_lab() _draw()
@@ -511,4 +524,10 @@ end
 for name,age in [('explosion',100),('reverse',360),('fade',435),('spin',480),('title',555)]:
     shot=capture.replace('start_round() deposited=40 player.x=80','start_round() tutorial=nil deposited=100 begin_accident()\n for i=1,'+str(age)+' do update_accident() end').replace('"screen.txt"','"'+name+'.txt"')
     (tmp/(name+'-capture.p8')).write_text(head+fixture_lua(lua,shot)+'\n'+art+'\n'+audio,encoding='utf-8')
+# Publish only after every entry and preview has been generated successfully.
+if '--candidate-only' not in sys.argv:
+    for path,data in publish.items():
+        staged=path.with_suffix(path.suffix+'.building')
+        staged.write_bytes(data)
+        staged.replace(path)
 print(f'Built game and native regression/capture carts: {tokens}/8192 tokens, {characters}/65535 characters.')

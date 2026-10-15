@@ -1,0 +1,50 @@
+{
+  "baseline": "509b4e6",
+  "capacity": {
+    "tokens": 8040,
+    "characters": 65236
+  },
+  "resources": [
+    {
+      "path": "src/data/art.p8data",
+      "baseline_equal": true,
+      "sha256": "0c8452414325e0074fe4b643ea7a83087d9796dde508acfd31554f58245d798d"
+    },
+    {
+      "path": "src/data/audio.p8data",
+      "baseline_equal": true,
+      "sha256": "4f7f99f17951beddc2852b6a93c0b1b65e8f6c8ac6278154dcc12c76c5fa2fa7"
+    },
+    {
+      "path": "src/data/level3_art.p8data",
+      "baseline_equal": true,
+      "sha256": "55e36599c2fa31891ad566f514007e3ba3f8aa24f2914c8be009ae2fa1259817"
+    },
+    {
+      "path": "src/data/title_frames.lua",
+      "baseline_equal": true,
+      "sha256": "42efcb038af3c487279bbaf674e491c64065744fc15dfbc76d5cf0117d6dcee9"
+    },
+    {
+      "path": "src/data/pico8_charset.json",
+      "baseline_equal": true,
+      "sha256": "3bddb08d0803254c3f6c122c49af8872601a3a1781ece5a7017a3cac6825a5db"
+    }
+  ],
+  "cartridge_gfx_map_audio_sections_equal": true,
+  "packed_program_audit": {
+    "programs_inspected": 518,
+    "distinct_call_targets": 206,
+    "unresolved_calls": []
+  },
+  "runtime_tests_run": false,
+  "gameplay_launched": false,
+  "artifacts": {
+    "src/carts/practice.p8": "e046caf4e165db15446c69292efbda0fec7736a9ef7ad02f692af50f1c1cd8a5",
+    "src/carts/level2_preview.p8": "e046caf4e165db15446c69292efbda0fec7736a9ef7ad02f692af50f1c1cd8a5",
+    "src/carts/level3_preview.p8": "e046caf4e165db15446c69292efbda0fec7736a9ef7ad02f692af50f1c1cd8a5",
+    "src/carts/level5_preview.p8": "e046caf4e165db15446c69292efbda0fec7736a9ef7ad02f692af50f1c1cd8a5",
+    "src/carts/collector_preview.p8": "d7112e6ff4611e2321657c1e7d19ed4e00e27ddc3a27746f70b32085f5ae6dc8",
+    "src/carts/level23_bridge_preview.p8": "4594ec149d1f42899a7e4a32ebf280769b986c78a950b45b834eb2d0d62735be"
+  }
+}
