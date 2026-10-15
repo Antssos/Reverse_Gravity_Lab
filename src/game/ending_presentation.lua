@@ -5,6 +5,7 @@ ending_words={
  Sol={"Your Sol blast unmade all - yet EVE stood.","The gift you left her kept her breathing,","and promised her freedom.","Hope you'll be my Sol."}}
 
 function ending_present_begin(name)
+ save_progress()
  scene=nil ending=name state="ending"
  deployed=nil reward_open=false dialog=nil fifth_story=nil
  ending_card={age=-60,mail=0}

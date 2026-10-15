@@ -1,15 +1,30 @@
 -- The title bays are menu items; all dialogs share EVE's selector.
-menu_labels=split("LEVEL SELECT,ENDLESS,MULTIPLAYER,ACHIEVEMENTS,SETTINGS,EXIT",",",false)
+menu_labels=split("SELECT LEVEL,ENDLESS,MULTIPLAYER,ACHIEVEMENTS,SETTINGS,RETURN",",",false)
 function menu_begin()
- bridge_loader=nil
  if not main_menu then
-  music(-1)
+  save_progress() menu_ram={}
+  menu_ram[1]=menu_bytes(0x8000) menu_ram[2]=menu_bytes(0xa000) menu_ram[3]=menu_bytes(0x3100)
+  menu_loader=bridge_loader bridge_loader=nil
+  menu_song=stat(57) and stat(54) or -1 menu_fx=stat(49) menu_note=stat(53)
+  music(-1) sfx(-1,3)
   if stage>2 or state=="lab_clear" or ending then cache_titles() end
   reload(0x3100,0x3100,0x1200) menu_music=true
  end
- ending=nil scene=nil
  main_menu=1 menu_open=false
  mf=stat(28,9) ma=stat(28,4) md=stat(28,7)
+end
+function menu_bytes(addr,data)
+ if (data) poke(addr,ord(data,1,8192))
+ return chr(peek(addr,8192))
+end
+function menu_return()
+ music(-1)
+ menu_bytes(0x8000,menu_ram[1]) menu_bytes(0xa000,menu_ram[2]) menu_bytes(0x3100,menu_ram[3])
+ menu_ram=nil bridge_loader=menu_loader menu_loader=nil
+ main_menu=nil menu_open=false menu_music=nil
+ music(menu_song,0,7) if menu_fx>=0 then sfx(menu_fx,3,menu_note) end
+ f_before=stat(28,9) interact_before=f_before reward_f=f_before scene_f=f_before _ENV[9]=f_before
+ jump_before=stat(28,44) flip_before=stat(28,26) reverse_before=flip_before _ENV[26]=flip_before
 end
 
 -- Save only level-entry progress and reward choices, never transient actors.
@@ -22,6 +37,7 @@ function save_progress()
  end
  dset(1,stage) dset(2,picked) dset(3,expired) dset(0,101)
  dset(4,max(dget(4),stage))
+ for j=1,5 do if run.done[j] then dset(7,bor(dget(7),shl(1,j-1))) end end
 end
 
 function menu_start(resume,n)
@@ -29,6 +45,7 @@ function menu_start(resume,n)
  local picked=resume and dget(2) or 0
  local expired=resume and dget(3) or 0
  save_ready=false main_menu=nil bridge_age=nil fifth_story=nil
+ scene=nil ending=nil bridge_loader=nil menu_loader=nil menu_ram=nil
  third_resources_ready=nil motifs_ready=nil portraits_ready=nil warehouse_portraits=nil
  state="menu" reload(0x3100,0x3100,0x1200) start_round()
  for i=1,4 do
@@ -55,6 +72,8 @@ function menu_update()
  if main_menu==1 and menu_open then
   if a!=d and (a or d) then flow=(flow+(a and #flow_nodes or 1))%(#flow_nodes+1) end
   if p then if flow==0 then menu_open=false else flow_toggle() end end
+  local target=flow>0 and flow_nodes[flow][1]-64 or 0
+  flow_x+=mid(-12,mid(0,target,674)-flow_x,12)
   if f then
    if flow==0 then menu_open=false
    elseif flow_enabled(flow) then flow_enter() end
@@ -66,7 +85,7 @@ function menu_update()
   if a!=d and (a or d) then menu_open=a and 1 or 2 end
   if f then
    if menu_open==2 then menu_open=false
-   elseif main_menu==6 then printh("REVERSE_EXIT") extcmd("shutdown")
+   elseif main_menu==6 then menu_return()
    else menu_open=false end
   end
  elseif a!=d and (a or d) then main_menu=(main_menu+(a and -2 or 0))%6+1
@@ -82,14 +101,13 @@ function menu_draw()
  local disabled=main_menu==2 or main_menu==3
  rectfill(x,89,x+w-1,97,disabled and 5 or 0) rect(x,89,x+w-1,97,disabled and 0 or 10)
  ui_text(text,x+4,91,disabled and 0 or 10)
- for i=2,3 do local bx=6+(i-1)*22 rectfill(bx,105,bx+8,108,5) line(bx+1,105,bx+7,105,6) end
- if not disabled then local bx=6+(main_menu-1)*22 rectfill(bx,105,bx+8,108,3) line(bx+1,105,bx+7,105,11) end
+ local bx=6+(main_menu-1)*22 rectfill(bx,105,bx+8,108,disabled and 5 or 3) line(bx+1,105,bx+7,105,disabled and 6 or 11)
  pair_hint("Select",1,120) key_hint("F","Confirm",54,120) key_hint("P","Menu",100,120)
  if main_menu==1 and menu_open then flow_draw() return end
  if menu_open then
   local message="COMING SOON."
   local action="CONFIRM"
-  if main_menu==6 then message="Exit the game?" action="EXIT" end
+  if main_menu==6 then message="Return to game?" action="RETURN" end
   pal(1,0) pal(12,10) pal(7,10)
   modal_popup(menu_open,message,true,text,action) pal(0)
  end
@@ -98,7 +116,8 @@ end
 
 -- x, y, parent, entry chapter, glyph, label, entry action, action argument.
 function flow_prepare()
- flow_nodes=dialog_rows("8|10|0|1|1|LEVEL 1|0|0;42|10|1|1|D|EVE TRANSMISSION|1|0;76|10|2|2|G|GIFT 1|2|1;8|30|3|2|2|LEVEL 2|0|0;42|30|4|2|D|SURVEILLANCE|3|0;76|30|5|3|G|GIFT 2|2|2;8|50|6|3|3|LEVEL 3|0|0;34|50|7|3|D|EVE DIALOGUE|4|0;86|50|8|3|?|SAVE EVE OR GET OUT|5|0;114|60|9|3|L|LUNA|10|Luna;68|60|9|4|G|GIFT 3|2|3;8|70|11|4|4|LEVEL 4|0|0;42|70|12|4|D|RESCUE TRANSMISSION|6|0;76|70|13|5|G|GIFT 4|2|4;8|90|14|5|5|LEVEL 5|0|0;34|90|15|5|D|BOSS DIALOGUE|7|0;60|90|16|5|2|BOSS PHASE 2|8|0;86|90|17|5|?|FINAL REWARD CHECK|9|0;114|82|18|5|T|TERRA|10|Terra;114|100|18|5|S|SOL|10|Sol")
+ flow_x=0
+ flow_nodes=dialog_rows("24|48|0|1|1|LEVEL 1|0|0;66|48|1|1|D|EVE TRANSMISSION|1|0;108|48|2|2|G|GIFT 1|2|1;158|48|3|2|2|LEVEL 2|0|0;200|48|4|2|D|SURVEILLANCE|3|0;242|48|5|3|G|GIFT 2|2|2;292|48|6|3|3|LEVEL 3|0|0;334|48|7|3|D|EVE DIALOGUE|4|0;376|48|8|3|?|SAVE EVE OR GET OUT|5|0;420|84|9|3|L|LUNA|10|Luna;420|28|9|4|G|GIFT 3|2|3;470|28|11|4|4|LEVEL 4|0|0;512|28|12|4|D|RESCUE TRANSMISSION|6|0;554|28|13|5|G|GIFT 4|2|4;604|28|14|5|5|LEVEL 5|0|0;646|28|15|5|D|BOSS DIALOGUE|7|0;688|28|16|5|2|BOSS PHASE 2|8|0;730|28|17|5|?|FINAL REWARD CHECK|9|0;776|16|18|5|T|TERRA|10|Terra;776|56|18|5|S|SOL|10|Sol;24|84|1|1|*|CLEAR LEVEL 1|11|1;158|84|4|2|*|CLEAR LEVEL 2|11|2;292|84|7|3|*|CLEAR LEVEL 3|11|3;470|84|12|4|*|CLEAR LEVEL 4|11|4;604|84|15|5|*|CLEAR LEVEL 5|11|5")
  flow_mask=dget(5)
  if dget(6)!=1 then
   flow_mask=0
@@ -137,29 +156,46 @@ function flow_enter()
  elseif k==8 or k==9 then fifth_story=nil fifth_phase_begin(k==8 and 2 or 3)
  elseif k==10 then ending_enter(arg) end
 end
+function flow_link(a,b,c,w)
+ local x=(a[1]+b[1])/2
+ for d=0,w-1 do
+  line(a[1],a[2]+d,x,a[2]+d,c) line(x,a[2]+d,x,b[2]+d,c) line(x,b[2]+d,b[1],b[2]+d,c)
+ end
+end
 function flow_draw()
- pal(10,15) cls(0)
+ pal(10,15) cls(0) ui_text("SELECT LEVEL",2,1,15)
+ clip(0,10,128,94) camera(flr(flow_x),0)
  for i=1,#flow_nodes do
-  local n=flow_nodes[i] local p=flow_nodes[n[3]] local c=flow_enabled(i) and 10 or 5
-  if p then
-   local y=(p[2]+n[2])/2
-   line(p[1],p[2],p[1],y,c) line(p[1],y,n[1],y,c) line(n[1],y,n[1],n[2],c)
-  end
+  local n=flow_nodes[i] local p=flow_nodes[n[3]]
+  if p then flow_link(p,n,flow_enabled(i) and 10 or 5,n[7]>=10 and 1 or 2) end
  end
  fillp(0x5a5a)
  for j=1,4 do
   local n=flow_nodes[j==3 and 11 or j==4 and 14 or j*3]
-  line(n[1],n[2],99,n[2],5) line(99,n[2],99,90,5)
+  line(n[1],n[2],n[1],98,5) line(n[1],98,730,98,5)
  end
- line(99,90,86,90,5) fillp()
+ line(730,98,730,28,5) fillp()
  for k=1,#flow_nodes do
-  local n=flow_nodes[k] local c=flow==k and 7 or flow_enabled(k) and 10 or 5
-  if n[7]==0 or n[7]==10 then rectfill(n[1]-5,n[2]-5,n[1]+5,n[2]+5,0) rect(n[1]-5,n[2]-5,n[1]+5,n[2]+5,c)
-  else circfill(n[1],n[2],5,0) circ(n[1],n[2],5,c) end
-  ui_text(tostr(n[5]),n[1]-1,n[2]-2,c)
+  local n=flow_nodes[k] local x,y=n[1],n[2] local kind=n[7]
+  local c=flow==k and 7 or flow_enabled(k) and 10 or 5
+  if kind==11 then
+   local earned=band(dget(7),shl(1,n[8]-1))!=0
+   circfill(x,y,7,earned and 3 or 0) circ(x,y,7,c)
+  elseif kind==2 or kind==5 or kind==9 then
+   for d=-7,7 do local w=7-abs(d) line(x-w,y+d,x+w,y+d,0) pset(x-w,y+d,c) pset(x+w,y+d,c) end
+  else
+   local w,h=kind==0 and 20 or 11,kind==0 and 12 or 6
+   rectfill(x-w,y-h,x+w,y+h,0) rect(x-w,y-h,x+w,y+h,c)
+  end
+  local text=kind==0 and n[6] or tostr(n[5])
+  ui_text(text,x-#text*2,y-2,c)
  end
+ camera() clip()
  local label="BACK"
- if flow>0 then local n=flow_nodes[flow] label=n[6] end
+ if flow>0 then
+  local n=flow_nodes[flow] label=n[6]
+  if n[7]==11 then label=label..(band(dget(7),shl(1,n[8]-1))!=0 and " DONE" or " TODO") end
+ end
  ui_text(label,2,110,(flow==0 or flow_enabled(flow)) and 7 or 5)
  pair_hint("Select",1,120) key_hint("F","Confirm",52,120) key_hint("P","Toggle",92,120)
 end
