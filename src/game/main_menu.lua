@@ -74,8 +74,9 @@ function menu_draw()
  local w=#text*4+8 local x=mid(1,10+(main_menu-1)*22-w/2,127-w)
  rectfill(x,98,x+w-1,106,0) rect(x,98,x+w-1,106,10)
  ui_text(text,x+4,100,10)
- rectfill(0,119,127,127,0)
+ hint_clear=true
  pair_hint("Select",1,120) key_hint("F","Confirm",88,120)
+ hint_clear=nil
  if main_menu==3 and menu_open then flow_draw() return end
  if menu_open then
   local message="COMING SOON."
