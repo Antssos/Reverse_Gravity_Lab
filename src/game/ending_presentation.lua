@@ -7,7 +7,7 @@ ending_words={
 function ending_present_begin(name)
  scene=nil ending=name state="ending"
  deployed=nil reward_open=false dialog=nil fifth_story=nil
- ending_card={age=0,mail=0,f=stat(28,9)}
+ ending_card={age=0,mail=0,choice=1,f=stat(28,9)}
  camera() pal() palt() fillp() poke(0x5f54,0)
  ending_image_load()
  ending_present_music()
@@ -29,9 +29,15 @@ function ending_present_update()
  local e=ending_card
  local held=stat(28,9) local edge=held and not e.f e.f=held
  if e.age<960 then e.age+=1 return true end
+ if e.mail==1 then
+  local a,d=stat(28,4),stat(28,7)
+  if a!=d then e.choice=a and 1 or 2 end
+ end
  if edge then
-  if e.mail<2 then e.mail+=1
-  else ending_present_reset() end
+  if e.mail==0 then e.mail=1 e.choice=1
+  elseif e.mail==1 then
+   if e.choice==2 then ending_present_reset() else e.mail=0 end
+  end
  end
  return true
 end
@@ -48,14 +54,14 @@ function ending_present_reset()
 end
 
 -- Wrap by words; each semantic caption keeps its full 120-frame slot.
-function ending_lines(text,y,c)
+function ending_lines(text,y,c,width,center)
  local row="" local lines={}
  for word in all(split(text," ",false)) do
-  if #row+#word+1>30 then add(lines,row) row="" end
+  if #row+#word+1>(width or 30) then add(lines,row) row="" end
   row..=(#row>0 and " " or "")..word
  end
  add(lines,row)
- for line in all(lines) do ui_text(line,64-#line*2,y,c) y+=7 end
+ for line in all(lines) do ui_text(line,(center or 64)-#line*2,y,c) y+=7 end
 end
 
 function ending_present_draw()
@@ -65,7 +71,7 @@ function ending_present_draw()
  for i=1,16 do pal(i-1,ending_palette[i],1) end
  if t<480 or t>=720 then
   memcpy(0x6000,0x8000,0x2000)
-  ui_text(ending,64-#ending*2,8,12)
+  ending_title(12,13)
  end
  if t>=120 and t<480 then
   local n=flr(t/120) local u=t%120
@@ -79,13 +85,28 @@ function ending_present_draw()
   rectfill(115,15,126,24,0) rect(116,16,125,23,c)
   line(116,16,121,20,c) line(121,20,125,16,c)
   if e.mail==0 then key_hint("F","Read",96,27,12)
-  elseif e.mail==1 then
-   rectfill(2,39,125,88,0) rect(2,39,125,88,12)
-   ui_text("EVE",58,44,12)
-   local words=ending_words[ending]
-   ending_lines(words[4],56,12)
-   key_hint("F","Close",48,78,12)
-  else key_hint("F","Restart",44,116,12) end
+  else
+   for i=0,15 do pal(i,i,1) end
+   cls(0) ending_title(7,10)
+   modal_popup(e.choice,ending_words[ending][4])
+  end
  end
  return true
+end
+
+function ending_title(ink,accent)
+ local glyphs={L="PPPP_",U="QQQQN",N="QYUSQ",A="NQ_QQ",T="_DDDD",E="_P^P_",R="^Q^TR",S="OPNA^",O="NQQQN"}
+ local text=ending
+ local x=64-#text*6
+ for i=1,#text do
+  local ch=ord(text,i) if ch>=97 then ch-=32 end
+  local rows=glyphs[chr(ch)]
+  for y=1,5 do for col=0,4 do
+   if band(shr(ord(rows,y)-64,4-col),1)==1 then
+    local px=x+(i-1)*12+col*2+flr((5-y)/2)
+    rectfill(px+1,6+y*2,px+2,7+y*2,accent)
+    rectfill(px,5+y*2,px+1,6+y*2,ink)
+   end
+  end end
+ end
 end

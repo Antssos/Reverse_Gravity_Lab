@@ -61,7 +61,7 @@ function draw_gift(x,y)
  line(x+4,y+5,x+10,y+5,c) pset(x+7,y+7,c)
  if run.pending then key_hint("F","",x+12,y) end
 end
-function modal_popup(selected)
+function modal_popup(selected,letter)
  camera() pal() rectfill(16,28,111,99,1)
  rect(16,28,111,99,12) rect(17,29,110,98,12) rect(19,31,108,96,12)
  line(22,35,36,35,12) line(22,37,28,37,7)
@@ -72,7 +72,11 @@ function modal_popup(selected)
  ovalfill(85,45,106,63,7) ovalfill(87,49,104,59,0)
  rectfill(90,52,93,55,12) rectfill(98,52,101,55,12)
  ovalfill(85,64,88,77,6) ovalfill(104,64,107,77,7)
- if state=="choice" then
+ if letter then
+  ui_text("EVE",45,42,7)
+  ending_lines(letter,52,7,14,51)
+  choice_boxes(selected,"CONFIRM","RESTART")
+ elseif state=="choice" then
   ui_text("YOUR CHOICE?",22,42,7)
   choice_boxes(selected,"GET OUT","RETURN")
  else
@@ -84,8 +88,10 @@ function modal_popup(selected)
   ui_text(title,51-#title*2,49,7)
   choice_boxes(selected,"ACCEPT","REJECT")
  end
- pair_hint("Select",16,104)
- key_hint("F","Confirm",73,104)
+ if not letter then
+  pair_hint("Select",16,104)
+  key_hint("F","Confirm",73,104)
+ end
 end
 function draw_reward()
  modal_popup(reward_choice)
