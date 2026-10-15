@@ -81,7 +81,7 @@ function _init()
  elseif stat(6)=="level2" then
   start_lab() music(7,0,7)
  else
-  menu_begin() save_ready=true
+  save_ready=true
  end
 end
 

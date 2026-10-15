@@ -43,6 +43,7 @@ function menu_start(resume,n)
 end
 
 function menu_update()
+ if key_pressed(19,"menu_p") then menu_begin() return end
  local a=key_pressed(4,"ma") local d=key_pressed(7,"md")
  local f=key_pressed(9,"mf")
  if main_menu==3 and menu_open then
@@ -75,7 +76,7 @@ function menu_draw()
  rectfill(x,87,x+w-1,95,0) rect(x,87,x+w-1,95,10)
  ui_text(text,x+4,89,10)
  hint_clear=true
- pair_hint("Select",1,120) key_hint("F","Confirm",88,120)
+ pair_hint("Select",1,120) key_hint("F","Confirm",54,120) key_hint("P","Menu",100,120)
  hint_clear=nil
  if main_menu==3 and menu_open then flow_draw() return end
  if menu_open then
@@ -102,5 +103,5 @@ function flow_draw()
  rect(14,73,34,83,5) rect(44,73,64,83,5) rect(74,73,94,83,5)
  ui_text("???     ???    ???",19,76,5)
  ui_text("BACK",56,96,flow==0 and 10 or 5)
- pair_hint("Select",1,120) key_hint("F","Confirm",88,120)
+ pair_hint("Select",1,120) key_hint("F","Confirm",54,120) key_hint("P","Menu",100,120)
 end
