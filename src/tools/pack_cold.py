@@ -116,7 +116,7 @@ class Body:
   for j in exits:self.rows[j][1]=len(self.rows)
 
 def pack(code):
- names=set(re.findall(r'function (\w+)\(',code));PURE.update(names|set('cartdata dget dset extcmd cocreate coresume costatus assert yield compute calculate add del sfx music reload srand stat time poke memcpy memset palt pal camera cls rect rectfill line pset spr sspr print map circ circfill fillp type tostr tonum split'.split()))
+ names=set(re.findall(r'function (\w+)\(',code));PURE.update(names|set('band bor bxor bnot shl shr cartdata dget dset extcmd cocreate coresume costatus assert yield compute calculate add del sfx music reload srand stat time poke memcpy memset palt pal camera cls rect rectfill line pset spr sspr print map circ circfill fillp type tostr tonum split'.split()))
  protected=set('ending_reveal bridge_backdrop ending_lines empty touch overlap step_particles integrate integrate_y patrol player_input player_animation evaluate_calculation read_calculation calculate compute record assign unpack_text decode_frame unpack_pixels draw_portrait third_transport move_on_solids step_projectiles robot_turn reverse_text iteration_draw cell_step collector_step draw_charge deploy_update aircraft_update update_third fourth_route load_third_resources fifth_projectiles fifth_swarm fifth_full_map fifth_swarm_unit'.split())
  blocks=re.split(r'(?=\nfunction \w+\()', '\n'+code);out=[];count=0
  for block in blocks:
@@ -134,7 +134,7 @@ def pack(code):
    if len(LEX.findall(block))-len(LEX.findall(new))<6:raise ValueError('No saving')
    out.append(new);count+=1
   except (ValueError,IndexError,TypeError,json.JSONDecodeError) as e:
-   if m[1].startswith('fifth_'):print('Fifth native:',m[1],str(e))
+   if m[1].startswith(('fifth_','flow_')):print('Native helper:',m[1],str(e))
    out.append(block)
  return ''.join(out)+'\n'+HELPERS,count
 

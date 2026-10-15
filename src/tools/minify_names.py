@@ -4,6 +4,8 @@ RESERVED=set('and break do else elseif end false for function goto if in local n
 def pack(code):
  parts=re.split(r'("(?:\\.|[^"\\])*")',code)
  counts=collections.Counter(re.findall(r'\b[A-Za-z_]\w*\b',''.join(parts[::2])))
+ for text in parts[1::2]:
+  if re.match(r'"(?:[0-6]\||[sicrvjw]:)',text):counts.update(re.findall(r'\b[A-Za-z_]\w*\b',text))
  literal_words={text[1:-1] for text in parts[1::2] if re.fullmatch(r'"[A-Za-z_]\w*"',text)}
  # The game's progress table shadows the console run command.
  shadow_run=not re.search(r'\brun\s*\(',''.join(parts[::2]))
