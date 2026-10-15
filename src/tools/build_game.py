@@ -50,8 +50,8 @@ function cache_titles()
  memcpy(0xa000,0x8000,0x2000)
  decode_frame(title_frames[2],0xa000,0x2000,true)
 end
-function unpack_text(data)
- local pieces=split(data,"~",false) data=pieces[1]
+function unpack_text(data,separator)
+ local pieces=split(data,separator or "~",false) data=pieces[1]
  for i=2,#pieces do
   if bridge_loader and stat(1)>0.35 then yield() end
   local p=pieces[i] local start=#data-tonum("0x"..sub(p,1,3))+1
@@ -287,6 +287,7 @@ sys.path.insert(0,str(src/'level5'))
 from assembler import source as fifth_source
 warehouse+='\n'+pack_dialogue((src/'game/story_scenes.lua').read_text(),'bridge_pages')+'\n'+fifth_source(src)
 warehouse+='\n'+(src/'game/skip_units.lua').read_text(encoding='utf-8-sig')+'\n'+(src/'game/ui_prompts.lua').read_text(encoding='utf-8-sig')
+warehouse+='\n'+(src/'game/main_menu.lua').read_text(encoding='utf-8-sig')
 warehouse=warehouse.replace('  if fifth_cancel_charge then fifth_cancel_charge() end\n','')
 third=third.replace(' if state=="normal_end" then warehouse_overlay() return end\n','')
 briefing=(src/'data/lab_dialogue_data.lua').read_text()
@@ -336,7 +337,7 @@ lua='\n'.join([pixel_helpers(first+motif_helpers+warehouse+third_art+delta_frame
  briefing,briefing_logic,warehouse,third_art,third])
 lua=lua.replace('reload(0,0,0x3000)','restore_base()')
 lua=lua.replace('function iteration_draw()\n','function iteration_draw()\n if scene_draw() then return end\n')
-lua=lua.replace('function _update()', 'function base_update()').replace('function _draw()', 'function base_draw()')+'\nfunction _update() iteration_update() end\nfunction _draw() iteration_draw() end\n'
+lua=lua.replace('function _update()', 'function base_update()').replace('function _draw()', 'function base_draw()')+'\nfunction _update() if main_menu then menu_update() else iteration_update() end end\nfunction _draw() if main_menu then menu_draw() else iteration_draw() end end\n'
 # Remove source helpers no longer reachable after the shared implementations.
 while True:
     unused=[]

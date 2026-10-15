@@ -19,6 +19,7 @@ function start_fifth(entry)
  if run.done[4] and not run.picked[4] and not run.expired[4] then run.pending=4 end
  fifth_entry={charge=entry.charge or 0,gravity=entry.gravity or 1,x=entry.x or 80,y=entry.y}
  fifth_reset()
+ save_progress()
 end
 
 function fifth_reset()

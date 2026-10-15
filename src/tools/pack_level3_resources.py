@@ -3,7 +3,7 @@ from pathlib import Path
 import re,subprocess
 ROOT=Path(__file__).resolve().parents[2]
 
-def compress(data):
+def compress(data,marker='~',minimum=8):
     seen={};out=[];i=0
     while i<len(data):
         key=data[i:i+3];best=0;offset=0
@@ -13,11 +13,11 @@ def compress(data):
             n=0
             while n<min(255,len(data)-i) and data[at+n]==data[i+n]:n+=1
             if n>best:best=n;offset=distance
-        step=best if best>=8 else 1
-        out.append(f'~{offset:03x}{best:02x}' if best>=8 else data[i])
+        step=best if best>=minimum else 1
+        out.append(f'{marker}{offset:03x}{best:02x}' if best>=minimum else data[i])
         for j in range(i,i+step):seen.setdefault(data[j:j+3],[]).append(j)
         i+=step
-    encoded=''.join(out);parts=encoded.split('~');restored=parts[0]
+    encoded=''.join(out);parts=encoded.split(marker);restored=parts[0]
     for p in parts[1:]:
         start=len(restored)-int(p[:3],16)
         for n in range(int(p[3:5],16)):restored+=restored[start+n]

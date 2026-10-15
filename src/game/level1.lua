@@ -72,6 +72,7 @@ end
 
 function _init()
  run=nil
+ cartdata("ants_reverse_v1")
  poke(0x5f2d,1)
  start_round()
  if stat(6)=="cinematic" then
@@ -79,6 +80,8 @@ function _init()
   deposited=100 finish()
  elseif stat(6)=="level2" then
   start_lab() music(7,0,7)
+ else
+  menu_begin() save_ready=true
  end
 end
 
@@ -583,7 +586,11 @@ function _draw()
  if state=="lab" or state=="lab_dead" or state=="lab_clear" then draw_lab() return end
  pal(2,133,1) pal(3,134,1)
  if state=="dead" then draw_death() return end
- if state=="title" then camera() reverse_title(555) return end
+ if state=="title" then
+  camera() reverse_title(555)
+  rectfill(39,115,88,127,0) rect(39,115,88,127,13)
+  key_hint("F","Continue",42,118) return
+ end
  if state=="accident" and accident_age>=450 then
   camera() reverse_title(accident_age) return
  end

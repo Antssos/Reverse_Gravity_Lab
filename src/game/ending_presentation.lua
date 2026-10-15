@@ -28,7 +28,6 @@ end
 function ending_present_update()
  if not ending then return false end
  local e=ending_card
- if e.mail==33 then return true end
  local edge=key_pressed(9,"ending_f")
  if e.age<1500 then e.age+=1 end
  if e.age==-15 then ending_theme() end
@@ -36,7 +35,7 @@ function ending_present_update()
  if e.age<1200 then return true end
  if edge then
   if e.mail==1 then e.mail=2
-  elseif e.age<1500 or e.mail==32 then e.mail=33
+  elseif e.age<1500 or e.mail==32 then menu_begin()
   elseif e.mail==0 then e.mail=1 end
  end
  return true
@@ -57,7 +56,6 @@ function ending_present_draw()
  if not ending then return false end
  local e=ending_card local t=e.age
  camera() pal() palt() fillp() poke(0x5f54,0) cls(0)
- if e.mail==33 then ui_text("MENU",56,61,7) return true end
  for i=1,16 do pal(i-1,ending_palette[i],1) end
  if t>=0 then
   memcpy(0x6000,0x8000,0x2000) ending_title(12,13)

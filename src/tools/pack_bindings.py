@@ -1,5 +1,6 @@
 """Share forwarding wrappers without changing their packed programs or resources."""
-import json,re
+import json,re,collections
+from pack_level3_resources import compress
 
 WRAPPER=re.compile(r'function (\w+)\(([^)]*)\)\s*return (\w+)\(("(?:\\.|[^"\\])*")([^\n]*)\)\s*end')
 
@@ -16,16 +17,27 @@ def pack(code,excluded=()):
         return ''
     body=WRAPPER.sub(replace,code)
     if not rows:return code,0
+    original=rows[:]
+    runner=collections.Counter(row.split('\t')[1] for row in rows).most_common(1)[0][0]
+    rows=[row.replace('\t'+runner+'\t','\t',1) if row.split('\t')[1]==runner else row for row in rows]
+    assert [row.replace('\t','\t'+runner+'\t',1) if row.count('\t')==1 else row for row in rows]==original
     chunks=[];chunk=[];size=0
     for row in rows:
-        if size+len(row)+1>12000 and chunk:
+        if size+len(row)+1>24000 and chunk:
             chunks.append('\n'.join(chunk));chunk=[];size=0
         chunk.append(row);size+=len(row)+1
     if chunk:chunks.append('\n'.join(chunk))
     # Each iteration owns a fresh local descriptor. Runners are resolved when
     # called, so helpers can be registered before native function definitions.
+    assert all('\r' not in s for s in chunks)
+    chunks=[compress(s,'\r',7) for s in chunks]
     prefix='for data in all({'+','.join(json.dumps(s,ensure_ascii=False) for s in chunks)+'}) do\n'
-    prefix+='for row in all(split(data,"\\n",false)) do\nlocal p=split(row,"\\t",false)\n'
+    prefix+='for row in all(split(_ut(data,"\\r"),"\\n",false)) do\nlocal p=split(row,"\\t",false)\n'
+    prefix+='if #p==2 then p[3]=p[2] p[2]='+json.dumps(runner)+' end\n'
     prefix+='_ENV[p[1]]=function(...) return _ENV[p[2]](p[3],...) end\nend\nend\n'
-    assert sum(len(chunk.split('\n')) for chunk in chunks)==len(rows)
-    return prefix+body,len(rows)
+    # The plain decoder must exist before the forwarding table is expanded.
+    start=body.index('function _ut(')
+    match=re.search(r'\nfunction ',body[start+1:])
+    end=start+1+match.start() if match else len(body)
+    decoder=body[start:end]
+    return decoder+'\n'+prefix+body[:start]+body[end:],len(rows)

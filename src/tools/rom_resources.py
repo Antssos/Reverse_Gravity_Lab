@@ -30,13 +30,14 @@ def bootstrap(art):
 
 RUNTIME="""
 function resource_data(data)
+ -- 0x5500 is outside save RAM, the custom font and the fifth-level cache.
  local p=split(sub(data,5),":") data="!!"
  for at=0,p[2]-1,256 do
   if bridge_loader and stat(1)>0.35 then yield() end
   local n=min(256,p[2]-at)
-  reload(0x5e00,p[1]+at,n)
+  reload(0x5500,p[1]+at,n)
   for i=0,n-1 do
-   local id=peek(0x5e00+i)+1
+   local id=peek(0x5500+i)+1
    data..=sub(pixel_alphabet,id,id)
   end
  end

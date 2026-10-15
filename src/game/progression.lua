@@ -9,6 +9,7 @@ function round_enter(n)
  if n==1 then level.target=target elseif n==2 then lab.target=target else third.target=target end
  deployed=nil collector=run.collect and {x=player.x,y=player.y,w=6,h=6} or nil
  reward_open=false reward_f=stat(28,9)
+ save_progress()
 end
 function round_goal()
  return stage==1 and level.target or stage==2 and lab.target or third.target
@@ -51,6 +52,7 @@ function reward_update()
    else run.collect=true collector={x=player.x,y=player.y,w=6,h=6} end
   end
  end
+ save_progress()
  interact_before=true f_before=true _ENV[9]=true
  return true
 end
@@ -62,7 +64,7 @@ function draw_gift(x,y,notice)
  line(x+4,y+5,x+10,y+5,c) pset(x+7,y+7,c)
  if pending then key_hint("F","",x+12,y) end
 end
-function modal_popup(selected,letter,overlay)
+function modal_popup(selected,letter,overlay,caption,action)
  camera() if not overlay then pal() end rectfill(16,28,111,99,1)
  rect(16,28,111,99,12) rect(17,29,110,98,12) rect(19,31,108,96,12)
  line(22,35,36,35,12) line(22,37,28,37,7)
@@ -74,9 +76,12 @@ function modal_popup(selected,letter,overlay)
  rectfill(90,52,93,55,12) rectfill(98,52,101,55,12)
  ovalfill(85,64,88,77,6) ovalfill(104,64,107,77,7)
  if letter then
-  ui_text("EVE",45,42,7)
+  local title=caption or "EVE"
+  ui_text(title,51-#title*2,42,7)
   ending_lines(letter,52,7,14,51)
-  rect(29,86,72,94,12) ui_text("CONFIRM",37,88,7)
+  local label=action or "CONFIRM"
+  if caption then choice_boxes(selected,label,"BACK")
+  else rect(29,86,72,94,12) ui_text(label,51-#label*2,88,7) end
  elseif state=="choice" then
   ui_text("YOUR CHOICE?",22,42,7)
   choice_boxes(selected,"GET OUT","RETURN")
