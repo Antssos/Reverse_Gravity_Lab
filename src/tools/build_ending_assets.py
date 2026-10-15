@@ -1,4 +1,4 @@
-"""Encode the shared cartridge CG without launching PICO-8 or changing pixels."""
+"""Encode the shared ending CG and reserve its notification green slot."""
 from pathlib import Path
 import hashlib
 import re
@@ -47,14 +47,20 @@ def build():
     if len(palette.split(",")) != 16:
         raise ValueError("CG must declare its 16-color display palette")
     pixels = "".join(rows)
+    # Reserve green for the ending notification; six midnight-blue CG pixels
+    # use the adjacent dark blue instead, leaving the source artwork untouched.
+    pixels = pixels.replace("e", "f")
+    colors = palette.split(",")
+    colors[14] = "11"
+    palette = ",".join(colors)
     data = encode(pixels)
     TARGET.write_text(
-        "-- Source pixel SHA256: " + hashlib.sha256(pixels.encode()).hexdigest() + "\n"
+        "-- Encoded pixel SHA256: " + hashlib.sha256(pixels.encode()).hexdigest() + "\n"
         + 'ending_palette=split("' + palette + '")\n'
         + 'function ending_image_load()\n decode_frame("' + data + '",0x8000,0x2000)\nend\n',
         encoding="utf-8", newline="\n",
     )
-    print(f"Ending CG: {len(pixels)} unchanged pixel indices, {len(data)} encoded characters")
+    print(f"Ending CG: {len(pixels)} pixel indices (green HUD slot reserved), {len(data)} encoded characters")
 
 
 if __name__ == "__main__":

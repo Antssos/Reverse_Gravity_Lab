@@ -28,13 +28,15 @@ function ending_present_update()
  if not ending then return false end
  local e=ending_card
  local held=stat(28,9) local edge=held and not e.f e.f=held
- if e.age<1500 then e.age+=1 return true end
+ if e.age<1500 then e.age+=1 end
+ if e.age<1200 then return true end
  if e.mail==1 then
   local a,d=stat(28,4),stat(28,7)
   if a!=d then e.choice=a and 1 or 2 end
  end
  if edge then
-  if e.mail==0 then e.mail=1 e.choice=1
+  if e.age<1500 then ending_present_reset()
+  elseif e.mail==0 then e.mail=1 e.choice=1
   elseif e.mail==1 then
    if e.choice==2 then ending_present_reset() else e.mail=0 end
   end
@@ -71,18 +73,16 @@ function ending_present_draw()
  for i=1,16 do pal(i-1,ending_palette[i],1) end
  memcpy(0x6000,0x8000,0x2000)
  ending_title(12,13)
- if t<900 or t>=1260 and e.mail==0 then
-  local n=min(3,flr(t/300)+1)
-  ending_lines(ending_words[ending][n],108,12)
- elseif t>=900 and t<1260 then ui_text("by ANTS",50,108,12) end
- if t>=1500 then
-  if e.mail==0 then
-   pal(7,12) pal(5,10) pal(11,13) pal(6,8)
-   draw_gift(114,6,true) pal(0)
-  else
-   pal(7,12) pal(12,1) pal(1,15) pal(6,8) pal(9,6) pal(8,7)
-   modal_popup(e.choice,ending_words[ending][4],true) pal(0)
-  end
+ if t<900 then
+  ending_lines(ending_words[ending][flr(t/300)+1],108,12)
+ elseif t<1200 then ui_text("by ants",50,108,12) end
+ pal(7,12) pal(5,10) pal(11,14) pal(6,8)
+ draw_gift(114,6,t>=1500)
+ if t>=1200 and t<1500 then key_hint("F","Menu",96,118,12) end
+ pal(0)
+ if e.mail==1 then
+  pal(7,12) pal(12,1) pal(1,15) pal(6,8) pal(9,6) pal(8,7)
+  modal_popup(e.choice,ending_words[ending][4],true) pal(0)
  end
  return true
 end

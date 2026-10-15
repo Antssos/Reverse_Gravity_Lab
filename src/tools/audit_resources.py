@@ -42,7 +42,7 @@ def audit(path):
  tiles=bytes.fromhex(''.join(part(base,'map')[:32])).ljust(4096,b'\0')
  sources={'base_sprite':''.join(part(base,'gfx')),
           'base_map':''.join(f'{b&15:x}{b>>4:x}' for b in tiles),
-          'ending_cg':''.join(part((ROOT/'src/carts/walle_eva_creation.p8').read_text(encoding='utf-8'),'gfx'))}
+          'ending_cg':''.join(part((ROOT/'src/carts/walle_eva_creation.p8').read_text(encoding='utf-8'),'gfx')).replace('e','f')}
  report={}
  for name,data in sources.items():
   if data not in streams:raise ValueError('Resource mismatch: '+name)
