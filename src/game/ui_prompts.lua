@@ -16,3 +16,8 @@ function pair_hint(label,x,y)
  key_hint("A","",x,y) key_hint("D",label,x+13,y)
  ui_text("/",x+9,y+2,7)
 end
+
+function choice_button(label,x,y,w,h,c)
+ rect(x,y,x+w-1,y+h-1,c)
+ ui_text(label,x+w/2-#label*2,y+ceil((h-5)/2),7)
+end

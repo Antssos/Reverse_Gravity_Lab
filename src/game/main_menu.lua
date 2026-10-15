@@ -1,6 +1,7 @@
 -- The title bays are menu items; all dialogs share EVE's selector.
-menu_labels=split("NEW GAME,CONTINUE,LEVEL SELECT,ENDLESS,ACHIEVEMENTS,SETTINGS",",",false)
+menu_labels=split("LEVEL SELECT,ENDLESS,MULTIPLAYER,ACHIEVEMENTS,SETTINGS,EXIT",",",false)
 function menu_begin()
+ if not main_menu then reload(0x3100,0x3100,0x1200) music(7,0,7) end
  ending=nil scene=nil bridge_loader=nil
  main_menu=1 menu_open=false
  cache_titles()
@@ -46,7 +47,7 @@ function menu_update()
  if key_pressed(19,"menu_p") then menu_begin() return end
  local a=key_pressed(4,"ma") local d=key_pressed(7,"md")
  local f=key_pressed(9,"mf")
- if main_menu==3 and menu_open then
+ if main_menu==1 and menu_open then
   if a!=d and (a or d) then flow=(flow+(a and 4 or 1))%6 end
   if f then
    if flow==0 then menu_open=false
@@ -58,8 +59,6 @@ function menu_update()
   if a!=d and (a or d) then menu_open=a and 1 or 2 end
   if f then
    if menu_open==2 then menu_open=false
-   elseif main_menu==1 then menu_start(false)
-   elseif main_menu==2 and dget(0)==101 then menu_start(true)
    elseif main_menu==6 then extcmd("shutdown")
    else menu_open=false end
   end
@@ -70,21 +69,19 @@ end
 function menu_draw()
  camera() pal() palt() fillp() poke(0x5f54,0)
  pal(2,133,1) pal(3,134,1)
- memcpy(0x6000,0xa2c0,0x1d40) memset(0x7d40,0,0x2c0)
+ memcpy(0x6000,0xa240,0x1dc0) memset(0x7dc0,0,0x240)
  local text=menu_labels[main_menu]
  local w=#text*4+8 local x=mid(1,10+(main_menu-1)*22-w/2,127-w)
- rectfill(x,87,x+w-1,95,0) rect(x,87,x+w-1,95,10)
- ui_text(text,x+4,89,10)
+ choice_button(text,x,89,w,9,11)
+ for i=1,6 do choice_button("",1+(i-1)*21,101,20,15,main_menu==i and 11 or 7) end
  hint_clear=true
  pair_hint("Select",1,120) key_hint("F","Confirm",54,120) key_hint("P","Menu",100,120)
  hint_clear=nil
- if main_menu==3 and menu_open then flow_draw() return end
+ if main_menu==1 and menu_open then flow_draw() return end
  if menu_open then
   local message="COMING SOON."
   local action="CONFIRM"
-  if main_menu==1 then message="Overwrite save?"
-  elseif main_menu==2 then message=dget(0)==101 and "Resume level?" or "NO SAVE."
-  elseif main_menu==6 then message="Exit the game?" action="EXIT" end
+  if main_menu==6 then message="Exit the game?" action="EXIT" end
   pal(1,0) pal(12,10) pal(7,10)
   modal_popup(menu_open,message,true,text,action) pal(0)
  end

@@ -109,9 +109,7 @@ end
 function choice_boxes(selected,left,right)
  for i=1,2 do
   local x=21+(i-1)*30 local c=selected==i and 12 or 7
-  rect(x,78,x+29,93,c)
-  local label=i==1 and left or right
-  ui_text(label,x+15-#label*2,84,7)
+  choice_button(i==1 and left or right,x,78,30,16,c)
  end
 end
 function collect_cell(who,b)
