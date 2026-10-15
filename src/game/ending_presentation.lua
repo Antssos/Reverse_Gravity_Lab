@@ -28,6 +28,7 @@ end
 function ending_present_update()
  if not ending then return false end
  local e=ending_card
+ if e.mail==33 then return true end
  local edge=key_pressed(9,"ending_f")
  if e.age<1500 then e.age+=1 end
  if e.age==-15 then ending_theme() end
@@ -35,21 +36,10 @@ function ending_present_update()
  if e.age<1200 then return true end
  if edge then
   if e.mail==1 then e.mail=2
-  elseif e.age<1500 or e.mail==32 then ending_present_reset()
+  elseif e.age<1500 or e.mail==32 then e.mail=33
   elseif e.mail==0 then e.mail=1 end
  end
  return true
-end
-
-function ending_present_reset()
- ending=nil ending_card=nil scene=nil run=nil checkpoint=nil
- fifth_entry=nil bridge_entry=nil bridge_loader=nil fifth_story=nil deployed=nil collector=nil
- boss=nil turret=nil lasers=nil emitter_disabled=nil fifth_scene_wait=nil
- third_resources_ready=nil motifs_ready=nil portraits_ready=nil warehouse_portraits=nil
- camera() pal() palt() fillp() poke(0x5f54,0)
- music(-1) reload(0,0,0x3000) reload(0x3100,0x3100,0x1200)
- start_round()
- f_before=true reward_f=true interact_before=true scene_f=true p_before=stat(28,19)
 end
 
 -- Wrap by words; each semantic caption keeps its full 300-frame slot.
@@ -67,6 +57,7 @@ function ending_present_draw()
  if not ending then return false end
  local e=ending_card local t=e.age
  camera() pal() palt() fillp() poke(0x5f54,0) cls(0)
+ if e.mail==33 then ui_text("MENU",56,61,7) return true end
  for i=1,16 do pal(i-1,ending_palette[i],1) end
  if t>=0 then
   memcpy(0x6000,0x8000,0x2000) ending_title(12,13)
