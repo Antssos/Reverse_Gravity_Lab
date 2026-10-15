@@ -485,6 +485,9 @@ candidate=tmp/('game-split-build.p8' if split_levels else 'game-build.p8' if sin
 lua='\n'.join(line.strip() for line in lua.splitlines() if line.strip())
 pieces=re.split(r'("(?:\\.|[^"\\])*")',lua)
 lua=''.join(p if i%2 else re.sub(r'\) +end\b',')end',p) for i,p in enumerate(pieces))
+# Named function headers end with a delimiter; their line break is optional.
+pieces=re.split(r'("(?:\\.|[^"\\])*")',lua)
+lua=''.join(p if i%2 else re.sub(r'(function [A-Za-z_]\w*\([^\n)]*\))\n',r'\1',p) for i,p in enumerate(pieces))
 candidate.write_text(head+lua+'\n'+art+'\n'+audio,encoding='utf-8')
 resource_audit=audit_resources(candidate)
 (tmp/'resource-audit.json').write_text(json.dumps(resource_audit,indent=2),encoding='utf-8')

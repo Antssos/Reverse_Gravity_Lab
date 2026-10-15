@@ -7,6 +7,11 @@ def pack(code):
  for text in parts[1::2]:
   if re.match(r'"(?:[0-6]\||[sicrvjw]:)',text):counts.update(re.findall(r'\b[A-Za-z_]\w*\b',text))
  literal_words={text[1:-1] for text in parts[1::2] if re.fullmatch(r'"[A-Za-z_]\w*"',text)}
+ # Opcode 0 embeds display text inside programs; these words are not variables.
+ for text in parts[1::2]:
+  if re.match(r'"(?:[0-6]\||[sicrvjw]:)',text):
+   for value in re.findall(r'(?:[;:]|^)0\|([^;`"]+)',text[1:-1]):
+    literal_words.update(re.findall(r'\b[A-Za-z_]\w*\b',value))
  # The game's progress table shadows the console run command.
  shadow_run=not re.search(r'\brun\s*\(',''.join(parts[::2]))
  if shadow_run:literal_words.discard('run')
