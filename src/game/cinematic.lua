@@ -226,7 +226,6 @@ function reverse_title(t)
   title_lab()
   -- The upper logo lives in its own dark machinery header.
   rectfill(0,0,127,52,0)
-  camera(0,11)
   line(3,11,25,11,9) line(3,11,9,17,10)
   line(102,11,124,11,9) line(124,11,118,17,10)
   industrial_wordmark()
@@ -246,6 +245,5 @@ function reverse_title(t)
    line(4,47,21,47,5) line(106,47,123,47,5)
    line(13,44,13,49,10) line(114,44,114,49,13)
   end
-  camera()
  end
 end
