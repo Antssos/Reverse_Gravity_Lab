@@ -254,8 +254,7 @@ function aircraft_update()
   end
  end
  if stage==3 and frame==300 then
-  eva={x=third.eva_lo,y=third.eva_y,w=10,h=6,dir=1,next=frame+third.eva_interval}
-  warehouse_talk(5,6)
+  warehouse_eve_arrive()
  end
  if eva then
   eva_update()
@@ -315,10 +314,6 @@ function update_third()
  if scene_update() then return end
  local edge=f_pressed("f_before")
  if state=="dead" and edge then if stage>=4 then start_fourth(true) else start_third() end return end
- if key_pressed(19,"p_before") then
-  if stage==3 then warehouse_capture() elseif state=="play" then fourth_complete() end
-  return
- end
  if warehouse_advance(edge) then return end
  if state=="capture" or state=="choice" then warehouse_scene(edge) return end
  if state!="play" then return end
@@ -361,6 +356,12 @@ function draw_third()
  end
  camera() draw_charge()
  warehouse_overlay()
+end
+
+
+function warehouse_eve_arrive()
+ eva={x=third.eva_lo,y=third.eva_y,w=10,h=6,dir=1,next=frame+third.eva_interval}
+ warehouse_talk(5,6)
 end
 
 function _init()

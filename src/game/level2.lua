@@ -155,12 +155,6 @@ function lab_complete()
  else sfx(5,3) end
 end
 function update_lab()
- local p_down=stat(28,19)
- if state=="lab" and p_down and not p_before then
-  lab_complete()
-  sfx(23,3) p_before=true return
- end
- p_before=p_down
  if brief_page then update_lab_briefing() return end
  if state=="lab_dead" then
   menu_continue(start_lab) return
@@ -176,7 +170,7 @@ function update_lab()
   end
   if bridge_age<180 and bridge_age%50==0 then sfx(5,3) end
   if bridge_age==180 then sfx(-1,3) music(0,0,7) end
-  if bridge_age>=450 and not bridge_loader then run.seen.bridge=true end
+  if bridge_age>=450 and not bridge_loader then lab_bridge_done() end
   menu_continue(start_third,bridge_age>=450 and not bridge_loader) return
  end
  player.immune=max(0,player.immune-1)
@@ -275,4 +269,8 @@ function draw_lab_bridge()
   rect(39,112,47,120,7) print("f",42,114,7)
   ui_text("Continue",52,114,7)
  end
+end
+
+function lab_bridge_done()
+ bridge_age=450 run.seen.bridge=true
 end

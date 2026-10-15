@@ -282,14 +282,6 @@ end
 
 function _update()
  if state=="lab" or state=="lab_dead" or state=="lab_clear" then update_lab() return end
- local p_down=stat(28,19)
- if state=="play" and p_down and not p_before then
-  tutorial=nil deposited=level.target charge=0 dialog=nil
-  player.x=recycler.x+recycler.w/2-player.w/2
-  player.y=level.floor-player.h player.vy=0 player.grounded=true player.falling_pit=nil
-  run.done[stage]=true begin_accident() update_camera() p_before=true return
- end
- p_before=p_down
  if tutorial then update_tutorial() return end
  if state=="dead" or state=="title" then
   menu_continue(state=="dead" and start_round or start_lab) return
@@ -634,14 +626,18 @@ end
 
 
 -- Modal drone briefings: one physical F press advances exactly one page.
+function tutorial_done()
+ if tutorial=="delivery" then delivery_unlocked=true end
+ run.seen[tutorial]=true tutorial=nil
+ interact_before=stat(28,9) jump_before=stat(28,44)
+end
+
 function update_tutorial()
  if f_pressed("f_before") then
   tutorial_page+=1
   local count=tutorial=="intro" and 6 or 3
   if tutorial_page>count then
-   if tutorial=="delivery" then delivery_unlocked=true end
-   run.seen[tutorial]=true
-   tutorial=nil interact_before=stat(28,9) jump_before=stat(28,44)
+   tutorial_done()
   end
  end
 end

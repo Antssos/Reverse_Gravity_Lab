@@ -86,8 +86,7 @@ function scene_update()
     s.index+=1
     if s.index==8 then music(0,0,7) end
     if s.index>8 then
-     s.step="rise" s.age=0 s.page=nil gravity=-1
-     s.from_x=player.x s.from_y=player.y
+     scene_bridge_depart()
     else s.page=bridge_pages[s.index] end
    end
   elseif s.step=="rise" then
@@ -114,7 +113,7 @@ function scene_update()
  elseif s.kind=="finale" then
   if s.step=="speech" then
    if edge then
-    s.step="fly" s.page=nil s.age=0 s.from_x=player.x s.from_y=player.y gravity=-1
+    scene_sol_depart()
    end
   elseif s.step=="fly" then
    local t=min(1,s.age/60) s.rotation=0.5*t
@@ -129,9 +128,21 @@ function scene_update()
   elseif s.step=="blast" then
    step_particles(smoke,0) step_particles(debris,0.12)
    if s.age>1 and stat(49)!=60 then
-    run.done[5]=true ending_enter(s.ending)
+    scene_blast_done()
    end
   end
  end
  return true
+end
+
+function scene_bridge_depart()
+ local s=scene s.step="rise" s.age=0 s.page=nil gravity=-1
+ s.from_x=player.x s.from_y=player.y
+end
+function scene_sol_depart()
+ local s=scene s.step="fly" s.page=nil s.age=0
+ s.from_x=player.x s.from_y=player.y gravity=-1
+end
+function scene_blast_done()
+ run.done[5]=true ending_enter(scene.ending)
 end

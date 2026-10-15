@@ -10,8 +10,7 @@ function update_lab_briefing()
  if (radio and brief_age>=45) or (not radio and edge) then
   brief_page+=1
   if brief_page>#lab_pages then
-   run.seen.lab=true
-   brief_page=nil jump_before=stat(28,44) reverse_before=stat(28,26)
+   lab_briefing_done()
   else render_lab_briefing() end
  end
 end
@@ -37,4 +36,9 @@ function radio_draw(age)
   local y=74+(age*7+i*13)%44
   line(2,y,125,y,i%2==0 and 5 or 0)
  end
+end
+
+function lab_briefing_done()
+ run.seen.lab=true brief_page=nil
+ jump_before=stat(28,44) reverse_before=stat(28,26)
 end

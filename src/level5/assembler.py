@@ -46,6 +46,7 @@ def source(src):
     code=code.replace('fifth_ui_age=0','fifth_ui_age=0 deploy_s=stat(28,22)')
     code=code.replace('local fire=key_pressed(44,44)','local fire=deployed and key_pressed(44,"jump_before")')
     code=code.replace('local f,s,w,p=key_pressed(9,9),key_pressed(22,22),key_pressed(26,26),key_pressed(19,19)','local f,w,p=key_pressed(9,9),key_pressed(26,26),key_pressed(19,19)')
+    code=code.replace('local f,s,w=key_pressed(9,9),key_pressed(22,22),key_pressed(26,26)','local f,w=key_pressed(9,9),key_pressed(26,26)')
 
 
     original=re.search(r'function fifth_projectiles\(\).*?\nend',code,re.S)[0]

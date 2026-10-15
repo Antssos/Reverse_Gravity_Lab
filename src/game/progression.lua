@@ -187,6 +187,7 @@ function deployed_move()
  player.x=deployed.x+deploy_x player.y=deployed.y+deploy_y player.vx=0 player.vy=0 player.grounded=true
 end
 function iteration_update()
+ if skip_update() then return end
  if stage!=5 and scene_update() then return end
  if stage==5 then fifth_update() return end
  if reward_update() then return end
@@ -217,7 +218,7 @@ function gift_intro_update()
  if gift_page==1 or gift_page==5 then
   if gift_age>=45 then gift_page+=1 gift_age=0 end
  elseif edge and (gift_page!=4 or gift_age>=30) then gift_page+=1 gift_age=0 if gift_page==5 then radio_begin() end end
- if gift_page==6 then run.seen.gifts=true run.pending=1 state="delivery_wait" delivery_wait=30 end
+ if gift_page==6 then gift_intro_done() end
 end
 function gift_intro_draw()
  local page=gift_page
@@ -266,4 +267,9 @@ function mini_world()
   print(deposited.."/"..third.target,gate.x/2,y,7)
   if near(gate) then print("f: deliver",gate.x/2,y+7,7) end
  end
+end
+
+function gift_intro_done()
+ gift_page=6
+ run.seen.gifts=true run.pending=1 state="delivery_wait" delivery_wait=30
 end

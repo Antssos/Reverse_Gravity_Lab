@@ -56,6 +56,11 @@ function fifth_talk(kind)
  fifth_pages=pages[kind]
 end
 
+function fifth_intro_done()
+ run.seen.fifth_intro=true fifth_story=nil jump_before=stat(28,44)
+ fifth_phase_begin(1)
+end
+
 function fifth_fail(reason)
  if state!="play" then return end
  state="dead" death_line=reason or "was destroyed."
@@ -223,21 +228,18 @@ function fifth_update()
  if fifth_phase_pending and not fifth_story and state=="play" then fifth_phase_begin(1) return end
  if reward_update() then return end
  fifth_ui_age+=1
- local f,s,w,p=fifth_key(9),fifth_key(22),fifth_key(26),fifth_key(19)
+ local f,s,w=fifth_key(9),fifth_key(22),fifth_key(26)
  if state=="dead" then if f then fifth_reset() end return end
  if fifth_story then
   if f then
    fifth_page+=1
    if fifth_page>#fifth_pages then
-    run.seen["fifth_"..fifth_story]=true fifth_story=nil
-    jump_before=stat(28,44)
-    fifth_phase_begin(1)
+    fifth_intro_done()
    end
   end
   return
  end
  if state!="play" or boss.phase>=3 then return end
- if p then fifth_damage(boss.hp) return end
  frame+=1
  for b in all(fifth_solids()) do b.previous_x=b.x b.previous_y=b.y end
  lab_transport() turret.x=lab.lift.x+10 turret.y=lab.lift.y-16 fifth_deploy(s)
