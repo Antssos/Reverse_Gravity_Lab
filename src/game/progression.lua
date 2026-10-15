@@ -59,7 +59,7 @@ function draw_gift(x,y)
  local c=run.pending and (fifth_ui_age or frame)%30<15 and 11 or 6
  circfill(x+7,y+3,2,c) rectfill(x+5,y+3,x+9,y+4,c)
  line(x+4,y+5,x+10,y+5,c) pset(x+7,y+7,c)
- if run.pending then ui_text("F",x+12,y+2,7) end
+ if run.pending then key_hint("F","",x+12,y) end
 end
 function modal_popup(selected)
  camera() pal() rectfill(16,28,111,99,1)
@@ -75,31 +75,31 @@ function modal_popup(selected)
  if state=="choice" then
   ui_text("YOUR CHOICE?",22,42,7)
   choice_boxes(selected,"GET OUT","RETURN")
-  ui_text("A/D: SELECT",23,75,7)
  else
   rectfill(22,41,28,47,9) rect(22,41,28,47,7)
   line(25,41,25,47,8) line(22,43,28,43,8)
   ui_text("GIFT RECEIVED",30,42,7)
-  local labels={"50 CELLS","CELL BOUNCE","S: DEPLOY","COLLECTOR"}
-  ui_text(labels[run.pending],23,49,7)
+  local labels={"[50 CELLS]","[CELL BOUNCER]","[DEPLOYMENT]","[COLLECTOR]"}
+  local title=labels[run.pending]
+  ui_text(title,51-#title*2,49,7)
   choice_boxes(selected,"ACCEPT","REJECT")
-  ui_text("A/D: SELECT",23,75,7)
  end
- rect(23,83,77,92,7) ui_text("F: CONFIRM",30,86,7)
+ pair_hint("Select",24,104)
+ key_hint("F","Confirm",80,104)
 end
 function draw_reward()
  modal_popup(reward_choice)
  if reward_warning then
   draw_speech("EVE: TIMED MESSAGE","I suggest you\naccept this gift.",12,64)
-  ui_text("F: Next",96,121,6)
+  key_hint("F","Next",96,118)
  end
 end
 function choice_boxes(selected,left,right)
  for i=1,2 do
   local x=21+(i-1)*30 local c=selected==i and 12 or 7
-  rect(x,55,x+28,70,c)
+  rect(x,78,x+29,93,c)
   local label=i==1 and left or right
-  ui_text(label,x+14-#label*2,61,7)
+  ui_text(label,x+15-#label*2,84,7)
  end
 end
 function collect_cell(who,b)
@@ -208,6 +208,9 @@ function iteration_draw()
  if state=="play" or state=="lab" then
   if not deployed then draw_collector() end
  end
+ if (state=="play" or state=="lab") and run.deploy and player.grounded and not dialog and not brief_page then
+  key_hint("S",deployed and "Exit" or "Deploy",2,118)
+ end
  if state=="gift_intro" then gift_intro_draw() end
  if reward_open then draw_reward() end
 end
@@ -227,7 +230,7 @@ function gift_intro_draw()
  else
   draw_speech("E??",({"Hey, little guy,\nprepared two GIFTS.","One is for you.","Another is for RED!"})[page-1],12)
   pal(7,5) pal(6,5) pal(12,5) draw_portrait(64) pal(0)
-  ui_text("F: Next",96,121,6)
+  key_hint("F","Next",96,118)
   if page==3 then draw_gift(114,108) end
   if page==4 then draw_gift(114,108-102*min(1,gift_age/30)) end
   if page==4 and gift_age%6<3 then line(crack_x,15,crack_x+roof_blast_width-1,15,10) end
@@ -263,9 +266,8 @@ function mini_world()
  if collector then pal(8,10) pal(14,9) sspr(64,96,18,12,collector.x/2-3,24+collector.y/2-1.5,9,6) pal(0) end
  draw_charge()
  if gate then
-  local y=max(16,24+(gate.y+gate.h)/2)
-  print(deposited.."/"..third.target,gate.x/2,y,7)
-  if near(gate) then print("f: deliver",gate.x/2,y+7,7) end
+  local y=max(16,24+(gate.y+gate.h)/2+3)
+  power_hint(max(14,(gate.x+gate.w/2)/2),y,deposited,third.target,near(gate) and gravity<0 and charge>0,0)
  end
 end
 

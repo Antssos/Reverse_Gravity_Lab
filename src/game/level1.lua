@@ -338,12 +338,8 @@ function draw_recycler()
  if lit then
   line(r.x+6,r.y+8,r.x+17,r.y+8+frame%3,11)
  end
- if not tutorial and near_recycler() and state=="play" then
-  if delivery_unlocked and charge>0 then
-   ui_text("Press F: Deliver",r.x+r.w/2-32,r.y-15,11)
-  end
-  local progress="["..deposited.."/"..level.target.."]"
-  ui_text(progress,r.x+r.w/2-#progress*2,r.y-8,6)
+ if state=="play" then
+  power_hint(r.x+r.w/2,r.y+r.h+3,deposited,level.target,not tutorial and near_recycler() and delivery_unlocked and charge>0,cam_x)
  end
 end
 
@@ -385,7 +381,7 @@ function draw_speech(speaker,text,c,portrait)
 end
 function dialogue_page(page)
  draw_speech(page[1],page[2],page[3],page[4])
- ui_text("F: Next",96,121,6)
+ key_hint("F","Next",96,118)
 end
 function draw_dialog(line)
  draw_speech("Dr.Red",({"God, there's a\nfucking bomb here--","Oh no!\nThe Gravity Lab!",""})[line or 1],8,96)
@@ -580,7 +576,7 @@ function draw_death()
  camera() cls(0)
  ui_text("WALL-E",52,35,8)
  ui_text(death_line,64-#death_line*2,54,8)
- ui_text("F: Restart",44,77,7)
+ key_hint("F","Restart",44,75)
 end
 function _draw()
  if state=="lab" or state=="lab_dead" or state=="lab_clear" then draw_lab() return end
@@ -655,19 +651,16 @@ end
 tutorial_pages={
  {"Dr.Red","Hey.",8,96},{"Dr.Red","WALL-E!",8,96},
  {"Dr.Red","Move it. Or do you\nwant to end up in\nthat shredder?",8,96},
- {"Dr.Red","Use",8,96},
+ {"Dr.Red","Keep moving.",8,96},
  {"Dr.Red","Go collect those\nscrap batteries.",8,96},{"Dr.Red","Move, move!",8,96},
  {"Dr.Red","Got them all, huh?",8,96},
  {"Dr.Red","Take them to the\ncharging station.",8,96},
- {"Dr.Red","Press F to deliver\nat the station.",8,96}}
+ {"Dr.Red","The station is\nwaiting.",8,96}}
 function draw_tutorial()
  local page=tutorial_page+(tutorial=="delivery" and 6 or 0)
  dialogue_page(tutorial_pages[page])
  if page==4 then
-  rectfill(63,94,72,103,5) rect(63,94,72,103,6) line(64,102,71,102,0) ui_text("A",66,96,7)
-  rectfill(85,94,94,103,5) rect(85,94,94,103,6) line(86,102,93,102,0) ui_text("D",88,96,7)
-  rectfill(63,106,88,115,5) rect(63,106,88,115,6) line(64,114,87,114,0) ui_text("SPACE",66,108,7)
-  ui_text("Jump",94,109,7)
+  pair_hint("Move",45,94) key_hint("SPACE","Jump",45,106)
  elseif page==5 then
   palt(0,false) palt(15,true) sspr(8,56,7,11,111,104,7,11) palt()
  elseif page==8 then

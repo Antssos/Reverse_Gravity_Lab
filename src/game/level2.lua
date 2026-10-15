@@ -145,14 +145,14 @@ function lab_unload()
  if deposited>=lab.target then lab_complete() end
 end
 
--- Scan audio ends on the same frame that the surveillance feed appears.
+-- The surveillance feed is silent; its music transition stays at frame 180.
 bridge_text="GRAVITY LAB\nSYSTEM FAILURE\n\nCORE STATUS: OFFLINE|REMOTE ACCESS DETECTED\n\nDR.RED NETWORK\nCONNECTED|CAM-07 ONLINE\nTARGET FOUND\n\nUNIT: WALLE\nLOCATION: OUTDOOR STORAGE|DR.RED // COMMAND\n\nYOU BROKE MY LAB.|DEPLOY HUNTERS.\n\nHUNTER-01 ONLINE\nHUNTER-02 ONLINE|TARGET: WALLE\n\nPURSUIT START"
 function lab_complete()
  run.done[2]=true
  state="lab_clear" bridge_age=run.seen.bridge and 450 or 0 frame=0 brief_page=nil deposited=lab.target charge=0
  music(-1)
  if run.seen.bridge then load_third_resources() music(0,0,7)
- else sfx(5,3) end
+ end
 end
 function update_lab()
  if brief_page then update_lab_briefing() return end
@@ -168,7 +168,6 @@ function update_lab()
    assert(coresume(bridge_loader))
    if costatus(bridge_loader)=="dead" then bridge_loader=nil end
   end
-  if bridge_age<180 and bridge_age%50==0 then sfx(5,3) end
   if bridge_age==180 then sfx(-1,3) music(0,0,7) end
   if bridge_age>=450 and not bridge_loader then lab_bridge_done() end
   menu_continue(start_third,bridge_age>=450 and not bridge_loader) return
@@ -226,9 +225,8 @@ function draw_lab()
  end
  local pod=lab.pod
  industrial_pod(pod,true)
- if touch(player,pod) then print("f: unload",pod.x,pod.y+12,11) end
- if touch(player,lab.device) then print("w: reverse",lab.device.x-12,lab.device.y-8,7) end
- print(deposited.."/"..lab.target,pod.x,pod.y+pod.h+4,10)
+ power_hint(pod.x+pod.w/2,pod.y+pod.h+4,deposited,lab.target,player.grounded and gravity<0 and touch(player,pod) and charge>0,cam_x)
+ if has_device and touch(player,lab.device) then key_hint("W","Reverse",lab.device.x-12,lab.device.y-10) end
  for side=1,2 do local port=lab.ports[side]
   draw_asset("emitter_idle",port.x-(side==1 and 13 or 2),port.y-8,side==2)
  end
@@ -266,8 +264,7 @@ function draw_lab_bridge()
  end
  line(4,frame%50+50,123,frame%50+50,8)
  if bridge_age>=450 then
-  rect(39,112,47,120,7) print("f",42,114,7)
-  ui_text("Continue",52,114,7)
+  key_hint("F","Continue",42,112)
  end
 end
 

@@ -349,10 +349,8 @@ function draw_third()
   elseif c and s.next-frame<=15 then print("!",c.x,c.y-6,10) end
  end
  if gate and (stage==4 or near(gate)) then
-  local progress=deposited.."/"..third.target
-  local y=stage==4 and max(gate.y+gate.h+3,cam_y+16) or gate.y-7
-  print(progress,gate.x+gate.w/2-#progress*2,y,7)
-  if stage==4 and near(gate) then print("f: deliver",gate.x,y+7,7) end
+  local y=max(cam_y+16,gate.y+gate.h+3)
+  power_hint(gate.x+gate.w/2,y,deposited,third.target,near(gate) and player.grounded and charge>0 and (stage==3 or gravity<0),cam_x)
  end
  camera() draw_charge()
  warehouse_overlay()

@@ -285,7 +285,7 @@ warehouse=pack_dialogue((src/'game/warehouse_story.lua').read_text(),'warehouse_
 sys.path.insert(0,str(src/'level5'))
 from assembler import source as fifth_source
 warehouse+='\n'+pack_dialogue((src/'game/story_scenes.lua').read_text(),'bridge_pages')+'\n'+fifth_source(src)
-warehouse+='\n'+(src/'game/skip_units.lua').read_text(encoding='utf-8-sig')
+warehouse+='\n'+(src/'game/skip_units.lua').read_text(encoding='utf-8-sig')+'\n'+(src/'game/ui_prompts.lua').read_text(encoding='utf-8-sig')
 warehouse=warehouse.replace('  if fifth_cancel_charge then fifth_cancel_charge() end\n','')
 third=third.replace(' if state=="normal_end" then warehouse_overlay() return end\n','')
 briefing=(src/'data/lab_dialogue_data.lua').read_text()

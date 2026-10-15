@@ -18,6 +18,7 @@ def shared():
              'explosion_start','draw_explosion','blast','touch', 'choose_type', 'integrate', 'integrate_y', 'fill_box',
              'draw_speech','dialogue_page','ui_text','charge_bars', 'draw_charge','robot_pose','burst','step_particles','crusher_box','draw_crusher']
     parts = [first[:first.index('ports=')]]
+    parts.append((SRC/'game/ui_prompts.lua').read_text(encoding='utf-8-sig'))
     for name in names:
         start = first.index('function ' + name + '(')
         match = re.search(r'\nfunction ', first[start + 1:])

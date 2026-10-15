@@ -143,7 +143,7 @@ function draw_speech(speaker,text,c,portrait)
 end
 function dialogue_page(page)
  draw_speech(page[1],page[2],page[3],page[4])
- ui_text("F: Next",96,121,6)
+ key_hint("F","Next",96,118)
 end
 function blast(x,y,r)
  circfill(x,y,r,9) circfill(x,y,r/2,10)
@@ -193,7 +193,7 @@ function draw_death()
  camera() cls(0)
  ui_text("WALL-E",52,35,8)
  ui_text(death_line,64-#death_line*2,54,8)
- ui_text("F: Restart",44,77,7)
+ key_hint("F","Restart",44,75)
 end
 function ui_text(text,x,y,c)
  local glyphs={0x077d,0x49ae,0x0723,0x12eb,0x0573,0x35d2,0x0759,0x49ad,0x2092,0x106a,0x4bad,0x6493,0x0ded,0x0d6d,0x056a,0x0d74,0x0759,0x0724,0x078e,0x2e93,0x0b6b,0x0b6a,0x0b7a,0x0a95,0x0b59,0x0e57}

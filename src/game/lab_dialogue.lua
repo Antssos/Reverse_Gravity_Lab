@@ -23,7 +23,7 @@ function draw_lab_briefing()
  elseif p[4]==2 then
   palt(0,false) sspr(0,96,24,28,102,104,12,14) palt()
  end
- ui_text("F: Next",96,121,6)
+ key_hint("F","Next",96,118)
 end
 
 -- Every radio interruption plays the same static effect.

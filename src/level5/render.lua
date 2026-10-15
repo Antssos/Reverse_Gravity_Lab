@@ -41,7 +41,7 @@ function fifth_world()
  for i=4,5 do industrial_slab(lab.walls[i]) end
  industrial_slab(lab.lift,true)
  local pod=lab.pod industrial_pod(pod,true)
- if player.grounded and gravity<0 and touch(player,pod) then print("f: charge turret",pod.x,pod.y+pod.h+4,7) end
+ power_hint(pod.x+pod.w/2,pod.y+pod.h+4,turret.energy,fifth_config.tank,player.grounded and gravity<0 and touch(player,pod) and charge>0,cam_x)
  if state=="rescue" then
   palt(0,false) palt(15,true) sspr(64,96,32,32,pod.x-2,pod.y+25,24,24) palt()
  end
@@ -96,8 +96,8 @@ function fifth_hud()
  if boss.hp>0 then rectfill(3,16,3+flr(121*boss.hp/boss.max_hp),17,boss.phase==2 and 9 or 8) end
  if state=="play" then draw_gift(114,6) end
  if deployed then
-  print("shells "..turret.energy.."/"..fifth_config.tank,2,112,11)
-  print("space: fire   s: exit",2,121,7)
+  ui_text("["..turret.energy.."/"..fifth_config.tank.."]",2,110,11)
+  key_hint("SPACE","Charge",2,118) key_hint("S","Exit",90,118)
  end
 end
 
@@ -108,7 +108,7 @@ function fifth_draw()
   cls(0) ui_text("TRUE END",48,32,11)
   palt(0,false) palt(15,true) spr(0,35,56,2,2) sspr(64,96,32,32,72,52,24,24) palt()
   ui_text("We leave together.",30,88,7)
-  ui_text("F: Play again",38,108,6) return
+  key_hint("F","Restart",38,108) return
  end
  if deployed then fifth_full_map() else fifth_world() end
  fifth_hud()

@@ -93,6 +93,13 @@ function fifth_world(s)
  end
  palt()
  for l in all(lasers) do fifth_beam_draw(l) end
+ if not scene and not fifth_story then
+  local pod=lab.pod
+  camera()
+  local py=(pod.y+pod.h)*fifth_scale+4-(s and 0 or cam_y)
+  if s then py=max(30,py) end
+  power_hint(fifth_left+(pod.x+pod.w/2)*fifth_scale-(s and 0 or cam_x),py,turret.energy,fifth_config.tank,player.grounded and gravity<0 and touch(player,pod) and charge>0 and turret.energy<fifth_config.tank,0)
+ end
 end
 
 function fifth_hud()
@@ -104,11 +111,11 @@ function fifth_hud()
  rect(2,15,125,18,5)
  if boss.hp>0 then rectfill(3,16,3+flr(121*boss.hp/boss.max_hp),17,c) end
  if deployed then
-  print("power "..turret.energy.."/"..fifth_config.tank,2,112,11)
-  print("hold space: charge",2,121,7)
+  ui_text("["..turret.energy.."/"..fifth_config.tank.."]",2,110,11)
+  key_hint("SPACE","Charge",2,118) key_hint("S","Exit",90,118)
   rect(121,38,125,96,turret.energy<fifth_config.shot_cost and 8 or 7)
   if turret.charge>0 then rectfill(122,95-flr(56*turret.charge/fifth_config.charge_frames),124,95,11) end
- end
+ elseif run.deploy and player.grounded and not scene then key_hint("S","Deploy",2,118) end
 end
 
 function fifth_draw()
@@ -127,7 +134,7 @@ function fifth_portrait(p,x,y,w)
 end
 function fifth_page_draw(page)
  draw_speech(page[1],page[2],page[3]) fifth_portrait(page[4],4,84,32)
- ui_text("F: Next",96,121,6)
+ key_hint("F","Next",96,118)
 end
 
 function fifth_items(list,sx,sy)

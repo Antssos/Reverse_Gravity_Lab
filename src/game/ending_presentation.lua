@@ -78,14 +78,14 @@ function ending_present_draw()
   local c=e.mail==0 and 13 or 12
   rectfill(115,15,126,24,0) rect(116,16,125,23,c)
   line(116,16,121,20,c) line(121,20,125,16,c)
-  if e.mail==0 then ui_text("F",119,26,12)
+  if e.mail==0 then key_hint("F","Read",96,27,12)
   elseif e.mail==1 then
    rectfill(2,39,125,88,0) rect(2,39,125,88,12)
    ui_text("EVE",58,44,12)
    local words=ending_words[ending]
    ending_lines(words[4],56,12)
-   ui_text("F: Close",48,79,8)
-  else ui_text("F: Restart",44,116,12) end
+   key_hint("F","Close",48,78,12)
+  else key_hint("F","Restart",44,116,12) end
  end
  return true
 end
