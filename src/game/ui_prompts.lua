@@ -3,7 +3,7 @@ function key_hint(key,label,x,y,c)
  c=c or 7
  local w=#key*4+4
  rectfill(x,y,x+w-1,y+7,5)
- rect(x,y,x+w-1,y+7,5) ui_text(key,x+2,y+2,c)
+ rect(x,y,x+w-1,y+7,c) ui_text(key,x+2,y+2,c)
  ui_text(label,x+w+4,y+2,c)
 end
 function power_hint(x,y,value,target,active,left,above)
