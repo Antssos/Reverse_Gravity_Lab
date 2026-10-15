@@ -12,9 +12,13 @@ def with_ending_theme(audio):
     incoming = theme.split('__sfx__\n', 1)[1].split('__music__\n', 1)
     notes = incoming[0].strip().splitlines()
     song = incoming[1].strip().splitlines()
-    slots = [0, 1, 2, 3, 6, 7, 8, 9, 10, 11, 12, 13]
+    slots = [3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
     used = {int(row.split()[1][i:i+2], 16) for row in patterns for i in range(0, 8, 2)}
-    assert not used.intersection(slots)
+    # Waveforms 8..15 indirectly use SFX 0..7 as custom instruments.
+    instruments = {int(row[8 + n * 5 + 2], 16) - 8
+                   for row in sounds for n in range(32)
+                   if int(row[8 + n * 5 + 2], 16) >= 8}
+    assert not (used | instruments).intersection(slots)
     assert len(notes) == len(slots) and len(patterns) == 19
     for index, row in zip(slots, notes):
         sounds[index] = row
