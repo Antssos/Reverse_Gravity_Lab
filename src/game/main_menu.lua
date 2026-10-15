@@ -112,7 +112,7 @@ end
 -- x, y, parent, entry chapter, glyph, label, entry action, action argument.
 function flow_prepare()
  flow_x=0
- flow_nodes=dialog_rows("24|48|0|1|1|LEVEL 1|0|0;66|48|1|1|D|EVE TRANSMISSION|1|0;108|66|2|2|G|GIFT 1|2|1;158|48|3|2|2|LEVEL 2|0|0;200|48|4|2|D|SURVEILLANCE|3|0;242|66|5|3|G|GIFT 2|2|2;292|48|6|3|3|LEVEL 3|0|0;334|48|7|3|D|EVE DIALOGUE|4|0;376|66|8|3|?|SAVE EVE OR GET OUT|5|0;420|88|9|3|L|LUNA|10|Luna;420|66|9|4|G|GIFT 3|2|3;470|48|11|4|4|LEVEL 4|0|0;512|48|12|4|D|RESCUE TRANSMISSION|6|0;554|66|13|5|G|GIFT 4|2|4;604|48|14|5|5|LEVEL 5|0|0;646|48|15|5|D|BOSS DIALOGUE|7|0;688|48|16|5|2|BOSS PHASE 2|8|0;730|66|17|5|?|FINAL REWARD CHECK|9|0;776|48|18|5|T|TERRA|10|Terra;776|88|18|5|S|SOL|10|Sol;24|18|1|1|*|CLEAR LEVEL 1|11|1;158|18|4|2|*|CLEAR LEVEL 2|11|2;292|18|7|3|*|CLEAR LEVEL 3|11|3;470|18|12|4|*|CLEAR LEVEL 4|11|4;604|18|15|5|*|CLEAR LEVEL 5|11|5")
+ flow_nodes=dialog_rows("24|48|0|1|1|LEVEL 1|0|0;66|48|1|1|D|EVE TRANSMISSION|1|0;108|20|2|2|G|GIFT 1|2|1;158|48|3|2|2|LEVEL 2|0|0;200|48|4|2|D|SURVEILLANCE|3|0;242|20|5|3|G|GIFT 2|2|2;292|48|6|3|3|LEVEL 3|0|0;334|48|7|3|D|EVE DIALOGUE|4|0;376|48|8|3|?|SAVE EVE OR GET OUT|5|0;420|20|9|3|L|LUNA|10|Luna;420|48|9|4|G|GIFT 3|2|3;470|48|11|4|4|LEVEL 4|0|0;512|48|12|4|D|RESCUE TRANSMISSION|6|0;554|20|13|5|G|GIFT 4|2|4;604|48|14|5|5|LEVEL 5|0|0;646|48|15|5|D|BOSS DIALOGUE|7|0;688|48|16|5|2|BOSS PHASE 2|8|0;730|48|17|5|?|FINAL REWARD CHECK|9|0;776|16|18|5|T|TERRA|10|Terra;776|32|18|5|S|SOL|10|Sol;24|84|1|1|*|CLEAR LEVEL 1|11|1;158|84|4|2|*|CLEAR LEVEL 2|11|2;292|84|7|3|*|CLEAR LEVEL 3|11|3;470|84|12|4|*|CLEAR LEVEL 4|11|4;604|84|15|5|*|CLEAR LEVEL 5|11|5")
  flow_mask=dget(5)
  if dget(6)!=1 then
   flow_mask=0
@@ -167,9 +167,9 @@ function flow_draw()
  fillp(0x5a5a)
  for j=1,4 do
   local n=flow_nodes[j==3 and 11 or j==4 and 14 or j*3]
-  line(n[1],n[2],n[1],98,5) line(n[1],98,730,98,5)
+  line(n[1],n[2],n[1],10,5) line(n[1],10,730,10,5)
  end
- line(730,98,730,66,5) fillp()
+ line(730,10,730,48,5) fillp()
  for k=1,#flow_nodes do
   local n=flow_nodes[k] local x,y=n[1],n[2] local kind=n[7]
   local c=flow==k and 7 or flow_enabled(k) and 10 or 5
