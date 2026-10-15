@@ -77,7 +77,7 @@ function warehouse_overlay()
  if dialog then
   local page=dialog[dialog_line]
    dialogue_page(page)
-   if page[5]==1 then
+   if stage==3 and page[5]==1 then
     palt(0,false) palt(15,true)
     sspr(64,96,18,12,90,96,36,24) sspr(112,112,6,9,118,110,6,9) palt()
    elseif page[5]==2 then spr(112,110,108)
