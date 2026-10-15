@@ -72,7 +72,7 @@ def pack(first,second,third,briefing):
    end
    if harm then
     for c in all(crafts) do
-     if (c!=b.owner or b.age>30) and touch(b,c) then destroy_craft(c,true) del(crafts,c) removed=true break end
+     if (c!=b.owner or b.age>30) and touch(b,c) then destroy_craft(c) del(crafts,c) removed=true break end
     end
    end
    if roof then

@@ -163,12 +163,17 @@ function launch_bomb(c)
  del(batteries,b) b.owner=c b.life=360 b.age=0 add(bombs,b)
 end
 
-function destroy_craft(c,credited)
+function destroy_craft(c)
  if eva==c then return end
  for s in all(slots) do
   if s.craft==c then
    s.craft=nil s.age=300
-   if credited then cell_scatter(c) end
+   for b in all(bombs) do
+    if b.owner==c then
+     del(bombs,b) b.value=3 b.w=8 b.h=13 add(batteries,b)
+    end
+   end
+   cell_scatter(c)
    third_explosion(c)
    return
   end
@@ -203,7 +208,7 @@ function step_projectiles(list,harm)
    end
    if harm then
     for c in all(crafts) do
-     if (c!=b.owner or b.age>30) and touch(b,c) then destroy_craft(c,true) removed=true break end
+     if (c!=b.owner or b.age>30) and touch(b,c) then destroy_craft(c) removed=true break end
     end
    end
    for s in all(solids) do if overlap(b,s) then removed=true break end end
