@@ -2,7 +2,7 @@
 
 主菜单顺序：SELECT LEVEL、ENDLESS、MULTIPLAYER、ACHIEVEMENTS、SETTINGS、RETURN。
 
-ENDLESS 和 MULTIPLAYER 尚不可进入：背景按钮未预选时保留原黄色，预选时才显示灰色及浅灰高光；选项标签为灰底、黑框、黑字。其他项目预选时是深绿色底、浅绿色高光。底部键位使用灰底、白字、白框。
+ENDLESS 和 MULTIPLAYER 与其他项目一样：背景按钮未预选时保留原黄色，预选时显示深绿色底、浅绿色高光。进入这两项会由 WALLE 提示 COMING SOON.，弹窗仅有 CONFIRM，按 F 关闭，左右键和 P 不会关闭弹窗。底部键位使用灰底、白字、白框。
 
 ## 横向选择
 

@@ -84,7 +84,7 @@ function modal_popup(selected,letter,overlay,caption,action)
   ui_text(title,51-#title*2,42,7)
   ending_lines(letter,52,7,14,51)
   local label=action or "CONFIRM"
-  if caption then choice_boxes(selected,label,action=="RETURN" and "CANCEL" or "BACK")
+  if caption and main_menu>3 then choice_boxes(selected,label,action=="RETURN" and "CANCEL" or "BACK")
   else rect(29,86,72,94,12) ui_text(label,51-#label*2,88,7) end
  elseif state=="choice" then
   ui_text("YOUR CHOICE?",22,42,7)

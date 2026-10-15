@@ -1,6 +1,6 @@
 -- P returns to the main menu without advancing the current scene.
 function skip_update()
- if not key_pressed(19,"menu_p") then return false end
+ if not key_pressed(19,"p") then return false end
  menu_begin()
  return true
 end

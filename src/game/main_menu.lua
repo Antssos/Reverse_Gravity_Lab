@@ -66,11 +66,11 @@ end
 
 function menu_update()
  if menu_music then music(7,500,7) menu_music=nil end
- local p=key_pressed(19,"menu_p")
+ local p=key_pressed(19,"p")
  local a=key_pressed(4,"ma") local d=key_pressed(7,"md")
  local f=key_pressed(9,"mf")
  if main_menu==1 and menu_open then
-  if a!=d and (a or d) then flow=(flow+(a and #flow_nodes or 1))%(#flow_nodes+1) end
+  if a!=d then flow=(flow+(a and #flow_nodes or 1))%(#flow_nodes+1) end
   if p then if flow==0 then menu_open=false else flow_toggle() end end
   local target=flow>0 and flow_nodes[flow][1]-64 or 0
   flow_x+=mid(-12,mid(0,target,674)-flow_x,12)
@@ -80,16 +80,15 @@ function menu_update()
   end
   return
  end
- if p then menu_begin() return end
+ if p and (not menu_open or main_menu>3) then menu_begin() return end
  if menu_open then
-  if a!=d and (a or d) then menu_open=a and 1 or 2 end
+  if a!=d and main_menu>3 then menu_open=a and 1 or 2 end
   if f then
-   if menu_open==2 then menu_open=false
-   elseif main_menu==6 then menu_return()
+   if main_menu==6 and menu_open==1 then menu_return()
    else menu_open=false end
   end
- elseif a!=d and (a or d) then main_menu=(main_menu+(a and -2 or 0))%6+1
- elseif f and main_menu!=2 and main_menu!=3 then menu_open=1 flow=0 if main_menu==1 then flow_prepare() end end
+ elseif a!=d then main_menu=(main_menu+(a and -2 or 0))%6+1
+ elseif f then menu_open=1 flow=0 if main_menu==1 then flow_prepare() end end
 end
 
 function menu_draw()
@@ -98,18 +97,14 @@ function menu_draw()
  memcpy(0x6000,0xa240,0x1dc0) memset(0x7dc0,0,0x240)
  local text=menu_labels[main_menu]
  local w=#text*4+8 local x=mid(1,10+(main_menu-1)*22-w/2,127-w)
- local disabled=main_menu==2 or main_menu==3
- rectfill(x,89,x+w-1,97,disabled and 5 or 0) rect(x,89,x+w-1,97,disabled and 0 or 10)
- ui_text(text,x+4,91,disabled and 0 or 10)
- local bx=6+(main_menu-1)*22 rectfill(bx,105,bx+8,108,disabled and 5 or 3) line(bx+1,105,bx+7,105,disabled and 6 or 11)
+ rectfill(x,89,x+w-1,97,0) rect(x,89,x+w-1,97,10)
+ ui_text(text,x+4,91,10)
+ local bx=6+(main_menu-1)*22 rectfill(bx,105,bx+8,108,3) line(bx+1,105,bx+7,105,11)
  pair_hint("Select",1,120) key_hint("F","Confirm",54,120) key_hint("P","Menu",100,120)
  if main_menu==1 and menu_open then flow_draw() return end
  if menu_open then
-  local message="COMING SOON."
-  local action="CONFIRM"
-  if main_menu==6 then message="Return to game?" action="RETURN" end
   pal(1,0) pal(12,10) pal(7,10)
-  modal_popup(menu_open,message,true,text,action) pal(0)
+  modal_popup(menu_open,main_menu==6 and "Resume game?" or "COMING SOON.",true,main_menu<4 and "WALLE" or text,main_menu==6 and "RETURN" or nil) pal(0)
  end
 end
 
