@@ -1,7 +1,8 @@
 -- Standalone fifth level. All provisional balance values live in one table.
-fifth_config={hp=200,tank=50,shot_interval=12,damage=2,
- supply_interval=24,bomb_interval=90,laser_interval=210,laser_warn=45,
- blast_frames=160}
+fifth_config={hp=100,tank=50,shot_interval=12,damage=10,
+ counter_damage=2,charge_frames=30,shot_cost=10,laser_live=12,laser_width=16,
+ emitter_interval=450,emitter_disable=150,
+ supply_interval=24,bomb_interval=90,laser_interval=210,laser_warn=45}
 
 function fifth_default_run(profile)
  return {done={true,true,true,true},picked={true,true,true},
@@ -29,10 +30,12 @@ function fifth_reset()
  pits=lab.pits bombs={} batteries={} sparks={} smoke={} debris={}
  player=new_player(fifth_entry.x,fifth_entry.y or lab.platforms[1].y-16)
  charge=min(level.capacity,fifth_entry.charge) deposited=0
- turret={x=160,y=76,w=24,h=16,energy=0,cooldown=0,flash=0}
- boss_route={{105,39},{62,83},{108,112},{150,82}}
- boss={x=91,y=27,waypoint=2,w=28,h=24,max_hp=fifth_config.hp,phase=1,hit=0}
- boss.hp=boss.max_hp laser=nil deployed=nil
+ turret={x=160,y=76,w=24,h=16,energy=0,cooldown=0,flash=0,charge=0,locked=stat(28,44)}
+ boss_route={{98,34},{69,40},{48,55},{40,76},{48,97},{69,112},{98,118}}
+ boss={x=84,y=22,waypoint=2,direction=1,w=28,h=24,max_hp=fifth_config.hp,phase=1,hit=0}
+ boss.hp=boss.max_hp laser=nil lasers={} deployed=nil
+ fifth_story=nil fifth_scene_wait=false fifth_phase_pending=true
+ emitter_disabled={0,0} emitter_clock=0 emitter_side=1
  collector=run.collect and {x=player.x,y=player.y,w=6,h=6} or nil
  reward_open=false reward_f=stat(28,9) jump_before=stat(28,44)
  flip_cooldown=0 facing_left=false death_line=nil
@@ -48,8 +51,6 @@ function fifth_talk(kind)
  local pages={
   intro={{"Dr.Red","Back in my lab?\nYou brought a\nscrap heap to war.",8,96},
    {"WALLE","EVE. I'm here.\nI'll shut him down.",10,0}},
-  rescue={{"EVE","You came back...\nYou really came back.",12,64},
-   {"WALLE","We leave together.\nNo more quotas.",10,0}}
  }
  fifth_pages=pages[kind]
 end
@@ -57,7 +58,7 @@ end
 function fifth_fail(reason)
  if state!="play" then return end
  state="dead" death_line=reason or "was destroyed."
- deployed=nil reward_open=false sfx(21,3)
+ deployed=nil reward_open=false turret.charge=0 turret.locked=stat(28,44) sfx(21,3)
 end
 function third_fail(reason) fifth_fail("was destroyed.") end
 
@@ -79,8 +80,9 @@ function fifth_projectiles()
   for step=1,4 do
    integrate(b,0,level.battery_g*gravity,0.25)
    if (b.friendly or b.counter) and overlap(b,boss) then
-    del(bombs,b) burst(b) boss.hp=max(0,boss.hp-fifth_config.damage) boss.hit=4 sfx(21,3)
-    if boss.hp==0 then fifth_victory() return end
+    del(bombs,b) burst(b)
+    fifth_damage(b.friendly and fifth_config.damage or fifth_config.counter_damage)
+    if fifth_scene_wait then return end
     removed=true break
    elseif not b.friendly and overlap(player,b) then fifth_hurt() burst(b) del(bombs,b) removed=true break
    else
@@ -94,10 +96,43 @@ function fifth_projectiles()
  end
 end
 
-function fifth_aim_hit(l)
- local px,py=player.x+8-l.x,player.y+8-l.y
- local dot=px*l.dx+py*l.dy
- return dot>=0 and dot<=320 and abs(px*l.dy-py*l.dx)<9
+-- Called once at phase entry; story owns the pause and camera animation.
+function fifth_phase_begin(phase)
+ boss.phase=phase boss.max_hp=phase==3 and 999 or fifth_config.hp boss.hp=boss.max_hp
+ boss.x=84 boss.y=28 boss.waypoint=1 boss.direction=1 boss.hit=0
+ boss.notified=false bombs={} lasers={} laser=nil deployed=nil
+ turret.charge=0 turret.locked=stat(28,44)
+ fifth_phase_pending=false fifth_scene_wait=true
+ scene_begin("phase",phase)
+end
+
+function fifth_damage(amount)
+ if boss.phase>=3 or boss.notified or state!="play" then return end
+ boss.hp=max(0,boss.hp-amount) boss.hit=4 sfx(21,3)
+ if boss.hp>0 then return end
+ boss.notified=true
+ fifth_phase_begin(boss.phase+1)
+end
+
+-- Rectangle intersection with a finite beam of full width 16.
+function fifth_beam_box(l,x,y,w,h)
+ local ax,ay=x+w/2-l.x,y+h/2-l.y
+ local along=ax*l.dx+ay*l.dy
+ local reach=abs(l.dx)*w/2+abs(l.dy)*h/2
+ local across=abs(ax*l.dy-ay*l.dx)
+ local radius=abs(l.dy)*w/2+abs(l.dx)*h/2
+ local half=fifth_config.laser_width/2
+ return along+reach>=0 and along-reach<=320 and across<=half+radius
+  and abs(ax-160*l.dx)<=w/2+160*abs(l.dx)+half*abs(l.dy)
+  and abs(ay-160*l.dy)<=h/2+160*abs(l.dy)+half*abs(l.dx)
+end
+
+function fifth_laser(port)
+ local x,y=boss.x+14,boss.y+12
+ local tx,ty=player.x+player.w/2,player.y+player.h/2
+ if port then tx=lab.ports[port].x ty=lab.ports[port].y end
+ local dx,dy=tx-x,ty-y local d=max(1,fifth_distance(dx,dy))
+ add(lasers,{x=x,y=y,dx=dx/d,dy=dy/d,age=-1,port=port})
 end
 
 function fifth_attacks()
@@ -105,48 +140,68 @@ function fifth_attacks()
  local dx,dy=goal[1]-boss.x-14,goal[2]-boss.y-12
  local distance=fifth_distance(dx,dy)
  if distance<=0.45 then
-  boss.x=goal[1]-14 boss.y=goal[2]-12 boss.waypoint=boss.waypoint%4+1
+  boss.x=goal[1]-14 boss.y=goal[2]-12
+  if boss.waypoint==#boss_route then boss.direction=-1
+  elseif boss.waypoint==1 then boss.direction=1 end
+  boss.waypoint+=boss.direction
  else boss.x+=dx/distance*0.45 boss.y+=dy/distance*0.45 end
  boss.hit=max(0,boss.hit-1)
- boss.phase=boss.hp<=boss.max_hp/2 and 2 or 1
  bomb_clock+=1 attack_clock+=1
  local interval=boss.phase==2 and 60 or fifth_config.bomb_interval
  if bomb_clock>=interval then bomb_clock=0 fifth_bomb() end
- if not laser and attack_clock>=fifth_config.laser_interval then
-  attack_clock=0
-  local x,y=boss.x+14,boss.y+12
-  local dx,dy=player.x+8-x,player.y+8-y local d=max(1,fifth_distance(dx,dy))
-  laser={x=x,y=y,dx=dx/d,dy=dy/d,age=0}
+ if attack_clock>=fifth_config.laser_interval then attack_clock=0 fifth_laser() end
+ if boss.phase==2 then
+  emitter_clock+=1
+  if emitter_clock>=fifth_config.emitter_interval then
+   emitter_clock=0 fifth_laser(emitter_side) emitter_side=3-emitter_side
+  end
  end
- if laser then
-  laser.age+=1
-  if laser.age==fifth_config.laser_warn then sfx(20,3) end
-  if laser.age>=fifth_config.laser_warn and fifth_aim_hit(laser) then fifth_hurt() end
-  if laser.age>=fifth_config.laser_warn+12 then laser=nil end
+ for l in all(lasers) do
+  -- Age 0..44 warns; 45..56 damages; age 57 expires.
+  l.age+=1
+  if l.age>=fifth_config.laser_warn+fifth_config.laser_live then del(lasers,l)
+  else
+   if l.age==fifth_config.laser_warn then
+    sfx(20,3)
+    if l.port then emitter_disabled[l.port]=fifth_config.emitter_disable end
+   end
+   if l.age>=fifth_config.laser_warn then
+    if fifth_beam_box(l,player.x,player.y,player.w,player.h) then fifth_hurt() end
+   end
+  end
  end
  if overlap(player,boss) then fifth_hurt() end
 end
 
 function fifth_turret()
- if turret.energy<=0 or turret.cooldown>0 then return end
- turret.energy-=1 turret.cooldown=fifth_config.shot_interval turret.flash=3
- add(bombs,{x=turret.x-16,y=turret.y+2,w=6,h=9,vx=-1.6,vy=0,life=240,friendly=true})
+ if turret.energy<fifth_config.shot_cost or turret.cooldown>0 then return end
+ turret.energy-=fifth_config.shot_cost turret.cooldown=fifth_config.shot_interval turret.flash=3
+ add(bombs,{x=turret.x-16,y=turret.y+2,w=6,h=9,vx=-0.8,vy=0,life=240,friendly=true})
  sfx(22,3)
 end
 
-function fifth_victory()
- if state!="play" then return end
- state="boss_pan" deployed=nil laser=nil bombs={}
- boss.hp=0
- blast_cam_x=mid(0,boss.x+14-64,lab.width-128)
- blast_cam_y=mid(0,boss.y+12-60,lab.height-128)
+function fifth_charge()
+ local held=stat(28,44)
+ if not held then turret.charge=0 turret.locked=false return end
+ if not deployed then turret.charge=0 turret.locked=true return end
+ if turret.locked or turret.energy<fifth_config.shot_cost or turret.cooldown>0 then
+  turret.charge=0 return
+ end
+ turret.charge+=1
+ if turret.charge>=fifth_config.charge_frames then
+  fifth_turret() turret.charge=0 turret.locked=true
+ end
 end
 
-function fifth_blast_start()
- state="boss_blast"
- blast_age=0 crack_x=boss.x-12 roof_blast_width=48
- -- Original first-level audio bank: the large explosion is sound 60.
- music(-1) explosion_start(boss.y+12,60)
+function fifth_supply()
+ supply_clock+=1
+ if supply_clock>=fifth_config.supply_interval then
+  supply_clock=0
+  if emitter_disabled[next_port]==0 then
+   local b=spawn_battery(choose_type(rnd()),lab.ports[next_port]) b.vy=0.2
+  end
+  next_port=3-next_port
+ end
 end
 
 function fifth_key(k)
@@ -155,40 +210,33 @@ function fifth_key(k)
 end
 
 function fifth_update()
+ -- Scene and reward modals each consume the complete input frame.
+ if scene_update() then fifth_scene_wait=true return end
+ if fifth_scene_wait then
+  fifth_scene_wait=false bomb_clock=0 attack_clock=0 emitter_clock=0 emitter_side=1
+  turret.charge=0 turret.locked=stat(28,44)
+  for k in all({4,7,9,19,22,26,44}) do fifth_keys[k]=stat(28,k) end
+  reward_f=stat(28,9) jump_before=stat(28,44)
+  return
+ end
+ if fifth_phase_pending and not fifth_story and state=="play" then fifth_phase_begin(1) return end
  if reward_update() then return end
  fifth_ui_age+=1
- local fire=fifth_key(44)
- local a,d=fifth_key(4),fifth_key(7)
  local f,s,w,p=fifth_key(9),fifth_key(22),fifth_key(26),fifth_key(19)
  if state=="dead" then if f then fifth_reset() end return end
- if state=="true_end" then if f then start_fifth({profile=stat(6)}) end return end
  if fifth_story then
   if f then
    fifth_page+=1
    if fifth_page>#fifth_pages then
-    run.seen["fifth_"..fifth_story]=true
-    if fifth_story=="rescue" then
-     if run.pending==4 then run.expired[4]=true run.pending=nil end
-     run.done[5]=true state="true_end" music(7,1200,7)
-     if fifth_on_complete then fifth_on_complete(run) end
-    end
-    fifth_story=nil jump_before=stat(28,44)
+    run.seen["fifth_"..fifth_story]=true fifth_story=nil
+    jump_before=stat(28,44)
+    fifth_phase_begin(1)
    end
   end
   return
  end
- if state=="boss_pan" then
-  cam_x=mid(cam_x-4,blast_cam_x,cam_x+4)
-  cam_y=mid(cam_y-4,blast_cam_y,cam_y+4)
-  if cam_x==blast_cam_x and cam_y==blast_cam_y then fifth_blast_start() end
-  return
- end
- if state=="boss_blast" then
-  blast_age+=1 step_particles(smoke,0) step_particles(debris,0.12)
-  if blast_age>=fifth_config.blast_frames then state="rescue" fifth_talk("rescue") end
-  return
- end
- if p then fifth_victory() return end
+ if state!="play" or boss.phase>=3 then return end
+ if p then fifth_damage(boss.hp) return end
  frame+=1
  for b in all(fifth_solids()) do b.previous_x=b.x b.previous_y=b.y end
  lab_transport() turret.x=lab.lift.x+10 turret.y=lab.lift.y-16 fifth_deploy(s)
@@ -197,18 +245,17 @@ function fifth_update()
  lab_move() if state!="play" then return end
  if f then fifth_feed() end
  turret.flash=max(0,turret.flash-1) turret.cooldown=max(0,turret.cooldown-1)
- if deployed and fire then fifth_turret() end
+ fifth_charge()
  if state!="play" then return end
  fifth_attacks() if state!="play" then return end
  fifth_projectiles() if state!="play" then return end
- supply_clock+=1
- if supply_clock>=fifth_config.supply_interval then
-  supply_clock=0
-  local b=spawn_battery(choose_type(rnd()),lab.ports[next_port])
-  b.vy=0.2 next_port=3-next_port
- end
+ if fifth_scene_wait then return end
+ fifth_supply()
+ for i=1,2 do emitter_disabled[i]=max(0,emitter_disabled[i]-1) end
  fifth_cells() collector_step() step_particles(sparks,0)
- fifth_deploy(false) lab_camera()
+ fifth_deploy(false)
+ if not deployed then turret.charge=0 turret.locked=stat(28,44) end
+ lab_camera()
 end
 
 function _init()
