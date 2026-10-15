@@ -168,7 +168,7 @@ function destroy_craft(c,credited)
  for s in all(slots) do
   if s.craft==c then
    s.craft=nil s.age=300
-   if credited and (stage==3 or stage==4) then cell_scatter(c) end
+   if credited then cell_scatter(c) end
    third_explosion(c)
    return
   end
@@ -355,20 +355,20 @@ function warehouse_eve_arrive()
  warehouse_talk(5,6)
 end
 
+-- Two distinct compass directions; diagonal speed equals cardinal speed.
+function cell_scatter(c)
+ local direction=flr(rnd(8))
+ for i=1,2 do
+  local angle=direction/8
+  add(batteries,{x=c.x+2,y=c.y-3.5,w=8,h=13,value=3,vx=cos(angle)*1.4,vy=sin(angle)*1.4})
+  direction=(direction+1+flr(rnd(7)))%8
+ end
+ cell_budget()
+end
+
 function _init()
  poke(0x5f2d,1) start_third()
  if stat(6)=="level4" then checkpoint={x=228,y=28,charge=0,gravity=1} start_fourth(false) end
 end
 function _update() update_third() end
 function _draw() draw_third() end
-
--- Two distinct compass directions; diagonal speed equals cardinal speed.
-function cell_scatter(c)
- local direction=flr(rnd(8))
- for i=1,2 do
-  if i==2 then direction=(direction+1+flr(rnd(7)))%8 end
-  local angle=direction/8
-  add(batteries,{x=c.x+c.w/2-4,y=c.y+c.h/2-6.5,w=8,h=13,value=3,vx=cos(angle)*1.4,vy=sin(angle)*1.4})
- end
- cell_budget()
-end
