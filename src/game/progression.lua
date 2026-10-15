@@ -27,14 +27,29 @@ function reward_update()
  local f=key_pressed(9,"reward_f")
  if not reward_open then
   if not f then return false end
-  reward_open=true
+  reward_open=true reward_choice=nil reward_ready=false reward_warning=false
  else
-  if not f then return true end
-  local n=run.pending run.picked[n]=true run.pending=nil reward_open=false
-  if n==1 then run.capacity=50 level.capacity=50 lab.capacity=50
-  elseif n==2 then run.bounce=true
-  elseif n==3 then run.deploy=true
-  else run.collect=true collector={x=player.x,y=player.y,w=6,h=6} end
+  if reward_warning then
+   if f then reward_warning=false reward_choice=nil reward_ready=false end
+   return true
+  end
+  local a,d=stat(28,4),stat(28,7)
+  if not a and not d then reward_ready=true end
+  if reward_ready and a!=d then reward_choice=a and 1 or 2 end
+  if not f or not reward_choice then return true end
+  local n=run.pending
+  if reward_choice==2 and n==3 then
+   reward_warning=true return true
+  end
+  run.pending=nil reward_open=false
+  if reward_choice==2 then run.expired[n]=true
+  else
+   run.picked[n]=true
+   if n==1 then run.capacity=50 level.capacity=50 lab.capacity=50
+   elseif n==2 then run.bounce=true
+   elseif n==3 then run.deploy=true
+   else run.collect=true collector={x=player.x,y=player.y,w=6,h=6} end
+  end
  end
  interact_before=true f_before=true _ENV[9]=true
  return true
@@ -66,11 +81,19 @@ function modal_popup(selected)
   line(25,41,25,47,8) line(22,43,28,43,8)
   ui_text("GIFT RECEIVED",30,42,7)
   local labels={"50 CELLS","CELL BOUNCE","S: DEPLOY","COLLECTOR"}
-  ui_text(labels[run.pending],23,60,7)
+  ui_text(labels[run.pending],23,49,7)
+  choice_boxes(selected,"ACCEPT","REJECT")
+  ui_text("A/D: SELECT",23,75,7)
  end
  rect(23,83,77,92,7) ui_text("F: CONFIRM",30,86,7)
 end
-function draw_reward() modal_popup() end
+function draw_reward()
+ modal_popup(reward_choice)
+ if reward_warning then
+  draw_speech("EVE: TIMED MESSAGE","I suggest you\naccept this gift.",12,64)
+  ui_text("F: Next",96,121,6)
+ end
+end
 function choice_boxes(selected,left,right)
  for i=1,2 do
   local x=21+(i-1)*30 local c=selected==i and 12 or 7
