@@ -186,8 +186,8 @@ function title_lab()
   rectfill(x+5,114,x+13,117,9) line(x+6,114,x+12,114,10)
   line(x+19,108,x+19,127,5)
  end
- rectfill(39,117,91,126,0) rect(39,117,91,126,13)
- key_hint("F","Continue",42,117)
+ rectfill(37,115,94,127,0) rect(37,115,94,127,13)
+ key_hint("F","Continue",40,118)
 end
 
 function cache_titles()

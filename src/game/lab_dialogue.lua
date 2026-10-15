@@ -19,9 +19,9 @@ function draw_lab_briefing()
  if p[4]==3 then radio_draw(brief_age) return end
  draw_speech(p[1],p[2],p[3],p[5])
  if p[4]==1 then
-  rectfill(108,104,115,115,12) rect(109,105,114,114,7) print("w",110,108,0)
+  palt(0,false) sspr(120,48,8,10,115,108,8,10) palt()
  elseif p[4]==2 then
-  palt(0,false) sspr(0,96,24,28,102,104,12,14) palt()
+  palt(0,false) sspr(0,96,24,28,111,104,12,14) palt()
  end
  key_hint("F","Next",96,118)
 end
