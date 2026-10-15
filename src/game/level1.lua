@@ -17,7 +17,7 @@ function key_pressed(key,field)
   end
  end
  local down=stat(28,key)
- local edge=(down or tapped) and not _ENV[field]
+ local edge=tapped and not down or down and not _ENV[field]
  _ENV[field]=down return edge
 end
 function f_pressed(field) return key_pressed(9,field) end
@@ -282,10 +282,10 @@ end
 
 function _update()
  if state=="lab" or state=="lab_dead" or state=="lab_clear" then update_lab() return end
- if tutorial then update_tutorial() return end
  if state=="dead" or state=="title" then
   menu_continue(state=="dead" and start_round or start_lab) return
  end
+ if tutorial then update_tutorial() return end
  if drone then update_drone() end
  if state=="delivery_wait" then
   frame+=1 move_player() delivery_wait-=1

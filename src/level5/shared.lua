@@ -21,7 +21,7 @@ function key_pressed(key,field)
   end
  end
  local down=stat(28,key)
- local edge=(down or tapped) and not _ENV[field]
+ local edge=tapped and not down or down and not _ENV[field]
  _ENV[field]=down return edge
 end
 function f_pressed(field) return key_pressed(9,field) end
