@@ -251,29 +251,29 @@ function mini_background()
  camera() cls(0) palt(0,false)
  for y=0,23 do for x=0,31 do
   local id=mget(48+x,y)
-  sspr(id%16*8,flr(id/16)*8,8,8,x*4,24+y*4,4,4)
+  sspr(id%16*8,flr(id/16)*8,8,8,x*4,18+y*4,4,4)
  end end
  memcpy(0x8000,0x6000,0x2000)
 end
 function mini_world()
  camera() pal(2,133,1) pal(3,134,1) memcpy(0x6000,0x8000,0x2000) palt(0,false)
  for y=0,23 do for x=0,31 do
-  if (x<3 or x>=27 or y>=21 or x<10 and y>=18) and not fog[y*32+x] then rectfill(x*4,24+y*4,x*4+3,27+y*4,5) end
+  if (x<3 or x>=27 or y>=21 or x<10 and y>=18) and not fog[y*32+x] then rectfill(x*4,18+y*4,x*4+3,21+y*4,5) end
  end end
  for s in all(solid_cache) do
-  if not s.hidden then sspr(16,16,8,4,s.x/2,24+s.y/2,s.w/2,s.h/2) end
+  if not s.hidden then sspr(16,16,8,4,s.x/2,18+s.y/2,s.w/2,s.h/2) end
  end
  for h in all(blades) do
-  for x=h.x,h.x+h.w-2,4 do rectfill(x/2,24+h.y/2,x/2+1,25+h.y/2,frame%4<2 and 7 or 6) end
+  for x=h.x,h.x+h.w-2,4 do rectfill(x/2,18+h.y/2,x/2+1,19+h.y/2,6) end
  end
- if gate then sspr(0,96,24,28,gate.x/2,24+gate.y/2,gate.w/2,gate.h/2) end
+ if gate then sspr(0,96,24,28,gate.x/2,18+gate.y/2,gate.w/2,gate.h/2) end
  palt(15,true)
  for group in all({batteries,bombs}) do for b in all(group) do
-  sspr(group==bombs and 112 or (b.value-1)*8,group==bombs and 112 or 56,b.w,b.h,b.x/2,24+b.y/2,b.w/2,b.h/2)
+  sspr(group==bombs and 112 or (b.value-1)*8,group==bombs and 112 or 56,b.w,b.h,b.x/2,18+b.y/2,b.w/2,b.h/2)
  end end
- for c in all(craft_list()) do sspr(64,96,18,12,c.x/2-1.5,24+c.y/2-1.5,9,6,c.dir<0) end
- sspr(0,0,16,16,player.x/2,24+player.y/2,8,8,false,gravity<0) palt()
- if collector then pal(8,10) pal(14,9) sspr(64,96,18,12,collector.x/2-3,24+collector.y/2-1.5,9,6) pal(0) end
+ for c in all(craft_list()) do sspr(64,96,18,12,c.x/2-1.5,18+c.y/2-1.5,9,6,c.dir<0) end
+ sspr(0,0,16,16,player.x/2,18+player.y/2,8,8,false,gravity<0) palt()
+ if collector then pal(8,10) pal(14,9) sspr(64,96,18,12,collector.x/2-3,18+collector.y/2-1.5,9,6) pal(0) end
  draw_charge()
 end
 
