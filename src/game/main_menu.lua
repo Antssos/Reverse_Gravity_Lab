@@ -180,7 +180,7 @@ function flow_enter()
  else ending_enter(arg) end
 end
 function flow_draw()
- menu_header("SELECT LEVEL","/ ROUTE")
+ menu_header("SELECT LEVEL","/ SYSTEM")
  clip(0,16,128,88) camera(flow_x,0)
  for grid=flr(flow_x/16)*16,flow_x+128,16 do line(grid,16,grid,102,1) end
  for i=1,#flow_nodes do
@@ -201,7 +201,7 @@ function flow_draw()
     if c==7 then pset(x-span-3,y+d,10) pset(x+span+3,y+d,10) end
     if span>=0 then pset(x+span+2,y+d+2,1) line(x-span,y+d,x+span,y+d,0) pset(x-span,y+d,c) pset(x+span,y+d,c) end
    end
-   line(x-4,y-5,x-1,y-5,n[11])
+   line(x-6,y-3,x-3,y-6,n[11])
   else
    rectfill(x-w+2,y-h+2,x+w+2,y+h+2,1)
    rectfill(x-w,y-h,x+w,y+h,0) rect(x-w,y-h,x+w,y+h,c)
@@ -279,7 +279,7 @@ function settings_draw()
   key_hint("B","Back",94,120)
   return
  end
- menu_header("SYSTEM CONFIG","/ EVE")
+ menu_header("SYSTEM CONFIG","/ SYSTEM")
  local labels=split("EVE CELLS,LEVEL 1 GOAL,LEVEL 2 GOAL,LEVEL 3 GOAL,LEVEL 4 GOAL,BOSS HP,RESET DEFAULTS,LEARN MORE",",",false)
  for i=1,8 do
   local y=20+(i-1)*10 local selected=settings_row==i

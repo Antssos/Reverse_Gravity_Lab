@@ -1,10 +1,10 @@
 {
-  "baseline_main": "2c3918f",
+  "baseline_main": "eca722d",
   "branch": "main",
   "capacity": {
-    "tokens": 8132,
+    "tokens": 8131,
     "token_limit": 8192,
-    "characters": 65417,
+    "characters": 65410,
     "character_limit": 65535
   },
   "program_reference_audit": {
@@ -75,15 +75,15 @@
   "gameplay_launched": false,
   "audio_auditioned": false,
   "runtime_report": null,
-  "practice_sha256": "b67be07ab94649069b52d178fdc49407ffca867e54d5631d2d9c495ea2853580",
+  "practice_sha256": "3d0032ebc82ff016fd2a5248aea09ab40612c55d70979bf9ac29671c045102e0",
   "practice_sha256_line_endings": "CRLF",
-  "practice_lf_sha256": "2627842a8f3b4f42dae79ee6d976bee71f817814e7de05f34e4961e4216cce04",
+  "practice_lf_sha256": "f602abef0b1498167fa1c0a8c73d0bb7e8ba152691e291d1abaf36e2ee713d61",
   "prior_runtime_validation": {
     "baseline_main": "a4d898e",
     "report": null,
     "note": "Historical main validation predates this UI change; not rerun."
   },
   "boot_decode_fix": "Restore native pixel base initialization; reject unescaped LZ markers in calculation literals during build.",
-  "feature_branch": "codex/route-selection-viewport",
+  "feature_branch": "codex/system-label-diamond-light",
   "fifth_turret_ui": "Instant press-to-fire, 30-frame cooldown, 5 energy per shot. Right-aligned deployment map, yellow 10-cell ammo bar and left-bottom key hints; removed numeric turret energy readouts. Restored B menu/P pause, boss bomb removal and aligned HP bar on latest main."
 }
