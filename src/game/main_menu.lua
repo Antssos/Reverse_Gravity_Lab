@@ -1,5 +1,5 @@
 -- The title bays are menu items; all dialogs share EVE's selector.
-menu_labels=split("SELECT LEVEL,ENDLESS,MULTIPLAYER,ACHIEVEMENTS,SETTINGS,RETURN")
+menu_labels=split("SELECT LEVEL,ENDLESS,MULTIPLAYER,ACHIEVEMENTS,SETTINGS,BACK")
 function menu_begin()
  if not main_menu then
   save_progress() menu_ram={}
@@ -77,7 +77,7 @@ function menu_update()
  end
  local a=menu_pressed(4) local d=menu_pressed(7)
  local f=menu_pressed(9)
- if main_menu!=5 or not menu_open then
+ if menu_open and main_menu!=5 and main_menu!=6 then
   local w=menu_pressed(26) local s=menu_pressed(22)
   if main_menu==4 and menu_open and not menu_exit then
    if w then if photo<=4 then menu_exit=true else photo-=4 end end
@@ -117,9 +117,12 @@ function menu_update()
   flow_x=mid(0,flow_nodes[flow][1]-64,flow_width-128)
   return
  end
- if menu_open then if f then menu_open=false end return elseif a!=d then main_menu=(main_menu+(a and -2 or 0))%6+1
+ if menu_open then
+  if main_menu==6 and a!=d then menu_open=3-menu_open end
+  if f then if main_menu==6 and menu_open==1 then menu_return() else menu_open=false end end
+  return
+ elseif a!=d then main_menu=(main_menu+(a and -2 or 0))%6+1
  elseif f then
-  if main_menu==6 then menu_return() return end
   flow_confirm=nil menu_exit=false menu_open=1 photo=1 settings_row=1 if main_menu==1 then flow_prepare() end
  end
 end
@@ -137,10 +140,9 @@ function menu_draw()
  ui_text(text,x+4,91,10)
  local bx=6+(main_menu-1)*22 rectfill(bx,105,bx+8,108,3) line(bx+1,105,bx+7,105,11)
  pair_hint("Select",1,120) key_hint("F","Confirm",54,120)
- menu_back(menu_exit)
  if menu_open then
   pal(1,0) pal(12,10) pal(7,10)
-  modal_popup(menu_open,"IN DEVELOPMENT",true,"WALLE") pal(0)
+  modal_popup(menu_open,main_menu==6 and "RESUME GAME?" or "IN DEVELOPMENT",true,main_menu==6 and "BACK" or "WALLE",main_menu==6 and "RETURN" or nil) pal(0)
  end
 end
 
@@ -225,7 +227,8 @@ function flow_draw()
  rectfill(1,108,126,116,1) line(1,108,1,116,10)
  ui_text(n[10] and n[6] or "?",4,110,10)
  menu_back(menu_exit)
- pair_hint("Node",1,120) key_hint("F","Confirm",50,120)
+ for hint_index=1,4 do key_hint(sub("WASD",hint_index,hint_index),hint_index==4 and "Move" or "",1+(hint_index-1)*9,120) end
+ key_hint("F","Confirm",88,120)
 end
 
 function menu_header(title,section)
