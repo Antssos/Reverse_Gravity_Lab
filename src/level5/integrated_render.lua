@@ -61,7 +61,7 @@ end
 
 
 function fifth_world(s)
- fifth_scale=s or 1 fifth_left=s and (128-lab.width*s)/2 or 0
+ fifth_scale=s or 1 fifth_left=s and (deployed and 126-lab.width*s or (128-lab.width*s)/2) or 0
  if s then camera() else camera(flr(cam_x),flr(cam_y)) end
  cls(0)
  palt(0,false)
@@ -96,12 +96,14 @@ function fifth_world(s)
  end
  palt()
  for l in all(lasers) do fifth_beam_draw(l) end
- if not scene and not fifth_story then
+ if not scene and not fifth_story and not deployed then
   local pod=lab.pod
   camera()
   local py=(pod.y+pod.h)*fifth_scale+4-(s and 0 or cam_y)
   if s then py=max(30,py) end
-  power_hint(fifth_left+(pod.x+pod.w/2)*fifth_scale-(s and 0 or cam_x),py,turret.energy,fifth_config.tank,player.grounded and gravity<0 and touch(player,pod) and charge>0 and turret.energy<fifth_config.tank,0)
+  if player.grounded and gravity<0 and touch(player,pod) and charge>0 and turret.energy<fifth_config.tank then
+   key_hint("F","Deliver",max(1,fifth_left+(pod.x+pod.w/2)*fifth_scale-cam_x-20),py+7)
+  end
  end
 end
 
@@ -110,22 +112,26 @@ function fifth_hud()
  camera()
  if not scene then draw_charge() end
  local colors={11,13,8} local c=colors[boss.phase]
- fifth_portrait(96,3,12,10) rect(2,11,13,22,8)
- rectfill(16,11,102,22,5)
- if boss.hp>0 then rectfill(18,13,17+83*boss.hp/boss.max_hp,20,c) end
- print(boss.hp,61,15,7)
+ fifth_portrait(96,4,14,10) rect(3,13,14,24,8)
+ rectfill(17,13,125,24,5)
+ if boss.hp>0 then rectfill(19,15,18+105*boss.hp/boss.max_hp,22,c) end
+ local hp=tostr(boss.hp) print(hp,71-#hp*2,17,7)
  if deployed then
-  ui_text("["..turret.energy.."/"..fifth_config.tank.."]",2,110,11)
-  key_hint("SPACE","Charge",2,118) key_hint("S","Exit",90,118)
-  rect(121,38,125,96,turret.energy<fifth_config.shot_cost and 8 or 7)
-  if turret.charge>0 then rectfill(122,95-flr(56*turret.charge/fifth_config.charge_frames),124,95,11) end
+  rectfill(0,27,28,127,0)
+  rect(1,28,12,98,10)
+  for i=1,10 do
+   local y=98-i*7
+   rectfill(3,y+2,10,y+6,i<=flr(turret.energy/5) and 10 or 5)
+  end
+  key_hint("SPACE","",1,103) ui_text("Fire",1,113,7)
+  key_hint("S","Exit",1,120)
  elseif run.deploy and player.grounded and not scene then key_hint("S","Deploy",2,118) end
 end
 
 function fifth_draw()
  camera() pal() pal(2,133,1) pal(3,134,1)
  if state=="dead" then draw_death() return end
- fifth_world(deployed and 128/lab.height)
+ fifth_world(deployed and min(128/lab.height,96/lab.width))
  fifth_hud()
  if fifth_story then fifth_page_draw(fifth_pages[fifth_page]) end
  if reward_open then draw_reward() end

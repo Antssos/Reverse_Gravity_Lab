@@ -1,8 +1,8 @@
 -- Standalone fifth level. All provisional balance values live in one table.
-fifth_config={hp=100,tank=50,shot_interval=12,damage=10,
- counter_damage=2,charge_frames=30,shot_cost=10,laser_live=12,laser_width=16,
+fifth_config={hp=100,tank=50,shot_interval=30,damage=10,
+ counter_damage=2,shot_cost=5,laser_live=12,laser_width=16,
  emitter_interval=450,emitter_disable=150,
- supply_interval=24,bomb_interval=90,laser_interval=210,laser_warn=45}
+ supply_interval=24,laser_interval=210,laser_warn=45}
 
 function fifth_default_run(profile)
  return {done={true,true,true,true},picked={true,true,true},
@@ -44,7 +44,7 @@ function fifth_reset(keep_music)
  flip_cooldown=0 facing_left=false death_line=nil
  fifth_keys={} for k in all({4,7,9,19,22,26,44}) do fifth_keys[k]=stat(28,k) end
  fifth_ui_age=0
- next_port=1 supply_clock=0 bomb_clock=0 attack_clock=0
+ next_port=1 supply_clock=0 attack_clock=0
  lab_camera()
  if not keep_music then music(7,1200,7) end
  if not run.seen.fifth_intro then fifth_talk("intro") end
@@ -75,11 +75,6 @@ function fifth_hurt()
  if state!="play" or player.immune>0 then return end
  charge-=10 player.immune=30 sfx(21,3)
  if charge<0 then fifth_fail() end
-end
-
-function fifth_bomb()
- local b={x=boss.x+11,y=boss.y+boss.h,w=6,h=9,vx=0,vy=0,life=240,counter=false}
- add(bombs,b) sfx(19,3)
 end
 
 function fifth_projectiles()
@@ -158,9 +153,7 @@ function fifth_attacks()
   boss.waypoint+=boss.direction
  else boss.x+=dx/distance*0.45 boss.y+=dy/distance*0.45 end
  boss.hit=max(0,boss.hit-1)
- bomb_clock+=1 attack_clock+=1
- local interval=boss.phase==2 and 60 or fifth_config.bomb_interval
- if bomb_clock>=interval then bomb_clock=0 fifth_bomb() end
+ attack_clock+=1
  if attack_clock>=fifth_config.laser_interval then attack_clock=0 fifth_laser() end
  if boss.phase==2 then
   emitter_clock+=1
@@ -194,15 +187,9 @@ end
 
 function fifth_charge()
  local held=stat(28,44)
- if not held then turret.charge=0 turret.locked=false return end
- if not deployed then turret.charge=0 turret.locked=true return end
- if turret.locked or turret.energy<fifth_config.shot_cost or turret.cooldown>0 then
-  turret.charge=0 return
- end
- turret.charge+=1
- if turret.charge>=fifth_config.charge_frames then
-  fifth_turret() turret.charge=0 turret.locked=true
- end
+ local fire=held and not turret.locked
+ turret.locked=held
+ if deployed and fire then fifth_turret() end
 end
 
 function fifth_supply()
@@ -225,7 +212,7 @@ function fifth_update()
  -- Scene and reward modals each consume the complete input frame.
  if scene_update() then fifth_scene_wait=true return end
  if fifth_scene_wait then
-  fifth_scene_wait=false bomb_clock=0 attack_clock=0 emitter_clock=0 emitter_side=1
+  fifth_scene_wait=false attack_clock=0 emitter_clock=0 emitter_side=1
   turret.charge=0 turret.locked=stat(28,44)
   for k in all({4,7,9,19,22,26,44}) do fifth_keys[k]=stat(28,k) end
   reward_f=stat(28,9) jump_before=stat(28,44)

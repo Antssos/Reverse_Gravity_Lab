@@ -11,6 +11,7 @@ function menu_begin()
   reload(0x3100,0x3100,0x1200) menu_music=true
  end
  main_menu=1 menu_open=false
+ while stat(30) do local key=stat(31) end
  mf=1 ma=0 md=0 p=1 mw=0 ms=0
 end
 function menu_bytes(addr,data)
@@ -77,7 +78,8 @@ function menu_update()
   local k=ord(stat(31)) if k<97 then k+=32 end
   k-=93 menu_taps[k]=true
  end
- local p=menu_pressed(19,"p")
+ if menu_pressed(19,"p") then extcmd("pause") return end
+ local p=menu_pressed(5,"back")
  local a=menu_pressed(4,"ma") local d=menu_pressed(7,"md")
  local f=menu_pressed(9,"mf")
  if main_menu==4 and menu_open then
@@ -117,7 +119,7 @@ function menu_draw()
  rectfill(x,89,x+w-1,97,0) rect(x,89,x+w-1,97,10)
  ui_text(text,x+4,91,10)
  local bx=6+(main_menu-1)*22 rectfill(bx,105,bx+8,108,3) line(bx+1,105,bx+7,105,11)
- pair_hint("Select",1,120) key_hint("F","Confirm",54,120) key_hint("P","Back",94,120)
+ pair_hint("Select",1,120) key_hint("F","Confirm",54,120) key_hint("B","Back",94,120)
  if menu_open then
   pal(1,0) pal(12,10) pal(7,10)
   modal_popup(menu_open,"IN DEVELOPMENT",true,"WALLE") pal(0)
@@ -216,7 +218,7 @@ function flow_draw()
  local n=flow_nodes[flow]
  rectfill(1,108,126,116,1) line(1,108,1,116,10)
  ui_text(n[10] and n[6] or "?",4,110,10)
- pair_hint("Node",1,120) key_hint("F","Confirm",50,120) key_hint("P","Back",94,120)
+ pair_hint("Node",1,120) key_hint("F","Confirm",50,120) key_hint("B","Back",94,120)
 end
 
 function menu_header(title,section)
@@ -238,7 +240,7 @@ function photo_draw()
  rectfill(4,106,123,118,1) line(4,106,4,118,10)
  ui_text(unlocked and achievement_labels[photo] or "?",6,108,10)
  ui_text(unlocked and "RECORDED" or "NOT RECORDED",6,114,13)
- key_hint("W/S","Row",1,120) pair_hint("Photo",48,120) key_hint("P","Back",94,120)
+ key_hint("W/S","Row",1,120) pair_hint("Photo",48,120) key_hint("B","Back",94,120)
 end
 
 function settings_update(a,d,f,p)
@@ -274,7 +276,7 @@ function settings_draw()
   print(big.."all designed",16,43,10)
   print(big.."by ants",36,61,10)
   ui_text("wscazsos@gmail.com",28,83,7)
-  key_hint("P","Back",94,120)
+  key_hint("B","Back",94,120)
   return
  end
  menu_header("SYSTEM CONFIG","/ EVE")
@@ -291,5 +293,5 @@ function settings_draw()
  end
  line(4,101,123,101,5)
  ui_text("AUTO SAVED",6,106,12)
- key_hint("W/S","Move",1,120) pair_hint("Set",48,120) key_hint("P","Back",94,120)
+ key_hint("W/S","Move",1,120) pair_hint("Set",48,120) key_hint("B","Back",94,120)
 end

@@ -1,8 +1,8 @@
--- P returns to the main menu without advancing the current scene.
+-- P pauses PICO-8; B opens the game menu.
 function skip_update()
- if not key_pressed(19,"p") then return false end
- menu_begin()
- return true
+ if key_pressed(19,"p") then extcmd("pause") return true end
+ if key_pressed(5,"back") then menu_begin() return true end
+ return false
 end
 
 function skip_place(x,y,g)

@@ -65,7 +65,7 @@ function ending_present_draw()
  end
  pal(7,12) pal(5,10) pal(11,14) pal(6,8)
  if e.mail<16 then draw_gift(114,6,t>=1500 and e.mail<2) end
- if t>=1200 and t<1500 or e.mail==32 then key_hint("P","Menu",96,118,12) end
+ if t>=1200 and t<1500 or e.mail==32 then key_hint("B","Menu",96,118,12) end
  pal(0)
  if e.mail>=16 and e.mail<32 then
   for dot=0,7 do pset(113+(e.mail-15)*(1+dot%3),2+dot+sin(e.mail+dot)*2,8) end
