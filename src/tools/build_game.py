@@ -351,10 +351,10 @@ def route_neighbors(match):
                 side=abs(point[1-axis]-points[index][1-axis])
                 if forward>0 and (axis==0 or side<=64):
                     choices.append((forward+side/(2 if axis==0 else 1),other+1))
-            route_links.append(chr(65+(min(choices)[1] if choices else 0 if axis==1 and sign<0 else index+1)))
+            route_links.append(chr(52+(min(choices)[1] if choices else 0 if axis==1 and sign<0 else index+1)))
     return match[0]
 lua=re.sub(r'flow_nodes=dialog_rows\("([^"\n]+)"\)',route_neighbors,lua)
-lua=lua.replace('@route_links@',''.join(route_links))
+lua=lua.replace('@route_links@',json.dumps(''.join(route_links))[1:-1])
 lua=lua.replace('reload(0,0,0x3000)','restore_base()')
 lua=lua.replace('function iteration_draw()\n','function iteration_draw()\n if scene_draw() then return end\n')
 lua=lua.replace('function _update()', 'function base_update()').replace('function _draw()', 'function base_draw()')+'\nfunction _update() poke(0x5f30,1) if main_menu then menu_update() else iteration_update() end achievement_step() end\nfunction _draw() if main_menu then menu_draw() else iteration_draw() end achievement_draw() end\n'

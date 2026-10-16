@@ -5,7 +5,7 @@ function menu_begin()
   save_progress() menu_ram={}
   menu_ram[1]=menu_bytes(0x8000) menu_ram[2]=menu_bytes(0xa000) menu_ram[3]=menu_bytes(0x3100)
   menu_loader=bridge_loader bridge_loader=nil
-  menu_song=stat(57) and stat(54) or -1 menu_fx=stat(49) menu_note=stat(53)
+  menu_song=stat(57) and stat(54) or -1
   music(-1) sfx(-1,3)
   if stage>2 or state=="lab_clear" or ending then cache_titles() end
   reload(0x3100,0x3100,0x1200) menu_music=true
@@ -19,12 +19,11 @@ function menu_bytes(addr,data)
  return chr(peek(addr,8192))
 end
 function menu_return()
- music(-1)
  menu_bytes(0x8000,menu_ram[1]) menu_bytes(0xa000,menu_ram[2]) menu_bytes(0x3100,menu_ram[3])
- menu_ram=nil bridge_loader=menu_loader menu_loader=nil
- main_menu=nil menu_open=false menu_music=nil
- music(menu_song,0,7) if menu_fx>=0 then sfx(menu_fx,3,menu_note) end
- f_before=stat(28,9) if fifth_keys then fifth_keys[9]=f_before end interact_before=f_before reward_f=f_before scene_f=f_before _ENV[9]=f_before
+ menu_ram=nil bridge_loader=menu_loader
+ main_menu=nil
+ music(menu_song,0,7)
+ f_before=stat(28,9) interact_before=f_before reward_f=f_before scene_f=f_before _ENV[9]=f_before
  jump_before=stat(28,44) flip_before=stat(28,26) reverse_before=flip_before _ENV[26]=flip_before
 end
 
@@ -102,7 +101,7 @@ function menu_update()
   if flow_confirm and time()>flow_confirm then
    flow_confirm=nil
    if main_menu==4 then
-    if photo<=#achievement_arts then main_menu=1 flow_prepare() flow=21+photo end
+    if photo<=#achievement_arts then main_menu=1 flow_prepare() flow=#flow_nodes-3+photo end
    elseif flow_nodes[flow][10] or flow_nodes[flow][7]==11 then flow_enter() end
   elseif f then
    if flow_confirm then
@@ -120,8 +119,7 @@ function menu_update()
   return
  end
  if menu_open then
-  if main_menu==6 and a!=d then menu_open=mid(1,menu_open+(a and -1 or 1),2) end
-  if f then if main_menu==6 and menu_open==1 then menu_return() else menu_open=false end end
+  if f then if main_menu==6 then menu_return() else menu_open=false end end
   return
  elseif a!=d then main_menu=(main_menu+(a and -2 or 0))%6+1
  elseif f then
@@ -144,22 +142,24 @@ function menu_draw()
   local bx=6+(main_menu-1)*22 rectfill(bx,105,bx+8,108,3) line(bx+1,105,bx+7,105,11)
   if menu_open then
    pal(1,0) pal(12,10) pal(7,10)
-   modal_popup(menu_open,main_menu==6 and "RESUME GAME?" or "IN DEVELOPMENT",true,menu_labels[main_menu],main_menu==6 and "RETURN" or nil) pal(0)
+   modal_popup(1,"IN DEVELOPMENT",true,main_menu==6 and "NOTICE" or menu_labels[main_menu]) pal(0)
   end
  end
- key_hint("W","",1,120) key_hint("A","",10,120) key_hint("S","",19,120) key_hint("D","Move",28,120) key_hint("F","Confirm",88,120)
+ key_hint("W","",1,120) key_hint("A","",10,120) key_hint("S","",19,120) key_hint("D","Move",28,120)
+ key_hint("F","Confirm",88,120)
 end
 
 
 -- x, y, parent, entry chapter, glyph, label, entry action, action argument, optional achievement ID.
 function flow_prepare()
- flow_nodes=dialog_rows("24|60|0|1|1|LEVEL 1|0|0;66|60|1|1|D|EVE TRANSMISSION|1|0;108|88|2|2|G|LEAVE GIFT FOR EVE|2|1;158|60|2|2|2|LEVEL 2|0|0;200|60|4|2|D|SURVEILLANCE|3|0;242|88|5|3|G|LEAVE GIFT FOR EVE|2|2;280|60|5|3|D|EVE DIALOGUE|4|0;326|60|7|3|3|LEVEL 3|0|0;376|60|8|3|?|SAVE EVE OR GET OUT|5|0;376|84|9|3|L|LUNA|10|Luna|1;420|88|9|4|G|LEAVE GIFT FOR EVE|2|3;470|60|9|4|4|LEVEL 4|0|0;512|60|12|4|D|RESCUE TRANSMISSION|6|0;554|88|13|5|G|LEAVE GIFT FOR EVE|2|4;594|60|13|5|D|BOSS DIALOGUE|7|0;662|60|15|5|5|LEVEL 5|0|0;728|60|16|5|2|BOSS PHASE 2|8|0;770|60|17|5|D|FINAL SCENE|9|Terra;770|84|17|5|D|SOL SCENE|9|Sol;816|60|18|5|T|TERRA|10|Terra|2;816|84|19|5|S|SOL|10|Sol|3;376|32|10|3|A|LUNA|11|Luna|1;790|32|20|5|A|TERRA|11|Terra|2;862|32|21|5|A|SOL|11|Sol|3")
+ flow_nodes=dialog_rows("24|60|0|1|1|LEVEL 1|0|0;70|60|1|1|D1.1|0|12|intro;112|60|2|1|M1.1|0|13|1;154|60|3|1|D1.2|0|12|delivery;196|60|4|1|M1.2|0|13|2;238|60|5|1|D1.3|0|1|0;288|60|6|2|2|LEVEL 2|0|1;310|88|7|2|G1|0|2|1;338|60|7|2|M2.1|0|13|1;388|60|9|3|3|LEVEL 3|0|0;438|60|10|3|D3.1|0|13|0;460|88|11|3|G2|0|2|2;488|60|11|3|M3.1|0|13|1;530|60|13|3|D3.2|0|4|0;572|60|14|3|M3.2|0|13|2;614|60|15|3|C3.1|0|5|0;656|88|16|3|F1|LUNA|10|Luna|1;706|60|16|4|4|LEVEL 4|0|0;756|60|18|4|D4.1|0|13|0;778|88|19|4|G3|0|2|3;806|60|19|4|M4.1|0|13|1;848|60|21|4|D4.2|0|6|0;898|60|22|5|5|LEVEL 5|0|0;948|60|23|5|D5.1|0|7|0;970|88|24|5|G4|0|2|4;998|60|24|5|M5.1|0|13|1;1040|60|26|5|D5.2|0|8|0;1082|60|27|5|M5.2|0|8|1;1124|60|28|5|D5.3|0|9|0;1180|60|29|5|F2|TERRA|10|Terra|2;1240|88|29|5|F3|SOL|10|Sol|3;656|32|17|3|A1|LUNA|11|Luna|1;1180|32|30|5|A2|TERRA|11|Terra|2;1240|32|31|5|A3|SOL|11|Sol|3")
  local unlocked=dget(6)==6
  flow_width=128
  for i=1,#flow_nodes do
   local n=flow_nodes[i]
   flow_width=max(flow_width,n[1]+24)
   if n[7]==0 and n[4]==stage then flow=i end
+  if n[6]==0 then n[6]=n[5] end
   n[10]=unlocked n[11]=unlocked and 11 or 5
  end
  flow_x=mid(0,flow_nodes[flow][1]-64,flow_width-128)
@@ -167,7 +167,7 @@ end
 function flow_move(direction)
  flow_confirm=nil
  if menu_exit then menu_exit=direction!=4 return end
- local target=ord("@route_links@",(flow-1)*4+direction)-65
+ local target=ord("@route_links@",(flow-1)*4+direction)-52
  if target==0 then menu_exit=true else flow=target end
 end
 
@@ -176,11 +176,18 @@ function flow_enter()
  if k==11 then main_menu=4 photo=n[9] return end
  menu_start(true,n[4])
  if n[4]>=4 then run.deploy=true run.picked[3]=true run.expired[3]=nil end
- if k==0 then
+ if k%13==0 then
+  if arg==0 then return end
   if stage==2 then lab_briefing_done()
   else
    tutorial_done()
+   if stage==1 and arg==2 then
+    charge=level.capacity collection_guidance=true delivery_unlocked=true
+   end
    if stage==3 or stage==4 then warehouse_advance(true) warehouse_advance(true)
+    if stage==3 and arg==2 then
+     frame=300 warehouse_eve_arrive() warehouse_advance(true) warehouse_advance(true)
+    end
    elseif stage==5 then fifth_story=nil fifth_phase_pending=false run.seen.fifth_intro=true end
   end
  elseif k==1 then tutorial=nil state="gift_intro" gift_age=0 gift_page=1 radio_begin()
@@ -188,14 +195,18 @@ function flow_enter()
   dialog=nil brief_page=nil fifth_story=nil run.pending=arg run.picked[arg]=nil run.expired[arg]=nil
   reward_open=true reward_choice=2 reward_ready=false reward_warning=false
   if stage==5 then fifth_phase_pending=false end
- elseif k==3 then run.seen.bridge=nil lab_complete()
- elseif k==4 then run.seen[3]=nil run.seen[4]=nil warehouse_talk(3,4)
+ elseif k==4 then frame=300 warehouse_eve_arrive()
  elseif k==5 then
   dialog=nil run.done[3]=true state="choice" choice=nil choice_ready=false
   reload(0x3100,0x3100,0x1200) music(7,0,7)
  elseif k==6 then run.seen.fourth_bridge=nil dialog=nil scene_begin("bridge")
  elseif k==7 then fifth_talk("intro")
- elseif k==8 or k==9 then fifth_story=nil fifth_phase_begin(k==8 and 2 or 3)
+ elseif k==8 or k==9 then
+  fifth_story=nil fifth_phase_begin(k==8 and 2 or 3)
+  if arg==1 then boss.hp=boss.max_hp scene_resume() end
+ elseif k==12 then
+  tutorial=arg tutorial_page=1 collection_guidance=arg=="delivery"
+  charge=collection_guidance and level.capacity or 0
  else ending_enter(arg) end
 end
 function flow_draw()
@@ -207,13 +218,14 @@ function flow_draw()
   if p then line(p[1],p[2],n[1],p[2],5) line(n[1],p[2],n[1],n[2],5) end
   if n[7]==2 then fillp(0x5a5a) line(n[1],n[2]+10,n[1],102,5) fillp() end
  end
- fillp(0x5a5a) line(108,102,770,102,5) line(770,102,770,84,5) fillp()
+ fillp(0x5a5a) line(310,102,1240,102,5) line(1240,102,1240,88,5) fillp()
  for k=1,#flow_nodes do
   local n=flow_nodes[k] local x,y=n[1],n[2] local kind=n[7]
   if x+24>=flow_x and x-24<=flow_x+128 then
   local enabled=n[10]
   local c=flow==k and not menu_exit and 7 or enabled and 12 or 5
-  local w,h=kind==0 and 20 or kind==11 and 12 or 11,kind%11==0 and 12 or 6
+  local w=kind%10==0 and 20 or kind==11 and 12 or 11
+  local h=w==11 and 6 or 12
   if kind==2 then
    for d=-13,13 do
     local span=10-abs(d)
@@ -263,13 +275,15 @@ end
 
 function settings_update(a,d,f,w,s)
  if menu_open==2 then
-  if f then menu_open=1 end
+  if f then
+   credits_page=credits_page%3+1 credits_start=time()
+  end
   return
  end
  if w!=s then settings_row=mid(0,settings_row+(w and -1 or 1),8) end
  if f then
   if settings_row==0 then menu_open=false
-  elseif settings_row==8 then menu_open=2
+  elseif settings_row==8 then menu_open=2 credits_page=1 credits_start=time()
   elseif settings_row==7 then for i=1,6 do dset(24+i,0) end
   end
  end
@@ -287,12 +301,8 @@ end
 
 function settings_draw()
  if menu_open==2 then
-  menu_header("LEARN MORE") ui_text("/ ANTS",86,5,12)
-  rectfill(4,31,123,94,1) line(4,31,4,94,10)
-  local big=chr(6).."w"..chr(6).."t"
-  print(big.."all designed",16,43,10)
-  print(big.."by ants",36,61,10)
-  ui_text("wscazsos@gmail.com",28,83,7)
+  credits_draw()
+  ending_reveal(min(2,time()-credits_start)*30,true)
  
   return
  end
@@ -321,3 +331,24 @@ function menu_back(selected)
  ui_text("Back",106,5,selected and 7 or 12)
 end
 
+
+
+function credits_draw()
+ menu_header("LEARN MORE") ui_text("/ ANTS",100,5,12)
+ rectfill(4,31,123,94,1) line(4,31,4,94,10)
+ local titles=split("2026 rhynic,thanks all,all designed,gamejam,testers,by ants",",",false)
+ local top=titles[credits_page]
+ local big=chr(6,119,6,116)
+ print(big..top,64-#top*4,43,10)
+ print(big..titles[credits_page+3],36,61,10)
+ local text=credits_page==1 and "welcome to play" or "wscazsos@gmail.com"
+ local y=83
+ if credits_page==2 then
+  -- Entries 3, 4 and 5 are editable name placeholders.
+  local names=split("A Program Duck,Rhynic Studio,3,4,5",",",false)
+  local tick=(time()-credits_start)%15
+  local slot=flr(tick/3)+1
+  text=names[slot] y-=tick%3
+ end
+ ending_lines(text,y,7)
+end

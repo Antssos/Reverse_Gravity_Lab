@@ -94,9 +94,9 @@ function ending_title(ink,accent)
  end
 end
 
-function ending_reveal(t)
+function ending_reveal(t,left)
  for y=0,15 do for x=0,15 do
-  if (x*7+y*11)%31>t then rectfill(x*8,y*8,x*8+7,y*8+7,0) end
+  if (left and x*2+y%4 or (x*7+y*11)%31)>t then rectfill(x*8,y*8,x*8+7,y*8+7,0) end
  end end
 end
 
