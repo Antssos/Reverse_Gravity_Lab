@@ -118,6 +118,7 @@ function fifth_hud()
  if boss.hp>0 then rectfill(19,15,18+105*boss.hp/boss.max_hp,22,c) end
  local hp=tostr(boss.hp) print(hp,71-#hp*2,17,7)
  if deployed then
+  fifth_gravity()
   key_hint("F","",5,92)
   ui_text("Fire",1,102,7)
   key_hint("S","",5,110) ui_text("Exit",1,120,7)
@@ -221,4 +222,12 @@ function bridge_backdrop()
   local y=flr(cam_y/8)*8
   map(48,0,cam_x,y,1,17) map(79,0,cam_x+120,y,1,17)
   palt() robot_turn(player)
+end
+
+function fifth_gravity()
+ local points="<2D2DCLC@P4C<C<2"
+ line()
+ for i=1,16,2 do
+  line(fifth_left+lab.width*fifth_scale/2+ord(points,i)-64,64+(ord(points,i+1)-64)*gravity,6)
+ end
 end
