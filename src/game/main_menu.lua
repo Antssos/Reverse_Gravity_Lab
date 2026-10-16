@@ -93,7 +93,7 @@ function menu_update()
  if main_menu==1 and menu_open then
   if p then menu_open=false return end
   if a!=d then flow=(flow+(a and -2 or 0))%#flow_nodes+1 end
-  flow_x=mid(0,flow_nodes[flow][1]-64,798)
+  flow_x=mid(0,flow_nodes[flow][1]-64,flow_width-128)
   if f and flow_nodes[flow][10] then flow_enter() end
   return
  end
@@ -127,18 +127,19 @@ end
 
 -- x, y, parent, entry chapter, glyph, label, entry action, action argument, optional achievement ID.
 function flow_prepare()
- flow_nodes=dialog_rows("24|48|0|1|1|LEVEL 1|0|0;66|48|1|1|D|EVE TRANSMISSION|1|0;108|76|2|2|G|LEAVE GIFT FOR EVE|2|1;158|48|2|2|2|LEVEL 2|0|0;200|48|4|2|D|SURVEILLANCE|3|0;242|76|5|3|G|LEAVE GIFT FOR EVE|2|2;280|48|5|3|D|EVE DIALOGUE|4|0;326|48|7|3|3|LEVEL 3|0|0;376|48|8|3|?|SAVE EVE OR GET OUT|5|0;376|84|9|3|L|LUNA|10|Luna|1;420|76|9|4|G|LEAVE GIFT FOR EVE|2|3;470|48|9|4|4|LEVEL 4|0|0;512|48|12|4|D|RESCUE TRANSMISSION|6|0;554|76|13|5|G|LEAVE GIFT FOR EVE|2|4;594|48|13|5|D|BOSS DIALOGUE|7|0;662|48|15|5|5|LEVEL 5|0|0;728|48|16|5|2|BOSS PHASE 2|8|0;770|48|17|5|D|FINAL SCENE|9|Terra;770|84|17|5|D|SOL SCENE|9|Sol;816|48|18|5|T|TERRA|10|Terra|2;816|84|19|5|S|SOL|10|Sol|3;376|26|10|3|A|LUNA|11|Luna|1;790|26|20|5|A|TERRA|11|Terra|2;862|26|21|5|A|SOL|11|Sol|3")
+ flow_nodes=dialog_rows("24|60|0|1|1|LEVEL 1|0|0;66|60|1|1|D|EVE TRANSMISSION|1|0;108|88|2|2|G|LEAVE GIFT FOR EVE|2|1;158|60|2|2|2|LEVEL 2|0|0;200|60|4|2|D|SURVEILLANCE|3|0;242|88|5|3|G|LEAVE GIFT FOR EVE|2|2;280|60|5|3|D|EVE DIALOGUE|4|0;326|60|7|3|3|LEVEL 3|0|0;376|60|8|3|?|SAVE EVE OR GET OUT|5|0;376|84|9|3|L|LUNA|10|Luna|1;420|88|9|4|G|LEAVE GIFT FOR EVE|2|3;470|60|9|4|4|LEVEL 4|0|0;512|60|12|4|D|RESCUE TRANSMISSION|6|0;554|88|13|5|G|LEAVE GIFT FOR EVE|2|4;594|60|13|5|D|BOSS DIALOGUE|7|0;662|60|15|5|5|LEVEL 5|0|0;728|60|16|5|2|BOSS PHASE 2|8|0;770|60|17|5|D|FINAL SCENE|9|Terra;770|84|17|5|D|SOL SCENE|9|Sol;816|60|18|5|T|TERRA|10|Terra|2;816|84|19|5|S|SOL|10|Sol|3;376|32|10|3|A|LUNA|11|Luna|1;790|32|20|5|A|TERRA|11|Terra|2;862|32|21|5|A|SOL|11|Sol|3")
  local phase=stage==5 and boss and boss.phase or 0
  local finale=scene and scene.ending or ending
  local current={stage>=1,run.seen.gifts,run.expired[1],stage>=2,run.seen.bridge,run.expired[2],run.seen[4],stage>=3,run.done[3],ending=="Luna",run.expired[3],stage>=4,run.seen.fourth_bridge,run.expired[4],run.seen.fifth_intro,stage==5,phase>=2,phase>=3 and finale=="Terra",phase>=3 and finale=="Sol",ending=="Terra",ending=="Sol",ending=="Luna",ending=="Terra",ending=="Sol"}
 
  local history=dget(6)==4 and dget(5) or 0
- flow_tip=1
+ flow_width=128
  for i=1,#flow_nodes do
   local n=flow_nodes[i] local bit=shl(0x0.0001,i-1)
+  flow_width=max(flow_width,n[1]+24)
   local active=current[i]
   if n[7]==0 then
-   if n[4]==stage then flow_tip=i end
+   if n[4]==stage then flow=i end
    if run.done[n[4]] or band(dget(7),shl(1,n[4]-1))!=0 then history=bor(history,bit) end
   elseif active then history=bor(history,bit) end
   local recorded=band(history,bit)!=0
@@ -147,7 +148,7 @@ function flow_prepare()
   n[11]=active and 10 or recorded and 11 or 5
  end
  dset(5,history) dset(6,4)
- flow=flow_tip flow_x=mid(0,flow_nodes[flow][1]-64,798)
+ flow_x=mid(0,flow_nodes[flow][1]-64,flow_width-128)
 end
 function flow_enter()
  local n=flow_nodes[flow] local k=n[7] local arg=n[8]
@@ -178,42 +179,41 @@ function flow_enter()
 end
 function flow_draw()
  menu_header("SELECT LEVEL","/ ROUTE")
- clip(0,16,128,88) camera(flr(flow_x),0)
+ clip(0,16,128,88) camera(flow_x,0)
  for grid=flr(flow_x/16)*16,flow_x+128,16 do line(grid,16,grid,102,1) end
  for i=1,#flow_nodes do
   local n=flow_nodes[i] local p=flow_nodes[n[3]]
-  if n[7]==2 then
-   line(n[1],48,n[1],n[2]-7,5)
-   fillp(0x5a5a) line(n[1],n[2]+7,n[1],100,5) fillp()
-  elseif p and max(p[1],n[1])+24>=flow_x and min(p[1],n[1])-24<=flow_x+128 then
-   line(p[1],p[2],n[1],p[2],5) line(n[1],p[2],n[1],n[2],5)
-  end
+  if p then line(p[1],p[2],n[1],p[2],5) line(n[1],p[2],n[1],n[2],5) end
+  if n[7]==2 then fillp(0x5a5a) line(n[1],n[2]+10,n[1],102,5) fillp() end
  end
- fillp(0x5a5a) line(108,100,770,100,5) line(770,100,770,84,5) fillp()
+ fillp(0x5a5a) line(108,102,770,102,5) line(770,102,770,84,5) fillp()
  for k=1,#flow_nodes do
   local n=flow_nodes[k] local x,y=n[1],n[2] local kind=n[7]
   if x+24>=flow_x and x-24<=flow_x+128 then
   local enabled=n[10]
-  local c=flow==k and 10 or enabled and 12 or 5
+  local c=flow==k and 7 or enabled and 12 or 5
+  local w,h=kind==0 and 20 or kind==11 and 12 or 11,kind%11==0 and 12 or 6
   if kind==2 then
-   for shade=-7,7 do local w=7-abs(shade) line(x-w+2,y+shade+2,x+w+2,y+shade+2,1) end
-   for d=-7,7 do local w=7-abs(d) line(x-w,y+d,x+w,y+d,0) pset(x-w,y+d,c) pset(x+w,y+d,c) end
-   line(x-2,y-5,x+1,y-5,n[11])
+   for d=-13,13 do
+    local span=10-abs(d)
+    if c==7 then pset(x-span-3,y+d,10) pset(x+span+3,y+d,10) end
+    if span>=0 then pset(x+span+2,y+d+2,1) line(x-span,y+d,x+span,y+d,0) pset(x-span,y+d,c) pset(x+span,y+d,c) end
+   end
+   line(x-4,y-5,x-1,y-5,n[11])
   else
-   local w,h=kind==0 and 20 or kind==11 and 12 or 11,(kind==0 or kind==11) and 12 or 6
    rectfill(x-w+2,y-h+2,x+w+2,y+h+2,1)
    rectfill(x-w,y-h,x+w,y+h,0) rect(x-w,y-h,x+w,y+h,c)
    line(x-w+2,y-h+2,x-w+6,y-h+2,n[11])
    if kind==11 and enabled then achievement_icon(n[9],x-8,y-7) end
+   if c==7 then rect(x-w-3,y-h-3,x+w+3,y+h+3,10) end
   end
-  local text=not enabled and "?" or kind==0 and n[6] or tostr(n[5])
-  if kind!=11 or not enabled then ui_text(text,x-#text*2,y-2,c) end
+  local text=not enabled and "?" or kind==0 and n[6] or kind==11 and "" or tostr(n[5])
+  ui_text(text,x-#text*2,y-2,c)
   end
  end
  camera() clip()
- line(5,105,122,105,5)
+ rectfill(flow_x/flow_width*128,105,(flow_x+128)/flow_width*128-1,106,5)
  local n=flow_nodes[flow]
- pset(5+n[1]/7.5,105,10)
  rectfill(1,108,126,116,1) line(1,108,1,116,10)
  ui_text(n[10] and n[6] or "?",4,110,10)
  pair_hint("Node",1,120) key_hint("F","Confirm",50,120) key_hint("P","Back",94,120)
