@@ -179,9 +179,7 @@ function fifth_beam_draw(l)
 end
 
 -- Tile-space projection expands the world view without enlarging fog cells.
-function bridge_backdrop()
- local s=scene local z=s.zoom or 1
- fifth_scale=z fifth_left=0
+function bridge_world(z)
  cls(2) palt(0,false)
  for y=flr(cam_y/8)*8,cam_y+128/z,8 do
   local row=y>=0 and y/8 or 4+(y/8)%12
@@ -195,8 +193,44 @@ function bridge_backdrop()
  end
  palt()
  bridge_ruins(z)
- bridge_fog(z)
+ if scene.radius<6/z then bridge_fog(z) end
+end
+
+function bridge_backdrop()
+ local s=scene local z=s.zoom or 1
+ fifth_scale=z fifth_left=0
+ if s.step=="exit" then cls(0)
+ elseif s.age>=450 then cls(2)
+ else
+  bridge_world(z) bridge_drones(s,z)
+  if s.age>=390 then draw_explosion(s.blast_y,s.age-390,24,z,0) end
+ end
+ if s.step=="reveal" and s.age>=540 then
+  camera() rectfill(0,max(0,128-(s.age-540)*128/120),127,127,0)
+  camera(cam_x*z,cam_y*z)
+ end
  robot_turn(player,s.rotation,z)
+end
+
+function bridge_drones(s,z)
+ palt(0,false) palt(15,true)
+ for d in all(s.army) do
+  if d.x>=cam_x-24 and d.x<=cam_x+128/z and d.y>=cam_y-24 and d.y<=cam_y+128/z then
+   bridge_drone(d,s,z)
+  end
+ end
+ palt()
+end
+
+function bridge_drone(d,s,z)
+ local x=(d.x+6)*z local y=(d.y+3)*z
+ if d.hit then
+  if s.age-d.hit<d.r then blast(x,y,(d.r-s.age+d.hit)*z) end
+ else
+  if z<=0.3 then rectfill(x-2,y-1,x+1,y,6) rectfill(x-1,y-1,x,y,8)
+  else fifth_sprite(64,s.wing,18,12,d.x-3,d.y-3) end
+  fifth_sprite(112,112,6,9,d.x+3,d.by)
+ end
 end
 
 -- Reuse the same scar sprite left by the fourth-level corridor explosions.
@@ -233,7 +267,7 @@ function scene_draw()
  if stage==5 then fifth_world(s.scale) fifth_hud()
  else
   camera(cam_x*(s.zoom or 1),cam_y*(s.zoom or 1))
-  if s.step=="rise" or s.step=="reveal" then bridge_backdrop()
+  if s.step=="rise" or s.step=="reveal" or s.step=="exit" then bridge_backdrop()
   else third_art_world() industrial_truss(32,0,224)
    industrial_slab({x=28,y=0,w=4,h=192}) end
   camera()

@@ -11,9 +11,10 @@ def audit(code):
         except ValueError:pass
     base=json.loads(re.search(r'_sb=("(?:\\.|[^"\\])*")',code)[1])
     defs=json.loads(re.search(r'_sd=("(?:\\.|[^"\\])*")',code)[1])
-    indices={c:i for i,c in enumerate(ALPHABET)}
+    from pack_scripts import decode_symbols as symbols
     vocab=list(base)
-    for at in range(0,len(defs),2):vocab.append(vocab[indices[defs[at]]]+vocab[indices[defs[at+1]]])
+    definitions=list(symbols(defs))
+    for at in range(0,len(definitions),2):vocab.append(vocab[definitions[at]]+vocab[definitions[at+1]])
     names=set(re.findall(r'function (\w+)\(',code))|RESERVED|set('array empty [] + - * / % ^ .. == != < > <= >= not #'.split())
     aliases=re.findall(r'\b(\w+)=(\w+)(?=\s|$)',code)
     while True:
@@ -23,7 +24,7 @@ def audit(code):
     programs=0;calls=set()
     for raw in strings:
         if raw.startswith('!!'):continue
-        data=''.join(vocab[indices[c]] for c in raw[1:]) if raw.startswith('$') else raw
+        data=''.join(vocab[index] for index in symbols(raw[1:])) if raw.startswith('$') else raw
         if not re.match(r'(?:[sicrvjw]:|[0-6]\|)',data):continue
         parts=data.split('~');decoded=parts[0]
         for part in parts[1:]:

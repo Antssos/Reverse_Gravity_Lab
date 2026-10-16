@@ -2,14 +2,14 @@
   "baseline_main": "8811fc6",
   "branch": "视频重制2.0",
   "capacity": {
-    "tokens": 7914,
+    "tokens": 8128,
     "token_limit": 8192,
-    "characters": 65529,
+    "characters": 65421,
     "character_limit": 65535
   },
   "program_reference_audit": {
-    "programs_inspected": 580,
-    "distinct_call_targets": 280,
+    "programs_inspected": 584,
+    "distinct_call_targets": 283,
     "unresolved_calls": []
   },
   "rom_resources": {
@@ -75,9 +75,9 @@
   "gameplay_launched": false,
   "audio_auditioned": false,
   "runtime_report": null,
-  "practice_sha256": "ec798bfe37934358739d6d1235356c51b806b89b11172b8882644a88092730f8",
+  "practice_sha256": "fa341380e212c37c2134cefee6325c735fc2b76797f842966e249a03c1116b8c",
   "practice_sha256_line_endings": "CRLF",
-  "practice_lf_sha256": "a842b8e2768ca85804d7dae11b772a799dc6a56a7ebd66f82064666c2ef81ba8",
+  "practice_lf_sha256": "d68efba322722158948543fed9dfed42cafda3a78003d3bae39d45f3d64aade4",
   "prior_runtime_validation": {
     "baseline_main": "a4d898e",
     "report": null,
@@ -92,5 +92,6 @@
   "route_graph": "Updated G1-G4 branch origins, 3px main line, C3.1 diamond without F1, separate forced Terra/Sol scenes and vertically aligned F2/F3.",
   "native_builtin_aliases": "Lossless aliases for frequent native builtins and boolean constants; packed programs and string literals preserved.",
   "achievement_letters": "A4 UNDELIVERED LETTER unlocks after confirming all three ending letters; mail bits persist in dset(32).",
-  "video_transition": "Continuous upward integration: initial vy=-0.25, acceleration=-0.006, cap=-0.6. Rise 90 frames, then first 180-degree turn over 60 frames; hold that upright orientation until reveal age 180 before the second 180-degree turn. Pull back from scale 1 to 0.5 during reveal ages 180..300, hold panorama until age 330, then use the main black-screen handoff. Camera remains centered; tile-space projection doubles world view width/height, scaling actor/roof/scars together and fog cells from 16 to 8 screen pixels. Initial unknown exterior stays masked; shaft right boundary is continuous. Both roof edges break away from the shaft; four repeated scars per roof row reuse the exact fourth-level explosion remains at sprite 196. Runtime visual verification not run."
+  "video_transition": "Continuous upward fall and existing first half-turn/upright reveal retained. Second half-turn begins after reveal age 180; pull back from 1 to 0.25 over ages 180..360, preserving actor, structures, ruins and world-space fog scaling. Dense 24-world-pixel drone array appears only in revealed cells, drops bombs, then returns bombs to each owner after second turn begins. First-level animated drone atlas and bomb atlas reused; wings freeze at age 180. Minimum-view drones are exactly four red pixels plus two gray pixels on each side. Return wave clears only a small core before age 390; remaining drones explode together with shared blast/explosion rendering and audio. Hold minimum scale through age 450, zoom back to 1 by 540 with only WALL-E remaining. Bottom-to-top black wipe ages 540..660, then freeze camera and continue upward acceleration until WALL-E leaves screen top. Existing black-screen handoff enters fifth level. Runtime visual/audio verification not run.",
+  "script_dictionary": "Lossless variable-width BPE symbols: 212 direct symbols, four escape prefixes, 900 dictionary pairs. Shared symbol codec used by reference audit and preview assembly; per-program round-trip assertions run during build."
 }
