@@ -48,7 +48,8 @@ def audio():
     sounds[58] = effects[60]
     for old, new in mapping.items():
         sounds[new] = effects[old]
-    return '\n__sfx__\n' + '\n'.join(sounds) + '\n__music__\n' + '\n'.join(music) + '\n', mapping, used
+    from achievement_audio import with_achievement
+    return with_achievement('\n__sfx__\n' + '\n'.join(sounds) + '\n__music__\n' + '\n'.join(music) + '\n'), mapping, used
 
 def build():
     data, mapping, _ = audio()

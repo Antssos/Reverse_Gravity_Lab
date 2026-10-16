@@ -56,7 +56,10 @@ def pack(code,functions,decoder,alphabet_name,literals_name,lookup_name):
    enc[original]=min(choices,key=len)
   score=sum(min(len(enc.get(v,v)),len(v)) for v in values)
   return score,pairs,enc
- variants=[list(decoded.values()),values,list(decoded.values())+values]
+ raw=list(decoded.values())
+ variants=[raw,values,raw+values]
+ variants += [sorted(sample, key=key) for sample in (raw,values,raw+values)
+              for key in (lambda v:v,lambda v:v[::-1],lambda v:(len(v),v))]
  _,pairs,enc=min((dictionary(sample) for sample in variants),key=lambda item:item[0])
  def encode(v):return enc.get(v,v) if len(enc.get(v,v))<len(v) else v
  code=pattern.sub(lambda m:m[1]+'('+json.dumps(encode(json.loads(m[2])),ensure_ascii=False),code)
@@ -72,8 +75,7 @@ function DECODER(data)
  if sub(data,1,2)=="!!" then return data end
  if sub(data,1,1)!="$" then return _ut(data) end
  if not _sp then
-  _sp={}
-  for i=1,#_sb do _sp[i]=sub(_sb,i,i) end
+  _sp=split(_sb,"",false)
   for i=1,#_sd,2 do add(_sp,_sp[LOOKUP[ord(_sd,i)]].._sp[LOOKUP[ord(_sd,i+1)]]) end
  end
  local out=""
