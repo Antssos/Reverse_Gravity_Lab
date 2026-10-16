@@ -64,30 +64,38 @@ function menu_start(resume,n)
  f_before=true reward_f=true interact_before=true scene_f=true
 end
 
+function menu_pressed(key,field)
+ return key_pressed(key,field) or menu_taps[key] or false
+end
 function menu_update()
  if menu_music then music(7,500,7) menu_music=nil end
- local p=key_pressed(19,"p")
- local a=key_pressed(4,"ma") local d=key_pressed(7,"md")
- local f=key_pressed(9,"mf")
+ menu_taps={}
+ while stat(30) do
+  local k=ord(stat(31)) if k<97 then k+=32 end
+  k-=93 menu_taps[k]=true
+ end
+ local p=menu_pressed(19,"p")
+ local a=menu_pressed(4,"ma") local d=menu_pressed(7,"md")
+ local f=menu_pressed(9,"mf")
  if main_menu==4 and menu_open then
   if p or f then menu_open=false return end
   local offset=(d and 1 or 0)-(a and 1 or 0)
-  if key_pressed(26,"mw") then offset-=4 end
-  if key_pressed(22,"ms") then offset+=4 end
+  if menu_pressed(26,"mw") then offset-=4 end
+  if menu_pressed(22,"ms") then offset+=4 end
   photo=(photo+offset-1)%12+1 return
  end
  if main_menu==5 and menu_open then
   settings_update(a,d,f,p) return
  end
  if main_menu==1 and menu_open then
-  if a!=d then flow=(flow+(a and #flow_nodes or 1))%(#flow_nodes+1) end
-  if p then if flow==0 then menu_open=false else flow_toggle() end end
-  local target=flow>0 and flow_nodes[flow][1]-64 or 0
-  flow_x+=mid(-12,mid(0,target,758)-flow_x,12)
-  if f then
-   if flow==0 then menu_open=false
-   elseif flow_enabled(flow) then flow_enter() end
-  end
+  if p then menu_open=false return end
+  local direction=stat(28,4) and -1 or stat(28,7) and 1 or 0
+  flow_hold=direction!=flow_direction and 0 or flow_hold+1
+  flow_direction=direction
+  if direction!=0 and flow_hold>=10 and flow_hold%4==2 then a=direction<0 d=direction>0 end
+  if a!=d then flow=(flow+(a and -2 or 0))%#flow_nodes+1 end
+  flow_x=mid(0,flow_nodes[flow][1]-64,798)
+  if f and flow_enabled(flow) then flow_enter() end
   return
  end
  if p and (not menu_open or main_menu>3) then menu_begin() return end
@@ -98,12 +106,13 @@ function menu_update()
    else menu_open=false end
   end
  elseif a!=d then main_menu=(main_menu+(a and -2 or 0))%6+1
- elseif f then menu_open=1 flow=0 photo=1 settings_row=1 if main_menu==1 then flow_prepare() end end
+ elseif f then menu_open=1 photo=1 settings_row=1 if main_menu==1 then flow_prepare() end end
 end
 
 function menu_draw()
  camera() pal() palt() fillp() poke(0x5f54,0)
  pal(2,133,1) pal(3,3,1) pal(15,135,1)
+ if main_menu==1 and menu_open then flow_draw() return end
  memcpy(0x6000,0xa240,0x1dc0) memset(0x7dc0,0,0x240)
  local text=menu_labels[main_menu]
  local w=#text*4+8 local x=mid(1,10+(main_menu-1)*22-w/2,127-w)
@@ -111,7 +120,6 @@ function menu_draw()
  ui_text(text,x+4,91,10)
  local bx=6+(main_menu-1)*22 rectfill(bx,105,bx+8,108,3) line(bx+1,105,bx+7,105,11)
  pair_hint("Select",1,120) key_hint("F","Confirm",54,120) key_hint("P","Menu",100,120)
- if main_menu==1 and menu_open then flow_draw() return end
  if main_menu==4 and menu_open then photo_draw() return end
  if main_menu==5 and menu_open then settings_draw() return end
  if menu_open then
@@ -123,36 +131,26 @@ end
 
 -- x, y, parent, entry chapter, glyph, label, entry action, action argument, optional achievement ID.
 function flow_prepare()
- flow_x=0
- flow_nodes=dialog_rows("24|48|0|1|1|LEVEL 1|0|0;66|48|1|1|D|EVE TRANSMISSION|1|0;108|84|2|2|G|GIFT 1|2|1;158|48|3|2|2|LEVEL 2|0|0;200|48|4|2|D|SURVEILLANCE|3|0;242|84|5|3|G|GIFT 2|2|2;280|48|6|3|D|EVE DIALOGUE|4|0;326|48|7|3|3|LEVEL 3|0|0;376|48|8|3|?|SAVE EVE OR GET OUT|5|0;376|84|9|3|L|LUNA|10|Luna|1;420|48|9|4|G|GIFT 3|2|3;470|48|11|4|4|LEVEL 4|0|0;512|48|12|4|D|RESCUE TRANSMISSION|6|0;554|84|13|5|G|GIFT 4|2|4;570|48|14|5|D|BOSS DIALOGUE|7|0;622|48|15|5|5|LEVEL 5|0|0;688|48|16|5|2|BOSS PHASE 2|8|0;730|48|17|5|D|FINAL SCENE|9|0;730|84|17|5|D|SOL SCENE|9|0;776|48|18|5|T|TERRA|10|Terra|2;776|84|19|5|S|SOL|10|Sol|3;376|26|10|3|A|ACHIEVEMENT / LUNA|11|1;750|26|20|5|A|ACHIEVEMENT / TERRA|11|2;822|26|21|5|A|ACHIEVEMENT / SOL|11|3")
+ flow_x=0 flow_hold=0 flow_direction=0
+ flow_nodes=dialog_rows("24|48|0|1|1|LEVEL 1|0|0;66|48|1|1|D|EVE TRANSMISSION|1|0;108|48|2|2|G|GIFT 1|2|1;158|48|3|2|2|LEVEL 2|0|0;200|48|4|2|D|SURVEILLANCE|3|0;242|48|5|3|G|GIFT 2|2|2;280|48|6|3|D|EVE DIALOGUE|4|0;326|48|7|3|3|LEVEL 3|0|0;376|48|8|3|?|SAVE EVE OR GET OUT|5|0;376|84|9|3|L|LUNA|10|Luna|1;420|48|9|4|G|GIFT 3|2|3;470|48|11|4|4|LEVEL 4|0|0;512|48|12|4|D|RESCUE TRANSMISSION|6|0;554|48|13|5|G|GIFT 4|2|4;594|48|14|5|D|BOSS DIALOGUE|7|0;662|48|15|5|5|LEVEL 5|0|0;728|48|16|5|2|BOSS PHASE 2|8|0;770|48|17|5|D|FINAL SCENE|9|0;770|84|17|5|D|SOL SCENE|9|0;816|48|18|5|T|TERRA|10|Terra|2;816|84|19|5|S|SOL|10|Sol|3;376|26|10|3|A|ACHIEVEMENT / LUNA|11|1;790|26|20|5|A|ACHIEVEMENT / TERRA|11|2;862|26|21|5|A|ACHIEVEMENT / SOL|11|3")
  flow_tip=1
- flow_mask=dget(6)==3 and dget(5) or 0
  for i=1,#flow_nodes do
   local n=flow_nodes[i]
   if n[7]==0 and n[4]==stage or n[8]==ending then flow_tip=i end
-  if dget(6)!=3 and n[4]<=max(1,dget(4)) then flow_mask=bor(flow_mask,flow_bit(i)) end
- end
-end
-function flow_bit(i) return shl(0x0.0001,i-1) end
-function flow_enabled(i)
- local n=flow_nodes[i]
- if n[7]>=10 then
-  local id=n[9] or n[8]
-  return band(dget(31),shl(1,id-1))!=0
- end
- return band(flow_mask,flow_bit(i))!=0
-end
-function flow_toggle()
- local on=not flow_enabled(flow) local i=flow
- if on then
-  if flow_nodes[i][7]!=11 then flow_tip=i end
-  while i>0 do flow_mask=bor(flow_mask,flow_bit(i)) i=flow_nodes[i][3] end
- else
-  for j=i,#flow_nodes do
-   if j==i or not flow_enabled(flow_nodes[j][3]) then flow_mask=band(flow_mask,bnot(flow_bit(j))) end
+  if n[7]>=10 then
+   n[10]=band(dget(31),shl(1,(n[9] or n[8])-1))!=0
+  else
+   n[10]=n[7]==0 and n[4]<=max(1,dget(4)) or n[7]!=0 and flow_nodes[n[3]][10]
   end
  end
- dset(5,flow_mask) dset(6,3)
+ local ancestor=flow_tip
+ while ancestor>0 do
+  local n=flow_nodes[ancestor] n[11]=n[10] ancestor=n[3]
+ end
+ flow=flow_tip flow_x=mid(0,flow_nodes[flow][1]-64,798)
+end
+function flow_enabled(i)
+ return flow_nodes[i][10]
 end
 function flow_enter()
  local n=flow_nodes[flow] local k=n[7] local arg=n[8]
@@ -192,25 +190,24 @@ function flow_draw()
  rectfill(0,0,127,12,1) ui_text("SELECT LEVEL",5,4,15)
  ui_text("/ ROUTE",56,4,13) line(4,14,123,14,5)
  clip(0,16,128,88) camera(flr(flow_x),0)
- for grid=0,848,16 do line(grid,16,grid,102,1) end
- local path={} local ancestor=flow_tip
- while ancestor>0 do path[ancestor]=flow_enabled(ancestor) ancestor=flow_nodes[ancestor][3] end
+ for grid=flr(flow_x/16)*16,flow_x+128,16 do line(grid,16,grid,102,1) end
  for i=1,#flow_nodes do
   local n=flow_nodes[i] local p=flow_nodes[n[3]]
-  if p then flow_link(p,n,path[i] and 10 or flow_enabled(i) and 3 or 5,n[7]>=10 and 1 or 2) end
+  if p and max(p[1],n[1])+24>=flow_x and min(p[1],n[1])-24<=flow_x+128 then flow_link(p,n,n[11] and 10 or flow_enabled(i) and 3 or 5,n[7]>=10 and 1 or 2) end
  end
- fillp(0x5a5a) line(108,100,730,100,5)
+ fillp(0x5a5a) line(108,100,770,100,5)
  for j=1,4 do
   local n=flow_nodes[j==3 and 11 or j==4 and 14 or j*3]
   local c=run.expired[n[8]] and 10 or 5
   line(n[1],n[2],n[1],100,c)
-  if c==10 then line(n[1],100,730,100,c) end
+  if c==10 then line(n[1],100,770,100,c) end
  end
- line(730,100,730,84,dget(3)>0 and 10 or 5) fillp()
+ line(770,100,770,84,dget(3)>0 and 10 or 5) fillp()
  for k=1,#flow_nodes do
   local n=flow_nodes[k] local x,y=n[1],n[2] local kind=n[7]
-  local enabled=flow_enabled(k)
-  local c=flow==k and 7 or path[k] and 10 or enabled and 12 or 5
+  if x+24>=flow_x and x-24<=flow_x+128 then
+  local enabled=n[10]
+  local c=flow==k and 7 or n[11] and 10 or enabled and 12 or 5
   if kind==11 then
    rectfill(x-10,y-10,x+9,y+9,0) rect(x-10,y-10,x+9,y+9,c)
    if enabled then pal(10,10) achievement_icon(n[8],x-8,y-8) pal(10,15) end
@@ -225,18 +222,16 @@ function flow_draw()
   local text=not enabled and "?" or kind==0 and n[6] or tostr(n[5])
   if kind!=11 or not enabled then ui_text(text,x-#text*2,y-2,c) end
   if flow==k and kind==0 then rect(x-23,y-15,x+23,y+15,10) end
+  end
  end
  camera() clip()
  line(5,105,122,105,5)
  for q=1,#flow_nodes do
-  local n=flow_nodes[q] pset(5+n[1]/7,105,flow==q and 7 or flow_enabled(q) and 10 or 1)
+  local n=flow_nodes[q] pset(5+n[1]/7.5,105,flow==q and 7 or flow_enabled(q) and 10 or 1)
  end
- local label="BACK"
- if flow>0 then
-  local n=flow_nodes[flow] label=flow_enabled(flow) and n[6] or "?"
- end
- ui_text(label,2,110,(flow==0 or flow_enabled(flow)) and 7 or 5)
- pair_hint("Node",1,120) key_hint("F","Confirm",54,120)
+ local n=flow_nodes[flow]
+ ui_text(n[10] and n[6] or "?",2,110,n[10] and 7 or 5)
+ pair_hint("Node",1,120) key_hint("F","Confirm",50,120) key_hint("P","Back",94,120)
 end
 
 function photo_draw()
@@ -258,7 +253,7 @@ end
 
 function settings_update(a,d,f,p)
  if p then menu_open=false return end
- local w=key_pressed(26,"mw") local s=key_pressed(22,"ms")
+ local w=menu_pressed(26,"mw") local s=menu_pressed(22,"ms")
  if w!=s then settings_row=(settings_row+(w and -2 or 0))%8+1 end
  if f then
   if settings_row==8 then menu_open=false

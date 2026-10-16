@@ -1,15 +1,15 @@
 {
-  "baseline_main": "37afeb9",
+  "baseline_main": "a4a463d",
   "branch": "main",
   "capacity": {
-    "tokens": 8132,
+    "tokens": 8133,
     "token_limit": 8192,
-    "characters": 65534,
+    "characters": 65529,
     "character_limit": 65535
   },
   "program_reference_audit": {
-    "programs_inspected": 574,
-    "distinct_call_targets": 273,
+    "programs_inspected": 573,
+    "distinct_call_targets": 272,
     "unresolved_calls": []
   },
   "rom_resources": {
@@ -75,14 +75,14 @@
   "gameplay_launched": false,
   "audio_auditioned": false,
   "runtime_report": null,
-  "practice_sha256": "21085e2e3666135841a000669234736abbb6ee4031f8f4030176f5ebe60545d7",
+  "practice_sha256": "6127f8d64db47e7c917798237660fa63ac8f74354741fe1d30103cae9f55b212",
   "practice_sha256_line_endings": "CRLF",
-  "practice_lf_sha256": "5619ce2cea1bc23a2ec71632752b5929091853fc71ffbec83f3c5355a0ccae00",
+  "practice_lf_sha256": "b2bddac220e9b8e9cba0c4ef8dd0d1580fc01d1674a5cd6f186e636888bb861c",
   "prior_runtime_validation": {
     "baseline_main": "a4d898e",
     "report": null,
     "note": "Historical main validation predates this UI change; not rerun."
   },
   "boot_decode_fix": "Restore native pixel base initialization; reject unescaped LZ markers in calculation literals during build.",
-  "feature_branch": "codex/level-entry-achievements"
+  "feature_branch": "codex/flow-navigation-fix"
 }
