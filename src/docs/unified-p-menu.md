@@ -11,3 +11,5 @@
 Back 按钮采用流程图节点的黑底、深蓝阴影、蓝色未选边框；选中为白色内框及文字、黄色外框。设置页 W 从第一项上移可选到 Back，S 从最后一项下移也可选到 Back。
 
 按项目约定只构建和导出静态界面，未运行游戏测试。
+
+PICO-8 default pause interception is suppressed each update with poke(0x5f30,1). The menu home explicitly clears suppression before extcmd("pause"). Use the generated cartridge from this worktree; another checkout may contain older local changes.

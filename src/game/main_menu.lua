@@ -111,7 +111,7 @@ function menu_update()
   return
  end
  if p then
-  if menu_open then menu_open=false else extcmd("pause") end
+  if menu_open then menu_open=false else poke(0x5f30,0) extcmd("pause") end
   return
  end
  if menu_open then return elseif a!=d then main_menu=(main_menu+(a and -2 or 0))%6+1

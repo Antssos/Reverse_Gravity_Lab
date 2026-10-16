@@ -1,14 +1,14 @@
 {
-  "baseline_main": "897277e",
+  "baseline_main": "d1365a7",
   "branch": "main",
   "capacity": {
-    "tokens": 8125,
+    "tokens": 8128,
     "token_limit": 8192,
-    "characters": 65218,
+    "characters": 65249,
     "character_limit": 65535
   },
   "program_reference_audit": {
-    "programs_inspected": 566,
+    "programs_inspected": 567,
     "distinct_call_targets": 274,
     "unresolved_calls": []
   },
@@ -75,9 +75,9 @@
   "gameplay_launched": false,
   "audio_auditioned": false,
   "runtime_report": null,
-  "practice_sha256": "43d685be79a332d9316cac8b26334aef4bf599329a80c8297bdf0f8f6b2238be",
+  "practice_sha256": "e3b3fcecc82fcb97f9d7e151a58663fdc104b85dcfd2106013dc4272e6faa58e",
   "practice_sha256_line_endings": "CRLF",
-  "practice_lf_sha256": "65925be4abf0f88ebbb1feab69ca80fcce449acf319b4f047ac0501774c8f9cc",
+  "practice_lf_sha256": "491bea9d80da6c17309abb413af5ac08036b625393279a06cad2fe202c1b1e30",
   "prior_runtime_validation": {
     "baseline_main": "a4d898e",
     "report": null,
@@ -86,5 +86,6 @@
   "boot_decode_fix": "Restore native pixel base initialization; reject unescaped LZ markers in calculation literals during build.",
   "feature_branch": "codex/p-custom-then-system-menu",
   "fifth_turret_ui": "Instant press-to-fire, 30-frame cooldown, 5 energy per shot. Right-aligned deployment map, yellow 10-cell ammo bar and left-bottom key hints; removed numeric turret energy readouts. Restored B menu/P pause, boss bomb removal and aligned HP bar on latest main.",
-  "menu_navigation": "Gameplay P opens the custom menu; home-page P opens the native PICO-8 system menu. RETURN resumes gameplay; subpage P returns to its parent."
+  "menu_navigation": "Gameplay P opens the custom menu; home-page P opens the native PICO-8 system menu. RETURN resumes gameplay; subpage P returns to its parent.",
+  "native_pause_interception": "Suppress native pause each update; explicitly allow it only when P is pressed on custom menu home."
 }
