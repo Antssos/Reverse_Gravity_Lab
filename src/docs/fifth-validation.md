@@ -43,4 +43,4 @@
 
 `python src/tools/build_game.py --skip-runtime-check` 通过：**8192 / 8192 tokens，65441 / 65535 字符**。资源逐字节还原与打包调用引用审计通过；原样卡带另行启动验证。没有运行全五关自动通关测试。
 
-精确资源审计、ROM 清单与正式卡带 SHA-256 见 [`current-build.json`](current-build.json)。
+精确资源审计、ROM 清单与正式卡带 SHA-256 见 [`current-build.json`](current-build.json)。分别记录 Windows 构建文件的 CRLF 字节校验值，以及与 Git 归档一致的 LF 规范化校验值。

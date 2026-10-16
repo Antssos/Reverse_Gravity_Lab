@@ -70,5 +70,7 @@
   "gameplay_launched": true,
   "audio_auditioned": false,
   "runtime_report": "fifth-validation.md",
-  "practice_sha256": "5af9e129ca07436bf1fd6aada5460a538a10312e3b6fe24fdd38dd6051efd16d"
+  "practice_sha256": "5af9e129ca07436bf1fd6aada5460a538a10312e3b6fe24fdd38dd6051efd16d",
+  "practice_sha256_line_endings": "CRLF",
+  "practice_lf_sha256": "fdd11d381a7b1e5b7f23efd7fa9f4e77114d618077217d4bbdfd0b8652995777"
 }
