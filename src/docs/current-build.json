@@ -1,10 +1,10 @@
 {
-  "baseline_main": "0d4ad81",
+  "baseline_main": "f13bda2",
   "branch": "main",
   "capacity": {
-    "tokens": 7777,
+    "tokens": 7808,
     "token_limit": 8192,
-    "characters": 65210,
+    "characters": 65464,
     "character_limit": 65535
   },
   "program_reference_audit": {
@@ -13,45 +13,45 @@
     "unresolved_calls": []
   },
   "rom_resources": {
-    "bytes": 12533,
+    "bytes": 12534,
     "streams": [
       {
         "offset": 0,
-        "bytes": 3364,
-        "encoded_sha256": "53fd70c3250cf7aa018997410a60c1fcc65325f1833423cb38cc04fc725309cc"
+        "bytes": 3360,
+        "encoded_sha256": "4d56dc6a1aad97326ab20128146b25f4b3b10f1c94ff70b02d60afbf128bdecf"
       },
       {
-        "offset": 3364,
-        "bytes": 2881,
-        "encoded_sha256": "59649a68df78c87a9c49c2e798fa053e58bc618c36aed19ba0c9e68e99241b30"
+        "offset": 3360,
+        "bytes": 2884,
+        "encoded_sha256": "9b1479615cf53455f44d3ffef61dc340d440c5e13152f9541096ea52cd94d649"
       },
       {
-        "offset": 6245,
-        "bytes": 2830,
-        "encoded_sha256": "6a593efdaf7c39457bdd60afe84cbd95781473e27c398d02d5f34abccd79ea65"
+        "offset": 6244,
+        "bytes": 2829,
+        "encoded_sha256": "08397568852d931209384c4ea802b8696acf9eeed0a123d445e1046a1166d057"
       },
       {
-        "offset": 9075,
-        "bytes": 1994,
-        "encoded_sha256": "20fe8b64e518477c612bb05d455d7fc827b2fb4aed0a7a825ce6b4efc23ff1cc"
+        "offset": 9073,
+        "bytes": 1998,
+        "encoded_sha256": "3f06e50ce2b1ccd8cc792dae4be4c3d121e0da711eaf340f704b9ed3a1383e96"
       },
       {
-        "offset": 11069,
-        "bytes": 1283,
-        "encoded_sha256": "694516694475ca7664b35a0cfe3912970e56d0af25c6f7f587155f5a13902f40"
+        "offset": 11071,
+        "bytes": 1286,
+        "encoded_sha256": "78c8ef1a20a4f53240f2da601d84e8774b2f5564381449fe0c80ad98f8135903"
       },
       {
-        "offset": 12352,
-        "bytes": 132,
-        "encoded_sha256": "7554aa0ed13eb0aaae136d8c7211b077354dccaffe2256f95a8d3ff9c7b309b6"
+        "offset": 12357,
+        "bytes": 128,
+        "encoded_sha256": "9f5e2d68ebe5d860300af58b71248d8bbd078c7c1b1b45cfec696e3c5aa29bf6"
       },
       {
-        "offset": 12484,
+        "offset": 12485,
         "bytes": 49,
-        "encoded_sha256": "8f4ee19721a093a5cdbc93514c330dce16eacba20bc398ecdbea068b39071fb8"
+        "encoded_sha256": "6cd9afe5fae5d38602d23bd66397f6accb6d128f0376c7abc5927ce9fab3f9af"
       }
     ],
-    "code_characters_saved": 12459
+    "code_characters_saved": 12460
   },
   "source_resource_round_trip": {
     "base_sprite": {
@@ -75,9 +75,9 @@
   "gameplay_launched": false,
   "audio_auditioned": false,
   "runtime_report": null,
-  "practice_sha256": "b97846a4d0bc8b95db216d2ba26285bb5ae83eca640116e87b61f0f98e3806cb",
+  "practice_sha256": "f4618474d1fb0d9bc285c71ada97f0c0a4e2d78cc5e771370a2eb0cd41f0fdc1",
   "practice_sha256_line_endings": "CRLF",
-  "practice_lf_sha256": "13b46418c4606feb04a001e4a80f9e146c5d7eecaefc8190cb8ffbfe251fba2c",
+  "practice_lf_sha256": "46492122410d34e70de318dd6e91f4b6813387109e1e1f9f3ceb6fde9187f953",
   "prior_runtime_validation": {
     "baseline_main": "a4d898e",
     "report": null,
@@ -89,5 +89,7 @@
   "boss_bounds": "Normal and deployed views share the exact 64x64 sprite bounds for contact damage and projectile hits through fifth_boss_hit. World left=boss.x-18, top=boss.y-20. Deploy only changes rendering scale/camera.",
   "build_isolation": null,
   "literal_pool": "Lossless tab-separated string pool with split(...,false); static order/empty-value round trip and ROM audits passed.",
-  "route_graph": "Updated G1-G4 branch origins, 3px main line, C3.1 diamond without F1, separate forced Terra/Sol scenes and vertically aligned F2/F3."
+  "route_graph": "Updated G1-G4 branch origins, 3px main line, C3.1 diamond without F1, separate forced Terra/Sol scenes and vertically aligned F2/F3.",
+  "native_builtin_aliases": "Lossless aliases for frequent native builtins and boolean constants; packed programs and string literals preserved.",
+  "achievement_letters": "A4 UNDELIVERED LETTER unlocks after confirming all three ending letters; mail bits persist in dset(32)."
 }
