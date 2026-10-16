@@ -319,6 +319,9 @@ function mini_world()
  sspr(0,0,16,16,player.x/2,18+player.y/2,8,8,false,gravity<0) palt()
  if collector then pal(8,10) pal(14,9) sspr(64,96,18,12,collector.x/2-3,18+collector.y/2-1.5,9,6) pal(0) end
  draw_charge()
+ local gy=gravity>0 and 9 or 7
+ line(64,4,64,12,6)
+ for i=0,3 do line(61+i,gy+i*gravity,67-i,gy+i*gravity,6) end
 end
 
 function gift_intro_done()
