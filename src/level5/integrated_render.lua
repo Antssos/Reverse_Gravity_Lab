@@ -48,6 +48,9 @@ function fifth_cache()
  poke(0x5f54,0xc0) palt(0,false) palt(15,true)
  sspr(0,0,32,32,64,0,32,32) sspr(32,0,32,32,96,0,32,32) sspr(64,0,32,32,64,32,32,32)
  poke(0x5f54,0) palt()
+ -- The fifth-level atlas has portraits where the third-level bomb used to be.
+ -- Reserve the unused 6x9 cache cell beside the collector instead.
+ circfill(123,53,2,8) line(122,48,123,51,9)
  turret.x=tx turret.y=ty memcpy(0x4300,0x6000,0x1000)
  for j=0,3 do
   camera(j%2*128,flr(j/2)*128) fifth_backdrop()
@@ -72,10 +75,10 @@ function fifth_world(s)
  palt(0,false) palt(15,true)
  memcpy(0x1000,0x5300,320)
  fifth_items(batteries,nil,56)
- fifth_items(bombs,112,112)
  pal(8,8)
  memcpy(0x1000,0xc000,0x1000) memcpy(0xc000,0x4300,0x1000)
  palt(0,false) palt(15,true) poke(0x5f54,0xc0)
+ fifth_items(bombs,120,48) pal(8,8)
  fifth_sprite(96,32,32,16,turret.x-12,turret.y)
  if not scene or scene.step!="blast" then
   if boss.hit>0 then pal(8,10) end
@@ -107,9 +110,10 @@ function fifth_hud()
  camera()
  if not scene then draw_charge() end
  local colors={11,13,8} local c=colors[boss.phase]
- print("DR.RED",2,21,c) print(flr(boss.hp).."/"..boss.max_hp,91,21,7)
- rect(2,15,125,18,5)
- if boss.hp>0 then rectfill(3,16,3+flr(121*boss.hp/boss.max_hp),17,c) end
+ fifth_portrait(96,3,12,10) rect(2,11,13,22,8)
+ rectfill(16,11,102,22,5)
+ if boss.hp>0 then rectfill(18,13,17+83*boss.hp/boss.max_hp,20,c) end
+ print(boss.hp,61,15,7)
  if deployed then
   ui_text("["..turret.energy.."/"..fifth_config.tank.."]",2,110,11)
   key_hint("SPACE","Charge",2,118) key_hint("S","Exit",90,118)

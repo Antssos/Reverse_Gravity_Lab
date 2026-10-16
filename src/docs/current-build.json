@@ -1,14 +1,14 @@
 {
-  "baseline_main": "a4d898e",
+  "baseline_main": "2279061",
   "branch": "main",
   "capacity": {
-    "tokens": 8169,
+    "tokens": 8171,
     "token_limit": 8192,
-    "characters": 65495,
+    "characters": 65533,
     "character_limit": 65535
   },
   "program_reference_audit": {
-    "programs_inspected": 570,
+    "programs_inspected": 572,
     "distinct_call_targets": 273,
     "unresolved_calls": []
   },
@@ -75,14 +75,14 @@
   "gameplay_launched": false,
   "audio_auditioned": false,
   "runtime_report": null,
-  "practice_sha256": "d731596aaf11ccd8e83795429631b47944eddbbfaf73bd10b94388f211833200",
+  "practice_sha256": "65f8ffd17967c66f2245b84695b80f7633ffbe3c82721937a28a7e52ffa49606",
   "practice_sha256_line_endings": "CRLF",
-  "practice_lf_sha256": "56c3235facb06529c0829ae2cd59178a40e170819691cdf9222ccda2da7dd6cd",
+  "practice_lf_sha256": "175ae57699985b930399b9b866e004debec0257780a340957a11b88ca22cdc0a",
   "prior_runtime_validation": {
     "baseline_main": "a4d898e",
     "report": null,
     "note": "Historical main validation predates this UI change; not rerun."
   },
   "boot_decode_fix": "Restore native pixel base initialization; reject unescaped LZ markers in calculation literals during build.",
-  "feature_branch": "codex/achievement-gallery-polish"
+  "feature_branch": "codex/boss-hud-art"
 }
