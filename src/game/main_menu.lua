@@ -12,7 +12,7 @@ function menu_begin()
  end
  main_menu=1 menu_open=false
  while stat(30) do local key=stat(31) end
- mf=1 ma=0 md=0 p=1 mw=0 ms=0
+ mf=1 ma=0 md=0 p=1 back=1 mw=0 ms=0
 end
 function menu_bytes(addr,data)
  if (data) poke(addr,ord(data,1,8192))
@@ -36,10 +36,7 @@ function save_progress()
   if run.picked[i] then picked+=2^(i-1) end
   if run.expired[i] then expired+=2^(i-1) end
  end
- flow_prepare()
  dset(1,stage) dset(2,picked) dset(3,expired) dset(0,101)
- dset(4,max(dget(4),stage))
- for j=1,5 do if run.done[j] then dset(7,bor(dget(7),shl(1,j-1))) end end
 end
 
 function menu_start(resume,n)
@@ -69,7 +66,7 @@ end
 function menu_pressed(key,field)
  local age=stat(28,key) and (_ENV[field] or 0)+1 or 0
  _ENV[field]=age
- return age==1 or key!=9 and key!=19 and age>9 and age%4==2 or age==0 and menu_taps[key] or false
+ return age==1 or key!=9 and key!=19 and key!=5 and age>9 and age%4==2 or age==0 and menu_taps[key] or false
 end
 function menu_update()
  if menu_music then music(7,500,7) menu_music=nil end
@@ -93,7 +90,18 @@ function menu_update()
   settings_update(a,d,f,p) return
  end
  if main_menu==1 and menu_open then
-  if p then menu_open=false return end
+  if flow_back and time()>flow_back then flow_back=nil menu_open=false return end
+  if p then
+   if flow_back then
+    flow_back=nil
+    if dget(6)==6 then
+     for reset=0,7 do dset(reset,0) end
+     dset(31,0) achievement_queue={} achievement_toast=nil
+     menu_start(false,1) menu_begin() menu_open=1
+    else dset(6,6) end
+    local selected=flow flow_prepare() flow=selected
+   else flow_back=time()+0.3 end
+  end
   if a!=d then flow=(flow+(a and -2 or 0))%#flow_nodes+1 end
   flow_x=mid(0,flow_nodes[flow][1]-64,flow_width-128)
   if f and flow_nodes[flow][10] then flow_enter() end
@@ -104,7 +112,7 @@ function menu_update()
   return
  end
  if menu_open then return elseif a!=d then main_menu=(main_menu+(a and -2 or 0))%5+1
- elseif f then menu_open=1 photo=1 settings_row=1 if main_menu==1 then flow_prepare() end end
+ elseif f then flow_back=nil menu_open=1 photo=1 settings_row=1 if main_menu==1 then flow_prepare() end end
 end
 
 function menu_draw()
@@ -130,26 +138,14 @@ end
 -- x, y, parent, entry chapter, glyph, label, entry action, action argument, optional achievement ID.
 function flow_prepare()
  flow_nodes=dialog_rows("24|60|0|1|1|LEVEL 1|0|0;66|60|1|1|D|EVE TRANSMISSION|1|0;108|88|2|2|G|LEAVE GIFT FOR EVE|2|1;158|60|2|2|2|LEVEL 2|0|0;200|60|4|2|D|SURVEILLANCE|3|0;242|88|5|3|G|LEAVE GIFT FOR EVE|2|2;280|60|5|3|D|EVE DIALOGUE|4|0;326|60|7|3|3|LEVEL 3|0|0;376|60|8|3|?|SAVE EVE OR GET OUT|5|0;376|84|9|3|L|LUNA|10|Luna|1;420|88|9|4|G|LEAVE GIFT FOR EVE|2|3;470|60|9|4|4|LEVEL 4|0|0;512|60|12|4|D|RESCUE TRANSMISSION|6|0;554|88|13|5|G|LEAVE GIFT FOR EVE|2|4;594|60|13|5|D|BOSS DIALOGUE|7|0;662|60|15|5|5|LEVEL 5|0|0;728|60|16|5|2|BOSS PHASE 2|8|0;770|60|17|5|D|FINAL SCENE|9|Terra;770|84|17|5|D|SOL SCENE|9|Sol;816|60|18|5|T|TERRA|10|Terra|2;816|84|19|5|S|SOL|10|Sol|3;376|32|10|3|A|LUNA|11|Luna|1;790|32|20|5|A|TERRA|11|Terra|2;862|32|21|5|A|SOL|11|Sol|3")
- local phase=stage==5 and boss and boss.phase or 0
- local finale=scene and scene.ending or ending
- local current={stage>=1,run.seen.gifts,run.expired[1],stage>=2,run.seen.bridge,run.expired[2],run.seen[4],stage>=3,run.done[3],ending=="Luna",run.expired[3],stage>=4,run.seen.fourth_bridge,run.expired[4],run.seen.fifth_intro,stage==5,phase>=2,phase>=3 and finale=="Terra",phase>=3 and finale=="Sol",ending=="Terra",ending=="Sol",ending=="Luna",ending=="Terra",ending=="Sol"}
-
- local history=dget(6)==4 and dget(5) or 0
+ local unlocked=dget(6)==6
  flow_width=128
  for i=1,#flow_nodes do
-  local n=flow_nodes[i] local bit=shl(0x0.0001,i-1)
+  local n=flow_nodes[i]
   flow_width=max(flow_width,n[1]+24)
-  local active=current[i]
-  if n[7]==0 then
-   if n[4]==stage then flow=i end
-   if run.done[n[4]] or band(dget(7),shl(1,n[4]-1))!=0 then history=bor(history,bit) end
-  elseif active then history=bor(history,bit) end
-  local recorded=band(history,bit)!=0
-  if n[7]>=10 then recorded=band(dget(31),shl(1,(n[9] or n[8])-1))!=0 end
-  n[10]=active or recorded
-  n[11]=active and 10 or recorded and 11 or 5
+  if n[7]==0 and n[4]==stage then flow=i end
+  n[10]=unlocked n[11]=unlocked and 11 or 5
  end
- dset(5,history) dset(6,4)
  flow_x=mid(0,flow_nodes[flow][1]-64,flow_width-128)
 end
 function flow_enter()
