@@ -1,7 +1,6 @@
--- P pauses PICO-8; B opens the game menu.
+-- P opens the game menu.
 function skip_update()
- if key_pressed(19,"p") then extcmd("pause") return true end
- if key_pressed(5,"back") then menu_begin() return true end
+ if key_pressed(19,"p") then menu_begin() return true end
  return false
 end
 

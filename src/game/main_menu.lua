@@ -1,5 +1,5 @@
 -- The title bays are menu items; all dialogs share EVE's selector.
-menu_labels=split("SELECT LEVEL,ENDLESS,MULTIPLAYER,ACHIEVEMENTS,SETTINGS")
+menu_labels=split("SELECT LEVEL,ENDLESS,MULTIPLAYER,ACHIEVEMENTS,SETTINGS,RETURN")
 function menu_begin()
  if not main_menu then
   save_progress() menu_ram={}
@@ -12,7 +12,7 @@ function menu_begin()
  end
  main_menu=1 menu_open=false
  while stat(30) do local key=stat(31) end
- menu_keys={} menu_keys[5]=1 menu_keys[9]=1 menu_keys[19]=1
+ menu_keys={} menu_keys[9]=1 menu_keys[19]=1
 end
 function menu_bytes(addr,data)
  if (data) poke(addr,ord(data,1,8192))
@@ -66,7 +66,7 @@ end
 function menu_pressed(key)
  local age=stat(28,key) and (menu_keys[key] or 0)+1 or 0
  menu_keys[key]=age
- return age==1 or key!=9 and key!=19 and key!=5 and age>9 and age%4==2 or age==0 and menu_taps[key] or false
+ return age==1 or key!=9 and key!=19 and age>9 and age%4==2 or age==0 and menu_taps[key] or false
 end
 function menu_update()
  if menu_music then music(7,500,7) menu_music=nil end
@@ -75,8 +75,7 @@ function menu_update()
   local k=ord(stat(31)) if k<97 then k+=32 end
   k-=93 menu_taps[k]=true
  end
- if menu_pressed(19) then extcmd("pause") return end
- local p=menu_pressed(5)
+ local p=menu_pressed(19)
  local a=menu_pressed(4) local d=menu_pressed(7)
  local f=menu_pressed(9)
  if main_menu==4 and menu_open then
@@ -90,29 +89,36 @@ function menu_update()
   settings_update(a,d,f,p) return
  end
  if main_menu==1 and menu_open then
-  if flow_back and time()>flow_back then flow_back=nil menu_open=false return end
-  if p then
-   if flow_back then
-    flow_back=nil
+  if p then flow_confirm=nil menu_open=false return end
+  if a!=d then flow_confirm=nil flow=(flow+(a and -2 or 0))%#flow_nodes+1 end
+  if flow_confirm and time()>flow_confirm then
+   flow_confirm=nil
+   if flow_nodes[flow][10] then flow_enter() end
+   return
+  end
+  if f then
+   if flow_confirm then
+    flow_confirm=nil
     if dget(6)==6 then
      for reset=0,7 do dset(reset,0) end
      dset(31,0) achievement_queue={} achievement_toast=nil
      menu_start(false,1) menu_begin() menu_open=1
     else dset(6,6) end
     local selected=flow flow_prepare() flow=selected
-   else flow_back=time()+0.3 end
+   else flow_confirm=time()+0.3 end
   end
-  if a!=d then flow=(flow+(a and -2 or 0))%#flow_nodes+1 end
   flow_x=mid(0,flow_nodes[flow][1]-64,flow_width-128)
-  if f and flow_nodes[flow][10] then flow_enter() end
   return
  end
  if p then
   if menu_open then menu_open=false else menu_return() end
   return
  end
- if menu_open then return elseif a!=d then main_menu=(main_menu+(a and -2 or 0))%5+1
- elseif f then flow_back=nil menu_open=1 photo=1 settings_row=1 if main_menu==1 then flow_prepare() end end
+ if menu_open then return elseif a!=d then main_menu=(main_menu+(a and -2 or 0))%6+1
+ elseif f then
+  if main_menu==6 then menu_return() return end
+  flow_confirm=nil menu_open=1 photo=1 settings_row=1 if main_menu==1 then flow_prepare() end
+ end
 end
 
 function menu_draw()
@@ -127,7 +133,7 @@ function menu_draw()
  rectfill(x,89,x+w-1,97,0) rect(x,89,x+w-1,97,10)
  ui_text(text,x+4,91,10)
  local bx=6+(main_menu-1)*22 rectfill(bx,105,bx+8,108,3) line(bx+1,105,bx+7,105,11)
- pair_hint("Select",1,120) key_hint("F","Confirm",54,120) key_hint("B","Back",94,120)
+ pair_hint("Select",1,120) key_hint("F","Confirm",54,120) key_hint("P","Back",94,120)
  if menu_open then
   pal(1,0) pal(12,10) pal(7,10)
   modal_popup(menu_open,"IN DEVELOPMENT",true,"WALLE") pal(0)
@@ -214,7 +220,7 @@ function flow_draw()
  local n=flow_nodes[flow]
  rectfill(1,108,126,116,1) line(1,108,1,116,10)
  ui_text(n[10] and n[6] or "?",4,110,10)
- pair_hint("Node",1,120) key_hint("F","Confirm",50,120) key_hint("B","Back",94,120)
+ pair_hint("Node",1,120) key_hint("F","Confirm",50,120) key_hint("P","Back",94,120)
 end
 
 function menu_header(title,section)
@@ -235,7 +241,7 @@ function photo_draw()
  rectfill(4,106,123,118,1) line(4,106,4,118,10)
  ui_text(unlocked and achievement_labels[photo] or "?",6,108,10)
  ui_text(unlocked and "RECORDED" or "NOT RECORDED",6,114,13)
- key_hint("W/S","Row",1,120) pair_hint("Photo",48,120) key_hint("B","Back",94,120)
+ pair_hint("Row",1,120,true) pair_hint("Photo",48,120) key_hint("P","Back",94,120)
 end
 
 function settings_update(a,d,f,p)
@@ -245,15 +251,16 @@ function settings_update(a,d,f,p)
  end
  if p then menu_open=false return end
  local w=menu_pressed(26) local s=menu_pressed(22)
- if w!=s then settings_row=(settings_row+(w and -2 or 0))%8+1 end
+ if w!=s then settings_row=(settings_row+(w and -1 or 1))%9 end
  if f then
-  if settings_row==8 then menu_open=2
+  if settings_row==0 then menu_open=false
+  elseif settings_row==8 then menu_open=2
   elseif settings_row==7 then for i=1,6 do dset(24+i,0) end
   end
  end
  if a==d then return end
  local delta=a and -1 or 1
- if settings_row>6 then return end
+ if settings_row==0 or settings_row>6 then return end
  local i=settings_row local value=setting_value(i)
  if i==1 or i==6 then
   local options=split("0.5,1,2,4,10") local at=2
@@ -273,10 +280,11 @@ function settings_draw()
   ui_text("wscazsos@gmail.com",28,83,7)
   rectfill(39,97,88,109,0) rect(39,97,88,109,13)
   key_hint("F","Confirm",42,100)
-  key_hint("B","Back",94,120)
+  key_hint("P","Back",94,120)
   return
  end
- menu_header("SYSTEM CONFIG","/ SYSTEM")
+ menu_header("SYSTEM CONFIG","")
+ menu_back(settings_row==0)
  local labels=split("EVE CELLS,LEVEL 1 GOAL,LEVEL 2 GOAL,LEVEL 3 GOAL,LEVEL 4 GOAL,BOSS HP,RESET DEFAULTS,LEARN MORE",",",false)
  for i=1,8 do
   local y=20+(i-1)*10 local selected=settings_row==i
@@ -290,5 +298,12 @@ function settings_draw()
  end
  line(4,101,123,101,5)
  ui_text("AUTO SAVED",6,106,12)
- key_hint("W/S","Move",1,120) pair_hint("Set",48,120) key_hint("B","Back",94,120)
+ pair_hint("Move",1,120,true) pair_hint("Set",48,120) key_hint("F","Confirm",88,120)
+end
+
+function menu_back(selected)
+ rectfill(104,5,126,13,1) rectfill(102,3,124,11,0)
+ rect(102,3,124,11,selected and 7 or 12)
+ if selected then rect(100,1,126,13,10) end
+ ui_text("Back",106,5,selected and 7 or 12)
 end

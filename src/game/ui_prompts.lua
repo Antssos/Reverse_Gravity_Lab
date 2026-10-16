@@ -12,7 +12,7 @@ function power_hint(x,y,value,target,active,left,above)
  if active then key_hint("F","Deliver",max(left+1,x-20),y+(above and -10 or 7)) end
 end
 
-function pair_hint(label,x,y)
- key_hint("A","",x,y) key_hint("D",label,x+13,y)
+function pair_hint(label,x,y,vertical)
+ key_hint(vertical and "W" or "A","",x,y) key_hint(vertical and "S" or "D",label,x+13,y)
  ui_text("/",x+9,y+2,7)
 end
