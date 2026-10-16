@@ -395,7 +395,7 @@ if face:
     lua=lua[:face.start()]+'    land_on(p,b,oy,tolerance)'+lua[face.end():]
     lua+='\nfunction land_on(p,b,oy,tolerance)\n'+body+'\nend\n'
 hot={}
-for name in ('achievement_icon','menu_pressed','menu_bytes','decode_frame','fourth_fog','fourth_route','fifth_boss_hit','fifth_sprite','fifth_items','fifth_beam_draw','land_on','robot_turn','reverse_text','iteration_draw','cell_step','mini_world','mini_background','step_projectiles','hit_solid','collect_cell','burst','draw_charge','deployed_move','effect'):
+for name in ('bridge_backdrop','achievement_icon','menu_pressed','menu_bytes','decode_frame','fourth_fog','fourth_route','fifth_boss_hit','fifth_sprite','fifth_items','fifth_beam_draw','land_on','robot_turn','reverse_text','iteration_draw','cell_step','mini_world','mini_background','step_projectiles','hit_solid','collect_cell','burst','draw_charge','deployed_move','effect'):
     a=lua.index('function '+name+'(')
     m=re.search(r'\nfunction ',lua[a+1:]);b=a+1+m.start() if m else len(lua)
     endfunc=lua.rfind('\nend',a,b)+4
@@ -502,7 +502,7 @@ from audit_programs import audit as audit_programs
 program_audit=audit_programs(lua)
 (tmp/'program-audit.json').write_text(json.dumps(program_audit,indent=2),encoding='utf-8')
 print('Packed program reference audit:',program_audit)
-from pack_bindings import pack as pack_bindings
+from pack_bindings import pack as pack_bindings,optimal_chunk
 lua,bindings=pack_bindings(lua,[short.get("start_round","start_round")])
 print('Shared forwarding bindings:',bindings)
 lua,art,rom_manifest=pack_rom(lua,rom_art)
@@ -520,6 +520,7 @@ if pool:
         marker=next((c for c in ('"','\r') if c not in joined),None)
         if marker:
             packed=compress(joined,marker,7)
+            if marker=='"':packed=optimal_chunk(packed)
             decoded='_ut('+json.dumps(packed,ensure_ascii=False)+','+json.dumps(marker)+')'
             if len(decoded)<len(literal_source):literal_source=decoded
         replacement=pool_name+'=split('+literal_source+',"\\t",false)'
@@ -549,6 +550,8 @@ from achievement_audio import with_achievement
 audio=with_achievement(with_ending_theme(with_scan((src/'data/audio.p8data').read_text())))
 head='pico-8 cartridge // http://www.pico-8.com\nversion 43\n__lua__\n'
 candidate=tmp/('game-split-build.p8' if split_levels else 'game-build.p8' if single_cart else 'game-optimized.p8')
+# Also compact the flat conditionals emitted by the late packing helpers.
+lua=short_if(lua)
 lua='\n'.join(line.strip() for line in lua.splitlines() if line.strip())
 pieces=re.split(r'("(?:\\.|[^"\\])*")',lua)
 lua=''.join(p if i%2 else re.sub(r'([)\]}]) +(then|do|end)\b',r'\1\2',p) for i,p in enumerate(pieces))
@@ -560,7 +563,7 @@ lua=''.join(p if i%2 else re.sub(r'(function [A-Za-z_]\w*\([^\n)]*\))\n',r'\1',p
 pieces=re.split(r'("(?:\\.|[^"\\])*")',lua)
 masked=''.join(' '*len(p) if i%2 else p for i,p in enumerate(pieces))
 cuts={m.start()+1 for m in re.finditer(r'[)\]}]\n(?=[A-Za-z_])',masked)
-      if not re.search(r'\b(if|return)\b',masked[masked.rfind('\n',0,m.start())+1:m.start()])}
+      if not re.search(r'\bif\b',masked[masked.rfind('\n',0,m.start())+1:m.start()])}
 lua=''.join(c for i,c in enumerate(lua) if i not in cuts)
 # Quotes delimit tokens themselves; surrounding horizontal padding is optional.
 pieces=re.split(r'("(?:\\.|[^"\\])*")',lua)

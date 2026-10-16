@@ -161,8 +161,8 @@ function fifth_items(list,sx,sy)
  end
 end
 
-function fifth_sprite(sx,sy,w,h,x,y)
- sspr(sx,sy,w,h,fifth_left+x*fifth_scale,y*fifth_scale,w*fifth_scale,h*fifth_scale)
+function fifth_sprite(sx,sy,w,h,x,y,flip)
+ sspr(sx,sy,w,h,fifth_left+x*fifth_scale,y*fifth_scale,w*fifth_scale,h*fifth_scale,flip)
 end
 
 function fifth_beam_draw(l)
@@ -178,35 +178,50 @@ function fifth_beam_draw(l)
  fillp()
 end
 
--- Extend only the left shaft. Exterior tiles never sample the other blue zones.
+-- Tile-space projection expands the world view without enlarging fog cells.
 function bridge_backdrop()
- local s=scene
+ local s=scene local z=s.zoom or 1
+ fifth_scale=z fifth_left=0
  cls(2) palt(0,false)
- map(48,0,0,0,32,24)
- for y=flr(cam_y/16)*16,min(-1,cam_y+127),16 do
-  for x=flr(cam_x/16)*16,cam_x+127,16 do
-   local column=x>=0 and x<32 and 48+x/8 or 52+(flr(x/8)-4)%20
-   map(column,4+(flr(y/16)%6)*2,x,y,2,2)
+ for y=flr(cam_y/8)*8,cam_y+128/z,8 do
+  local row=y>=0 and y/8 or 4+(y/8)%12
+  for x=flr(cam_x/8)*8,cam_x+128/z,8 do
+   local column=48+x/8
+   if x<0 or x>=32 and y<0 then column=52+(x/8-4)%20 end
+   if x==24 then column=48 end
+   local id=mget(column,row)
+   fifth_sprite(id%16*8,flr(id/16)*8,8,8,x,y,x==24)
   end
  end
  palt()
- for y=flr(cam_y/96)*96,min(0,cam_y+127),96 do
-  industrial_truss(-96,y,96) industrial_truss(40,y,216)
-  -- The open roof has splintered ends and a hanging, broken support.
-  line(32,y,39,y+2,5) line(39,y+2,35,y+5,5)
-  industrial_slab({x=32,y=y+8,w=4,h=11})
+ bridge_ruins(z)
+ bridge_fog(z)
+ robot_turn(player,s.rotation,z)
+end
+
+-- Reuse the same scar sprite left by the fourth-level corridor explosions.
+function bridge_ruins(z)
+ palt(0,false) palt(15,true)
+ for y=flr(cam_y/96)*96,min(0,cam_y+128/z),96 do
+  industrial_truss(-192*z,y*z,184,z) industrial_truss(40*z,y*z,216,z)
+  fifth_sprite(32,96,32,16,-40,y-4,true) fifth_sprite(32,96,32,16,32,y-4)
+  fifth_sprite(32,96,32,16,-40,y+32) fifth_sprite(32,96,32,16,48,y+48,true)
  end
- for y=flr(cam_y/16)*16,min(-1,cam_y+127),16 do
-  for x=flr(cam_x/16)*16,cam_x+127,16 do
+ palt()
+end
+
+function bridge_fog(z)
+ local s=scene local radius=s.radius*s.radius
+ for y=flr(cam_y/16)*16,cam_y+128/z,16 do
+  for x=flr(cam_x/16)*16,cam_x+128/z,16 do
    local row=flr(y/16)
    local shaft=x>=0 and x<32 and (row>s.row or row==s.row and x==0 and s.side==1)
    local dx=(x-player.x)/16 local dy=(y-player.y)/16
-   if not shaft and (s.step!="reveal" or dx*dx+dy*dy>s.age*s.age/900) then
-    rectfill(x,y,x+15,y+15,2)
+   if not shaft and (y<0 or x<0) and dx*dx+dy*dy>radius then
+    rectfill(x*z,y*z,(x+16)*z-1,(y+16)*z-1,2)
    end
   end
  end
- robot_turn(player,s.rotation)
 end
 
 function scene_draw()
@@ -217,9 +232,10 @@ function scene_draw()
  if s.step=="black" then cls(0) return true end
  if stage==5 then fifth_world(s.scale) fifth_hud()
  else
-  camera(cam_x,cam_y)
+  camera(cam_x*(s.zoom or 1),cam_y*(s.zoom or 1))
   if s.step=="rise" or s.step=="reveal" then bridge_backdrop()
-  else third_art_world() industrial_truss(32,0,224) end
+  else third_art_world() industrial_truss(32,0,224)
+   industrial_slab({x=28,y=0,w=4,h=192}) end
   camera()
  end
  if s.step=="signal" then

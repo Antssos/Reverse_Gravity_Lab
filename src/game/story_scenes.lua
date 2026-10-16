@@ -149,7 +149,7 @@ end
 function scene_bridge_depart()
  local s=scene s.step="rise" s.age=0 s.page=nil gravity=-1
  player.vy=-0.25
- s.row=-1 s.side=0
+ s.row=-1 s.side=0 s.radius=0
 end
 function scene_sol_depart()
  local s=scene s.step="fly" s.page=nil s.age=0
@@ -159,11 +159,12 @@ function scene_blast_done()
  run.done[5]=true ending_enter(scene.ending)
 end
 
--- Use the opening's integrator and six-second turn, without stopping ascent.
+-- Finish revealing the first view before the second half-turn and pullback.
 function scene_bridge_motion(s)
  integrate(player,0,-0.006,1)
  player.vy=max(-0.6,player.vy)
- scene_pan(player.x-56,player.y-56)
+ s.zoom=1-min(0.5,max(0,s.age-180)/240)
+ scene_pan(player.x+8-64/s.zoom,player.y+8-64/s.zoom)
  if s.age%2==0 and s.row>=flr((player.y+8)/16)-3 then
   s.side+=1
   if s.side==2 then s.side=0 s.row-=1 end
@@ -171,7 +172,9 @@ function scene_bridge_motion(s)
  if s.step=="rise" then
   if s.age>=90 then s.step="reveal" s.age=0 end
  else
-  s.rotation=0.5+reverse_angle(270+s.age)
-  if s.age>180 then s.step="black" s.age=0 music(-1,500) end
+  local turn=s.age<=180 and min(60,s.age) or 120+(s.age-180)/2
+  s.rotation=0.5+reverse_angle(270+turn)
+  s.radius=s.age*0.037
+  if s.age>330 then s.step="black" s.age=0 music(-1,500) end
  end
 end

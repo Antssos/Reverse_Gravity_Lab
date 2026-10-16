@@ -2,13 +2,13 @@
   "baseline_main": "8811fc6",
   "branch": "视频重制2.0",
   "capacity": {
-    "tokens": 7898,
+    "tokens": 7914,
     "token_limit": 8192,
-    "characters": 65501,
+    "characters": 65529,
     "character_limit": 65535
   },
   "program_reference_audit": {
-    "programs_inspected": 602,
+    "programs_inspected": 580,
     "distinct_call_targets": 280,
     "unresolved_calls": []
   },
@@ -75,9 +75,9 @@
   "gameplay_launched": false,
   "audio_auditioned": false,
   "runtime_report": null,
-  "practice_sha256": "2bfe8925e816c819ae5a45cfe7594b065345e8eec764edf236ffc0edee65b192",
+  "practice_sha256": "ec798bfe37934358739d6d1235356c51b806b89b11172b8882644a88092730f8",
   "practice_sha256_line_endings": "CRLF",
-  "practice_lf_sha256": "26aef53eed607d3a2257653baa1b183edeba7d949656505fb72844049b49623c",
+  "practice_lf_sha256": "a842b8e2768ca85804d7dae11b772a799dc6a56a7ebd66f82064666c2ef81ba8",
   "prior_runtime_validation": {
     "baseline_main": "a4d898e",
     "report": null,
@@ -92,5 +92,5 @@
   "route_graph": "Updated G1-G4 branch origins, 3px main line, C3.1 diamond without F1, separate forced Terra/Sol scenes and vertically aligned F2/F3.",
   "native_builtin_aliases": "Lossless aliases for frequent native builtins and boolean constants; packed programs and string literals preserved.",
   "achievement_letters": "A4 UNDELIVERED LETTER unlocks after confirming all three ending letters; mail bits persist in dset(32).",
-  "video_transition": "Continuous upward integration shared with level 1: initial vy=-0.25, acceleration=-0.006, speed capped at -0.6. After 90 frames, reuse reverse_angle for the opening 180-frame full turn while continuing ascent. Contiguous left-then-right 16px shaft frontier covers the next three rows. Only the narrow original shaft is blue; exterior uses purple warehouse panels without copying other corridors. Shared opening roof truss is visible during dialogue and ascent, with broken ends and hanging supports; 16px radial fog reveals it during the turn. Main black-screen loading/music handoff preserved. Runtime visual verification not run."
+  "video_transition": "Continuous upward integration: initial vy=-0.25, acceleration=-0.006, cap=-0.6. Rise 90 frames, then first 180-degree turn over 60 frames; hold that upright orientation until reveal age 180 before the second 180-degree turn. Pull back from scale 1 to 0.5 during reveal ages 180..300, hold panorama until age 330, then use the main black-screen handoff. Camera remains centered; tile-space projection doubles world view width/height, scaling actor/roof/scars together and fog cells from 16 to 8 screen pixels. Initial unknown exterior stays masked; shaft right boundary is continuous. Both roof edges break away from the shaft; four repeated scars per roof row reuse the exact fourth-level explosion remains at sprite 196. Runtime visual verification not run."
 }

@@ -46,11 +46,13 @@ function industrial_pod(p,inverted)
 end
 
 -- The opening workshop and the bridge share these exact roof-truss strokes.
-function industrial_truss(x,y,w)
- rectfill(x,y,x+w-1,y+8,0)
- line(x,y+1,x+w-1,y+1,5) line(x,y+8,x+w-1,y+8,9)
+function industrial_truss(x,y,w,z)
+ z=z or 1
+ local right=x+(w-1)*z local bottom=y+8*z
+ rectfill(x,y,right,bottom,0)
+ line(x,y+z,right,y+z,5) line(x,bottom,right,bottom,9)
  for dx=0,w-1,12 do
-  line(x+dx,y+3,x+dx+5,y+7,9)
-  line(x+dx+5,y+7,x+dx+10,y+3,9)
+  line(x+dx*z,y+3*z,x+(dx+5)*z,y+7*z,9)
+  line(x+(dx+10)*z,y+3*z,9)
  end
 end
