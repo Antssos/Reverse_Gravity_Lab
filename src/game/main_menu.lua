@@ -147,7 +147,7 @@ function menu_draw()
    modal_popup(menu_open,main_menu==6 and "RESUME GAME?" or "IN DEVELOPMENT",true,menu_labels[main_menu],main_menu==6 and "RETURN" or nil) pal(0)
   end
  end
- key_hint("WASD","Move",1,120) key_hint("F","Confirm",88,120)
+ key_hint("W","",1,120) key_hint("A","",10,120) key_hint("S","",19,120) key_hint("D","Move",28,120) key_hint("F","Confirm",88,120)
 end
 
 
