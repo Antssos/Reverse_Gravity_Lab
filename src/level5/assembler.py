@@ -13,6 +13,10 @@ def source(src):
     game=game.replace('emitter_disabled={0,0}','emitter_disabled=split("0,0")')
     game=game.replace('if port then tx=lab.ports[port].x ty=lab.ports[port].y end','if port then local target=lab.ports[port] tx=target.x ty=target.y end')
     game=game.replace('fifth_deploy(false)','')
+    # Settings are always present in the integrated cartridge.
+    game=game.replace('setting_value and setting_value(6) or 1','setting_value(6)')
+    game=game.replace('run.done=run.done or {} run.picked=run.picked or {}','')
+    game=game.replace('run.seen=run.seen or {} run.expired=run.expired or {}','')
     game=game.replace('lab_layout() lab.lift=', 'fifth_solid_cache=nil lab_layout() lab.lift=')
     game=game.replace('stage=5 state="play" frame=0 gravity=fifth_entry.gravity','reload(0,0,0x3000) reload(0x3100,0x3100,0x1200) third_resources_ready=nil\n stage=5 state="play" frame=0 gravity=fifth_entry.gravity')
     game=game.replace('start_fifth({profile=stat(6)})','reload(0,0,0x3000) motifs_ready=nil portraits_ready=nil run=nil start_round()')

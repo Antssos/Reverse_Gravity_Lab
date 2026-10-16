@@ -1,0 +1,18 @@
+RUNNING: C:\Users\Ants\Desktop\GameJam\tmp\fifth-transition-fix\tmp\fifth-bridge.p8
+INFO: BRIDGE 30 4 signal music 0
+INFO: BRIDGE 60 4 speech music 0
+INFO: BRIDGE 90 4 speech music 0
+INFO: BRIDGE 120 4 rise music 0
+INFO: BRIDGE 150 4 rise music 0
+INFO: BRIDGE 180 4 rise music 0
+INFO: BRIDGE 210 4 rise music 0
+INFO: BRIDGE 240 4 rise music 0
+INFO: BRIDGE 270 4 rise music 0
+INFO: BRIDGE 300 4 rise music 0
+INFO: BRIDGE 330 4 rise music 0
+INFO: BRIDGE 360 5 black music -1
+INFO: BRIDGE 390 5 [nil] music 7
+INFO: BRIDGE 420 5 [nil] music 7
+INFO: PASS BRIDGE TO FIFTH
+INFO: BRIDGE 450 5 [nil] music 7
+INFO: DONE bridge

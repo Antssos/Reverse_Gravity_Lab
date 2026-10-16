@@ -64,7 +64,7 @@ function fifth_world(s)
  palt(0,false)
  for i=0,3 do
   poke(0x5f54,0x80+i*0x20)
-  sspr(0,0,128,128,fifth_left+(i%2*128)*fifth_scale,(flr(i/2)*128)*fifth_scale,(128)*fifth_scale,(128)*fifth_scale)
+  fifth_sprite(0,0,128,128,i%2*128,flr(i/2)*128)
  end
  poke(0x5f54,0)
  local m=lab.platforms[3] sspr(16,16,8,4,fifth_left+(m.x)*fifth_scale,(m.y)*fifth_scale,(m.w)*fifth_scale,(m.h)*fifth_scale)
@@ -76,12 +76,12 @@ function fifth_world(s)
  pal(8,8)
  memcpy(0x1000,0xc000,0x1000) memcpy(0xc000,0x4300,0x1000)
  palt(0,false) palt(15,true) poke(0x5f54,0xc0)
- sspr(96,32,32,16,fifth_left+(turret.x-12)*fifth_scale,(turret.y)*fifth_scale,(32)*fifth_scale,(16)*fifth_scale)
+ fifth_sprite(96,32,32,16,turret.x-12,turret.y)
  if not scene or scene.step!="blast" then
   if boss.hit>0 then pal(8,10) end
-  sspr(0,0,64,64,fifth_left+(boss.x-18)*fifth_scale,(boss.y-20)*fifth_scale,(64)*fifth_scale,(64)*fifth_scale) pal(8,8)
+  fifth_sprite(0,0,64,64,boss.x-18,boss.y-20) pal(8,8)
  end
- if collector then pal(8,10) pal(14,9) sspr(102,50,18,12,fifth_left+(collector.x-6)*fifth_scale,(collector.y-3)*fifth_scale,(18)*fifth_scale,(12)*fifth_scale) pal(8,8) pal(14,14) end
+ if collector then pal(8,10) pal(14,9) fifth_sprite(102,50,18,12,collector.x-6,collector.y-3) pal(8,8) pal(14,14) end
  poke(0x5f54,0) memcpy(0xc000,0x1000,0x1000)
  palt(0,false) palt(15,true)
  local pose=robot_pose() local id=fifth_poses[pose]
@@ -141,15 +141,18 @@ end
 function fifth_items(list,sx,sy)
  for b in all(list) do
   pal(8,b.friendly and 10 or 8)
-  sspr(sx or (b.value-1)*8,sy,b.w,b.h,fifth_left+(b.x)*fifth_scale,(b.y)*fifth_scale,(b.w)*fifth_scale,(b.h)*fifth_scale)
+  fifth_sprite(sx or (b.value-1)*8,sy,b.w,b.h,b.x,b.y)
  end
- pal(8,8)
+end
+
+function fifth_sprite(sx,sy,w,h,x,y)
+ sspr(sx,sy,w,h,fifth_left+x*fifth_scale,y*fifth_scale,w*fifth_scale,h*fifth_scale)
 end
 
 function fifth_beam_draw(l)
  if l.age<fifth_config.laser_warn and frame%4>=2 then return end
  local z=fifth_scale local x=fifth_left+l.x*z local y=l.y*z
- local width=fifth_config.laser_width*z local count=max(1,ceil(width))
+ local width=fifth_config.laser_width*z local count=ceil(width)
  local c=l.age>=fifth_config.laser_warn and 10 or 8
  if l.age<fifth_config.laser_warn then fillp(0x5a5a) end
  for i=0,count-1 do

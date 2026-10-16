@@ -5,11 +5,17 @@ function round_enter(n)
  if run.done[n-1] and not run.picked[n-1] and not run.expired[n-1] then run.pending=n-1 end
  lab=lab or {}
  level.capacity=run.capacity lab.capacity=run.capacity
- local target=n*50
+ local target=setting_value(n+1)
  if n==1 then level.target=target elseif n==2 then lab.target=target else third.target=target end
  deployed=nil collector=run.collect and {x=player.x,y=player.y,w=6,h=6} or nil
  reward_open=false reward_f=stat(28,9)
  save_progress()
+end
+-- Slots 25..30 are separate from campaign progress and handoff data.
+function setting_value(i)
+ local value=dget(24+i)
+ local defaults=split("1,50,100,150,200,1")
+ return value>0 and value or defaults[i]
 end
 function round_goal()
  return stage==1 and level.target or stage==2 and lab.target or third.target
@@ -70,17 +76,21 @@ function modal_popup(selected,letter,overlay,caption,action)
  line(22,35,36,35,12) line(22,37,28,37,7)
  line(95,91,105,91,12) line(101,89,105,89,7)
  line(83,42,83,86,12)
+ if caption then
+  palt(0,false) palt(15,true) sspr(0,0,16,16,85,52,22,22) palt()
+ else
  -- EVE's white shell, floating arms and blue visor.
  ovalfill(87,58,104,84,7)
  ovalfill(85,45,106,63,7) ovalfill(87,49,104,59,0)
  rectfill(90,52,93,55,12) rectfill(98,52,101,55,12)
  ovalfill(85,64,88,77,6) ovalfill(104,64,107,77,7)
+ end
  if letter then
   local title=caption or "EVE"
   ui_text(title,51-#title*2,42,7)
   ending_lines(letter,52,7,14,51)
   local label=action or "CONFIRM"
-  if caption then choice_boxes(selected,label,"BACK")
+  if caption and main_menu>3 then choice_boxes(selected,label,action=="RETURN" and "CANCEL" or "BACK")
   else rect(29,86,72,94,12) ui_text(label,51-#label*2,88,7) end
  elseif state=="choice" then
   ui_text("YOUR CHOICE?",22,42,7)
@@ -108,7 +118,7 @@ function draw_reward()
 end
 function choice_boxes(selected,left,right)
  for i=1,2 do
-  local x=21+(i-1)*30 local c=selected==i and 12 or 7
+  local x=21+(i-1)*30 local c=selected==i and (main_menu and 15 or 12) or 7
   rect(x,78,x+29,93,c)
   local label=i==1 and left or right
   ui_text(label,x+15-#label*2,84,7)
@@ -121,8 +131,8 @@ end
 function cell_budget()
  if not run.bounce then return end
  local total=0
- for b in all(batteries) do total+=b.value end
- while total>25 do local b=batteries[1] total-=b.value del(batteries,b) end
+ for b in all(batteries) do total+=b.w-5 end
+ while total>25 do local b=batteries[1] total-=b.w-5 del(batteries,b) end
 end
 function collector_step()
  if not collector or charge>=level.capacity then return end
@@ -159,7 +169,7 @@ function register_cell(b)
  add(batteries,b)
 end
 function cell_step()
- local solids=cell_solids() local g=level.battery_g*(stage==1 and 1 or gravity)
+ local solids,g=cell_solids(),level.battery_g*(stage==1 and 1 or gravity)
  local width=stage>=3 and stage!=5 and 256 or 192 local height=stage>=3 and stage!=5 and 192 or stage>=2 and lab.height or 128
  local hazards={}
  for h in all(stage>=3 and stage!=5 and blades or stage>=2 and lab.pits or pits) do add(hazards,crusher_box(h)) end
@@ -287,7 +297,7 @@ function mini_world()
  if gate then sspr(0,96,24,28,gate.x/2,18+gate.y/2,gate.w/2,gate.h/2) end
  palt(15,true)
  for group in all({batteries,bombs}) do for b in all(group) do
-  sspr(group==bombs and 112 or (b.value-1)*8,group==bombs and 112 or 56,b.w,b.h,b.x/2,18+b.y/2,b.w/2,b.h/2)
+  sspr(group==bombs and 112 or (b.w-6)*8,group==bombs and 112 or 56,b.w,b.h,b.x/2,18+b.y/2,b.w/2,b.h/2)
  end end
  for f in all(flashes) do
   if f.life>0 then circfill(f.x/2,18+f.y/2,1+f.life/4,10) end

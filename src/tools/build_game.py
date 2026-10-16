@@ -215,7 +215,8 @@ movement=movement.replace('function third_move()','function move_on_solids(solid
 movement=movement.replace('if overlap(p,b) then','if fifth_touch(p,b) then')
 movement=movement.replace('  p.x+=p.vx*dt\n','  if p.vx!=0 then p.x+=p.vx*dt\n').replace('  integrate_y(p,level.player_g*gravity,dt)','  end\n  integrate_y(p,level.player_g*gravity,dt)')
 
-movement=movement.replace(' local solids=third_solids() local dt=1/level.substeps',' local dt=1/level.substeps local tolerance=rooftop and 0.01 or 0')
+movement=movement.replace(' local solids=third_solids() local dt=1/level.substeps',' local steps=stage==5 and p.grounded and p.vx==0 and p.vy==0 and 1 or level.substeps local dt=1/steps local tolerance=rooftop and 0.01 or 0')
+movement=movement.replace('for i=1,level.substeps do','for i=1,steps do')
 movement=movement.replace('elseif ox>=b.x+b.w then p.x=b.x+b.w p.vx=0 end','elseif ox>=b.x+b.w then p.x=b.x+b.w p.vx=0 end\n    if not rooftop then p.vx=0 end')
 movement=movement.replace('p.ride=nil local landed=false','local landed=false\n  if rooftop then p.ride=nil end')
 movement=movement.replace('+0.01','+tolerance').replace('-0.01','-tolerance')
@@ -365,7 +366,7 @@ if face:
     lua=lua[:face.start()]+'    land_on(p,b,oy,tolerance)'+lua[face.end():]
     lua+='\nfunction land_on(p,b,oy,tolerance)\n'+body+'\nend\n'
 hot={}
-for name in ('fourth_fog','fourth_route','fifth_items','fifth_beam_draw','land_on','robot_turn','reverse_text','iteration_draw','cell_step','mini_world','mini_background','step_projectiles','hit_solid','collect_cell','burst','draw_charge','deployed_move','effect'):
+for name in ('menu_bytes','decode_frame','fourth_fog','fourth_route','fifth_sprite','fifth_items','fifth_beam_draw','land_on','robot_turn','reverse_text','iteration_draw','cell_step','mini_world','mini_background','step_projectiles','hit_solid','collect_cell','burst','draw_charge','deployed_move','effect'):
     a=lua.index('function '+name+'(')
     m=re.search(r'\nfunction ',lua[a+1:]);b=a+1+m.start() if m else len(lua)
     endfunc=lua.rfind('\nend',a,b)+4
@@ -485,6 +486,19 @@ candidate=tmp/('game-split-build.p8' if split_levels else 'game-build.p8' if sin
 lua='\n'.join(line.strip() for line in lua.splitlines() if line.strip())
 pieces=re.split(r'("(?:\\.|[^"\\])*")',lua)
 lua=''.join(p if i%2 else re.sub(r'\) +end\b',')end',p) for i,p in enumerate(pieces))
+# Named function headers end with a delimiter; their line break is optional.
+pieces=re.split(r'("(?:\\.|[^"\\])*")',lua)
+lua=''.join(p if i%2 else re.sub(r'(function [A-Za-z_]\w*\([^\n)]*\))\n',r'\1',p) for i,p in enumerate(pieces))
+# Closing delimiters separate adjacent statements without a line break.
+# Preserve lines containing control flow, including PICO-8's line-scoped shorthand.
+pieces=re.split(r'("(?:\\.|[^"\\])*")',lua)
+masked=''.join(' '*len(p) if i%2 else p for i,p in enumerate(pieces))
+cuts={m.start()+1 for m in re.finditer(r'[)\]}]\n(?=[A-Za-z_])',masked)
+      if not re.search(r'\b(if|while|for|return)\b',masked[masked.rfind('\n',0,m.start())+1:m.start()])}
+lua=''.join(c for i,c in enumerate(lua) if i not in cuts)
+# Quotes delimit tokens themselves; surrounding horizontal padding is optional.
+pieces=re.split(r'("(?:\\.|[^"\\])*")',lua)
+lua=''.join(p if i%2 else p.strip(' \t') for i,p in enumerate(pieces))
 candidate.write_text(head+lua+'\n'+art+'\n'+audio,encoding='utf-8')
 resource_audit=audit_resources(candidate)
 (tmp/'resource-audit.json').write_text(json.dumps(resource_audit,indent=2),encoding='utf-8')

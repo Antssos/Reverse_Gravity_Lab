@@ -1,0 +1,30 @@
+# 第五关原生运行检查
+
+仅在用户明确授权测试后运行。先在项目根目录构建：
+
+```powershell
+python src/tools/build_game.py --skip-runtime-check
+python src/tools/fifth_checks/test_minify_records.py
+python src/tools/fifth_checks/fifth_validation.py
+python src/tools/fifth_checks/fifth_regressions.py reward
+python src/tools/fifth_checks/fifth_regressions.py bridge
+python src/tools/fifth_checks/fifth_mechanics.py
+python src/tools/fifth_checks/fifth_physics.py
+python src/tools/fifth_checks/fifth_settings_menu.py
+python src/tools/fifth_checks/fifth_phase2.py two
+python src/tools/fifth_checks/fifth_combat.py
+python src/tools/fifth_checks/fifth_combat.py sol
+python src/tools/fifth_checks/fifth_endings.py Luna
+python src/tools/fifth_checks/fifth_endings.py Terra
+python src/tools/fifth_checks/fifth_endings.py Sol
+```
+
+驱动从 `tmp/game-build.p8` 和同次构建的符号表读取正式打包代码，使用其已有执行器执行测试程序。仅替换第四关的 `mini_world`、`mini_background`、`fourth_route`、`fourth_fog`，为驱动腾出卡带空间；第五关的战斗、碰撞、绘制、剧情、结局函数保持原样。部分不涉及机器人旋转的检查另去掉 `robot_turn`，见脚本的 `strip` 参数。桥接测试因此验证时序、状态、音乐编号及入口，不验证第四关迷雾画面。
+
+键盘输入由 `stat(28, key)` 驱动，其他 stat 查询仍调用原生函数。测试使用独立的 `ants_fifth_validation_<case>` 存档命名空间；不写玩家存档。日志、测试卡带和截图在 `tmp/fifth-*`。
+
+战斗用例在合法设置 0.5× Boss 血量下运行两个阶段，按 SPACE 实际蓄力、发射、碰撞和扣血，未调用伤害函数或直接修改 Boss HP 来通关。为隔离战斗链，驱动启用免伤、补足玩家电量，并定点放置玩家完成充能/部署；这不是人工无辅助通关或路线难度评估。两种奖励记录分别进入 Terra 和 Sol。倍率用例另外检查全部五档的两个阶段血量。
+
+`fifth_phase2.py two` 布置 25 个电池与两束激光并让游戏继续正常更新。`fifth_phase2.py` 无参数会额外注入第三束激光，用于超出常规发生器并发量的压力检查。布置当帧开销与自动降帧恢复期不计作稳定帧率；保留日志原始样本。
+
+驱动对超时、原生加载失败和运行错误返回失败。正式发布卡带还应单独原生启动，确认原样卡带可加载；测试卡带不替代发布产物。

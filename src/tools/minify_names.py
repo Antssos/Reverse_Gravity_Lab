@@ -4,18 +4,29 @@ RESERVED=set('and break do else elseif end false for function goto if in local n
 def pack(code):
  parts=re.split(r'("(?:\\.|[^"\\])*")',code)
  counts=collections.Counter(re.findall(r'\b[A-Za-z_]\w*\b',''.join(parts[::2])))
+ for text in parts[1::2]:
+  if re.match(r'"(?:[0-6]\||[sicrvjw]:)',text):counts.update(re.findall(r'\b[A-Za-z_]\w*\b',text))
  literal_words={text[1:-1] for text in parts[1::2] if re.fullmatch(r'"[A-Za-z_]\w*"',text)}
+ # Opcode 0 embeds display text inside programs; these words are not variables.
+ for text in parts[1::2]:
+  if re.match(r'"(?:[0-6]\||[sicrvjw]:)',text):
+   for value in re.findall(r'(?:[;:]|^)0\|([^;`"]+)',text[1:-1]):
+    literal_words.update(re.findall(r'\b[A-Za-z_]\w*\b',value))
+ # The game's progress table shadows the console run command.
+ shadow_run=not re.search(r'\brun\s*\(',''.join(parts[::2]))
+ if shadow_run:literal_words.discard('run')
+ reserved=RESERVED-{'run'} if shadow_run else RESERVED
  used=set(counts)|RESERVED;aliases={}
  candidates=itertools.chain(string.ascii_letters,(a+b for a in string.ascii_lowercase for b in string.ascii_letters))
  for name,n in counts.most_common():
-  if len(name)<=2 or name in RESERVED or name in literal_words or any(name.startswith(p) and name[len(p):].isdigit() for p in literal_words):continue
+  if len(name)<=1 or name in reserved or name in literal_words or any(name.startswith(p) and name[len(p):].isdigit() for p in literal_words):continue
   alias=next(v for v in candidates if v not in used);used.add(alias);aliases[name]=alias
  pattern=re.compile(r'\b('+'|'.join(map(re.escape,aliases))+r')\b')
  for i,text in enumerate(parts):
   if i%2 and re.match(r'"!?[A-Za-z_]\w*:',text) and not re.match(r'"[sicrvjw]:',text):
    # Record values such as step:span mean the literal string "pan".
    # They can coincide with a Lua local name (span) and must stay unchanged.
-   parts[i]=re.sub(r'(?P<prefix>^"!?|\|)(?P<key>[A-Za-z_]\w*)(?=:)',lambda m:m['prefix']+aliases.get(m['key'],m['key']),text)
-  elif not i%2 or re.match(r'"(?:[0-6]\||[sicrvjw]:)',text):
+   parts[i]=re.sub(r'(?P<prefix>^"!?|[|;])(?P<key>[A-Za-z_]\w*)(?=:)',lambda m:m['prefix']+aliases.get(m['key'],m['key']),text)
+  elif not i%2 or re.match(r'"(?:[0-6]\||[sicrvjw]:)',text) or shadow_run and text=='"run"':
    parts[i]=pattern.sub(lambda m:aliases[m[0]],text)
  return ''.join(parts),aliases

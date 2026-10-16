@@ -107,7 +107,7 @@ end
 
 -- Called once at phase entry; story owns the pause and camera animation.
 function fifth_phase_begin(phase)
- boss.phase=phase boss.max_hp=phase==3 and 999 or fifth_config.hp boss.hp=boss.max_hp
+ boss.phase=phase boss.max_hp=phase==3 and 999 or fifth_config.hp*(setting_value and setting_value(6) or 1) boss.hp=boss.max_hp
  boss.x=84 boss.y=28 boss.waypoint=1 boss.direction=1 boss.hit=0
  boss.notified=false bombs={} lasers={} laser=nil deployed=nil
  turret.charge=0 turret.locked=stat(28,44)
@@ -125,15 +125,18 @@ end
 
 -- Rectangle intersection with a finite beam of full width 16.
 function fifth_beam_box(l,x,y,w,h)
- local ax,ay=x+w/2-l.x,y+h/2-l.y
- local along=ax*l.dx+ay*l.dy
- local reach=abs(l.dx)*w/2+abs(l.dy)*h/2
- local across=abs(ax*l.dy-ay*l.dx)
- local radius=abs(l.dy)*w/2+abs(l.dx)*h/2
+ local dx,dy=l.dx,l.dy
+ local adx,ady=abs(dx),abs(dy)
+ local hw,hh=w/2,h/2
+ local ax,ay=x+hw-l.x,y+hh-l.y
+ local along=ax*dx+ay*dy
+ local reach=adx*hw+ady*hh
+ local across=abs(ax*dy-ay*dx)
+ local radius=ady*hw+adx*hh
  local half=fifth_config.laser_width/2
  return along+reach>=0 and along-reach<=320 and across<=half+radius
-  and abs(ax-160*l.dx)<=w/2+160*abs(l.dx)+half*abs(l.dy)
-  and abs(ay-160*l.dy)<=h/2+160*abs(l.dy)+half*abs(l.dx)
+  and abs(ax-160*dx)<=hw+160*adx+half*ady
+  and abs(ay-160*dy)<=hh+160*ady+half*adx
 end
 
 function fifth_laser(port)

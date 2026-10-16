@@ -17,14 +17,14 @@ def audit(path):
  vocab=list('0123456789abcdef~');lookup={c:i for i,c in enumerate(alphabet)}
  for i in range(0,len(pairs),2):vocab.append(vocab[lookup[pairs[i]]]+vocab[lookup[pairs[i+1]]])
  gfx=''.join(part(cart,'gfx'))
- rom=bytes(int(gfx[i+1]+gfx[i],16) for i in range(0,len(gfx),2))+bytes.fromhex(''.join(part(cart,'map')))
+ rom=bytes(int(gfx[i+1]+gfx[i],16) for i in range(0,len(gfx),2))+bytes.fromhex(''.join(part(cart,'map')))+bytes.fromhex(''.join(part(cart,'gff')))
  values=[]
  for m in re.finditer(r'"(?:\\.|[^"\\])*"',code):
   try:v=json.loads(m[0])
   except ValueError:continue
   if re.fullmatch(r'ROM:\d+:\d+',v):
    _,at,n=v.split(':');at=int(at);n=int(n)
-   if at+n>0x3000:raise ValueError('ROM reference out of bounds')
+   if at+n>0x3100:raise ValueError('ROM reference out of bounds')
    v='!!'+''.join(alphabet[b] for b in rom[at:at+n])
   if v.startswith('!!'):values.append(v)
  def pixels(data):

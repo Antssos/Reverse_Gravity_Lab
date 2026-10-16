@@ -1,0 +1,10 @@
+RUNNING: C:\Users\Ants\Desktop\GameJam\tmp\fifth-transition-fix\tmp\fifth-entry.p8
+INFO: PASS ENTRY AND ABILITIES
+INFO: FRAME 30 scene pan story [nil] page 3 menu [nil] hp 0 state play cpu 0.0134 cells 0
+INFO: FRAME 60 scene hold story [nil] page 3 menu [nil] hp 100 state play cpu 0.0134 cells 0
+INFO: FRAME 90 scene return story [nil] page 3 menu [nil] hp 100 state play cpu 0.0134 cells 0
+INFO: FRAME 120 scene [nil] story [nil] page 3 menu [nil] hp 100 state play cpu 0.0132 cells 0
+INFO: PASS INTRO AND PHASE ENTRY
+INFO: FRAME 150 scene [nil] story [nil] page 3 menu [nil] hp 100 state play cpu 0.0132 cells 1
+INFO: FRAME 180 scene [nil] story [nil] page 3 menu [nil] hp 100 state play cpu 0.0132 cells 2
+INFO: DONE entry

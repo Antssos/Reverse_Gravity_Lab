@@ -19,6 +19,8 @@ function ending_resolve()
 end
 
 function ending_enter(name)
+ local id=name=="Luna" and 0 or name=="Terra" and 1 or 2
+ dset(31,bor(dget(31),shl(1,id)))
  ending_present_begin(name)
 end
 
@@ -31,7 +33,7 @@ function scene_begin(kind,phase)
   state="fourth_end" scene.step="signal" radio_begin()
  elseif kind=="phase" then
   scene.phase=phase boss.phase=phase
-  boss.max_hp=phase==3 and 999 or 100 boss.hp=0
+  boss.hp=0
   boss.x=98-boss.w/2 boss.y=40-boss.h/2 boss.hit=0
   bombs={} lasers={} laser=nil
   turret.charge=0 turret.locked=stat(28,44)
@@ -132,7 +134,8 @@ function scene_update()
    else a.x+=dx/d*3 a.y+=dy/d*3 end
   elseif s.step=="blast" then
    step_particles(smoke,0) step_particles(debris,0.12)
-   if s.age>1 and stat(49)!=60 then
+   if s.age>=120 or s.age>1 and stat(49)!=60 then
+    sfx(-1,3)
     scene_blast_done()
    end
   end

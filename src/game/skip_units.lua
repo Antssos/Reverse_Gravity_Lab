@@ -1,13 +1,7 @@
--- P consumes one controller unit; choices and letters stay interactive.
+-- P returns to the main menu without advancing the current scene.
 function skip_update()
- local p=stat(28,19) local before=skip_p skip_p=p
- if not p or before!=false then return false end
- skip_current()
- key_pressed(9,"skip_f")
- local f=stat(28,9)
- f_before=f interact_before=f reward_f=f scene_f=f _ENV[9]=f
- jump_before=stat(28,44) reverse_before=stat(28,26) flip_before=reverse_before
- if fifth_keys then fifth_keys[9]=f end
+ if not key_pressed(19,"p") then return false end
+ menu_begin()
  return true
 end
 

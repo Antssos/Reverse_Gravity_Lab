@@ -1,19 +1,19 @@
 {
-  "baseline": "afd4c7c",
+  "baseline_main": "9f26b7e",
   "branch": "codex/fifth-transition-fix",
   "capacity": {
-    "tokens": 8157,
+    "tokens": 8192,
     "token_limit": 8192,
-    "characters": 65440,
+    "characters": 65441,
     "character_limit": 65535
   },
   "program_reference_audit": {
-    "programs_inspected": 532,
-    "distinct_call_targets": 257,
+    "programs_inspected": 563,
+    "distinct_call_targets": 268,
     "unresolved_calls": []
   },
   "rom_resources": {
-    "bytes": 12284,
+    "bytes": 12481,
     "streams": [
       {
         "offset": 0,
@@ -37,11 +37,16 @@
       },
       {
         "offset": 11058,
-        "bytes": 1226,
-        "encoded_sha256": "1757b924b17354bc511e3dc26aa1c32082bcbc52c605c14b5cf96d43bbcb3ad3"
+        "bytes": 1294,
+        "encoded_sha256": "4b805cba4b06e8d10046f44b90b2324993b2e93ecaddb2d33f596a1f6a32bd93"
+      },
+      {
+        "offset": 12352,
+        "bytes": 129,
+        "encoded_sha256": "7221a0428bb663c18e820bddd24cfc5c7a4da57deb703ede26224568cdd65fb7"
       }
     ],
-    "code_characters_saved": 12231
+    "code_characters_saved": 12417
   },
   "source_resource_round_trip": {
     "base_sprite": {
@@ -61,8 +66,9 @@
     }
   },
   "build_command": "python src/tools/build_game.py --skip-runtime-check",
-  "runtime_tests_run": false,
-  "gameplay_launched": false,
+  "runtime_tests_run": true,
+  "gameplay_launched": true,
   "audio_auditioned": false,
-  "notes": "fifth-transition-fix.md"
+  "runtime_report": "fifth-validation.md",
+  "practice_sha256": "5af9e129ca07436bf1fd6aada5460a538a10312e3b6fe24fdd38dd6051efd16d"
 }
