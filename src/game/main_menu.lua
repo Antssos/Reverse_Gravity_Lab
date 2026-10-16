@@ -123,7 +123,7 @@ function menu_update()
   if main_menu==6 and a!=d then menu_open=mid(1,menu_open+(a and -1 or 1),2) end
   if f then if main_menu==6 and menu_open==1 then menu_return() else menu_open=false end end
   return
- elseif a!=d then main_menu=mid(1,main_menu+(a and -1 or 1),6)
+ elseif a!=d then main_menu=(main_menu+(a and -2 or 0))%6+1
  elseif f then
   menu_open=1 photo=1 settings_row=1 if main_menu==1 then flow_prepare() end
  end
