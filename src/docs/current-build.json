@@ -1,15 +1,15 @@
 {
-  "baseline_main": "d1365a7",
+  "baseline_main": "50f3670",
   "branch": "main",
   "capacity": {
-    "tokens": 8128,
+    "tokens": 7763,
     "token_limit": 8192,
-    "characters": 65249,
+    "characters": 65050,
     "character_limit": 65535
   },
   "program_reference_audit": {
-    "programs_inspected": 567,
-    "distinct_call_targets": 274,
+    "programs_inspected": 580,
+    "distinct_call_targets": 278,
     "unresolved_calls": []
   },
   "rom_resources": {
@@ -75,17 +75,18 @@
   "gameplay_launched": false,
   "audio_auditioned": false,
   "runtime_report": null,
-  "practice_sha256": "e3b3fcecc82fcb97f9d7e151a58663fdc104b85dcfd2106013dc4272e6faa58e",
+  "practice_sha256": "1e29a09cd4e7fadd3a7cf6fdae6e75cc755474c6276ef3fd6e7d7690c0fe1581",
   "practice_sha256_line_endings": "CRLF",
-  "practice_lf_sha256": "491bea9d80da6c17309abb413af5ac08036b625393279a06cad2fe202c1b1e30",
+  "practice_lf_sha256": "b9c7cfe989948c3a04c12e3f22adec5795c5c35c409e45a31e5df42b085c1d71",
   "prior_runtime_validation": {
     "baseline_main": "a4d898e",
     "report": null,
     "note": "Historical main validation predates this UI change; not rerun."
   },
   "boot_decode_fix": "Restore native pixel base initialization; reject unescaped LZ markers in calculation literals during build.",
-  "feature_branch": "codex/p-custom-then-system-menu",
+  "feature_branch": "codex/route-selection-viewport",
   "fifth_turret_ui": "Instant press-to-fire, 30-frame cooldown, 5 energy per shot. Right-aligned deployment map, yellow 10-cell ammo bar and left-bottom key hints; removed numeric turret energy readouts. Restored B menu/P pause, boss bomb removal and aligned HP bar on latest main.",
-  "menu_navigation": "Gameplay P opens the custom menu; home-page P opens the native PICO-8 system menu. RETURN resumes gameplay; subpage P returns to its parent.",
-  "native_pause_interception": "Suppress native pause each update; explicitly allow it only when P is pressed on custom menu home."
+  "boss_bounds": "Normal and deployed views share the exact 64x64 sprite bounds for contact damage and projectile hits through fifth_boss_hit. World left=boss.x-18, top=boss.y-20. Deploy only changes rendering scale/camera.",
+  "build_isolation": "tmp/notice-isolated",
+  "literal_pool": "Lossless tab-separated string pool with split(...,false); static order/empty-value round trip and ROM audits passed."
 }

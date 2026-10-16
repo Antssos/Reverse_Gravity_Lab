@@ -16,6 +16,7 @@ def pack(code,functions,decoder,alphabet_name,literals_name,lookup_name):
    if not re.match(r'^[0-9a-f]{5}',piece):
     raise ValueError('Literal contains an unescaped LZ marker: '+repr(value[:80]))
  values=[json.loads(m[2]) for m in pattern.finditer(code)]+literals
+ frequency=collections.Counter(values)
  values=list(dict.fromkeys(v for v in values if v.isascii() and not v.startswith('!!') and len(v)>=16))
  # Train on original programs rather than numeric LZ offsets; the runtime's
  # final plain-text decoder accepts both forms without changing execution.
@@ -61,12 +62,12 @@ def pack(code,functions,decoder,alphabet_name,literals_name,lookup_name):
      index,length=choice[at];encoded.append(ALPHABET[index]);at+=length
     choices.append('$'+''.join(encoded))
    enc[original]=min(choices,key=len)
-  score=sum(min(len(enc.get(v,v)),len(v)) for v in values)
+  score=sum(frequency[v]*min(len(enc.get(v,v)),len(v)) for v in values)
   return score,pairs,enc
  raw=list(decoded.values())
- variants=[raw,values,raw+values]
+ variants=[raw,values,raw+values,raw*2+values,raw+values*2]
  variants += [sorted(sample, key=key) for sample in (raw,values,raw+values)
-              for key in (lambda v:v,lambda v:v[::-1],lambda v:(len(v),v))]
+              for key in (lambda v:v,lambda v:v[::-1],lambda v:(len(v),v),lambda v:(-len(v),v),lambda v:v[-4:],lambda v:v[-8:])]
  _,pairs,enc=min((dictionary(sample) for sample in variants),key=lambda item:item[0])
  def encode(v):return enc.get(v,v) if len(enc.get(v,v))<len(v) else v
  code=pattern.sub(lambda m:m[1]+'('+json.dumps(encode(json.loads(m[2])),ensure_ascii=False),code)
@@ -78,16 +79,16 @@ def pack(code,functions,decoder,alphabet_name,literals_name,lookup_name):
  helper='''
 _sb=BASE
 _sd=DEFS
-function DECODER(data)
- if sub(data,1,2)=="!!" then return data end
- if sub(data,1,1)!="$" then return _ut(data) end
- if not _sp then
-  _sp=split(_sb,"",false)
-  for i=1,#_sd,2 do add(_sp,_sp[LOOKUP[ord(_sd,i)]].._sp[LOOKUP[ord(_sd,i+1)]]) end
+function DECODER(_)
+ if sub(_,1,2)=="!!" then return _ end
+ if sub(_,1,1)!="$" then return _ut(_) end
+ if not _p then
+  _p=split(_sb,"",false)
+  for i=1,#_sd,2 do add(_p,_p[LOOKUP[ord(_sd,i)]].._p[LOOKUP[ord(_sd,i+1)]]) end
  end
- local out=""
- for i=2,#data do out..=_sp[LOOKUP[ord(data,i)]] end
- return _ut(out)
+ local _o=""
+ for i=2,#_ do _o..=_p[LOOKUP[ord(_,i)]] end
+ return _ut(_o)
 end
 '''.replace('BASE',json.dumps(base)).replace('DEFS',json.dumps(defs,ensure_ascii=False)).replace('DECODER',decoder).replace('ALPHABET',alphabet_name).replace('LOOKUP',lookup_name)
  code=code.replace('function '+decoder+'(', 'function _ut(',1)

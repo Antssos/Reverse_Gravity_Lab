@@ -51,7 +51,9 @@ def pack(code,excluded=()):
         return ''
     body=WRAPPER.sub(replace,code)
     if not rows:return code,0
-    rows.sort(key=lambda row:row.split('\t')[1:])
+    runner=collections.Counter(row.split('\t')[1] for row in rows).most_common(1)[0][0]
+    rows=[row.replace('\t'+runner+'\t','\t',1) if row.split('\t')[1]==runner else row for row in rows]
+    rows.sort(key=lambda row:row.split('\t')[-1])
     # Registration order is independent: forwarding runners resolve on use.
     orders=[rows,sorted(rows,key=lambda row:row.split('\t')[-1][::-1]),
             sorted(rows,key=lambda row:(len(row.split('\t')[-1]),row.split('\t')[-1]))]
@@ -75,8 +77,9 @@ def pack(code,excluded=()):
     finalists=sorted(set(map(tuple,candidates)),key=lambda values:sum(map(len,values)))[:10]
     chunks=min(([optimal_chunk(value) for value in values] for values in finalists),
                key=lambda values:sum(map(len,values)))
-    prefix='for data in all({'+','.join(json.dumps(s,ensure_ascii=False) for s in chunks)+'}) do\n'
-    prefix+='for row in all(split(_ut(data,'+json.dumps('"')+'),"\\n",false)) do\nlocal p=split(row,"\\t",false)\n'
+    prefix='for d in all({'+','.join(json.dumps(s,ensure_ascii=False) for s in chunks)+'}) do\n'
+    prefix+='for r in all(split(_ut(d,'+json.dumps('"')+'),"\\n",false)) do\nlocal p=split(r,"\\t",false)\n'
+    prefix+='if #p==2 then p[3]=p[2] p[2]='+json.dumps(runner)+' end\n'
     prefix+='_ENV[p[1]]=function(...) return _ENV[p[2]](p[3],...) end\nend\nend\n'
     # The plain decoder must exist before the forwarding table is expanded.
     start=body.index('function _ut(')
@@ -90,4 +93,5 @@ def pack(code,excluded=()):
     decoder=decoder.replace(m[0],'').replace('sub('+m[2]+','+m[1]+')',
               'sub('+m[2]+',-tonum("0x"..sub('+m[3]+',1,3)))')
     decoder=re.sub(r'min\((\w+),#\w+\)',r'\1',decoder)
+
     return decoder+'\n'+prefix+body[:start]+body[end:],len(rows)

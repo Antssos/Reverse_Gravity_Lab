@@ -77,13 +77,17 @@ function fifth_hurt()
  if charge<0 then fifth_fail() end
 end
 
+function fifth_boss_hit(b)
+ return b.x<boss.x+46 and b.x+b.w>boss.x-18 and b.y<boss.y+44 and b.y+b.h>boss.y-20
+end
+
 function fifth_projectiles()
  local solids=fifth_solids()
  for b in all(bombs) do
   b.life-=1 local removed=false
   for step=1,4 do
    integrate(b,0,level.battery_g*gravity,0.25)
-   if (b.friendly or b.counter) and b.x<boss.x+46 and b.x+b.w>boss.x-18 and b.y<boss.y+44 and b.y+b.h>boss.y-20 then
+   if (b.friendly or b.counter) and fifth_boss_hit(b) then
     del(bombs,b) burst(b)
     fifth_damage(b.friendly and fifth_config.damage or fifth_config.counter_damage)
     if fifth_scene_wait then return end
@@ -174,7 +178,7 @@ function fifth_attacks()
    end
   end
  end
- if overlap(player,boss) then fifth_hurt() end
+ if fifth_boss_hit(player) then fifth_hurt() end
 end
 
 function fifth_turret()

@@ -386,7 +386,7 @@ if face:
     lua=lua[:face.start()]+'    land_on(p,b,oy,tolerance)'+lua[face.end():]
     lua+='\nfunction land_on(p,b,oy,tolerance)\n'+body+'\nend\n'
 hot={}
-for name in ('achievement_icon','menu_pressed','menu_bytes','decode_frame','fourth_fog','fourth_route','fifth_sprite','fifth_items','fifth_beam_draw','land_on','robot_turn','reverse_text','iteration_draw','cell_step','mini_world','mini_background','step_projectiles','hit_solid','collect_cell','burst','draw_charge','deployed_move','effect'):
+for name in ('achievement_icon','menu_pressed','menu_bytes','decode_frame','fourth_fog','fourth_route','fifth_boss_hit','fifth_sprite','fifth_items','fifth_beam_draw','land_on','robot_turn','reverse_text','iteration_draw','cell_step','mini_world','mini_background','step_projectiles','hit_solid','collect_cell','burst','draw_charge','deployed_move','effect'):
     a=lua.index('function '+name+'(')
     m=re.search(r'\nfunction ',lua[a+1:]);b=a+1+m.start() if m else len(lua)
     endfunc=lua.rfind('\nend',a,b)+4
@@ -497,6 +497,20 @@ from pack_bindings import pack as pack_bindings
 lua,bindings=pack_bindings(lua,[short.get("start_round","start_round")])
 print('Shared forwarding bindings:',bindings)
 lua,art,rom_manifest=pack_rom(lua,rom_art)
+# Preserve the exact literal order, but avoid one Lua token per pool entry.
+# A tab separator is lossless here; all entries stay strings via split(...,false).
+pool_name=identifiers.get('calculation_literals','calculation_literals')
+pool=re.search(r'\b'+re.escape(pool_name)+r'=\{([^\n]+)\}',lua)
+if pool:
+    items=re.findall(r'"(?:\\.|[^"\\])*"',pool[1])
+    values=[json.loads(item) for item in items]
+    joined='\t'.join(values)
+    if values and all('\t' not in value for value in values) and len(joined)<32767:
+        assert joined.split('\t')==values
+        replacement=pool_name+'=split('+json.dumps(joined,ensure_ascii=False)+',"\\t",false)'
+        lua=lua[:pool.start()]+replacement+lua[pool.end():]
+        print('Joined literal pool:',len(values),'entries,',len(joined),'characters')
+
 (tmp/'rom-resources.json').write_text(json.dumps(rom_manifest,indent=2),encoding='utf-8')
 from radio_audio import with_scan
 from ending_audio import with_ending_theme
@@ -515,7 +529,7 @@ lua=''.join(p if i%2 else re.sub(r'(function [A-Za-z_]\w*\([^\n)]*\))\n',r'\1',p
 pieces=re.split(r'("(?:\\.|[^"\\])*")',lua)
 masked=''.join(' '*len(p) if i%2 else p for i,p in enumerate(pieces))
 cuts={m.start()+1 for m in re.finditer(r'[)\]}]\n(?=[A-Za-z_])',masked)
-      if not re.search(r'\b(if|while|for|return)\b',masked[masked.rfind('\n',0,m.start())+1:m.start()])}
+      if not re.search(r'\b(if|return)\b',masked[masked.rfind('\n',0,m.start())+1:m.start()])}
 lua=''.join(c for i,c in enumerate(lua) if i not in cuts)
 # Quotes delimit tokens themselves; surrounding horizontal padding is optional.
 pieces=re.split(r'("(?:\\.|[^"\\])*")',lua)

@@ -28,11 +28,12 @@ def audit(path):
  for m in LITERAL.finditer(code):
   try:v=decode_literal(m)
   except ValueError:continue
-  if re.fullmatch(r'ROM:\d+:\d+',v):
-   _,at,n=v.split(':');at=int(at);n=int(n)
-   if at+n>0x3100:raise ValueError('ROM reference out of bounds')
-   v='!!'+''.join(alphabet[b] for b in rom[at:at+n])
-  if v.startswith('!!'):values.append(v)
+  for v in v.split("\t"):
+   if re.fullmatch(r'ROM:\d+:\d+',v):
+    _,at,n=v.split(':');at=int(at);n=int(n)
+    if at+n>0x3100:raise ValueError('ROM reference out of bounds')
+    v='!!'+''.join(alphabet[b] for b in rom[at:at+n])
+   if v.startswith('!!'):values.append(v)
  def pixels(data):
   stream=''.join(vocab[lookup[c]] for c in data[2:]);parts=stream.split('~');out=parts[0]
   for p in parts[1:]:

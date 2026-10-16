@@ -70,12 +70,15 @@ function draw_gift(x,y,notice)
  line(x+4,y+5,x+10,y+5,c) pset(x+7,y+7,c)
  if pending then key_hint("F","",x+12,y) end
 end
-function modal_popup(selected,letter,overlay,caption,action)
+function modal_popup(selected,letter,overlay,caption)
  camera() if not overlay then pal() end rectfill(16,28,111,99,1)
  rect(16,28,111,99,12) rect(17,29,110,98,12) rect(19,31,108,96,12)
  line(22,35,36,35,12) line(22,37,28,37,7)
  line(95,91,105,91,12) line(101,89,105,89,7)
- line(83,42,83,86,12)
+ local cx=caption=="NOTICE" and 64 or 51
+ if cx==64 then
+  key_hint("P","IS THE ONLY WAY",28,53) ui_text("TO GET MENU",42,66,7)
+ else line(83,42,83,86,12)
  if caption then
   palt(0,false) palt(15,true) sspr(0,0,16,16,85,52,22,22) palt()
  else
@@ -85,13 +88,13 @@ function modal_popup(selected,letter,overlay,caption,action)
  rectfill(90,52,93,55,12) rectfill(98,52,101,55,12)
  ovalfill(85,64,88,77,6) ovalfill(104,64,107,77,7)
  end
+ end
  if letter then
   local title=caption or "EVE"
-  ui_text(title,51-#title*2,42,7)
-  ending_lines(letter,52,7,14,51)
-  local label=action or "CONFIRM"
-  if caption and main_menu>3 then choice_boxes(selected,label,action=="RETURN" and "CANCEL" or "BACK")
-  else rect(29,86,72,94,12) ui_text(label,51-#label*2,88,7) end
+  ui_text(title,cx-#title*2,42,7)
+  if cx!=64 then ending_lines(letter,52,7,14,cx) end
+  if caption and cx!=64 and main_menu>3 then choice_boxes(selected,"CONFIRM","BACK")
+  else rect(cx-22,86,cx+21,94,12) ui_text("CONFIRM",cx-14,88,7) end
  elseif state=="choice" then
   ui_text("YOUR CHOICE?",22,42,7)
   choice_boxes(selected,"GET OUT","RETURN")
