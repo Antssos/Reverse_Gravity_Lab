@@ -1,14 +1,14 @@
 {
-  "baseline_main": "0e71331",
+  "baseline_main": "06ec650",
   "branch": "main",
   "capacity": {
-    "tokens": 8129,
+    "tokens": 8128,
     "token_limit": 8192,
-    "characters": 65047,
+    "characters": 64988,
     "character_limit": 65535
   },
   "program_reference_audit": {
-    "programs_inspected": 562,
+    "programs_inspected": 561,
     "distinct_call_targets": 273,
     "unresolved_calls": []
   },
@@ -75,15 +75,15 @@
   "gameplay_launched": false,
   "audio_auditioned": false,
   "runtime_report": null,
-  "practice_sha256": "a7a256e7e18f35883a313e13904ccd54da38309f7bfc95a4fcc985df3410007b",
+  "practice_sha256": "35d02ca782d87cf3af325e210deec50178313f48967d1ce01c3ecde296e0df46",
   "practice_sha256_line_endings": "CRLF",
-  "practice_lf_sha256": "8bc050fb739ebc03e7aac29f93f6357ef1dc54b075586dfda6dab671f7489522",
+  "practice_lf_sha256": "c5612fb07c5121694fe0e21c1ea3541241820cfdf61e29d1078c10d928b369f3",
   "prior_runtime_validation": {
     "baseline_main": "a4d898e",
     "report": null,
     "note": "Historical main validation predates this UI change; not rerun."
   },
   "boot_decode_fix": "Restore native pixel base initialization; reject unescaped LZ markers in calculation literals during build.",
-  "feature_branch": "codex/menu-key-counter-fix",
+  "feature_branch": "codex/gallery-selection-credits-confirm",
   "fifth_turret_ui": "Instant press-to-fire, 30-frame cooldown, 5 energy per shot. Right-aligned deployment map, yellow 10-cell ammo bar and left-bottom key hints; removed numeric turret energy readouts. Restored B menu/P pause, boss bomb removal and aligned HP bar on latest main."
 }

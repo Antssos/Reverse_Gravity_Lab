@@ -226,9 +226,8 @@ function photo_draw()
  for i=1,12 do
   local x=10+(i-1)%4*27 local y=18+flr((i-1)/4)*29
   local c=i==photo and 10 or 5
-  if i==photo then rectfill(x+2,y+2,x+27,y+27,1) end
   rect(x,y,x+25,y+25,c) rect(x+1,y+1,x+24,y+24,c)
-  rect(x+3,y+3,x+22,y+22,5)
+  rect(x+3,y+3,x+22,y+22,c)
   if i<=3 and band(dget(31),shl(1,i-1))!=0 then achievement_icon(i,x+5,y+5)
   else ui_text("?",x+11,y+10,c) end
  end
@@ -241,7 +240,7 @@ end
 
 function settings_update(a,d,f,p)
  if menu_open==2 then
-  if p then menu_open=1 end
+  if p or f then menu_open=1 end
   return
  end
  if p then menu_open=false return end
@@ -272,6 +271,8 @@ function settings_draw()
   print(big.."all designed",16,43,10)
   print(big.."by ants",36,61,10)
   ui_text("wscazsos@gmail.com",28,83,7)
+  rectfill(39,97,88,109,0) rect(39,97,88,109,13)
+  key_hint("F","Confirm",42,100)
   key_hint("B","Back",94,120)
   return
  end
