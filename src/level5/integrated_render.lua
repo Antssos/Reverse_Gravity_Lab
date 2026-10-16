@@ -117,21 +117,23 @@ function fifth_hud()
  if boss.hp>0 then rectfill(19,15,18+105*boss.hp/boss.max_hp,22,c) end
  local hp=tostr(boss.hp) print(hp,71-#hp*2,17,7)
  if deployed then
-  rectfill(0,27,28,127,0)
-  rect(1,28,12,98,10)
+  rectfill(0,27,15,127,0)
+  rect(3,28,14,88,10)
   for i=1,10 do
-   local y=98-i*7
-   rectfill(3,y+2,10,y+6,i<=flr(turret.energy/5) and 10 or 5)
+   local y=88-i*6
+   rectfill(5,y+2,12,y+5,i<=flr(turret.energy/5) and 10 or 5)
   end
-  key_hint("SPACE","",1,103) ui_text("Fire",1,113,7)
-  key_hint("S","Exit",1,120)
+  key_hint(" ","",5,92)
+  line(7,95,7,97,7) line(7,97,10,97,7) line(10,95,10,97,7)
+  ui_text("Fire",1,102,7)
+  key_hint("S","",5,110) ui_text("Exit",1,120,7)
  elseif run.deploy and player.grounded and not scene then key_hint("S","Deploy",2,118) end
 end
 
 function fifth_draw()
  camera() pal() pal(2,133,1) pal(3,134,1)
  if state=="dead" then draw_death() return end
- fifth_world(deployed and min(128/lab.height,96/lab.width))
+ fifth_world(deployed and 128/lab.height)
  fifth_hud()
  if fifth_story then fifth_page_draw(fifth_pages[fifth_page]) end
  if reward_open then draw_reward() end
