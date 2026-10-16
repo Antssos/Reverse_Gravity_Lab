@@ -195,25 +195,9 @@ function begin_accident()
 end
 
 function update_approach()
- frame+=1
- if player.falling_pit then
-  integrate(player,0,level.player_g,1)
-  update_camera()
-  check_crushers()
-  return
- end
- local goal=recycler.x+recycler.w/2-player.w/2
- local old_x=player.x
- player.x+=mid(-2,goal-player.x,2)
- player.vx=player.x-old_x
- player.tread=(player.tread+player.vx)%6
- player.y+=player.vy+level.player_g/2
- player.vy+=level.player_g
- if player.y+player.h>=level.floor then
-  player.y=level.floor-player.h player.vy=0 player.grounded=true
- end
- update_camera()
- if abs(player.x-goal)<1 and player.grounded then begin_accident() end
+ player.x=recycler.x+recycler.w/2-player.w/2
+ player.y=level.floor-player.h player.vx=0 player.vy=0 player.grounded=true
+ update_camera() begin_accident()
 end
 
 -- Exact constant-acceleration integration at fixed 30 Hz.
@@ -291,7 +275,7 @@ function _update()
  if tutorial then update_tutorial() return end
  if drone then update_drone() end
  if state=="delivery_wait" then
-  frame+=1 move_player() delivery_wait-=1
+  frame+=1 delivery_wait-=1
   if state=="dead" then return end
   if delivery_wait<=0 then state="approach" end
   return
@@ -409,10 +393,7 @@ function update_accident()
  end
  step_particles(smoke,0)
  step_particles(debris,0.12)
- if t<270 then
-  -- Move to directly below the crack while preserving vertical momentum.
-  player.x+=mid(-2,recycler.x+recycler.w/2-player.w/2-player.x,2)
- elseif t<450 then
+ if t>=270 and t<450 then
   integrate(player,0,-0.018,1)
   player.grounded=false player.jump_age+=1
  end
@@ -436,10 +417,13 @@ end
 function blast(x,y,r)
  circfill(x,y,r,9) circfill(x,y,r/2,10)
 end
+function roof_flash(x)
+ line(crack_x-x,15,crack_x+roof_blast_width-1-x,15,frame%6<3 and 10 or 8)
+end
 function draw_accident()
  local t=accident_age
  if t<90 then
-  if t%6<3 then line(crack_x,15,crack_x+roof_blast_width-1,15,10) end
+  roof_flash(0)
  else
   rectfill(crack_x,0,crack_x+roof_blast_width-1,20,0)
   palt(0,false) palt(15,true)
@@ -562,8 +546,8 @@ function charge_bars(n)
 end
 
 function draw_charge()
- if state!="play" and state!="lab" then return end
  draw_gift(114,6)
+ if state!="play" and state!="lab" then return end
  local count=level.capacity/5 local right=4+count*9
  rectfill(3,2,right,10,0)
  rect(3,2,right,10,7) rectfill(right+1,4,right+2,8,7)
@@ -622,7 +606,7 @@ function _draw()
  if state=="play" then
   if tutorial then draw_tutorial() end
  elseif state=="delivery_wait" or state=="approach" then
-  draw_dialog()
+  roof_flash(cam_x) draw_dialog()
  elseif state=="accident" then
   accident_dialog()
  end

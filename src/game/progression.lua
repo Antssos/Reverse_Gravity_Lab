@@ -254,11 +254,13 @@ function iteration_draw()
 end
 -- EVE's first-level gift transmission precedes the existing accident.
 function gift_intro_update()
- gift_age+=1
+ gift_age+=1 frame+=1
+ if gift_page>=4 then cam_x+=mid(-2,level.width/2-64-cam_x,2) end
+ if gift_page==4 and gift_age==30 then sfx(16,3) end
  local edge=key_pressed(9,"f_before")
  if gift_page==1 or gift_page==5 then
   if gift_age>=45 then gift_page+=1 gift_age=0 end
- elseif edge and (gift_page!=4 or gift_age>=30) then gift_page+=1 gift_age=0 if gift_page==5 then radio_begin() end end
+ elseif edge and (gift_page!=4 or gift_age>=45) then gift_page+=1 gift_age=0 if gift_page==5 then radio_begin() end end
  if gift_page==6 then gift_intro_done() end
 end
 function gift_intro_draw()
@@ -269,10 +271,18 @@ function gift_intro_draw()
   draw_speech("E??",({"Hey, little guy,\nprepared two GIFTS.","One is for you.","Another is for RED!"})[page-1],12)
   pal(7,5) pal(6,5) pal(12,5) draw_portrait(64) pal(0)
   key_hint("F","Next",96,118)
-  if page==3 then draw_gift(114,108) end
-  if page==4 then draw_gift(114,108-102*min(1,gift_age/30)) end
-  if page==4 and gift_age%6<3 then line(crack_x,15,crack_x+roof_blast_width-1,15,10) end
+  if page==3 or page==4 and gift_age<30 then
+   local y=page==3 and 108 or 108-102*min(1,gift_age/30)
+   rectfill(110,y,116,y+5,9) rectfill(109,y-2,117,y,8)
+   line(113,y-2,113,y+5,10) circ(111,y-3,1,10) circ(115,y-3,1,10)
+  end
  end
+ if page>=4 and abs(cam_x-(level.width/2-64))<1 then
+  roof_flash(cam_x)
+ end
+ local ready=page==5 or page==4 and gift_age>=30
+ pal(6,ready and 11 or 6) draw_gift(114,6,false) pal(6,6)
+ if page==4 and gift_age>=30 and gift_age<45 then blast(113,6,(45-gift_age)/2) end
 end
 
 function mini_background()
@@ -310,5 +320,6 @@ end
 
 function gift_intro_done()
  gift_page=6
+ player.x=recycler.x+recycler.w/2-player.w/2 player.vx=0 player.vy=0
  run.seen.gifts=true run.pending=1 state="delivery_wait" delivery_wait=30
 end
