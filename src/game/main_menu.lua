@@ -111,7 +111,7 @@ function menu_update()
   return
  end
  if p then
-  if menu_open then menu_open=false else menu_return() end
+  if menu_open then menu_open=false else extcmd("pause") end
   return
  end
  if menu_open then return elseif a!=d then main_menu=(main_menu+(a and -2 or 0))%6+1
@@ -133,7 +133,7 @@ function menu_draw()
  rectfill(x,89,x+w-1,97,0) rect(x,89,x+w-1,97,10)
  ui_text(text,x+4,91,10)
  local bx=6+(main_menu-1)*22 rectfill(bx,105,bx+8,108,3) line(bx+1,105,bx+7,105,11)
- pair_hint("Select",1,120) key_hint("F","Confirm",54,120) key_hint("P","Back",94,120)
+ pair_hint("Select",1,120) key_hint("F","Confirm",54,120) key_hint("P","Menu",94,120)
  if menu_open then
   pal(1,0) pal(12,10) pal(7,10)
   modal_popup(menu_open,"IN DEVELOPMENT",true,"WALLE") pal(0)
