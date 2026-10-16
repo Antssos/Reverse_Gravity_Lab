@@ -25,9 +25,24 @@ def audit(path):
  gfx=''.join(part(cart,'gfx'))
  rom=bytes(int(gfx[i+1]+gfx[i],16) for i in range(0,len(gfx),2))+bytes.fromhex(''.join(part(cart,'map')))+bytes.fromhex(''.join(part(cart,'gff')))
  values=[]
+ literals=[]
  for m in LITERAL.finditer(code):
-  try:v=decode_literal(m)
+  try:literals.append(decode_literal(m))
   except ValueError:continue
+ # The joined pool may itself use the plain LZ decoder before tab splitting.
+ for call in re.finditer(r'_ut\(',code):
+  first=LITERAL.match(code,call.end())
+  if not first or code[first.end():first.end()+1]!=',':continue
+  second=LITERAL.match(code,first.end()+1)
+  if not second:continue
+  data,separator=decode_literal(first),decode_literal(second)
+  parts=data.split(separator);decoded=parts[0]
+  for piece in parts[1:]:
+   start=len(decoded)-int(piece[:3],16)
+   for i in range(int(piece[3:5],16)):decoded+=decoded[start+i]
+   decoded+=piece[5:]
+  literals.append(decoded)
+ for v in literals:
   for v in v.split("\t"):
    if re.fullmatch(r'ROM:\d+:\d+',v):
     _,at,n=v.split(':');at=int(at);n=int(n)

@@ -178,6 +178,33 @@ function fifth_beam_draw(l)
  fillp()
 end
 
+-- Corridor cells copy the warehouse's left shaft, including its worn wall.
+function bridge_backdrop()
+ local s=scene local left=flr(player.x/16)*16
+ cls(5)
+ if s.step=="reveal" then
+  palt(0,false)
+  for y=flr(cam_y/16)*16,cam_y+127,16 do
+   for x=flr(cam_x/16)*16,cam_x+127,16 do
+    local dx=(x-player.x)/16 local dy=(y-player.y)/16
+    if dx*dx+dy*dy<=s.age*s.age/165 then
+     map(48+(flr(x/8)%32),flr(y/8)%20,x,y,2,2)
+    end
+   end
+  end
+  palt()
+ end
+ palt(0,false)
+ map(48,0,0,0,32,24)
+ for row=flr(cam_y/16),flr((cam_y+127)/16) do
+  for side=0,1 do
+   if s.tiles[row*2+side] then map(48+side*2,4+(row%3)*2,left+side*16,row*16,2,2) end
+  end
+ end
+ palt()
+ robot_turn(player,s.rotation or 0)
+end
+
 function scene_draw()
  if ending then return ending_present_draw() end
  if not scene then return false end
@@ -187,7 +214,7 @@ function scene_draw()
  if stage==5 then fifth_world(s.scale) fifth_hud()
  else
   camera(cam_x,cam_y)
-  if s.step=="rise" then bridge_backdrop() else third_art_world() end
+  if s.step=="rise" or s.step=="reveal" then bridge_backdrop() else third_art_world() end
   camera()
  end
  if s.step=="signal" then
@@ -214,15 +241,6 @@ function scene_draw()
  return true
 end
 
-function bridge_backdrop()
-  fade=min(5,scene.age/36) dim_workshop()
-  workshop() fourth_fog()
-  accident_age=scene.age+270 draw_accident()
-  pal(0) palt(0,false)
-  local y=flr(cam_y/8)*8
-  map(48,0,cam_x,y,1,17) map(79,0,cam_x+120,y,1,17)
-  palt() robot_turn(player)
-end
 
 function fifth_gravity()
  local points="<2D2DCLC@O4C<C<2"

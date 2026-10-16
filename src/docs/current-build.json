@@ -1,15 +1,15 @@
 {
-  "baseline_main": "f13bda2",
-  "branch": "main",
+  "baseline_main": "8811fc6",
+  "branch": "视频重制2.0",
   "capacity": {
-    "tokens": 7808,
+    "tokens": 7867,
     "token_limit": 8192,
-    "characters": 65464,
+    "characters": 65302,
     "character_limit": 65535
   },
   "program_reference_audit": {
-    "programs_inspected": 582,
-    "distinct_call_targets": 278,
+    "programs_inspected": 591,
+    "distinct_call_targets": 279,
     "unresolved_calls": []
   },
   "rom_resources": {
@@ -75,21 +75,22 @@
   "gameplay_launched": false,
   "audio_auditioned": false,
   "runtime_report": null,
-  "practice_sha256": "f4618474d1fb0d9bc285c71ada97f0c0a4e2d78cc5e771370a2eb0cd41f0fdc1",
+  "practice_sha256": "241de7aaab67903b7cb45625e90094c9f9c67f5c83500181d9601eda8ff07822",
   "practice_sha256_line_endings": "CRLF",
-  "practice_lf_sha256": "46492122410d34e70de318dd6e91f4b6813387109e1e1f9f3ceb6fde9187f953",
+  "practice_lf_sha256": "81b05204c1ade2696cd9f53c98fdea86f6a28140390a385740f2e014058a546f",
   "prior_runtime_validation": {
     "baseline_main": "a4d898e",
     "report": null,
     "note": "Historical main validation predates this UI change; not rerun."
   },
   "boot_decode_fix": "Restore native pixel base initialization; reject unescaped LZ markers in calculation literals during build.",
-  "feature_branch": "codex/route-selection-viewport",
+  "feature_branch": "视频重制2.0",
   "fifth_turret_ui": "Instant press-to-fire, 30-frame cooldown, 5 energy per shot. Right-aligned deployment map, yellow 10-cell ammo bar and left-bottom key hints; removed numeric turret energy readouts. Restored B menu/P pause, boss bomb removal and aligned HP bar on latest main.",
   "boss_bounds": "Normal and deployed views share the exact 64x64 sprite bounds for contact damage and projectile hits through fifth_boss_hit. World left=boss.x-18, top=boss.y-20. Deploy only changes rendering scale/camera.",
-  "build_isolation": null,
+  "build_isolation": "C:\\Users\\Ants\\Desktop\\GameJam\\tmp\\video-remake-2",
   "literal_pool": "Lossless tab-separated string pool with split(...,false); static order/empty-value round trip and ROM audits passed.",
   "route_graph": "Updated G1-G4 branch origins, 3px main line, C3.1 diamond without F1, separate forced Terra/Sol scenes and vertically aligned F2/F3.",
   "native_builtin_aliases": "Lossless aliases for frequent native builtins and boolean constants; packed programs and string literals preserved.",
-  "achievement_letters": "A4 UNDELIVERED LETTER unlocks after confirming all three ending letters; mail bits persist in dset(32)."
+  "achievement_letters": "A4 UNDELIVERED LETTER unlocks after confirming all three ending letters; mail bits persist in dset(32).",
+  "video_transition": "Based on main 8811fc6. Rise directly for 90 frames with centered camera and 16px left-then-right corridor cells; rotate one full turn over 90 frames while revealing warehouse ruins outward; preserve main black-screen fifth-level loading and music handoff. Runtime visual verification not run."
 }

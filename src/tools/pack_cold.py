@@ -123,7 +123,8 @@ def pack(code):
  for block in blocks:
   m=re.match(r'\nfunction (\w+)\(([^)]*)\)\n',block)
   if not m or m[1] in protected or (' in all(' in block and (not m[1].startswith('fifth_') and m[1] not in {'ending_present_update','ending_present_draw','ending_lines','draw_speech','workshop','base_draw','draw_third','floor_gap','third_flip','menu_draw','menu_start','save_progress'} or 'del(' in block)) or '...' in m[2]:out.append(block);continue
-  end=block.rfind('\nend')
+  ends=list(re.finditer(r'\nend(?=\s*(?:\n|$))',block))
+  end=ends[-1].start() if ends else -1
   if end<0:out.append(block);continue
   try:
    params=[p.strip() for p in m[2].split(',') if p.strip()];body=Body(block[m.end():end],params);body.block()

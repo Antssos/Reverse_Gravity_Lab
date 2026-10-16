@@ -99,13 +99,8 @@ function scene_update()
      scene_bridge_depart()
     else s.page=bridge_pages[s.index] end
    end
-  elseif s.step=="turn" then
-   s.rotation=s.age<24 and 0.5*(1-s.age/24) or 0.5*mid(0,(s.age-36)/24,1)
-   if s.age>=60 then s.step="rise" s.age=0 gravity=-1 end
-  elseif s.step=="rise" then
-   player.y=s.from_y-s.age*1.5 player.vx=0 player.vy=-1.5
-   cam_y=player.y-64
-   if s.age>=240 then s.step="black" s.age=0 music(-1,500) end
+  elseif s.step=="rise" or s.step=="reveal" then
+   scene_bridge_motion(s)
   elseif s.step=="black" then
    if s.age==15 then music(-1) scene_bridge_enter(true) end
    if s.age==30 then music(7,500,7) end
@@ -152,8 +147,8 @@ function scene_update()
 end
 
 function scene_bridge_depart()
- local s=scene s.step="turn" s.age=0 s.page=nil gravity=-1
- s.from_y=player.y
+ local s=scene s.step="rise" s.age=0 s.page=nil gravity=-1
+ s.from_y=player.y s.tiles={} s.n=0
 end
 function scene_sol_depart()
  local s=scene s.step="fly" s.page=nil s.age=0
@@ -161,4 +156,23 @@ function scene_sol_depart()
 end
 function scene_blast_done()
  run.done[5]=true ending_enter(scene.ending)
+end
+
+-- Keep the latest main branch's black-screen loading and music handoff.
+function scene_bridge_motion(s)
+ if s.step=="rise" then
+  player.y=s.from_y-(s.from_y+56)*s.age/90
+  player.vx=0 player.vy=-(s.from_y+56)/90
+  scene_pan(player.x-56,player.y-56)
+  if player.y<0 and s.age%3==0 then
+   local n=s.n s.n+=1
+   local row=flr((player.y-8)/16)-flr(n/2)%3
+   local key=row*2+n%2
+   local tiles=s.tiles tiles[key]=true
+  end
+  if s.age>=90 then s.step="reveal" s.age=0 end
+ else
+  s.rotation=0.5+min(1,s.age/90)
+  if s.age>90 then s.step="black" s.age=0 music(-1,500) end
+ end
 end

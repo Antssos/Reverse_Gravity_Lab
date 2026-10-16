@@ -516,7 +516,13 @@ if pool:
     joined='\t'.join(values)
     if values and all('\t' not in value for value in values) and len(joined)<32767:
         assert joined.split('\t')==values
-        replacement=pool_name+'=split('+json.dumps(joined,ensure_ascii=False)+',"\\t",false)'
+        literal_source=json.dumps(joined,ensure_ascii=False)
+        marker=next((c for c in ('"','\r') if c not in joined),None)
+        if marker:
+            packed=compress(joined,marker,7)
+            decoded='_ut('+json.dumps(packed,ensure_ascii=False)+','+json.dumps(marker)+')'
+            if len(decoded)<len(literal_source):literal_source=decoded
+        replacement=pool_name+'=split('+literal_source+',"\\t",false)'
         lua=lua[:pool.start()]+replacement+lua[pool.end():]
         print('Joined literal pool:',len(values),'entries,',len(joined),'characters')
 
