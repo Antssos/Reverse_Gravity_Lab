@@ -83,7 +83,7 @@ function menu_update()
   if a!=d then flow=(flow+(a and #flow_nodes or 1))%(#flow_nodes+1) end
   if p then if flow==0 then menu_open=false else flow_toggle() end end
   local target=flow>0 and flow_nodes[flow][1]-64 or 0
-  flow_x+=mid(-12,mid(0,target,674)-flow_x,12)
+  flow_x+=mid(-12,mid(0,target,758)-flow_x,12)
   if f then
    if flow==0 then menu_open=false
    elseif flow_enabled(flow) then flow_enter() end
@@ -121,20 +121,27 @@ function menu_draw()
 end
 
 
--- x, y, parent, entry chapter, glyph, label, entry action, action argument.
+-- x, y, parent, entry chapter, glyph, label, entry action, action argument, optional achievement ID.
 function flow_prepare()
  flow_x=0
- flow_nodes=dialog_rows("24|48|0|1|1|LEVEL 1|0|0;66|48|1|1|D|EVE TRANSMISSION|1|0;108|84|2|2|G|GIFT 1|2|1;158|48|3|2|2|LEVEL 2|0|0;200|48|4|2|D|SURVEILLANCE|3|0;242|84|5|3|G|GIFT 2|2|2;292|48|6|3|3|LEVEL 3|0|0;334|48|7|3|D|EVE DIALOGUE|4|0;376|48|8|3|?|SAVE EVE OR GET OUT|5|0;376|84|9|3|L|LUNA|10|Luna;420|48|9|4|G|GIFT 3|2|3;470|48|11|4|4|LEVEL 4|0|0;512|48|12|4|D|RESCUE TRANSMISSION|6|0;554|84|13|5|G|GIFT 4|2|4;604|48|14|5|5|LEVEL 5|0|0;646|48|15|5|D|BOSS DIALOGUE|7|0;688|48|16|5|2|BOSS PHASE 2|8|0;730|48|17|5|D|FINAL SCENE|9|0;730|84|17|5|D|SOL SCENE|9|0;776|48|18|5|T|TERRA|10|Terra;776|84|19|5|S|SOL|10|Sol;24|24|1|1|CG|LEVEL 1 CG|11|1;158|24|4|2|CG|LEVEL 2 CG|11|2;292|24|7|3|CG|LEVEL 3 CG|11|3;470|24|12|4|CG|LEVEL 4 CG|11|4;604|24|15|5|CG|LEVEL 5 CG|11|5")
+ flow_nodes=dialog_rows("24|48|0|1|1|LEVEL 1|0|0;66|48|1|1|D|EVE TRANSMISSION|1|0;108|84|2|2|G|GIFT 1|2|1;158|48|3|2|2|LEVEL 2|0|0;200|48|4|2|D|SURVEILLANCE|3|0;242|84|5|3|G|GIFT 2|2|2;280|48|6|3|D|EVE DIALOGUE|4|0;326|48|7|3|3|LEVEL 3|0|0;376|48|8|3|?|SAVE EVE OR GET OUT|5|0;376|84|9|3|L|LUNA|10|Luna|1;420|48|9|4|G|GIFT 3|2|3;470|48|11|4|4|LEVEL 4|0|0;512|48|12|4|D|RESCUE TRANSMISSION|6|0;554|84|13|5|G|GIFT 4|2|4;570|48|14|5|D|BOSS DIALOGUE|7|0;622|48|15|5|5|LEVEL 5|0|0;688|48|16|5|2|BOSS PHASE 2|8|0;730|48|17|5|D|FINAL SCENE|9|0;730|84|17|5|D|SOL SCENE|9|0;776|48|18|5|T|TERRA|10|Terra|2;776|84|19|5|S|SOL|10|Sol|3;376|26|10|3|A|ACHIEVEMENT / LUNA|11|1;750|26|20|5|A|ACHIEVEMENT / TERRA|11|2;822|26|21|5|A|ACHIEVEMENT / SOL|11|3")
  flow_tip=1
- flow_mask=dget(6)==2 and dget(5) or 0
+ flow_mask=dget(6)==3 and dget(5) or 0
  for i=1,#flow_nodes do
   local n=flow_nodes[i]
   if n[7]==0 and n[4]==stage or n[8]==ending then flow_tip=i end
-  if dget(6)!=2 and n[4]<=max(1,dget(4)) then flow_mask=bor(flow_mask,flow_bit(i)) end
+  if dget(6)!=3 and n[4]<=max(1,dget(4)) then flow_mask=bor(flow_mask,flow_bit(i)) end
  end
 end
 function flow_bit(i) return shl(0x0.0001,i-1) end
-function flow_enabled(i) return band(flow_mask,flow_bit(i))!=0 end
+function flow_enabled(i)
+ local n=flow_nodes[i]
+ if n[7]>=10 then
+  local id=n[9] or n[8]
+  return band(dget(31),shl(1,id-1))!=0
+ end
+ return band(flow_mask,flow_bit(i))!=0
+end
 function flow_toggle()
  local on=not flow_enabled(flow) local i=flow
  if on then
@@ -145,13 +152,21 @@ function flow_toggle()
    if j==i or not flow_enabled(flow_nodes[j][3]) then flow_mask=band(flow_mask,bnot(flow_bit(j))) end
   end
  end
- dset(5,flow_mask) dset(6,2)
+ dset(5,flow_mask) dset(6,3)
 end
 function flow_enter()
  local n=flow_nodes[flow] local k=n[7] local arg=n[8]
+ if k==11 then main_menu=4 photo=arg return end
  menu_start(true,n[4])
  if n[4]>=4 then run.deploy=true run.picked[3]=true run.expired[3]=nil end
- if k==1 then tutorial=nil state="gift_intro" gift_age=0 gift_page=1 radio_begin()
+ if k==0 then
+  if stage==2 then lab_briefing_done()
+  else
+   tutorial_done()
+   if stage==3 or stage==4 then warehouse_advance(true) warehouse_advance(true)
+   elseif stage==5 then fifth_story=nil fifth_phase_pending=false run.seen.fifth_intro=true end
+  end
+ elseif k==1 then tutorial=nil state="gift_intro" gift_age=0 gift_page=1 radio_begin()
  elseif k==2 then
   dialog=nil brief_page=nil fifth_story=nil run.pending=arg run.picked[arg]=nil run.expired[arg]=nil
   reward_open=true reward_choice=nil reward_ready=false reward_warning=false
@@ -164,13 +179,7 @@ function flow_enter()
  elseif k==6 then run.seen.fourth_bridge=nil dialog=nil scene_begin("bridge")
  elseif k==7 then fifth_talk("intro")
  elseif k==8 or k==9 then fifth_story=nil fifth_phase_begin(k==8 and 2 or 3)
- elseif k==10 then ending_enter(arg) end
- if k==11 then flow_cg(n[4]) end
-end
-function flow_cg(n)
- tutorial=nil brief_page=nil dialog=nil fifth_story=nil run.done[n]=true
- local scenes={begin_accident,lab_complete,warehouse_capture,fourth_complete,fifth_phase_begin}
- scenes[n](3)
+ else ending_enter(arg) end
 end
 function flow_link(a,b,c,w)
  local x=(a[1]+b[1])/2
@@ -183,7 +192,7 @@ function flow_draw()
  rectfill(0,0,127,12,1) ui_text("SELECT LEVEL",5,4,15)
  ui_text("/ ROUTE",56,4,13) line(4,14,123,14,5)
  clip(0,16,128,88) camera(flr(flow_x),0)
- for grid=0,800,16 do line(grid,16,grid,102,1) end
+ for grid=0,848,16 do line(grid,16,grid,102,1) end
  local path={} local ancestor=flow_tip
  while ancestor>0 do path[ancestor]=flow_enabled(ancestor) ancestor=flow_nodes[ancestor][3] end
  for i=1,#flow_nodes do
@@ -200,9 +209,11 @@ function flow_draw()
  line(730,100,730,84,dget(3)>0 and 10 or 5) fillp()
  for k=1,#flow_nodes do
   local n=flow_nodes[k] local x,y=n[1],n[2] local kind=n[7]
-  local c=flow==k and 7 or path[k] and 10 or flow_enabled(k) and 12 or 5
+  local enabled=flow_enabled(k)
+  local c=flow==k and 7 or path[k] and 10 or enabled and 12 or 5
   if kind==11 then
-   rectfill(x-7,y-7,x+7,y+7,0) rect(x-7,y-7,x+7,y+7,c)
+   rectfill(x-10,y-10,x+9,y+9,0) rect(x-10,y-10,x+9,y+9,c)
+   if enabled then pal(10,10) achievement_icon(n[8],x-8,y-8) pal(10,15) end
   elseif kind==2 or kind==5 then
    for d=-7,7 do local w=7-abs(d) line(x-w,y+d,x+w,y+d,0) pset(x-w,y+d,c) pset(x+w,y+d,c) end
   else
@@ -211,8 +222,8 @@ function flow_draw()
    rectfill(x-w,y-h,x+w,y+h,0) rect(x-w,y-h,x+w,y+h,c)
    line(x-w+2,y-h+2,x-w+6,y-h+2,kind==0 and 10 or 5)
   end
-  local text=kind==0 and n[6] or tostr(n[5])
-  ui_text(text,x-#text*2,y-2,c)
+  local text=not enabled and "?" or kind==0 and n[6] or tostr(n[5])
+  if kind!=11 or not enabled then ui_text(text,x-#text*2,y-2,c) end
   if flow==k and kind==0 then rect(x-23,y-15,x+23,y+15,10) end
  end
  camera() clip()
@@ -222,8 +233,7 @@ function flow_draw()
  end
  local label="BACK"
  if flow>0 then
-  local n=flow_nodes[flow] label=n[6]
-  if n[7]==11 then label=label..(band(dget(7),shl(1,n[8]-1))!=0 and " / SEEN" or " / NEW") end
+  local n=flow_nodes[flow] label=flow_enabled(flow) and n[6] or "?"
  end
  ui_text(label,2,110,(flow==0 or flow_enabled(flow)) and 7 or 5)
  pair_hint("Node",1,120) key_hint("F","Confirm",54,120)

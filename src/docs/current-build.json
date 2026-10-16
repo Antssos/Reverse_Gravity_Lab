@@ -1,14 +1,14 @@
 {
-  "baseline_main": "2279061",
+  "baseline_main": "37afeb9",
   "branch": "main",
   "capacity": {
-    "tokens": 8171,
+    "tokens": 8132,
     "token_limit": 8192,
-    "characters": 65533,
+    "characters": 65534,
     "character_limit": 65535
   },
   "program_reference_audit": {
-    "programs_inspected": 572,
+    "programs_inspected": 574,
     "distinct_call_targets": 273,
     "unresolved_calls": []
   },
@@ -75,14 +75,14 @@
   "gameplay_launched": false,
   "audio_auditioned": false,
   "runtime_report": null,
-  "practice_sha256": "65f8ffd17967c66f2245b84695b80f7633ffbe3c82721937a28a7e52ffa49606",
+  "practice_sha256": "21085e2e3666135841a000669234736abbb6ee4031f8f4030176f5ebe60545d7",
   "practice_sha256_line_endings": "CRLF",
-  "practice_lf_sha256": "175ae57699985b930399b9b866e004debec0257780a340957a11b88ca22cdc0a",
+  "practice_lf_sha256": "5619ce2cea1bc23a2ec71632752b5929091853fc71ffbec83f3c5355a0ccae00",
   "prior_runtime_validation": {
     "baseline_main": "a4d898e",
     "report": null,
     "note": "Historical main validation predates this UI change; not rerun."
   },
   "boot_decode_fix": "Restore native pixel base initialization; reject unescaped LZ markers in calculation literals during build.",
-  "feature_branch": "codex/boss-hud-art"
+  "feature_branch": "codex/level-entry-achievements"
 }

@@ -501,7 +501,15 @@ cuts={m.start()+1 for m in re.finditer(r'[)\]}]\n(?=[A-Za-z_])',masked)
 lua=''.join(c for i,c in enumerate(lua) if i not in cuts)
 # Quotes delimit tokens themselves; surrounding horizontal padding is optional.
 pieces=re.split(r'("(?:\\.|[^"\\])*")',lua)
-lua=''.join(p if i%2 else p.strip(' \t') for i,p in enumerate(pieces))
+def compact_numbers(part):
+    # PICO-8 signed integer hex literals below 0x8000 have exact decimal forms.
+    # Keep strings and hexadecimal fractions unchanged.
+    def decimal(m):
+        value=int(m[0],16);short=str(value)
+        return short if value<32768 and len(short)<len(m[0]) else m[0]
+    part=re.sub(r'\b0x[0-9a-fA-F]+(?![\w.])',decimal,part)
+    return re.sub(r'(?<![\w.])0\.(\d+)',r'.\1',part)
+lua=''.join(p if i%2 else compact_numbers(p.strip(' \t')) for i,p in enumerate(pieces))
 # Final packaging only: long literals preserve tabs/newlines without JSON escapes.
 # No source transforms may run after this conversion.
 def raw_long_literal(m):
