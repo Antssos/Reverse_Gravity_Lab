@@ -145,7 +145,8 @@ function menu_draw()
    modal_popup(1,"IN DEVELOPMENT",true,main_menu==6 and "NOTICE" or menu_labels[main_menu]) pal(0)
   end
  end
- key_hint("W","",1,120) key_hint("A","",10,120) key_hint("S","",19,120) key_hint("D","Move",28,120)
+ if main_menu==1 then pair_hint("Select",1,120)
+ else key_hint("W","",1,120) key_hint("A","",10,120) key_hint("S","",19,120) key_hint("D","Move",28,120) end
  key_hint("F","Confirm",88,120)
 end
 
@@ -167,8 +168,8 @@ end
 function flow_move(direction)
  flow_confirm=nil
  if menu_exit then menu_exit=direction!=4 return end
- local target=ord("@route_links@",(flow-1)*4+direction)-52
- if target==0 then menu_exit=true else flow=target end
+ if direction<3 then flow=(flow+(direction==1 and -2 or 0))%#flow_nodes+1
+ elseif direction==3 then menu_exit=true end
 end
 
 function flow_enter()
