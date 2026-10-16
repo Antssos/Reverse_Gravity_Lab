@@ -8,6 +8,13 @@ def pack(code,functions,decoder,alphabet_name,literals_name,lookup_name):
  pool=re.search(r'\b'+re.escape(literals_name)+r'=\{([^\n]+)\}',code)
  literals=re.findall(r'"(?:\\.|[^"\\])*"',pool[1]) if pool else []
  literals=[compress(json.loads(v)) if '~' not in json.loads(v) and not json.loads(v).startswith('!!') else json.loads(v) for v in literals]
+ # Expression literals are decoded at runtime too. Reject unescaped LZ
+ # markers here, rather than publishing a cartridge that fails on startup.
+ for value in literals:
+  if value.startswith('!!'):continue
+  for piece in value.split('~')[1:]:
+   if not re.match(r'^[0-9a-f]{5}',piece):
+    raise ValueError('Literal contains an unescaped LZ marker: '+repr(value[:80]))
  values=[json.loads(m[2]) for m in pattern.finditer(code)]+literals
  values=list(dict.fromkeys(v for v in values if v.isascii() and not v.startswith('!!') and len(v)>=16))
  # Train on original programs rather than numeric LZ offsets; the runtime's
