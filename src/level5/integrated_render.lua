@@ -224,10 +224,12 @@ function bridge_backdrop()
   palt() robot_turn(player)
 end
 
-function fifth_gravity()
+function fifth_gravity(x,y)
+ x=x or fifth_left+lab.width*fifth_scale/2
+ y=y or 64
  local points="<2D2DCLC@O4C<C<2"
  line()
  for i=1,16,2 do
-  line(fifth_left+lab.width*fifth_scale/2+ord(points,i)-64,64+(ord(points,i+1)-64)*gravity,6)
+  line(x+ord(points,i)-64,y+(ord(points,i+1)-64)*gravity,6)
  end
 end
