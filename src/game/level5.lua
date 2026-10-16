@@ -83,7 +83,7 @@ function fifth_projectiles()
   b.life-=1 local removed=false
   for step=1,4 do
    integrate(b,0,level.battery_g*gravity,0.25)
-   if (b.friendly or b.counter) and overlap(b,boss) then
+   if (b.friendly or b.counter) and b.x<boss.x+46 and b.x+b.w>boss.x-18 and b.y<boss.y+44 and b.y+b.h>boss.y-20 then
     del(bombs,b) burst(b)
     fifth_damage(b.friendly and fifth_config.damage or fifth_config.counter_damage)
     if fifth_scene_wait then return end
