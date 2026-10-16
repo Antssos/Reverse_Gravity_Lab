@@ -77,7 +77,7 @@ function modal_popup(selected,letter,overlay,caption)
  line(95,91,105,91,12) line(101,89,105,89,7)
  local cx=caption=="NOTICE" and 64 or 51
  if cx==64 then
-  key_hint("P","IS THE ONLY WAY",28,53) ui_text("TO GET MENU",42,66,7)
+  key_hint("P","is the only way",28,53) ui_text("to back menu",42,66,7)
  else line(83,42,83,86,12)
  if caption then
   palt(0,false) palt(15,true) sspr(0,0,16,16,85,52,22,22) palt()

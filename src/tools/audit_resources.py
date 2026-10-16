@@ -28,6 +28,16 @@ def audit(path):
  for m in LITERAL.finditer(code):
   try:v=decode_literal(m)
   except ValueError:continue
+  # The joined pool can reuse the game's LZ decoder with a private separator.
+  tail=re.match(r',("(?:\\.|[^"\\])*")\)',code[m.end():])
+  if tail:
+   marker=json.loads(tail[1])
+   if marker in ('\u3055','\u30bb') and marker in v:
+    pieces=v.split(marker);v=pieces[0]
+    for piece in pieces[1:]:
+     start=len(v)-int(piece[:3],16)
+     for j in range(int(piece[3:5],16)):v+=v[start+j]
+     v+=piece[5:]
   for v in v.split("\t"):
    if re.fullmatch(r'ROM:\d+:\d+',v):
     _,at,n=v.split(':');at=int(at);n=int(n)

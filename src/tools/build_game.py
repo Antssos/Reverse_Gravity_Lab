@@ -517,6 +517,15 @@ if pool:
     if values and all('\t' not in value for value in values) and len(joined)<32767:
         assert joined.split('\t')==values
         replacement=pool_name+'=split('+json.dumps(joined,ensure_ascii=False)+',"\\t",false)'
+        from pack_level3_resources import compress
+        marker=next((c for c in ('\u3055','\u30bb') if c not in joined),None)
+        if marker:
+            packed=compress(joined,marker=marker,minimum=7)
+            decoder='_ut'
+            compact=pool_name+'=split('+decoder+'('+json.dumps(packed,ensure_ascii=False)+','+json.dumps(marker,ensure_ascii=False)+'),"\\t",false)'
+            if len(compact)<len(replacement):
+                print('Literal pool LZ saving:',len(replacement)-len(compact),'characters')
+                replacement=compact
         lua=lua[:pool.start()]+replacement+lua[pool.end():]
         print('Joined literal pool:',len(values),'entries,',len(joined),'characters')
 
