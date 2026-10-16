@@ -61,10 +61,10 @@ def pack(code,excluded=()):
     orders += [sorted(rows,key=lambda row:(row.split('\t')[-1][:n],row)) for n in (2,4,8,16)]
     orders += [list(reversed(order)) for order in orders[:]]
     candidates=[]
-    for order in orders:
+    for order,limit in ((order,limit) for order in orders for limit in (24000,28000,30000,32000)):
         chunks=[];chunk=[];size=0
         for row in order:
-            if size+len(row)+1>30000 and chunk:
+            if size+len(row)+1>limit and chunk:
                 chunks.append('\n'.join(chunk));chunk=[];size=0
             chunk.append(row);size+=len(row)+1
         if chunk:chunks.append('\n'.join(chunk))
@@ -72,7 +72,7 @@ def pack(code,excluded=()):
         # Different UI programs alter the best LZ threshold; choose losslessly.
         for minimum in (6, 7, 8):
             candidates.append([compress(value,'"',minimum) for value in chunks])
-    finalists=sorted(set(map(tuple,candidates)),key=lambda values:sum(map(len,values)))[:6]
+    finalists=sorted(set(map(tuple,candidates)),key=lambda values:sum(map(len,values)))[:10]
     chunks=min(([optimal_chunk(value) for value in values] for values in finalists),
                key=lambda values:sum(map(len,values)))
     prefix='for data in all({'+','.join(json.dumps(s,ensure_ascii=False) for s in chunks)+'}) do\n'

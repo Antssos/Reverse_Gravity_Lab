@@ -7,8 +7,7 @@ achievement_queue={}
 function achievement_icon(id,x,y)
  decode_frame(achievement_arts[id],0x5500,128)
  for dot=0,255 do
-  local c=band(shr(peek(0x5500+flr(dot/2)),dot%2*4),15)
-  if c>0 then pset(x+dot%16,y+flr(dot/16),c) end
+  pset(x+dot%16,y+flr(dot/16),band(shr(peek(0x5500+flr(dot/2)),dot%2*4),15))
  end
 end
 
