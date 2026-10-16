@@ -361,5 +361,5 @@ function credits_draw()
   local slot=flr(tick/3)+1
   text=names[slot] y-=tick%3
  end
- ending_lines(text,y,7)
+ ui_text(text,64-#text*2,y,7)
 end
