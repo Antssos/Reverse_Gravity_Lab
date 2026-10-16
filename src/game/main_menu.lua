@@ -287,7 +287,8 @@ end
 function settings_update(a,d,f,w,s)
  if menu_open==2 then
   if f then
-   credits_page=credits_page%3+1 credits_start=time()
+   credits_page+=1 credits_start=time()
+   if credits_page>3 then menu_open=1 end
   end
   return
  end
@@ -313,7 +314,8 @@ end
 function settings_draw()
  if menu_open==2 then
   credits_draw()
-  ending_reveal(min(2,time()-credits_start)*30,true)
+  ending_reveal((time()-credits_start)*30,true)
+  credits_text()
  
   return
  end
@@ -352,14 +354,13 @@ function credits_draw()
  local big=chr(6,119,6,116)
  print(big..top,64-#top*4,43,10)
  print(big..titles[credits_page+3],36,61,10)
+end
+
+function credits_text()
  local text=credits_page==1 and "welcome to play" or "wscazsos@gmail.com"
- local y=83
  if credits_page==2 then
   -- Entries 3, 4 and 5 are editable name placeholders.
-  local names=split("A Program Duck,Rhynic Studio,3,4,5",",",false)
-  local tick=(time()-credits_start)%15
-  local slot=flr(tick/3)+1
-  text=names[slot] y-=tick%3
+  text=split("A Program Duck,Rhynic Studio,3,4,5",",",false)[(time()-credits_start)\1%5+1]
  end
- ui_text(text,64-#text*2,y,7)
+ ui_text(text,64-#text*2,83,7)
 end
