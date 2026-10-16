@@ -43,7 +43,8 @@ def source(src):
     code=game+'\n'+ability+'\n'+render+'\n'+ending
     code=replace_function(code,'fifth_key','')
     code=re.sub(r'fifth_key\((\d+)\)',r'key_pressed(\1,\1)',code)
-    code=code.replace('fifth_keys={} for k','for k').replace('fifth_keys[k]=stat(28,k)','_ENV[k]=stat(28,k)')
+    # Reward dialogs also synchronize literal keys after consuming an input frame.
+    code=code.replace('fifth_keys={} for k','for k').replace('fifth_keys[','_ENV[')
 
     for name in ('fifth_support','fifth_deploy'):code=replace_function(code,name,'')
     code=code.replace('fifth_deploy(s)','deploy_update()').replace('fifth_full_map()','fifth_world(128/lab.height)')

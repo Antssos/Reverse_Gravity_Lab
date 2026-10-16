@@ -2,16 +2,22 @@
 import re,json,hashlib
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
+LITERAL=re.compile(r'"(?:\\.|[^"\\])*"|\[(=*)\[(.*?)\]\1\]',re.S)
+
+def decode_literal(match):
+ return match[2].removeprefix('\n') if match[1] is not None else json.loads(match[0])
 
 
 def audit(path):
  cart=Path(path).read_text(encoding='utf-8')
  code=cart.split('__lua__\n')[1].split('\n__gfx__')[0]
  ids=json.loads((ROOT/'tmp/game-identifiers.json').read_text(encoding='utf-8'))
+ masked=LITERAL.sub(lambda m:' '*len(m[0]),code)
  def literal(name):
-  m=re.search(r'\b'+re.escape(ids.get(name,name))+r'=("(?:\\.|[^"\\])*")',code)
+  head=re.search(r'\b'+re.escape(ids.get(name,name))+r'=(?!=)',masked)
+  m=LITERAL.match(code,head.end()) if head else None
   if not m:raise ValueError(name+' missing')
-  return json.loads(m[1])
+  return decode_literal(m)
  def part(s,name):return s.split('__'+name+'__\n')[1].split('\n__')[0].strip().splitlines()
  alphabet=literal('pixel_alphabet');pairs=literal('pixel_pairs')
  vocab=list('0123456789abcdef~');lookup={c:i for i,c in enumerate(alphabet)}
@@ -19,8 +25,8 @@ def audit(path):
  gfx=''.join(part(cart,'gfx'))
  rom=bytes(int(gfx[i+1]+gfx[i],16) for i in range(0,len(gfx),2))+bytes.fromhex(''.join(part(cart,'map')))+bytes.fromhex(''.join(part(cart,'gff')))
  values=[]
- for m in re.finditer(r'"(?:\\.|[^"\\])*"',code):
-  try:v=json.loads(m[0])
+ for m in LITERAL.finditer(code):
+  try:v=decode_literal(m)
   except ValueError:continue
   if re.fullmatch(r'ROM:\d+:\d+',v):
    _,at,n=v.split(':');at=int(at);n=int(n)
