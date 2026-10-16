@@ -12,6 +12,10 @@ def pack(code):
   alias=next(v for v in candidates if v not in used);used.add(alias);aliases[name]=alias
  pattern=re.compile(r'\b('+'|'.join(map(re.escape,aliases))+r')\b')
  for i,text in enumerate(parts):
-  if not i%2 or re.match(r'"(?:[0-6]\||[sicrvjw]:|!?[A-Za-z_]\w*:)',text):
+  if i%2 and re.match(r'"!?[A-Za-z_]\w*:',text) and not re.match(r'"[sicrvjw]:',text):
+   # Record values such as step:span mean the literal string "pan".
+   # They can coincide with a Lua local name (span) and must stay unchanged.
+   parts[i]=re.sub(r'(?P<prefix>^"!?|\|)(?P<key>[A-Za-z_]\w*)(?=:)',lambda m:m['prefix']+aliases.get(m['key'],m['key']),text)
+  elif not i%2 or re.match(r'"(?:[0-6]\||[sicrvjw]:)',text):
    parts[i]=pattern.sub(lambda m:aliases[m[0]],text)
  return ''.join(parts),aliases
