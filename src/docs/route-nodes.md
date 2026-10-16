@@ -1,19 +1,12 @@
-# Numbered route graph
+# 关卡流程图节点
 
-The graph keeps its original node styling, selected outlines, status markers, directional navigation and proportional scroll indicator. Green handwritten notes are not rendered.
+节点数据来自 `src/game/main_menu.lua`，结构化副本见 `route-nodes.json`。
 
-Main route:
+主线使用 3px 灰线；礼物、成就和结局支线使用 1px 线。
+G1 至 G4 从相邻主线节点之间的灰线中点向下连接。
+C3.1 使用菱形，上接 Luna 成就，右接 LEVEL 4；不再显示 F1。
+M5.2 分为 D5.3 → F2（Terra）及虚线下分支 D5.4 → F3（Sol）。
+F3 在 F2 下方，Sol 成就位于 F3 右上方。
+D5.3 和 D5.4 分别指定对应的结局。
 
-LEVEL 1 -> D1.1 -> M1.1 -> D1.2 -> M1.2 -> D1.3 -> LEVEL 2 -> M2.1 -> LEVEL 3 -> D3.1 -> M3.1 -> D3.2 -> M3.2 -> C3.1 -> LEVEL 4 -> D4.1 -> M4.1 -> D4.2 -> LEVEL 5 -> D5.1 -> M5.1 -> D5.2 -> M5.2 -> D5.3.
-
-G1 branches below LEVEL 2; G2 below D3.1; G3 below D4.1; G4 below D5.1. The existing dotted gift line is preserved.
-
-C3.1 branches to F1 (Luna). D5.3 branches to F2 (Terra) and F3 (Sol). All F nodes use the same 41x25 frame as LEVEL headers. Each ending connects vertically to its own achievement above it. There are no ordinary achievement placeholders.
-
-D = dialogue/animation; M = movement; G = gift; C = choice. Labels show only these identifiers, not the handwritten green notes. Stage headers remain explicit even where their initial state duplicates the next node.
-
-Node records are in game/main_menu.lua and mirrored in route-nodes.json. To attach a future achievement, add a child of the named node above its x position, action 11 and its achievement ID, keeping the three ending achievement records last for gallery navigation.
-
-Granular entries distinguish the first-level introduction, first-full charge instruction and second collection segment; third-level pre/post-EVE support; fifth-level phase animation versus active phase-two movement.
-
-Build: python src/tools/build_game.py --skip-runtime-check. No runtime tests requested.
+本次仅执行跳过运行检查的构建，未启动游戏测试。
