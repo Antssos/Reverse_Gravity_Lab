@@ -168,8 +168,8 @@ end
 function flow_move(direction)
  flow_confirm=nil
  if menu_exit then menu_exit=direction!=4 return end
- if direction<3 then flow=(flow+(direction==1 and -2 or 0))%#flow_nodes+1
- elseif direction==3 then menu_exit=true end
+ local target=ord("@route_links@",(flow-1)*4+direction)-52
+ if target==0 then menu_exit=true else flow=target end
 end
 
 function flow_enter()

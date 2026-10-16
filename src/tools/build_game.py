@@ -337,14 +337,23 @@ base_restore=rom_bootstrap(rom_art)
 first=first.replace('function start_round()\n','function start_round()\n restore_base()\n')
 lua='\n'.join([pixel_helpers(first+motif_helpers+warehouse+third_art+delta_frames('title_frames')+base_restore),unpack_helper,base_restore,logic_helpers,motif_helpers,assets,first,industrial,delta_frames('title_frames'),cinematic,second,
  briefing,briefing_logic,warehouse,third_art,third])
-# Derive directional navigation from the graph positions at build time.
-# A missing upward neighbor selects Back; all other edges stop in place.
+# Walk each branch in visual order before continuing to the next branch.
 route_links=[]
 def route_neighbors(match):
     rows=[row.split('|') for row in match[1].split(';')]
     points=[(int(row[0]),int(row[1])) for row in rows]
+    order=[]
+    def visit(parent):
+        children=[i for i,row in enumerate(rows) if int(row[2])==parent]
+        for i in sorted(children,key=lambda i:(points[i],i)):
+            order.append(i);visit(i+1)
+    visit(0)
+    assert sorted(order)==list(range(len(rows)))
     for index, row in enumerate(rows):
         for axis, sign in ((0,-1),(0,1),(1,-1),(1,1)):
+            if axis==0:
+                route_links.append(chr(53+order[(order.index(index)+sign)%len(order)]))
+                continue
             choices=[]
             for other, point in enumerate(points):
                 forward=(point[axis]-points[index][axis])*sign
