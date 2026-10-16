@@ -1,5 +1,7 @@
 -- The fourth level opens the reserved warehouse corridors.
 function start_fourth(retry)
+ -- Restore the base-bank song and instruments after loading stage-three art.
+ reload(0x3100,0x3100,0x1200)
  local entry=checkpoint entry.x=228 entry.y=32
  bridge_age=true start_third()
  stage=4 round_enter(4) eva=nil dialog=nil p_before=stat(28,19)
