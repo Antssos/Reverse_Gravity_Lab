@@ -1,13 +1,14 @@
 -- Shared by the photo wall and every in-game unlock. IDs are one-based.
-achievement_arts=split("07707c007c000770,0bb0b33bb3cb0bb0,09909aa99aa90990",",",false)
+achievement_arts={"f0500607c017c007065007500617b0060c~00815d~0100a27a0060c37100c70060c37a02627300650162706a036f050","f0503c90472c604b4c40015b0c071c01300c3b4c060c2001261b3c031c0110010c4b1c230c0110011c2b0c530110012c0b1c430c0120014c330c0130014c032b0c0140013c230c016001360c03019031f050","6009e00990091049200940293a09040950190a370a090440191a371a0940190a570a090410390a471a09041910193a072a090430295a190440293a1904500469145009044914094009203420098009e00970"}
 achievement_labels=split("LUNA / WALK AWAY,TERRA / ALL GIFTS,SOL / GIFT LEFT BEHIND")
+achievement_names=split("LUNA,TERRA,SOL")
 achievement_queue={}
 
 function achievement_icon(id,x,y)
- local art=achievement_arts[id]
- for dot=0,15 do
-  local c=tonum("0x"..sub(art,dot+1,dot+1))
-  if c>0 then pset(x+dot%4,y+flr(dot/4),c) end
+ decode_frame(achievement_arts[id],0x5500,128)
+ for dot=0,255 do
+  local c=band(shr(peek(0x5500+flr(dot/2)),dot%2*4),15)
+  if c>0 then pset(x+dot%16,y+flr(dot/16),c) end
  end
 end
 
@@ -34,9 +35,9 @@ function achievement_draw()
  if peek(0x5f11)==12 then
   pal(split("15,2,14,4,5,6,12,8,6,6,14,1"))
  end
- rectfill(0,108,126,127,1)
- rect(3,113,10,120,7) achievement_icon(achievement_toast,5,115)
- ui_text("ACHIEVEMENT UNLOCKED",14,111,7)
- ui_text(achievement_labels[achievement_toast],14,120,7)
+ local text=achievement_names[achievement_toast]
+ local x=125-#text*4
+ rectfill(x-3,117,127,127,1)
+ ui_text(text,x,120,7)
  pal(0)
 end

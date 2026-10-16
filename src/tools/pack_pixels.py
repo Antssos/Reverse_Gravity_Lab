@@ -27,7 +27,7 @@ def helpers(source):
     global PAIRS,VOCAB,PREFIXES,PIXEL_SOURCES
     PACKED_SOURCES.clear()
     PIXEL_SOURCES=set(re.findall(r'\bdecode_frame\("([0-9a-f~]+)"',source))
-    for match in re.finditer(r'\b(?:title_frames|tutorial_frames)=([^\n]+)',source):
+    for match in re.finditer(r'\b(?:title_frames|tutorial_frames|achievement_arts)=([^\n]+)',source):
         PIXEL_SOURCES.update(re.findall(r'"([0-9a-f~]+)"',match[1]))
     values=[v for v in re.findall(r'"([0-9a-f~]+)"',source) if len(v)>=32]
     ids={c:i for i,c in enumerate(BASE)}

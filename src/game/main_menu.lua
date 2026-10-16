@@ -72,9 +72,9 @@ function menu_update()
  if main_menu==4 and menu_open then
   if p or f then menu_open=false return end
   local offset=(d and 1 or 0)-(a and 1 or 0)
-  if key_pressed(26,"mw") then offset-=14 end
-  if key_pressed(22,"ms") then offset+=14 end
-  photo=(photo+offset-1)%140+1 return
+  if key_pressed(26,"mw") then offset-=4 end
+  if key_pressed(22,"ms") then offset+=4 end
+  photo=(photo+offset-1)%12+1 return
  end
  if main_menu==5 and menu_open then
   settings_update(a,d,f,p) return
@@ -98,7 +98,7 @@ function menu_update()
    else menu_open=false end
   end
  elseif a!=d then main_menu=(main_menu+(a and -2 or 0))%6+1
- elseif f then menu_open=1 flow=0 photo=1 settings_row=1 settings_edit=false if main_menu==1 then flow_prepare() end end
+ elseif f then menu_open=1 flow=0 photo=1 settings_row=1 if main_menu==1 then flow_prepare() end end
 end
 
 function menu_draw()
@@ -231,11 +231,13 @@ end
 
 function photo_draw()
  cls(0) ui_text("ACHIEVEMENTS",5,4,10)
- for i=1,140 do
-  local x=1+(i-1)%14*9 local y=16+flr((i-1)/14)*9
-  rect(x,y,x+7,y+7,i==photo and 10 or 5)
+ for i=1,12 do
+  local x=10+(i-1)%4*27 local y=18+flr((i-1)/4)*29
+  local c=i==photo and 10 or 5
+  rect(x,y,x+25,y+25,c) rect(x+1,y+1,x+24,y+24,c)
+  rect(x+3,y+3,x+22,y+22,5)
   if i<=3 then
-   achievement_icon(i,x+2,y+2)
+   achievement_icon(i,x+5,y+5)
   end
  end
  local label=photo<=3 and achievement_labels[photo] or "UNEXPOSED FRAME"
@@ -246,14 +248,16 @@ end
 
 function settings_update(a,d,f,p)
  if p then menu_open=false return end
+ local w=key_pressed(26,"mw") local s=key_pressed(22,"ms")
+ if w!=s then settings_row=(settings_row+(w and -2 or 0))%8+1 end
  if f then
   if settings_row==8 then menu_open=false
   elseif settings_row==7 then for i=1,6 do dset(24+i,0) end
-  else settings_edit=not settings_edit end
+  end
  end
  if a==d then return end
  local delta=a and -1 or 1
- if not settings_edit then settings_row=(settings_row+delta-1)%8+1 return end
+ if settings_row>6 then return end
  local i=settings_row local value=setting_value(i)
  if i==1 or i==6 then
   local options=split("0.5,1,2,4,10") local at=2
@@ -270,7 +274,7 @@ function settings_draw()
  for i=1,8 do
   local y=20+(i-1)*10 local selected=settings_row==i
   rectfill(4,y-2,123,y+6,selected and 1 or 0)
-  if selected then line(4,y-2,4,y+6,settings_edit and 12 or 10) end
+  if selected then line(4,y-2,4,y+6,10) end
   ui_text(labels[i],9,y,selected and 7 or 6)
   if i<=6 then
    local text=tostr(setting_value(i))..((i==1 or i==6) and "x" or "")
@@ -279,6 +283,5 @@ function settings_draw()
  end
  line(4,101,123,101,5)
  ui_text("AUTO SAVED",6,106,12)
- pair_hint(settings_edit and "Value" or "Row",1,120)
- key_hint("F",settings_edit and "Done" or "Edit",56,120) key_hint("P","Back",94,120)
+ key_hint("W/S","Move",1,120) pair_hint("Set",48,120) key_hint("P","Back",94,120)
 end

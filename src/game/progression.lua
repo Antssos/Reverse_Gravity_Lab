@@ -118,10 +118,10 @@ function draw_reward()
 end
 function choice_boxes(selected,left,right)
  for i=1,2 do
-  local x=21+(i-1)*30 local c=selected==i and (main_menu and 15 or 12) or 7
+  local x=21+(i-1)*30 local c=selected==i and (main_menu and 10 or 12) or 5
   rect(x,78,x+29,93,c)
   local label=i==1 and left or right
-  ui_text(label,x+15-#label*2,84,7)
+  ui_text(label,x+15-#label*2,84,main_menu and 10 or 7)
  end
 end
 function collect_cell(who,b)

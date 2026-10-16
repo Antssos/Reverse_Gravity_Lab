@@ -1,52 +1,57 @@
 {
-  "baseline_main": "0bd6b7e",
-  "branch": "codex/fifth-transition-fix",
+  "baseline_main": "a4d898e",
+  "branch": "main",
   "capacity": {
     "tokens": 8169,
     "token_limit": 8192,
-    "characters": 65454,
+    "characters": 65495,
     "character_limit": 65535
   },
   "program_reference_audit": {
-    "programs_inspected": 573,
-    "distinct_call_targets": 272,
+    "programs_inspected": 570,
+    "distinct_call_targets": 273,
     "unresolved_calls": []
   },
   "rom_resources": {
-    "bytes": 12502,
+    "bytes": 12533,
     "streams": [
       {
         "offset": 0,
-        "bytes": 3327,
-        "encoded_sha256": "4fe510e6d6a6dc3bb0e015f5e86f539f98825c8989c9d1669e17989b894afe8b"
+        "bytes": 3364,
+        "encoded_sha256": "53fd70c3250cf7aa018997410a60c1fcc65325f1833423cb38cc04fc725309cc"
       },
       {
-        "offset": 3327,
-        "bytes": 2894,
-        "encoded_sha256": "c3a8e4973fabd7e7d5c6d0f5cd9d0d3e6759d43ce9062c657e0e3422fc412643"
+        "offset": 3364,
+        "bytes": 2881,
+        "encoded_sha256": "59649a68df78c87a9c49c2e798fa053e58bc618c36aed19ba0c9e68e99241b30"
       },
       {
-        "offset": 6221,
-        "bytes": 2834,
-        "encoded_sha256": "4ff7b157d88870d4f055a86533f114a64dec5c1a01d3ed8d2cbf79f18879b01a"
+        "offset": 6245,
+        "bytes": 2830,
+        "encoded_sha256": "6a593efdaf7c39457bdd60afe84cbd95781473e27c398d02d5f34abccd79ea65"
       },
       {
-        "offset": 9055,
-        "bytes": 2020,
-        "encoded_sha256": "1fe1db4933602ea75cda360da60b6568cd13c00b61361fd1d68c7c15887a4375"
+        "offset": 9075,
+        "bytes": 1994,
+        "encoded_sha256": "20fe8b64e518477c612bb05d455d7fc827b2fb4aed0a7a825ce6b4efc23ff1cc"
       },
       {
-        "offset": 11075,
-        "bytes": 1294,
-        "encoded_sha256": "f3ce842c9c2d8e7541663f308091919997e0f30b6697d516e18cb7261cc94096"
+        "offset": 11069,
+        "bytes": 1283,
+        "encoded_sha256": "694516694475ca7664b35a0cfe3912970e56d0af25c6f7f587155f5a13902f40"
       },
       {
-        "offset": 12369,
-        "bytes": 133,
-        "encoded_sha256": "d5a41cbeb257b76d671ffadb3d9ac234f5b4fad4ebb60129ab4829020c1e3f6b"
+        "offset": 12352,
+        "bytes": 132,
+        "encoded_sha256": "7554aa0ed13eb0aaae136d8c7211b077354dccaffe2256f95a8d3ff9c7b309b6"
+      },
+      {
+        "offset": 12484,
+        "bytes": 49,
+        "encoded_sha256": "8f4ee19721a093a5cdbc93514c330dce16eacba20bc398ecdbea068b39071fb8"
       }
     ],
-    "code_characters_saved": 12438
+    "code_characters_saved": 12459
   },
   "source_resource_round_trip": {
     "base_sprite": {
@@ -70,14 +75,14 @@
   "gameplay_launched": false,
   "audio_auditioned": false,
   "runtime_report": null,
-  "practice_sha256": "bb337f2065ddf6d7f73221476ede482746cb482bf41b31b9896b6b64cba3ae12",
-  "practice_sha256_line_endings": "file bytes; practice_lf_sha256 uses Git-normalized LF",
-  "practice_lf_sha256": "65c40e5bc071a226a8498c24dd88e5f53173bae5abaa297682bc90240dd9624c",
-  "feature_commit": "0bd6b7e",
+  "practice_sha256": "d731596aaf11ccd8e83795429631b47944eddbbfaf73bd10b94388f211833200",
+  "practice_sha256_line_endings": "CRLF",
+  "practice_lf_sha256": "56c3235facb06529c0829ae2cd59178a40e170819691cdf9222ccda2da7dd6cd",
   "prior_runtime_validation": {
-    "baseline_main": "bc9b463",
-    "report": "fifth-validation.md",
-    "note": "Passed before achievement toast merge; not rerun for this build."
+    "baseline_main": "a4d898e",
+    "report": null,
+    "note": "Historical main validation predates this UI change; not rerun."
   },
-  "boot_decode_fix": "Restore native pixel base initialization; reject unescaped LZ markers in calculation literals during build."
+  "boot_decode_fix": "Restore native pixel base initialization; reject unescaped LZ markers in calculation literals during build.",
+  "feature_branch": "codex/achievement-gallery-polish"
 }
