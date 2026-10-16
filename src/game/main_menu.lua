@@ -145,8 +145,7 @@ function menu_draw()
    modal_popup(1,"IN DEVELOPMENT",true,main_menu==6 and "NOTICE" or menu_labels[main_menu]) pal(0)
   end
  end
- if main_menu==1 then pair_hint("Select",1,120)
- else key_hint("W","",1,120) key_hint("A","",10,120) key_hint("S","",19,120) key_hint("D","Move",28,120) end
+ key_hint("W","",1,120) key_hint("A","",10,120) key_hint("S","",19,120) key_hint("D","Move",28,120)
  key_hint("F","Confirm",88,120)
 end
 
