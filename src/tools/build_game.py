@@ -520,6 +520,22 @@ if pool:
         lua=lua[:pool.start()]+replacement+lua[pool.end():]
         print('Joined literal pool:',len(values),'entries,',len(joined),'characters')
 
+# Native calls can share short builtin aliases; packed programs and literals stay exact.
+parts=re.split(r'("(?:\\.|[^"\\])*")',lua)
+native=''.join(parts[::2])
+counts={name:len(re.findall(r'\b'+name+r'(?=\s*\()',native)) for name in ('all','rectfill','split','flr','sspr','sub','add','palt','del')}
+counts.update({name:len(re.findall(r'\b'+name+r'\b',native)) for name in ('true','false')})
+used=set(re.findall(r'\b\w+\b',native));native_aliases={}
+for name,count in counts.items():
+    if (len(name)-2)*count-len(name)-5<5:continue
+    alias=next('_'+chr(97+i) for i in range(26) if '_'+chr(97+i) not in used)
+    used.add(alias);native_aliases[name]=alias
+if native_aliases:
+    pattern=re.compile(r'\b('+'|'.join(native_aliases)+r')\b')
+    lua=''.join(part if i%2 else pattern.sub(lambda m:native_aliases[m[0]],part) for i,part in enumerate(parts))
+    lua=' '.join(alias+'='+name for name,alias in native_aliases.items())+'\n'+lua
+    print('Native builtin aliases:',','.join(native_aliases))
+
 (tmp/'rom-resources.json').write_text(json.dumps(rom_manifest,indent=2),encoding='utf-8')
 from radio_audio import with_scan
 from ending_audio import with_ending_theme

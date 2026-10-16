@@ -101,7 +101,7 @@ function menu_update()
   if flow_confirm and time()>flow_confirm then
    flow_confirm=nil
    if main_menu==4 then
-    if photo<=#achievement_arts then main_menu=1 flow_prepare() flow=#flow_nodes-3+photo end
+    if photo<=#achievement_arts then main_menu=1 flow_prepare() flow=#flow_nodes-#achievement_arts+photo end
    elseif flow_nodes[flow][10] or flow_nodes[flow][7]==11 then flow_enter() end
   elseif f then
    if flow_confirm then
@@ -109,9 +109,9 @@ function menu_update()
     local tab=main_menu
     if dget(6)==6 then
      for reset=0,7 do dset(reset,0) end
-     dset(31,0) achievement_queue={} achievement_toast=nil
+     dset(31,0) dset(32,0) achievement_queue={} achievement_toast=nil
      menu_start(false,1) menu_begin() main_menu=tab menu_open=1
-    else dset(6,6) dset(31,2^#achievement_arts-1) end
+    else dset(6,6) dset(31,2^#achievement_arts-1) dset(32,7) end
     local selected=flow flow_prepare() flow=selected
    else flow_confirm=time()+0.3 end
   end
@@ -153,7 +153,7 @@ end
 
 -- x, y, parent, entry chapter, glyph, label, entry action, action argument, optional achievement ID.
 function flow_prepare()
- flow_nodes=dialog_rows("24|60|0|1|1|LEVEL 1|0|0;70|60|1|1|D1.1|0|12|intro;112|60|2|1|M1.1|0|13|1;154|60|3|1|D1.2|0|12|delivery;196|60|4|1|M1.2|0|13|2;238|60|5|1|D1.3|0|1|0;288|60|6|2|2|LEVEL 2|0|1;318|88|7|2|G1|0|2|1;338|60|7|2|M2.1|0|13|1;388|60|9|3|3|LEVEL 3|0|0;438|60|10|3|D3.1|0|13|0;463|88|11|3|G2|0|2|2;488|60|11|3|M3.1|0|13|1;530|60|13|3|D3.2|0|4|0;572|60|14|3|M3.2|0|13|2;614|60|15|3|C3.1|0|5|0;664|60|16|4|4|LEVEL 4|0|0;714|60|17|4|D4.1|0|13|0;739|88|18|4|G3|0|2|3;764|60|18|4|M4.1|0|13|1;806|60|20|4|D4.2|0|6|0;856|60|21|5|5|LEVEL 5|0|0;906|60|22|5|D5.1|0|7|0;931|88|23|5|G4|0|2|4;956|60|23|5|M5.1|0|13|1;998|60|25|5|D5.2|0|8|0;1040|60|26|5|M5.2|0|8|1;1082|60|27|5|D5.3|0|9|Terra;1082|88|27|5|D5.4|0|9|Sol;614|32|16|3|A1|LUNA|11|Luna|1;1138|60|28|5|A2|TERRA|11|Terra|2;1138|88|29|5|A3|SOL|11|Sol|3")
+ flow_nodes=dialog_rows("24|60|0|1|1|LEVEL 1|0|0;70|60|1|1|D1.1|0|12|intro;112|60|2|1|M1.1|0|13|1;154|60|3|1|D1.2|0|12|delivery;196|60|4|1|M1.2|0|13|2;238|60|5|1|D1.3|0|1|0;288|60|6|2|2|LEVEL 2|0|1;318|88|7|2|G1|0|2|1;338|60|7|2|M2.1|0|13|1;388|60|9|3|3|LEVEL 3|0|0;438|60|10|3|D3.1|0|13|0;463|88|11|3|G2|0|2|2;488|60|11|3|M3.1|0|13|1;530|60|13|3|D3.2|0|4|0;572|60|14|3|M3.2|0|13|2;614|60|15|3|C3.1|0|5|0;664|60|16|4|4|LEVEL 4|0|0;714|60|17|4|D4.1|0|13|0;739|88|18|4|G3|0|2|3;764|60|18|4|M4.1|0|13|1;806|60|20|4|D4.2|0|6|0;856|60|21|5|5|LEVEL 5|0|0;906|60|22|5|D5.1|0|7|0;931|88|23|5|G4|0|2|4;956|60|23|5|M5.1|0|13|1;998|60|25|5|D5.2|0|8|0;1040|60|26|5|M5.2|0|8|1;1082|60|27|5|D5.3|0|9|Terra;1082|88|27|5|D5.4|0|9|Sol;614|32|16|3|A1|A1 : LUNA|11|Luna|1;1124|60|28|5|A2|A2 : TERRA|11|Terra|2;1124|88|29|5|A3|A3 : SOL|11|Sol|3;1180|60|31|5|A4|A4 : UNDELIVERED LETTER|11|Letter|4")
  local unlocked=dget(6)==6
  flow_width=128
  for i=1,#flow_nodes do
@@ -161,7 +161,8 @@ function flow_prepare()
   flow_width=max(flow_width,n[1]+24)
   if n[7]==0 and n[4]==stage then flow=i end
   if n[6]==0 then n[6]=n[5] end
-  n[10]=unlocked n[11]=unlocked and 11 or 5
+  n[10]=unlocked or n[7]==11 and band(dget(31),shl(1,n[9]-1))!=0
+  n[11]=n[10] and 11 or 5
  end
  flow_x=mid(0,flow_nodes[flow][1]-64,flow_width-128)
 end
@@ -200,7 +201,7 @@ function flow_enter()
  elseif k==5 then
   dialog=nil run.done[3]=true state="choice" choice=nil choice_ready=false
   reload(0x3100,0x3100,0x1200) music(7,0,7)
- elseif k==6 then run.seen.fourth_bridge=nil dialog=nil scene_begin("bridge")
+ elseif k==6 then run.seen.fourth_bridge=nil dialog=nil scene_begin("bridge",true)
  elseif k==7 then fifth_talk("intro")
  elseif k==8 or k==9 then
   fifth_story=nil fifth_phase_begin(k==8 and 2 or 3)
@@ -220,10 +221,14 @@ function flow_draw()
   local n=flow_nodes[i] local p=flow_nodes[n[3]]
   if p then
    if n[7]==9 and n[8]=="Sol" then gift_end=p[1] fillp(0x5a5a) line(p[1],p[2],p[1],102,5) line(p[1],n[2],n[1],n[2],5) fillp()
-   elseif n[2]==p[2] and n[7]!=11 then rectfill(p[1],n[2]-1,n[1],n[2]+1,5)
+   elseif n[2]==p[2] then rectfill(p[1],n[2]-1,n[1],n[2]+1,5)
    else line(p[1],p[2],n[1],p[2],5) line(n[1],p[2],n[1],n[2],5) end
   end
   if n[7]==2 then fillp(0x5a5a) line(n[1],n[2]+10,n[1],102,5) fillp() end
+  if n[7]==11 and n[9]<4 then
+   local last=flow_nodes[#flow_nodes]
+   line(n[1],n[2],last[1],n[2],5) line(last[1],n[2],last[1],last[2],5)
+  end
  end
  fillp(0x5a5a) line(flow_nodes[8][1],102,gift_end,102,5) fillp()
  for k=1,#flow_nodes do
@@ -270,10 +275,10 @@ function photo_draw()
   local c=i==photo and not menu_exit and 10 or 5
   rect(x,y,x+25,y+25,c) rect(x+1,y+1,x+24,y+24,c)
   rect(x+3,y+3,x+22,y+22,c)
-  if i<=3 and band(dget(31),shl(1,i-1))!=0 then achievement_icon(i,x+5,y+5)
+  if i<=#achievement_arts and band(dget(31),shl(1,i-1))!=0 then achievement_icon(i,x+5,y+5)
   else ui_text("?",x+11,y+10,c) end
  end
- local unlocked=photo<=3 and band(dget(31),shl(1,photo-1))!=0
+ local unlocked=photo<=#achievement_arts and band(dget(31),shl(1,photo-1))!=0
  rectfill(4,106,123,118,1) line(4,106,4,118,10)
  ui_text(unlocked and achievement_labels[photo] or "?",6,108,10)
  ui_text(unlocked and "RECORDED" or "NOT RECORDED",6,114,13)

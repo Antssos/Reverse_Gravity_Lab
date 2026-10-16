@@ -28,6 +28,12 @@ function scene_begin(kind,phase)
  scene={kind=kind,age=0,step="pan"} scene_f=stat(28,9)
  deployed=nil reward_open=false dialog=nil
  if kind=="bridge" then
+  if phase then
+   player.x=gate.x+gate.w/2-player.w/2 player.y=gate.y+gate.h
+   cam_x=0 cam_y=0
+  end
+  player.vx=0 player.vy=0 player.ride=nil gravity=-1
+  scene.rotation=0.5
   bridge_entry={run=run,charge=charge,gravity=1}
   if run.seen.fourth_bridge then scene_bridge_enter() return end
   state="fourth_end" scene.step="signal" radio_begin()
@@ -93,6 +99,9 @@ function scene_update()
      scene_bridge_depart()
     else s.page=bridge_pages[s.index] end
    end
+  elseif s.step=="turn" then
+   s.rotation=s.age<24 and 0.5*(1-s.age/24) or 0.5*mid(0,(s.age-36)/24,1)
+   if s.age>=60 then s.step="rise" s.age=0 gravity=-1 end
   elseif s.step=="rise" then
    player.y=s.from_y-s.age*1.5 player.vx=0 player.vy=-1.5
    cam_y=player.y-64
@@ -143,7 +152,7 @@ function scene_update()
 end
 
 function scene_bridge_depart()
- local s=scene s.step="rise" s.age=0 s.page=nil gravity=-1
+ local s=scene s.step="turn" s.age=0 s.page=nil gravity=-1
  s.from_y=player.y
 end
 function scene_sol_depart()

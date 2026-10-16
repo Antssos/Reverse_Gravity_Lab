@@ -35,7 +35,11 @@ function ending_present_update()
  if e.mail>=2 and e.mail<32 then e.mail+=1 end
  if e.age<1200 then return true end
  if edge then
-  if e.mail==1 then e.mail=2
+  if e.mail==1 then
+   e.mail=2
+   local id=ending=="Luna" and 1 or ending=="Terra" and 2 or 3
+   dset(32,bor(dget(32),shl(1,id-1)))
+   if dget(32)==7 then achievement_unlock(4) end
   elseif e.age>=1500 and e.mail==0 then e.mail=1 end
  end
  return true
@@ -94,9 +98,9 @@ function ending_title(ink,accent)
  end
 end
 
-function ending_reveal(t)
+function ending_reveal(t,left)
  for y=0,15 do for x=0,15 do
-  if (x*7+y*11)%31>t then rectfill(x*8,y*8,x*8+7,y*8+7,0) end
+  if (left and x*2+y%4 or (x*7+y*11)%31)>t then rectfill(x*8,y*8,x*8+7,y*8+7,0) end
  end end
 end
 
