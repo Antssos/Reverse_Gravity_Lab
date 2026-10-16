@@ -12,7 +12,7 @@ function menu_begin()
  end
  main_menu=1 menu_open=false
  while stat(30) do local key=stat(31) end
- mf=1 ma=0 md=0 p=1 back=1 mw=0 ms=0
+ menu_keys={} menu_keys[5]=1 menu_keys[9]=1 menu_keys[19]=1
 end
 function menu_bytes(addr,data)
  if (data) poke(addr,ord(data,1,8192))
@@ -63,9 +63,9 @@ function menu_start(resume,n)
  f_before=true reward_f=true interact_before=true scene_f=true
 end
 
-function menu_pressed(key,field)
- local age=stat(28,key) and (_ENV[field] or 0)+1 or 0
- _ENV[field]=age
+function menu_pressed(key)
+ local age=stat(28,key) and (menu_keys[key] or 0)+1 or 0
+ menu_keys[key]=age
  return age==1 or key!=9 and key!=19 and key!=5 and age>9 and age%4==2 or age==0 and menu_taps[key] or false
 end
 function menu_update()
@@ -75,15 +75,15 @@ function menu_update()
   local k=ord(stat(31)) if k<97 then k+=32 end
   k-=93 menu_taps[k]=true
  end
- if menu_pressed(19,"p") then extcmd("pause") return end
- local p=menu_pressed(5,"back")
- local a=menu_pressed(4,"ma") local d=menu_pressed(7,"md")
- local f=menu_pressed(9,"mf")
+ if menu_pressed(19) then extcmd("pause") return end
+ local p=menu_pressed(5)
+ local a=menu_pressed(4) local d=menu_pressed(7)
+ local f=menu_pressed(9)
  if main_menu==4 and menu_open then
   if p then menu_open=false return end
   local offset=(d and 1 or 0)-(a and 1 or 0)
-  if menu_pressed(26,"mw") then offset-=4 end
-  if menu_pressed(22,"ms") then offset+=4 end
+  if menu_pressed(26) then offset-=4 end
+  if menu_pressed(22) then offset+=4 end
   photo=(photo+offset-1)%12+1 return
  end
  if main_menu==5 and menu_open then
@@ -245,7 +245,7 @@ function settings_update(a,d,f,p)
   return
  end
  if p then menu_open=false return end
- local w=menu_pressed(26,"mw") local s=menu_pressed(22,"ms")
+ local w=menu_pressed(26) local s=menu_pressed(22)
  if w!=s then settings_row=(settings_row+(w and -2 or 0))%8+1 end
  if f then
   if settings_row==8 then menu_open=2
