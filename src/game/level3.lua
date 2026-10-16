@@ -288,7 +288,7 @@ function eva_update()
  end
  if frame>=c.next then
   local kind=choose_type(rnd())
-  spawn_battery(kind,{x=c.x+c.w+4,y=c.y+c.h/2,dir=1})
+  spawn_battery(kind,{x=c.x+c.w+4,y=c.y+c.h/2,dir=1,multiplier=setting_value(1)})
   c.next=frame+third.eva_interval
  end
 end

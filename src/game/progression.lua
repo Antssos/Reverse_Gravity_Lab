@@ -5,11 +5,17 @@ function round_enter(n)
  if run.done[n-1] and not run.picked[n-1] and not run.expired[n-1] then run.pending=n-1 end
  lab=lab or {}
  level.capacity=run.capacity lab.capacity=run.capacity
- local target=n*50
+ local target=setting_value(n+1)
  if n==1 then level.target=target elseif n==2 then lab.target=target else third.target=target end
  deployed=nil collector=run.collect and {x=player.x,y=player.y,w=6,h=6} or nil
  reward_open=false reward_f=stat(28,9)
  save_progress()
+end
+-- Slots 25..30 are separate from campaign progress and handoff data.
+function setting_value(i)
+ local value=dget(24+i)
+ local defaults=split("1,50,100,150,200,1")
+ return value>0 and value or defaults[i]
 end
 function round_goal()
  return stage==1 and level.target or stage==2 and lab.target or third.target
@@ -125,8 +131,8 @@ end
 function cell_budget()
  if not run.bounce then return end
  local total=0
- for b in all(batteries) do total+=b.value end
- while total>25 do local b=batteries[1] total-=b.value del(batteries,b) end
+ for b in all(batteries) do total+=b.w-5 end
+ while total>25 do local b=batteries[1] total-=b.w-5 del(batteries,b) end
 end
 function collector_step()
  if not collector or charge>=level.capacity then return end
@@ -291,7 +297,7 @@ function mini_world()
  if gate then sspr(0,96,24,28,gate.x/2,18+gate.y/2,gate.w/2,gate.h/2) end
  palt(15,true)
  for group in all({batteries,bombs}) do for b in all(group) do
-  sspr(group==bombs and 112 or (b.value-1)*8,group==bombs and 112 or 56,b.w,b.h,b.x/2,18+b.y/2,b.w/2,b.h/2)
+  sspr(group==bombs and 112 or (b.w-6)*8,group==bombs and 112 or 56,b.w,b.h,b.x/2,18+b.y/2,b.w/2,b.h/2)
  end end
  for f in all(flashes) do
   if f.life>0 then circfill(f.x/2,18+f.y/2,1+f.life/4,10) end

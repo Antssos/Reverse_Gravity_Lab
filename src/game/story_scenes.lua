@@ -19,6 +19,8 @@ function ending_resolve()
 end
 
 function ending_enter(name)
+ local id=name=="Luna" and 0 or name=="Terra" and 1 or 2
+ dset(31,bor(dget(31),shl(1,id)))
  ending_present_begin(name)
 end
 

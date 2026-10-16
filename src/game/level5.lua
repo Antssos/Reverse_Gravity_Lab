@@ -35,6 +35,7 @@ function fifth_reset()
  turret={x=160,y=76,w=24,h=16,energy=0,cooldown=0,flash=0,charge=0,locked=stat(28,44)}
  boss_route={{98,34},{69,40},{48,55},{40,76},{48,97},{69,112},{98,118}}
  boss={x=84,y=22,waypoint=2,direction=1,w=28,h=24,max_hp=fifth_config.hp,phase=1,hit=0}
+ boss.max_hp*=setting_value and setting_value(6) or 1
  boss.hp=boss.max_hp laser=nil lasers={} deployed=nil
  fifth_story=nil fifth_scene_wait=false fifth_phase_pending=true
  emitter_disabled={0,0} emitter_clock=0 emitter_side=1
@@ -105,7 +106,7 @@ end
 
 -- Called once at phase entry; story owns the pause and camera animation.
 function fifth_phase_begin(phase)
- boss.phase=phase boss.max_hp=phase==3 and 999 or fifth_config.hp boss.hp=boss.max_hp
+ boss.phase=phase boss.max_hp=phase==3 and 999 or fifth_config.hp*(setting_value and setting_value(6) or 1) boss.hp=boss.max_hp
  boss.x=84 boss.y=28 boss.waypoint=1 boss.direction=1 boss.hit=0
  boss.notified=false bombs={} lasers={} laser=nil deployed=nil
  turret.charge=0 turret.locked=stat(28,44)

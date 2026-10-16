@@ -151,7 +151,7 @@ function spawn_battery(kind,p)
  local t=types[kind]
  local speed=sqrt(2*level.energy/t.mass)
  local b={x=p.x-t.w/2,y=p.y-t.h/2,w=t.w,h=t.h,
- vx=p.dir*speed,vy=0,value=t.value}
+ vx=p.dir*speed,vy=0,value=t.value*(p.multiplier or 1)}
  if p.temporary then add(batteries,b) else register_cell(b) cell_budget() end
  return b
 end

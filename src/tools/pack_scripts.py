@@ -9,35 +9,55 @@ def pack(code,functions,decoder,alphabet_name,literals_name,lookup_name):
  literals=re.findall(r'"(?:\\.|[^"\\])*"',pool[1]) if pool else []
  literals=[compress(json.loads(v)) if '~' not in json.loads(v) and not json.loads(v).startswith('!!') else json.loads(v) for v in literals]
  values=[json.loads(m[2]) for m in pattern.finditer(code)]+literals
- values=[v for v in values if v.isascii() and not v.startswith('!!') and len(v)>=16]
- base=''.join(sorted(set(''.join(values))));indices={v:i for i,v in enumerate(base)}
- streams=[[indices[c] for c in v] for v in values];pairs=[]
- for _ in range(len(ALPHABET)-len(base)):
-  counts=collections.Counter(pair for s in streams for pair in zip(s,s[1:]))
-  if not counts:break
-  pair,count=counts.most_common(1)[0]
-  if count<4:break
-  new=len(base)+len(pairs);pairs.append(pair)
-  for j,s in enumerate(streams):
-   out=[];i=0
-   while i<len(s):
-    if i+1<len(s) and (s[i],s[i+1])==pair:out.append(new);i+=2
-    else:out.append(s[i]);i+=1
-   streams[j]=out
- vocabulary=list(base)
- for a,b in pairs:vocabulary.append(vocabulary[a]+vocabulary[b])
- prefixes={c:[] for c in base}
- for i,s in enumerate(vocabulary):prefixes[s[0]].append((s,i))
- enc={}
- for v in values:
-  costs=[0]*(len(v)+1);choice=[None]*len(v)
-  for at in range(len(v)-1,-1,-1):
-   options=[(1+costs[at+len(s)],-len(s),i) for s,i in prefixes[v[at]] if v.startswith(s,at)]
-   cost,negative_length,index=min(options);costs[at]=cost;choice[at]=(index,-negative_length)
-  encoded=[];at=0
-  while at<len(v):
-   index,length=choice[at];encoded.append(ALPHABET[index]);at+=length
-  enc[v]='$'+''.join(encoded)
+ values=list(dict.fromkeys(v for v in values if v.isascii() and not v.startswith('!!') and len(v)>=16))
+ # Train on original programs rather than numeric LZ offsets; the runtime's
+ # final plain-text decoder accepts both forms without changing execution.
+ def expand(value):
+  parts=value.split('~');out=parts[0]
+  for piece in parts[1:]:
+   if not re.match(r'^[0-9a-f]{5}',piece):return value
+   start=len(out)-int(piece[:3],16)
+   if start<0 or start>=len(out):return value
+   for j in range(int(piece[3:5],16)):out+=out[start+j]
+   out+=piece[5:]
+  return out
+ decoded={v:expand(v) for v in values}
+ base=''.join(sorted(set(''.join(values)+''.join(decoded.values()))));indices={v:i for i,v in enumerate(base)}
+ def dictionary(samples):
+  streams=[[indices[c] for c in v] for v in samples];pairs=[]
+  for _ in range(len(ALPHABET)-len(base)):
+   counts=collections.Counter(pair for s in streams for pair in zip(s,s[1:]))
+   if not counts:break
+   pair,count=counts.most_common(1)[0]
+   if count<4:break
+   new=len(base)+len(pairs);pairs.append(pair)
+   for j,s in enumerate(streams):
+    out=[];i=0
+    while i<len(s):
+     if i+1<len(s) and (s[i],s[i+1])==pair:out.append(new);i+=2
+     else:out.append(s[i]);i+=1
+    streams[j]=out
+  vocabulary=list(base)
+  for a,b in pairs:vocabulary.append(vocabulary[a]+vocabulary[b])
+  prefixes={c:[] for c in base}
+  for i,s in enumerate(vocabulary):prefixes[s[0]].append((s,i))
+  enc={}
+  for original in values:
+   choices=[]
+   for v in dict.fromkeys((decoded[original],original)):
+    costs=[0]*(len(v)+1);choice=[None]*len(v)
+    for at in range(len(v)-1,-1,-1):
+     options=[(1+costs[at+len(s)],-len(s),i) for s,i in prefixes[v[at]] if v.startswith(s,at)]
+     cost,negative_length,index=min(options);costs[at]=cost;choice[at]=(index,-negative_length)
+    encoded=[];at=0
+    while at<len(v):
+     index,length=choice[at];encoded.append(ALPHABET[index]);at+=length
+    choices.append('$'+''.join(encoded))
+   enc[original]=min(choices,key=len)
+  score=sum(min(len(enc.get(v,v)),len(v)) for v in values)
+  return score,pairs,enc
+ variants=[list(decoded.values()),values,list(decoded.values())+values]
+ _,pairs,enc=min((dictionary(sample) for sample in variants),key=lambda item:item[0])
  def encode(v):return enc.get(v,v) if len(enc.get(v,v))<len(v) else v
  code=pattern.sub(lambda m:m[1]+'('+json.dumps(encode(json.loads(m[2])),ensure_ascii=False),code)
  pool=re.search(r'\b'+re.escape(literals_name)+r'=\{([^\n]+)\}',code)

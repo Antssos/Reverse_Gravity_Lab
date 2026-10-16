@@ -39,7 +39,7 @@ function third_art_world()
  palt(0,false)
  if gate then sspr(0,96,24,28,gate.x,gate.y,gate.w,gate.h) end
  palt(15,true)
- for b in all(batteries) do sspr((b.value-1)*8,56,b.w,b.h,b.x,b.y,b.w,b.h) end
+ for b in all(batteries) do sspr((b.w-6)*8,56,b.w,b.h,b.x,b.y,b.w,b.h) end
  for b in all(bombs) do
   sspr(112,112,b.w,b.h,b.x,b.y,b.w,b.h)
   if b.age%8<4 then pset(b.x+2,b.y+4,8) end

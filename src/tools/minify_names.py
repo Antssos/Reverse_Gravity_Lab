@@ -19,7 +19,7 @@ def pack(code):
  used=set(counts)|RESERVED;aliases={}
  candidates=itertools.chain(string.ascii_letters,(a+b for a in string.ascii_lowercase for b in string.ascii_letters))
  for name,n in counts.most_common():
-  if len(name)<=2 or name in reserved or name in literal_words or any(name.startswith(p) and name[len(p):].isdigit() for p in literal_words):continue
+  if len(name)<=1 or name in reserved or name in literal_words or any(name.startswith(p) and name[len(p):].isdigit() for p in literal_words):continue
   alias=next(v for v in candidates if v not in used);used.add(alias);aliases[name]=alias
  pattern=re.compile(r'\b('+'|'.join(map(re.escape,aliases))+r')\b')
  for i,text in enumerate(parts):
