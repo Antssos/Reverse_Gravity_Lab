@@ -18,10 +18,6 @@ def pack(code,excluded=()):
     body=WRAPPER.sub(replace,code)
     if not rows:return code,0
     rows.sort(key=lambda row:row.split('\t')[1:])
-    original=rows[:]
-    runner=collections.Counter(row.split('\t')[1] for row in rows).most_common(1)[0][0]
-    rows=[row.replace('\t'+runner+'\t','\t',1) if row.split('\t')[1]==runner else row for row in rows]
-    assert [row.replace('\t','\t'+runner+'\t',1) if row.count('\t')==1 else row for row in rows]==original
     # Registration order is independent: forwarding runners resolve on use.
     orders=[rows,sorted(rows,key=lambda row:row.split('\t')[-1][::-1]),
             sorted(rows,key=lambda row:(len(row.split('\t')[-1]),row.split('\t')[-1]))]
@@ -37,16 +33,24 @@ def pack(code,excluded=()):
                 chunks.append('\n'.join(chunk));chunk=[];size=0
             chunk.append(row);size+=len(row)+1
         if chunk:chunks.append('\n'.join(chunk))
-        assert all('\r' not in value for value in chunks)
-        candidates.append([compress(value,'\r',7) for value in chunks])
+        assert all('"' not in value for value in chunks)
+        # Different UI programs alter the best LZ threshold; choose losslessly.
+        for minimum in (6, 7, 8):
+            candidates.append([compress(value,'"',minimum) for value in chunks])
     chunks=min(candidates,key=lambda values:sum(len(value) for value in values))
     prefix='for data in all({'+','.join(json.dumps(s,ensure_ascii=False) for s in chunks)+'}) do\n'
-    prefix+='for row in all(split(_ut(data,"\\r"),"\\n",false)) do\nlocal p=split(row,"\\t",false)\n'
-    prefix+='if #p==2 then p[3]=p[2] p[2]='+json.dumps(runner)+' end\n'
+    prefix+='for row in all(split(_ut(data,'+json.dumps('"')+'),"\\n",false)) do\nlocal p=split(row,"\\t",false)\n'
     prefix+='_ENV[p[1]]=function(...) return _ENV[p[2]](p[3],...) end\nend\nend\n'
     # The plain decoder must exist before the forwarding table is expanded.
     start=body.index('function _ut(')
     match=re.search(r'\nfunction ',body[start+1:])
     end=start+1+match.start() if match else len(body)
     decoder=body[start:end]
+    # Lua sub() already clamps its end index and accepts negative starts.
+    # Apply after program compilation so this native helper stays native.
+    m=re.search(r'local (\w+)=#(\w+)-tonum\("0x"\.\.sub\((\w+),1,3\)\)\+1',decoder)
+    assert m, 'Plain LZ decoder start expression changed'
+    decoder=decoder.replace(m[0],'').replace('sub('+m[2]+','+m[1]+')',
+              'sub('+m[2]+',-tonum("0x"..sub('+m[3]+',1,3)))')
+    decoder=re.sub(r'min\((\w+),#\w+\)',r'\1',decoder)
     return decoder+'\n'+prefix+body[:start]+body[end:],len(rows)

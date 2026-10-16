@@ -289,6 +289,7 @@ from assembler import source as fifth_source
 warehouse+='\n'+pack_dialogue((src/'game/story_scenes.lua').read_text(),'bridge_pages')+'\n'+fifth_source(src)
 warehouse+='\n'+(src/'game/skip_units.lua').read_text(encoding='utf-8-sig')+'\n'+(src/'game/ui_prompts.lua').read_text(encoding='utf-8-sig')
 warehouse+='\n'+(src/'game/main_menu.lua').read_text(encoding='utf-8-sig')
+warehouse+='\n'+(src/'game/achievements.lua').read_text(encoding='utf-8-sig')
 warehouse=warehouse.replace('  if fifth_cancel_charge then fifth_cancel_charge() end\n','')
 third=third.replace(' if state=="normal_end" then warehouse_overlay() return end\n','')
 briefing=(src/'data/lab_dialogue_data.lua').read_text()
@@ -338,7 +339,8 @@ lua='\n'.join([pixel_helpers(first+motif_helpers+warehouse+third_art+delta_frame
  briefing,briefing_logic,warehouse,third_art,third])
 lua=lua.replace('reload(0,0,0x3000)','restore_base()')
 lua=lua.replace('function iteration_draw()\n','function iteration_draw()\n if scene_draw() then return end\n')
-lua=lua.replace('function _update()', 'function base_update()').replace('function _draw()', 'function base_draw()')+'\nfunction _update() if main_menu then menu_update() else iteration_update() end end\nfunction _draw() if main_menu then menu_draw() else iteration_draw() end end\n'
+lua=lua.replace('function _update()', 'function base_update()').replace('function _draw()', 'function base_draw()')+'\nfunction _update() if main_menu then menu_update() else iteration_update() end achievement_step() end\nfunction _draw() if main_menu then menu_draw() else iteration_draw() end achievement_draw() end\n'
+lua=lua.replace('sfx(23,3)', 'sfx(23,3,0,4)')
 # Remove source helpers no longer reachable after the shared implementations.
 while True:
     unused=[]
@@ -480,7 +482,8 @@ lua,art,rom_manifest=pack_rom(lua,rom_art)
 (tmp/'rom-resources.json').write_text(json.dumps(rom_manifest,indent=2),encoding='utf-8')
 from radio_audio import with_scan
 from ending_audio import with_ending_theme
-audio=with_ending_theme(with_scan((src/'data/audio.p8data').read_text()))
+from achievement_audio import with_achievement
+audio=with_achievement(with_ending_theme(with_scan((src/'data/audio.p8data').read_text())))
 head='pico-8 cartridge // http://www.pico-8.com\nversion 43\n__lua__\n'
 candidate=tmp/('game-split-build.p8' if split_levels else 'game-build.p8' if single_cart else 'game-optimized.p8')
 lua='\n'.join(line.strip() for line in lua.splitlines() if line.strip())
@@ -499,6 +502,16 @@ lua=''.join(c for i,c in enumerate(lua) if i not in cuts)
 # Quotes delimit tokens themselves; surrounding horizontal padding is optional.
 pieces=re.split(r'("(?:\\.|[^"\\])*")',lua)
 lua=''.join(p if i%2 else p.strip(' \t') for i,p in enumerate(pieces))
+# Final packaging only: long literals preserve tabs/newlines without JSON escapes.
+# No source transforms may run after this conversion.
+def raw_long_literal(m):
+    try:value=json.loads(m[0])
+    except ValueError:return m[0]
+    if len(value)<20000 or '\r' in value:return m[0]
+    fence='='
+    while ']'+fence+']' in value:fence+='='
+    return '['+fence+'['+value+']'+fence+']'
+lua=re.sub(r'"(?:\\.|[^"\\])*"',raw_long_literal,lua)
 candidate.write_text(head+lua+'\n'+art+'\n'+audio,encoding='utf-8')
 resource_audit=audit_resources(candidate)
 (tmp/'resource-audit.json').write_text(json.dumps(resource_audit,indent=2),encoding='utf-8')

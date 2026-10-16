@@ -53,9 +53,7 @@ def helpers(source):
 pixel_lookup={} for i=1,#pixel_alphabet do pixel_lookup[ord(pixel_alphabet,i)]=i end
 function unpack_pixels(data)
  if not pixel_dictionary then
-  pixel_dictionary={}
-  local base="0123456789abcdef~"
-  for i=1,#base do add(pixel_dictionary,sub(base,i,i)) end
+  pixel_dictionary=split("0123456789abcdef~","",false)
   for i=1,#pixel_pairs,2 do
    add(pixel_dictionary,pixel_dictionary[pixel_lookup[ord(pixel_pairs,i)]]..pixel_dictionary[pixel_lookup[ord(pixel_pairs,i+1)]])
   end

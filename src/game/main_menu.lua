@@ -1,5 +1,5 @@
 -- The title bays are menu items; all dialogs share EVE's selector.
-menu_labels=split("SELECT LEVEL,ENDLESS,MULTIPLAYER,ACHIEVEMENTS,SETTINGS,RETURN",",",false)
+menu_labels=split("SELECT LEVEL,ENDLESS,MULTIPLAYER,ACHIEVEMENTS,SETTINGS,RETURN")
 function menu_begin()
  if not main_menu then
   save_progress() menu_ram={}
@@ -231,20 +231,14 @@ end
 
 function photo_draw()
  cls(0) ui_text("ACHIEVEMENTS",5,4,10)
- local arts=split("07707c007c000770,0bb0b33bb3cb0bb0,09909aa99aa90990",",",false)
- local labels=split("LUNA / WALK AWAY,TERRA / ALL GIFTS,SOL / GIFT LEFT BEHIND",",",false)
  for i=1,140 do
   local x=1+(i-1)%14*9 local y=16+flr((i-1)/14)*9
   rect(x,y,x+7,y+7,i==photo and 10 or 5)
   if i<=3 then
-   local art=arts[i]
-   for dot=0,15 do
-    local c=tonum("0x"..sub(art,dot+1,dot+1))
-    if c>0 then pset(x+2+dot%4,y+2+flr(dot/4),c) end
-   end
+   achievement_icon(i,x+2,y+2)
   end
  end
- local label=photo<=3 and labels[photo] or "UNEXPOSED FRAME"
+ local label=photo<=3 and achievement_labels[photo] or "UNEXPOSED FRAME"
  ui_text(label,5,108,7)
  ui_text(photo<=3 and (band(dget(31),shl(1,photo-1))!=0 and "RECORDED" or "NOT RECORDED") or "MORE TO DISCOVER",5,114,13)
  pair_hint("Photo",1,120) key_hint("W/S","Row",53,120) key_hint("F","Back",96,120)
