@@ -2,14 +2,14 @@
   "baseline_main": "8811fc6",
   "branch": "视频重制2.0",
   "capacity": {
-    "tokens": 7867,
+    "tokens": 7898,
     "token_limit": 8192,
-    "characters": 65302,
+    "characters": 65501,
     "character_limit": 65535
   },
   "program_reference_audit": {
-    "programs_inspected": 591,
-    "distinct_call_targets": 279,
+    "programs_inspected": 602,
+    "distinct_call_targets": 280,
     "unresolved_calls": []
   },
   "rom_resources": {
@@ -75,9 +75,9 @@
   "gameplay_launched": false,
   "audio_auditioned": false,
   "runtime_report": null,
-  "practice_sha256": "241de7aaab67903b7cb45625e90094c9f9c67f5c83500181d9601eda8ff07822",
+  "practice_sha256": "2bfe8925e816c819ae5a45cfe7594b065345e8eec764edf236ffc0edee65b192",
   "practice_sha256_line_endings": "CRLF",
-  "practice_lf_sha256": "81b05204c1ade2696cd9f53c98fdea86f6a28140390a385740f2e014058a546f",
+  "practice_lf_sha256": "26aef53eed607d3a2257653baa1b183edeba7d949656505fb72844049b49623c",
   "prior_runtime_validation": {
     "baseline_main": "a4d898e",
     "report": null,
@@ -92,5 +92,5 @@
   "route_graph": "Updated G1-G4 branch origins, 3px main line, C3.1 diamond without F1, separate forced Terra/Sol scenes and vertically aligned F2/F3.",
   "native_builtin_aliases": "Lossless aliases for frequent native builtins and boolean constants; packed programs and string literals preserved.",
   "achievement_letters": "A4 UNDELIVERED LETTER unlocks after confirming all three ending letters; mail bits persist in dset(32).",
-  "video_transition": "Based on main 8811fc6. Rise directly for 90 frames with centered camera and 16px left-then-right corridor cells; rotate one full turn over 90 frames while revealing warehouse ruins outward; preserve main black-screen fifth-level loading and music handoff. Runtime visual verification not run."
+  "video_transition": "Continuous upward integration shared with level 1: initial vy=-0.25, acceleration=-0.006, speed capped at -0.6. After 90 frames, reuse reverse_angle for the opening 180-frame full turn while continuing ascent. Contiguous left-then-right 16px shaft frontier covers the next three rows. Only the narrow original shaft is blue; exterior uses purple warehouse panels without copying other corridors. Shared opening roof truss is visible during dialogue and ascent, with broken ends and hanging supports; 16px radial fog reveals it during the turn. Main black-screen loading/music handoff preserved. Runtime visual verification not run."
 }

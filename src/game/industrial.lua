@@ -44,3 +44,13 @@ function industrial_pod(p,inverted)
  sspr(0,96,24,28,p.x,p.y,24,28,false,inverted)
  palt()
 end
+
+-- The opening workshop and the bridge share these exact roof-truss strokes.
+function industrial_truss(x,y,w)
+ rectfill(x,y,x+w-1,y+8,0)
+ line(x,y+1,x+w-1,y+1,5) line(x,y+8,x+w-1,y+8,9)
+ for dx=0,w-1,12 do
+  line(x+dx,y+3,x+dx+5,y+7,9)
+  line(x+dx+5,y+7,x+dx+10,y+3,9)
+ end
+end

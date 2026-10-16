@@ -148,7 +148,8 @@ end
 
 function scene_bridge_depart()
  local s=scene s.step="rise" s.age=0 s.page=nil gravity=-1
- s.from_y=player.y s.tiles={} s.n=0
+ player.vy=-0.25
+ s.row=-1 s.side=0
 end
 function scene_sol_depart()
  local s=scene s.step="fly" s.page=nil s.age=0
@@ -158,21 +159,19 @@ function scene_blast_done()
  run.done[5]=true ending_enter(scene.ending)
 end
 
--- Keep the latest main branch's black-screen loading and music handoff.
+-- Use the opening's integrator and six-second turn, without stopping ascent.
 function scene_bridge_motion(s)
+ integrate(player,0,-0.006,1)
+ player.vy=max(-0.6,player.vy)
+ scene_pan(player.x-56,player.y-56)
+ if s.age%2==0 and s.row>=flr((player.y+8)/16)-3 then
+  s.side+=1
+  if s.side==2 then s.side=0 s.row-=1 end
+ end
  if s.step=="rise" then
-  player.y=s.from_y-(s.from_y+56)*s.age/90
-  player.vx=0 player.vy=-(s.from_y+56)/90
-  scene_pan(player.x-56,player.y-56)
-  if player.y<0 and s.age%3==0 then
-   local n=s.n s.n+=1
-   local row=flr((player.y-8)/16)-flr(n/2)%3
-   local key=row*2+n%2
-   local tiles=s.tiles tiles[key]=true
-  end
   if s.age>=90 then s.step="reveal" s.age=0 end
  else
-  s.rotation=0.5+min(1,s.age/90)
-  if s.age>90 then s.step="black" s.age=0 music(-1,500) end
+  s.rotation=0.5+reverse_angle(270+s.age)
+  if s.age>180 then s.step="black" s.age=0 music(-1,500) end
  end
 end
