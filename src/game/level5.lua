@@ -33,7 +33,7 @@ function fifth_reset(keep_music)
  pits=lab.pits bombs={} batteries={} sparks={} smoke={} debris={}
  player=new_player(fifth_entry.x,fifth_entry.y or lab.platforms[1].y-16)
  charge=min(level.capacity,fifth_entry.charge) deposited=0
- turret={x=160,y=76,w=24,h=16,energy=0,cooldown=0,flash=0,charge=0,locked=stat(28,44)}
+ turret={x=160,y=76,w=24,h=16,energy=0,cooldown=0,flash=0}
  boss_route={{98,34},{69,40},{48,55},{40,76},{48,97},{69,112},{98,118}}
  boss={x=84,y=22,waypoint=2,direction=1,w=28,h=24,max_hp=fifth_config.hp,phase=1,hit=0}
  boss.hp=boss.max_hp laser=nil lasers={} deployed=nil
@@ -67,7 +67,7 @@ end
 function fifth_fail(reason)
  if state!="play" then return end
  state="dead" death_line=reason or "was destroyed."
- deployed=nil reward_open=false turret.charge=0 turret.locked=stat(28,44) sfx(21,3)
+ deployed=nil reward_open=false sfx(21,3)
 end
 function third_fail(reason) fifth_fail("was destroyed.") end
 
@@ -105,7 +105,6 @@ function fifth_phase_begin(phase)
  boss.phase=phase boss.max_hp=phase==3 and 999 or fifth_config.hp*(setting_value and setting_value(6) or 1) boss.hp=boss.max_hp
  boss.x=84 boss.y=28 boss.waypoint=1 boss.direction=1 boss.hit=0
  boss.notified=false bombs={} lasers={} laser=nil deployed=nil
- turret.charge=0 turret.locked=stat(28,44)
  fifth_phase_pending=false fifth_scene_wait=true
  scene_begin("phase",phase)
 end
@@ -185,13 +184,6 @@ function fifth_turret()
  sfx(22,3)
 end
 
-function fifth_charge()
- local held=stat(28,44)
- local fire=held and not turret.locked
- turret.locked=held
- if deployed and fire then fifth_turret() end
-end
-
 function fifth_supply()
  supply_clock+=1
  if supply_clock>=fifth_config.supply_interval then
@@ -213,13 +205,12 @@ function fifth_update()
  if scene_update() then fifth_scene_wait=true return end
  if fifth_scene_wait then
   fifth_scene_wait=false attack_clock=0 emitter_clock=0 emitter_side=1
-  turret.charge=0 turret.locked=stat(28,44)
   for k in all({4,7,9,19,22,26,44}) do fifth_keys[k]=stat(28,k) end
   reward_f=stat(28,9) jump_before=stat(28,44)
   return
  end
  if fifth_phase_pending and not fifth_story and state=="play" then fifth_phase_begin(1) return end
- if reward_update() then return end
+ if reward_update() then fifth_keys[9]=stat(28,9) return end
  fifth_ui_age+=1
  local f,s,w=fifth_key(9),fifth_key(22),fifth_key(26)
  if state=="dead" then if f then fifth_reset() end return end
@@ -239,9 +230,9 @@ function fifth_update()
  flip_cooldown=max(0,flip_cooldown-1) player.immune=max(0,player.immune-1)
  if w then fifth_flip() end
  lab_move() if state!="play" then return end
- if f then fifth_feed() end
+ if f and not deployed then fifth_feed() end
  turret.flash=max(0,turret.flash-1) turret.cooldown=max(0,turret.cooldown-1)
- fifth_charge()
+ if deployed and f then fifth_turret() end
  if state!="play" then return end
  fifth_attacks() if state!="play" then return end
  fifth_projectiles() if state!="play" then return end
@@ -250,7 +241,6 @@ function fifth_update()
  for i=1,2 do emitter_disabled[i]=max(0,emitter_disabled[i]-1) end
  fifth_cells() collector_step() step_particles(sparks,0)
  fifth_deploy(false)
- if not deployed then turret.charge=0 turret.locked=stat(28,44) end
  lab_camera()
 end
 

@@ -6,7 +6,6 @@ end
 function skip_place(x,y,g)
  player.x=x player.y=y gravity=g player.vx=0 player.vy=0
  player.grounded=true player.ride=nil player.falling_pit=nil deployed=nil
- if turret then turret.charge=0 turret.locked=stat(28,44) end
  if stage==1 then update_camera()
  elseif stage==2 or stage==5 then lab_camera()
  else

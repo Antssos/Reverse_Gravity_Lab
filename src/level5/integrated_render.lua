@@ -61,7 +61,7 @@ end
 
 
 function fifth_world(s)
- fifth_scale=s or 1 fifth_left=s and (deployed and 126-lab.width*s or (128-lab.width*s)/2) or 0
+ fifth_scale=s or 1 fifth_left=s and (deployed and 127-lab.width*s or (128-lab.width*s)/2) or 0
  if s then camera() else camera(flr(cam_x),flr(cam_y)) end
  cls(0)
  palt(0,false)
@@ -112,19 +112,13 @@ function fifth_hud()
  camera()
  if not scene then draw_charge() end
  local colors={11,13,8} local c=colors[boss.phase]
- fifth_portrait(96,4,14,10) rect(3,13,14,24,8)
+ if deployed then rectfill(0,27,15,127,0) rect(3,28,14,89,10) end
+ fifth_portrait(96,4,14,10,deployed) rect(3,13,14,24,8)
  rectfill(17,13,125,24,5)
  if boss.hp>0 then rectfill(19,15,18+105*boss.hp/boss.max_hp,22,c) end
  local hp=tostr(boss.hp) print(hp,71-#hp*2,17,7)
  if deployed then
-  rectfill(0,27,15,127,0)
-  rect(3,28,14,88,10)
-  for i=1,10 do
-   local y=88-i*6
-   rectfill(5,y+2,12,y+5,i<=flr(turret.energy/5) and 10 or 5)
-  end
-  key_hint(" ","",5,92)
-  line(7,95,7,97,7) line(7,97,10,97,7) line(10,95,10,97,7)
+  key_hint("F","",5,92)
   ui_text("Fire",1,102,7)
   key_hint("S","",5,110) ui_text("Exit",1,120,7)
  elseif run.deploy and player.grounded and not scene then key_hint("S","Deploy",2,118) end
@@ -138,10 +132,19 @@ function fifth_draw()
  if fifth_story then fifth_page_draw(fifth_pages[fifth_page]) end
  if reward_open then draw_reward() end
 end
-function fifth_portrait(p,x,y,w)
+function fifth_portrait(p,x,y,w,ammo)
  memcpy(0x1000,0xc000,0x1000) memcpy(0xc000,0x4300,0x1000)
  poke(0x5f54,0xc0) palt(0,false) palt(15,true)
  sspr(p==64 and 96 or 64,p==96 and 32 or 0,32,32,x,y,w,w)
+ if ammo then
+  pal(8,10)
+  for i=1,10 do
+   local row=88-i*6
+   rectfill(5,row+2,12,row+5,5)
+   if i<=turret.energy/5 then sspr(120,48,6,9,5,row+2,8,4) end
+  end
+  pal(8,8)
+ end
  poke(0x5f54,0) palt() memcpy(0xc000,0x1000,0x1000)
 end
 function fifth_page_draw(page)

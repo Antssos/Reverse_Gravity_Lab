@@ -36,7 +36,6 @@ function scene_begin(kind,phase)
   boss.hp=0
   boss.x=98-boss.w/2 boss.y=40-boss.h/2 boss.hit=0
   bombs={} lasers={} laser=nil
-  turret.charge=0 turret.locked=stat(28,44)
   if fifth_cancel_charge then fifth_cancel_charge() end
   if phase==3 then scene.ending=ending_resolve() scene.scale=min(128/lab.width,128/lab.height) end
  elseif kind=="finale" then

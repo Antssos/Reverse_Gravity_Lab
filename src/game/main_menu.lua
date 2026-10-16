@@ -24,7 +24,7 @@ function menu_return()
  menu_ram=nil bridge_loader=menu_loader menu_loader=nil
  main_menu=nil menu_open=false menu_music=nil
  music(menu_song,0,7) if menu_fx>=0 then sfx(menu_fx,3,menu_note) end
- f_before=stat(28,9) interact_before=f_before reward_f=f_before scene_f=f_before _ENV[9]=f_before
+ f_before=stat(28,9) if fifth_keys then fifth_keys[9]=f_before end interact_before=f_before reward_f=f_before scene_f=f_before _ENV[9]=f_before
  jump_before=stat(28,44) flip_before=stat(28,26) reverse_before=flip_before _ENV[26]=flip_before
 end
 
