@@ -36,6 +36,7 @@ function fifth_reset(keep_music)
  turret={x=160,y=76,w=24,h=16,energy=0,cooldown=0,flash=0}
  boss_route={{98,34},{69,40},{48,55},{40,76},{48,97},{69,112},{98,118}}
  boss={x=84,y=22,waypoint=2,direction=1,w=28,h=24,max_hp=fifth_config.hp,phase=1,hit=0}
+ boss.phase=fifth_entry.phase or 1
  boss.hp=boss.max_hp laser=nil lasers={} deployed=nil
  fifth_story=nil fifth_scene_wait=false fifth_phase_pending=true
  emitter_disabled={0,0} emitter_clock=0 emitter_side=1
@@ -61,7 +62,7 @@ end
 
 function fifth_intro_done()
  run.seen.fifth_intro=true fifth_story=nil jump_before=stat(28,44)
- fifth_phase_begin(1)
+ fifth_phase_begin(boss.phase)
 end
 
 function fifth_fail(reason)
@@ -78,7 +79,9 @@ function fifth_hurt()
 end
 
 function fifth_boss_hit(b)
- return b.x<boss.x+46 and b.x+b.w>boss.x-18 and b.y<boss.y+44 and b.y+b.h>boss.y-20
+ local x=mid(b.x,boss.x+14,b.x+b.w)-boss.x-14
+ local y=mid(b.y,boss.y+12,b.y+b.h)-boss.y-12
+ return x*x+y*y<=35*35
 end
 
 function fifth_projectiles()
@@ -106,6 +109,7 @@ end
 
 -- Called once at phase entry; story owns the pause and camera animation.
 function fifth_phase_begin(phase)
+ fifth_entry.phase=min(phase,2)
  boss.phase=phase boss.max_hp=phase==3 and 999 or fifth_config.hp*(setting_value and setting_value(6) or 1) boss.hp=boss.max_hp
  boss.x=84 boss.y=28 boss.waypoint=1 boss.direction=1 boss.hit=0
  boss.notified=false bombs={} lasers={} laser=nil deployed=nil
@@ -213,7 +217,7 @@ function fifth_update()
   reward_f=stat(28,9) jump_before=stat(28,44)
   return
  end
- if fifth_phase_pending and not fifth_story and state=="play" then fifth_phase_begin(1) return end
+ if fifth_phase_pending and not fifth_story and state=="play" then fifth_phase_begin(boss.phase) return end
  if reward_update() then fifth_keys[9]=stat(28,9) return end
  fifth_ui_age+=1
  local f,s,w=fifth_key(9),fifth_key(22),fifth_key(26)
