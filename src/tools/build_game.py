@@ -91,7 +91,7 @@ points+=''.join(f'{43*8+y:03x}' for y in range(7) if y!=4)
 cinematic='function init_reverse()\n reverse_pixels={}\n local data="'+points+'"\n for i=1,#data,3 do\n local p=tonum("0x"..sub(data,i,i+2))\n add(reverse_pixels,{flr(p/8),p%8})\n end\nend\n'+cinematic[cinematic.index('function reverse_text'):]
 assets=(src/'data/assets.lua').read_text(encoding='utf-8-sig')
 used={'emitter_fire','emitter_idle',
-      'battery_1','battery_2','battery_3','spark0','spark1','spark2','spark3'}
+      'battery_1','battery_2','battery_3'}
 assets=re.sub(r'^ (\w+)=\{[^\n]+\},?\n',lambda m:m[0] if m[1] in used else '',assets,flags=re.M)
 assets=re.sub(r'(\w+)=\{(\d+),[^\n]+\}',r'\1=\2',assets)
 assets=assets[:assets.index('function draw_asset')]+'''function draw_asset(name,x,y,flip)
@@ -337,6 +337,24 @@ base_restore=rom_bootstrap(rom_art)
 first=first.replace('function start_round()\n','function start_round()\n restore_base()\n')
 lua='\n'.join([pixel_helpers(first+motif_helpers+warehouse+third_art+delta_frames('title_frames')+base_restore),unpack_helper,base_restore,logic_helpers,motif_helpers,assets,first,industrial,delta_frames('title_frames'),cinematic,second,
  briefing,briefing_logic,warehouse,third_art,third])
+# Derive directional navigation from the graph positions at build time.
+# A missing upward neighbor selects Back; all other edges stop in place.
+route_links=[]
+def route_neighbors(match):
+    rows=[row.split('|') for row in match[1].split(';')]
+    points=[(int(row[0]),int(row[1])) for row in rows]
+    for index, row in enumerate(rows):
+        for axis, sign in ((0,-1),(0,1),(1,-1),(1,1)):
+            choices=[]
+            for other, point in enumerate(points):
+                forward=(point[axis]-points[index][axis])*sign
+                side=abs(point[1-axis]-points[index][1-axis])
+                if forward>0 and (axis==0 or side<=64):
+                    choices.append((forward+side/(2 if axis==0 else 1),other+1))
+            route_links.append(chr(65+(min(choices)[1] if choices else 0 if axis==1 and sign<0 else index+1)))
+    return match[0]
+lua=re.sub(r'flow_nodes=dialog_rows\("([^"\n]+)"\)',route_neighbors,lua)
+lua=lua.replace('@route_links@',''.join(route_links))
 lua=lua.replace('reload(0,0,0x3000)','restore_base()')
 lua=lua.replace('function iteration_draw()\n','function iteration_draw()\n if scene_draw() then return end\n')
 lua=lua.replace('function _update()', 'function base_update()').replace('function _draw()', 'function base_draw()')+'\nfunction _update() poke(0x5f30,1) if main_menu then menu_update() else iteration_update() end achievement_step() end\nfunction _draw() if main_menu then menu_draw() else iteration_draw() end achievement_draw() end\n'
@@ -518,9 +536,9 @@ lua=''.join(p if i%2 else re.sub(r'[ \t]+(?=[=,+*/\[\]{}()<>])|(?<=[=,+*/\[\]{}(
 def raw_long_literal(m):
     try:value=json.loads(m[0])
     except ValueError:return m[0]
-    if len(value)<20000 or '\r' in value:return m[0]
-    fence='='
-    while ']'+fence+']' in value:fence+='='
+    if '\r' in value or value.startswith('\n') or len(m[0])<=len(value)+6:return m[0]
+    fence=''
+    while ']'+fence+']' in value+(']'+fence+']')[:-1]:fence+='='
     return '['+fence+'['+value+']'+fence+']'
 lua=re.sub(r'"(?:\\.|[^"\\])*"',raw_long_literal,lua)
 candidate.write_text(head+lua+'\n'+art+'\n'+audio,encoding='utf-8')

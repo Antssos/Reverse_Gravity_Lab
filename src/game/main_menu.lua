@@ -12,7 +12,7 @@ function menu_begin()
  end
  main_menu=1 menu_open=false menu_exit=false
  while stat(30) do local key=stat(31) end
- menu_keys={} menu_keys[9]=1 menu_keys[19]=1
+ menu_keys={} menu_keys[9]=1
 end
 function menu_bytes(addr,data)
  if (data) poke(addr,ord(data,1,8192))
@@ -66,7 +66,7 @@ end
 function menu_pressed(key)
  local age=stat(28,key) and (menu_keys[key] or 0)+1 or 0
  menu_keys[key]=age
- return age==1 or key!=9 and key!=19 and age>9 and age%4==2 or age==0 and menu_taps[key] or false
+ return age==1 or key!=9 and age>9 and age%4==2 or age==0 and menu_taps[key] or false
 end
 function menu_update()
  if menu_music then music(7,500,7) menu_music=nil end
@@ -77,73 +77,77 @@ function menu_update()
  end
  local a=menu_pressed(4) local d=menu_pressed(7)
  local f=menu_pressed(9)
- if menu_open and main_menu!=5 and main_menu!=6 then
-  local w=menu_pressed(26) local s=menu_pressed(22)
-  if main_menu==4 and menu_open and not menu_exit then
+ local w=menu_pressed(26) local s=menu_pressed(22)
+ if not menu_open or main_menu==6 then a=a or w d=d or s end
+ if menu_open and main_menu<5 then
+  if main_menu==1 then
+   if a or d or w or s then flow_move(a and 1 or d and 2 or w and 3 or 4) end
+  elseif main_menu==4 and not menu_exit then
    if w then if photo<=4 then menu_exit=true else photo-=4 end end
-   if s then if photo>8 then menu_exit=true else photo+=4 end end
-  elseif w or s then menu_exit=not menu_exit end
+   if s and photo<=8 then photo+=4 end
+   if a and photo%4!=1 then photo-=1 end
+   if d and photo%4!=0 then photo+=1 end
+   if a or d or w or s then flow_confirm=nil end
+  elseif s then menu_exit=false end
   if menu_exit then
    flow_confirm=nil
-   if f then if menu_open then menu_open=false menu_exit=false else menu_return() end end
+   if f then menu_open=false menu_exit=false end
    return
   end
- end
- if main_menu==4 and menu_open then
-  local offset=(d and 1 or 0)-(a and 1 or 0)
-  photo=(photo+offset-1)%12+1 return
  end
  if main_menu==5 and menu_open then
-  settings_update(a,d,f) return
+  settings_update(a,d,f,w,s) return
  end
- if main_menu==1 and menu_open then
-  if a!=d then flow_confirm=nil flow=(flow+(a and -2 or 0))%#flow_nodes+1 end
+ if main_menu%3==1 and menu_open then
   if flow_confirm and time()>flow_confirm then
    flow_confirm=nil
-   if flow_nodes[flow][10] then flow_enter() end
-   return
-  end
-  if f then
+   if main_menu==4 then
+    if photo<=#achievement_arts then main_menu=1 flow_prepare() flow=21+photo end
+   elseif flow_nodes[flow][10] or flow_nodes[flow][7]==11 then flow_enter() end
+  elseif f then
    if flow_confirm then
     flow_confirm=nil
+    local tab=main_menu
     if dget(6)==6 then
      for reset=0,7 do dset(reset,0) end
      dset(31,0) achievement_queue={} achievement_toast=nil
-     menu_start(false,1) menu_begin() menu_open=1
-    else dset(6,6) end
+     menu_start(false,1) menu_begin() main_menu=tab menu_open=1
+    else dset(6,6) dset(31,2^#achievement_arts-1) end
     local selected=flow flow_prepare() flow=selected
    else flow_confirm=time()+0.3 end
   end
-  flow_x=mid(0,flow_nodes[flow][1]-64,flow_width-128)
+  if main_menu==1 then flow_x=mid(0,flow_nodes[flow][1]-64,flow_width-128) end
   return
  end
  if menu_open then
-  if main_menu==6 and a!=d then menu_open=3-menu_open end
+  if main_menu==6 and a!=d then menu_open=mid(1,menu_open+(a and -1 or 1),2) end
   if f then if main_menu==6 and menu_open==1 then menu_return() else menu_open=false end end
   return
- elseif a!=d then main_menu=(main_menu+(a and -2 or 0))%6+1
+ elseif a!=d then main_menu=mid(1,main_menu+(a and -1 or 1),6)
  elseif f then
-  flow_confirm=nil menu_exit=false menu_open=1 photo=1 settings_row=1 if main_menu==1 then flow_prepare() end
+  menu_open=1 photo=1 settings_row=1 if main_menu==1 then flow_prepare() end
  end
 end
 
 function menu_draw()
  camera() pal() palt() fillp() poke(0x5f54,0)
  pal(2,133,1) pal(3,3,1) pal(15,135,1)
- if main_menu==1 and menu_open then flow_draw() return end
- if main_menu==4 and menu_open then photo_draw() return end
- if main_menu==5 and menu_open then settings_draw() return end
- memcpy(0x6000,0xa240,0x1dc0) memset(0x7dc0,0,0x240)
- local text=menu_labels[main_menu]
- local w=#text*4+8 local x=mid(1,10+(main_menu-1)*22-w/2,127-w)
- rectfill(x,89,x+w-1,97,0) rect(x,89,x+w-1,97,10)
- ui_text(text,x+4,91,10)
- local bx=6+(main_menu-1)*22 rectfill(bx,105,bx+8,108,3) line(bx+1,105,bx+7,105,11)
- pair_hint("Select",1,120) key_hint("F","Confirm",54,120)
- if menu_open then
-  pal(1,0) pal(12,10) pal(7,10)
-  modal_popup(menu_open,main_menu==6 and "RESUME GAME?" or "IN DEVELOPMENT",true,main_menu==6 and "BACK" or "WALLE",main_menu==6 and "RETURN" or nil) pal(0)
+ if main_menu==1 and menu_open then flow_draw()
+ elseif main_menu==4 and menu_open then photo_draw()
+ elseif main_menu==5 and menu_open then settings_draw()
+ else
+  memcpy(0x6000,0xa240,0x1dc0) memset(0x7dc0,0,0x240)
+  local text=menu_labels[main_menu]
+  local w=#text*4+8 local x=mid(1,10+(main_menu-1)*22-w/2,127-w)
+  rectfill(x,89,x+w-1,97,0) rect(x,89,x+w-1,97,10)
+  ui_text(text,x+4,91,10)
+  local bx=6+(main_menu-1)*22 rectfill(bx,105,bx+8,108,3) line(bx+1,105,bx+7,105,11)
+  if menu_open then
+   pal(1,0) pal(12,10) pal(7,10)
+   modal_popup(menu_open,main_menu==6 and "RESUME GAME?" or "IN DEVELOPMENT",true,menu_labels[main_menu],main_menu==6 and "RETURN" or nil) pal(0)
+  end
  end
+ key_hint("WASD","Move",1,120) key_hint("F","Confirm",88,120)
 end
 
 
@@ -160,6 +164,13 @@ function flow_prepare()
  end
  flow_x=mid(0,flow_nodes[flow][1]-64,flow_width-128)
 end
+function flow_move(direction)
+ flow_confirm=nil
+ if menu_exit then menu_exit=direction!=4 return end
+ local target=ord("@route_links@",(flow-1)*4+direction)-65
+ if target==0 then menu_exit=true else flow=target end
+end
+
 function flow_enter()
  local n=flow_nodes[flow] local k=n[7] local arg=n[8]
  if k==11 then main_menu=4 photo=n[9] return end
@@ -188,7 +199,7 @@ function flow_enter()
  else ending_enter(arg) end
 end
 function flow_draw()
- menu_header("SELECT LEVEL","")
+ menu_header("SELECT LEVEL")
  clip(0,16,128,88) camera(flow_x,0)
  for grid=flr(flow_x/16)*16,flow_x+128,16 do line(grid,16,grid,102,1) end
  for i=1,#flow_nodes do
@@ -207,9 +218,9 @@ function flow_draw()
    for d=-13,13 do
     local span=10-abs(d)
     if c==7 then pset(x-span-3,y+d,10) pset(x+span+3,y+d,10) end
-    if span>=0 then pset(x+span+2,y+d+2,1) line(x-span,y+d,x+span,y+d,0) pset(x-span,y+d,c) pset(x+span,y+d,c) end
+    if span>=0 then line(x-span+2,y+d+2,x+span+2,y+d+2,1) line(x-span,y+d,x+span,y+d,0) pset(x-span,y+d,c) pset(x+span,y+d,c) end
    end
-   line(x-6,y-3,x-3,y-6,n[11])
+   line(x-4,y-4,x-1,y-7,n[11])
   else
    rectfill(x-w+2,y-h+2,x+w+2,y+h+2,1)
    rectfill(x-w,y-h,x+w,y+h,0) rect(x-w,y-h,x+w,y+h,c)
@@ -227,16 +238,14 @@ function flow_draw()
  rectfill(1,108,126,116,1) line(1,108,1,116,10)
  ui_text(n[10] and n[6] or "?",4,110,10)
  menu_back(menu_exit)
- for hint_index=1,4 do key_hint(sub("WASD",hint_index,hint_index),hint_index==4 and "Move" or "",1+(hint_index-1)*9,120) end
- key_hint("F","Confirm",88,120)
 end
 
-function menu_header(title,section)
+function menu_header(title)
  cls(0) rectfill(0,0,127,14,1)
- ui_text(title,6,5,10) ui_text(section,86,5,12)
+ ui_text(title,6,5,10)
 end
 function photo_draw()
- menu_header("ACHIEVEMENTS","")
+ menu_header("ACHIEVEMENTS")
  for i=1,12 do
   local x=10+(i-1)%4*27 local y=18+flr((i-1)/4)*29
   local c=i==photo and not menu_exit and 10 or 5
@@ -250,16 +259,14 @@ function photo_draw()
  ui_text(unlocked and achievement_labels[photo] or "?",6,108,10)
  ui_text(unlocked and "RECORDED" or "NOT RECORDED",6,114,13)
  menu_back(menu_exit)
- pair_hint("Row",1,120,true) pair_hint("Photo",48,120)
 end
 
-function settings_update(a,d,f)
+function settings_update(a,d,f,w,s)
  if menu_open==2 then
   if f then menu_open=1 end
   return
  end
- local w=menu_pressed(26) local s=menu_pressed(22)
- if w!=s then settings_row=(settings_row+(w and -1 or 1))%9 end
+ if w!=s then settings_row=mid(0,settings_row+(w and -1 or 1),8) end
  if f then
   if settings_row==0 then menu_open=false
   elseif settings_row==8 then menu_open=2
@@ -280,18 +287,16 @@ end
 
 function settings_draw()
  if menu_open==2 then
-  menu_header("LEARN MORE","/ ANTS")
+  menu_header("LEARN MORE") ui_text("/ ANTS",86,5,12)
   rectfill(4,31,123,94,1) line(4,31,4,94,10)
   local big=chr(6).."w"..chr(6).."t"
   print(big.."all designed",16,43,10)
   print(big.."by ants",36,61,10)
   ui_text("wscazsos@gmail.com",28,83,7)
-  rectfill(41,97,86,109,0) rect(41,97,86,109,10)
-  key_hint("F","Confirm",44,100)
  
   return
  end
- menu_header("SYSTEM CONFIG","")
+ menu_header("SYSTEM CONFIG")
  menu_back(settings_row==0)
  local labels=split("EVE CELLS,LEVEL 1 GOAL,LEVEL 2 GOAL,LEVEL 3 GOAL,LEVEL 4 GOAL,BOSS HP,RESET DEFAULTS,LEARN MORE",",",false)
  for i=1,8 do
@@ -306,7 +311,7 @@ function settings_draw()
  end
  line(4,101,123,101,5)
  ui_text("AUTO SAVED",6,106,12)
- pair_hint("Move",1,120,true) pair_hint("Set",48,120) key_hint("F","Confirm",88,120)
+
 end
 
 function menu_back(selected)
@@ -315,3 +320,4 @@ function menu_back(selected)
  if selected then rect(100,1,126,13,10) end
  ui_text("Back",106,5,selected and 7 or 12)
 end
+

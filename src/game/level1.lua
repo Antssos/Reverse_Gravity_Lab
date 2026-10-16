@@ -594,7 +594,7 @@ function _draw()
  end
  palt()
  for p in all(sparks) do
-  draw_asset("spark"..mid(0,flr((12-p.life)/3),3),p.x-4,p.y-4)
+  spr(119+mid(0,flr((12-p.life)/3),3),p.x-4,p.y-4)
  end
  if state=="accident" then draw_accident() end
  robot()
