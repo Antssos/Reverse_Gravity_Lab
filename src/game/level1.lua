@@ -588,7 +588,7 @@ function _draw()
  if state=="dead" then draw_death() return end
  if state=="title" then
   camera() reverse_title(555)
-  rectfill(39,115,88,127,0) rect(39,115,88,127,13)
+  rectfill(39,115,88,127,0) rect(39,115,88,127,10)
   key_hint("F","Continue",42,118) return
  end
  if state=="accident" and accident_age>=450 then

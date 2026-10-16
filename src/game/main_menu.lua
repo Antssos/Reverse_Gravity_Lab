@@ -283,8 +283,8 @@ function settings_draw()
   print(big.."all designed",16,43,10)
   print(big.."by ants",36,61,10)
   ui_text("wscazsos@gmail.com",28,83,7)
-  rectfill(39,97,88,109,0) rect(39,97,88,109,13)
-  key_hint("F","Confirm",42,100)
+  rectfill(41,97,86,109,0) rect(41,97,86,109,10)
+  key_hint("F","Confirm",44,100)
  
   return
  end
