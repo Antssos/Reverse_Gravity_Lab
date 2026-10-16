@@ -225,7 +225,7 @@ function bridge_backdrop()
 end
 
 function fifth_gravity()
- local points="<2D2DCLC@P4C<C<2"
+ local points="<2D2DCLC@O4C<C<2"
  line()
  for i=1,16,2 do
   line(fifth_left+lab.width*fifth_scale/2+ord(points,i)-64,64+(ord(points,i+1)-64)*gravity,6)

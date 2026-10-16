@@ -152,7 +152,7 @@ end
 
 -- x, y, parent, entry chapter, glyph, label, entry action, action argument, optional achievement ID.
 function flow_prepare()
- flow_nodes=dialog_rows("24|60|0|1|1|LEVEL 1|0|0;70|60|1|1|D1.1|0|12|intro;112|60|2|1|M1.1|0|13|1;154|60|3|1|D1.2|0|12|delivery;196|60|4|1|M1.2|0|13|2;238|60|5|1|D1.3|0|1|0;288|60|6|2|2|LEVEL 2|0|1;318|88|7|2|G1|0|2|1;338|60|7|2|M2.1|0|13|1;388|60|9|3|3|LEVEL 3|0|0;438|60|10|3|D3.1|0|13|0;463|88|11|3|G2|0|2|2;488|60|11|3|M3.1|0|13|1;530|60|13|3|D3.2|0|4|0;572|60|14|3|M3.2|0|13|2;656|60|15|3|C3.1|0|5|0;706|60|16|4|4|LEVEL 4|0|0;756|60|17|4|D4.1|0|13|0;781|88|18|4|G3|0|2|3;806|60|18|4|M4.1|0|13|1;848|60|20|4|D4.2|0|6|0;898|60|21|5|5|LEVEL 5|0|0;948|60|22|5|D5.1|0|7|0;973|88|23|5|G4|0|2|4;998|60|23|5|M5.1|0|13|1;1040|60|25|5|D5.2|0|8|0;1082|60|26|5|M5.2|0|8|1;1124|60|27|5|D5.3|0|9|Terra;1124|88|27|5|D5.4|0|9|Sol;1180|60|28|5|F2|TERRA|10|Terra|2;1180|88|29|5|F3|SOL|10|Sol|3;656|32|16|3|A1|LUNA|11|Luna|1;1180|32|30|5|A2|TERRA|11|Terra|2;1240|32|31|5|A3|SOL|11|Sol|3")
+ flow_nodes=dialog_rows("24|60|0|1|1|LEVEL 1|0|0;70|60|1|1|D1.1|0|12|intro;112|60|2|1|M1.1|0|13|1;154|60|3|1|D1.2|0|12|delivery;196|60|4|1|M1.2|0|13|2;238|60|5|1|D1.3|0|1|0;288|60|6|2|2|LEVEL 2|0|1;318|88|7|2|G1|0|2|1;338|60|7|2|M2.1|0|13|1;388|60|9|3|3|LEVEL 3|0|0;438|60|10|3|D3.1|0|13|0;463|88|11|3|G2|0|2|2;488|60|11|3|M3.1|0|13|1;530|60|13|3|D3.2|0|4|0;572|60|14|3|M3.2|0|13|2;614|60|15|3|C3.1|0|5|0;664|60|16|4|4|LEVEL 4|0|0;714|60|17|4|D4.1|0|13|0;739|88|18|4|G3|0|2|3;764|60|18|4|M4.1|0|13|1;806|60|20|4|D4.2|0|6|0;856|60|21|5|5|LEVEL 5|0|0;906|60|22|5|D5.1|0|7|0;931|88|23|5|G4|0|2|4;956|60|23|5|M5.1|0|13|1;998|60|25|5|D5.2|0|8|0;1040|60|26|5|M5.2|0|8|1;1082|60|27|5|D5.3|0|9|Terra;1082|88|27|5|D5.4|0|9|Sol;614|32|16|3|A1|LUNA|11|Luna|1;1138|60|28|5|A2|TERRA|11|Terra|2;1138|88|29|5|A3|SOL|11|Sol|3")
  local unlocked=dget(6)==6
  flow_width=128
  for i=1,#flow_nodes do
@@ -214,16 +214,17 @@ function flow_draw()
  menu_header("SELECT LEVEL")
  clip(0,16,128,88) camera(flow_x,0)
  for grid=flr(flow_x/16)*16,flow_x+128,16 do line(grid,16,grid,102,1) end
+ local gift_end=0
  for i=1,#flow_nodes do
   local n=flow_nodes[i] local p=flow_nodes[n[3]]
   if p then
-   if n[7]==9 and n[8]=="Sol" then fillp(0x5a5a) line(p[1],p[2],p[1],n[2],5) line(p[1],n[2],n[1],n[2],5) fillp()
+   if n[7]==9 and n[8]=="Sol" then gift_end=p[1] fillp(0x5a5a) line(p[1],p[2],p[1],102,5) line(p[1],n[2],n[1],n[2],5) fillp()
    elseif n[2]==p[2] and n[7]!=11 then rectfill(p[1],n[2]-1,n[1],n[2]+1,5)
    else line(p[1],p[2],n[1],p[2],5) line(n[1],p[2],n[1],n[2],5) end
   end
   if n[7]==2 then fillp(0x5a5a) line(n[1],n[2]+10,n[1],102,5) fillp() end
  end
- fillp(0x5a5a) line(flow_nodes[8][1],102,973,102,5) fillp()
+ fillp(0x5a5a) line(flow_nodes[8][1],102,gift_end,102,5) fillp()
  for k=1,#flow_nodes do
   local n=flow_nodes[k] local x,y=n[1],n[2] local kind=n[7]
   if x+24>=flow_x and x-24<=flow_x+128 then
