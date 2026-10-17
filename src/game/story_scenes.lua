@@ -48,13 +48,16 @@ function scene_begin(kind,phase)
   scene.ending=type(phase)=="string" and phase or ending_resolve() scene.step="lock"
   scene.scale=min(128/lab.width,128/lab.height) scene.locked=true
   scene.beam={x=(128-lab.width*scene.scale)/2+(player.x+8)*scene.scale,w=64}
-  if scene.ending=="Sol" then
-   scene.step="speech"
-   scene.page={"WALLE","Now I am gravity --\ndeath made flesh.",10,0}
-  else
-   scene.actor={x=lab.pod.x+lab.pod.w/2,y=lab.pod.y+lab.pod.h+8}
-  end
+  scene.step="speech" scene.index=1
+  scene.pages=scene.ending=="Sol" and dialog_rows("Dr.Red|No moves left, WALLE.|8|96;EVE|WALLE, get out\nof there!|12|64;WALLE|EVE. Keep going.|10|0;EVE|WALLE...?|12|64") or dialog_rows("EVE|WALLE, move!|12|64;WALLE|EVE, no!|10|0;EVE|You came back for me.\nNow it's my turn.|12|64;WALLE|EVE!|10|0")
+  scene.page=scene.pages[1]
  end
+end
+
+function scene_phase_speech()
+ local s=scene s.step="speech" s.index=1
+ s.pages=dialog_rows("Dr.Red|Not bad. You've\ntaken a piece.|8|96;Dr.Red|But you're still\nin check, WALLE.|8|96")
+ s.page=s.pages[1]
 end
 
 function scene_bridge_enter(hold)
@@ -116,7 +119,13 @@ function scene_update()
   elseif s.step=="hold" then
    if s.age>=15 then
     s.step=s.phase==3 and "wait" or "return" s.age=0
+    if s.phase==2 then scene_phase_speech() end
     if s.phase==3 then s.scale=min(128/lab.width,128/lab.height) end
+   end
+  elseif s.step=="speech" then
+   if edge then
+    s.index+=1 s.page=s.pages[s.index]
+    if not s.page then s.step="return" end
    end
   elseif s.step=="return" then
    if scene_pan(mid(0,player.x+8-64,lab.width-128),mid(0,player.y+8-72,lab.height-128)) then scene_resume() end
@@ -124,7 +133,11 @@ function scene_update()
  elseif s.kind=="finale" then
   if s.step=="speech" then
    if edge then
-    scene_sol_depart()
+    s.index+=1 s.page=s.pages[s.index]
+    if not s.page then
+     if s.ending=="Sol" then scene_sol_depart()
+     else s.step="lock" s.age=0 s.actor={x=lab.pod.x+lab.pod.w/2,y=lab.pod.y+lab.pod.h+8} end
+    end
    end
   elseif s.step=="fly" then
    local t=min(1,s.age/60) s.rotation=0.5*t

@@ -219,8 +219,9 @@ function flow_enter()
  elseif k==7 then fifth_talk("intro")
  elseif k==8 or k==9 then
   fifth_story=nil fifth_phase_begin(k==8 and 2 or 3)
-  if k==9 then scene.ending=arg end
-  if arg==1 then boss.hp=boss.max_hp scene_resume() end
+  if k==9 then scene_begin("finale",arg)
+  elseif arg==1 then boss.hp=boss.max_hp scene_resume()
+  else boss.hp=boss.max_hp scene_phase_speech() end
  elseif k==12 then
   tutorial=arg tutorial_page=1 collection_guidance=arg=="delivery"
   charge=collection_guidance and level.capacity or 0
