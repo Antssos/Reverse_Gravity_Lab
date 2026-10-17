@@ -14,7 +14,7 @@ def main():
     parser.add_argument('--no-build', action='store_true')
     parser.add_argument('--shrinko8-dir', type=Path, default=ROOT / 'tmp/shrinko8')
     parser.add_argument('--require-ancestor')
-    parser.add_argument('--profile', choices=('full', 'transition', 'transition-no-achievements'))
+    parser.add_argument('--profile', choices=('full', 'transition', 'transition-no-achievements', 'no-menu'))
     args = parser.parse_args()
     manifest = ROOT / 'src/docs/release-export.json'
     previous = json.loads(manifest.read_text(encoding='utf-8')) if manifest.exists() else {}
@@ -34,6 +34,8 @@ def main():
             command.append('--release-trim-transition')
         if profile == 'transition-no-achievements':
             command.append('--release-no-achievements')
+        if profile == 'no-menu':
+            command.append('--release-no-menu')
         subprocess.run(command, cwd=ROOT, check=True)
     if not (args.shrinko8_dir / 'pico_cart.py').is_file():
         parser.error('Provide the Shrinko8 source directory with --shrinko8-dir.')
@@ -45,7 +47,7 @@ def main():
 
     baseline = ROOT / 'src/carts/practice.p8'
     source = baseline if profile == 'full' else ROOT / 'tmp' / (
-        'png-release-transition-no-achievements' if profile == 'transition-no-achievements'
+        'png-release-no-menu' if profile == 'no-menu' else 'png-release-transition-no-achievements' if profile == 'transition-no-achievements'
         else 'png-release-transition') / 'game-build.p8'
     target = ROOT / 'src/carts/practice.p8.png'
     cart = read_cart(str(source))

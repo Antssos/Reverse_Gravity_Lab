@@ -21,12 +21,16 @@ from pack_ui_font import bake as bake_ui_font
 from pack_calculations import pack as pack_calculations
 ROOT=Path(__file__).resolve().parents[2]
 src=ROOT/'src'; tmp=ROOT/'tmp'
+release_no_menu='--release-no-menu' in sys.argv
+if release_no_menu:
+    for flag in ('--release-trim-transition','--release-no-achievements'):
+        if flag not in sys.argv:sys.argv.append(flag)
 release_trim='--release-trim-transition' in sys.argv
 release_no_achievements='--release-no-achievements' in sys.argv
 if release_no_achievements and not release_trim:
     raise SystemExit('--release-no-achievements requires --release-trim-transition')
 if release_trim:
-    tmp=tmp/('png-release-transition-no-achievements' if release_no_achievements else 'png-release-transition')
+    tmp=tmp/('png-release-no-menu' if release_no_menu else 'png-release-transition-no-achievements' if release_no_achievements else 'png-release-transition')
     tmp.mkdir(parents=True,exist_ok=True)
     if '--candidate-only' not in sys.argv:sys.argv.append('--candidate-only')
 if not any(flag in sys.argv for flag in ('--legacy-level12','--single-cart','--split-level3')):
@@ -353,6 +357,9 @@ if release_trim:
     if release_no_achievements:
         from release_trim import trim_achievement_ui
         lua=trim_achievement_ui(lua)
+    if release_no_menu:
+        from release_trim import trim_menu
+        lua=trim_menu(lua,(src/'game/main_menu.lua').read_text(encoding='utf-8-sig'))
 # Walk each branch in visual order before continuing to the next branch.
 route_links=[]
 def route_neighbors(match):
@@ -383,6 +390,8 @@ lua=lua.replace('@route_links@',json.dumps(''.join(route_links))[1:-1])
 lua=lua.replace('reload(0,0,0x3000)','restore_base()')
 lua=lua.replace('function iteration_draw()\n','function iteration_draw()\n if scene_draw() then return end\n')
 lua=lua.replace('function _update()', 'function base_update()').replace('function _draw()', 'function base_draw()')+'\nfunction _update() poke(0x5f30,1) if main_menu then menu_update() else iteration_update() end achievement_step() end\nfunction _draw() if main_menu then menu_cached_draw() else iteration_draw() end achievement_draw() end\n'
+if release_no_menu:
+    lua=lua.replace('if main_menu then menu_update() else iteration_update() end','iteration_update()').replace('if main_menu then menu_cached_draw() else iteration_draw() end','iteration_draw()')
 lua=lua.replace('sfx(23,3)', 'sfx(23,3,0,4)')
 if release_no_achievements:
     lua=lua.replace('achievement_step()', '').replace('achievement_draw()', '')
@@ -425,6 +434,7 @@ if face:
 hot={}
 for name in ('move_on_solids','bridge_army','bridge_tint','bridge_world','bridge_drones','bridge_drone','menu_bytes','decode_frame','fourth_fog','fourth_route','fifth_sprite','fifth_items','fifth_beam_draw','draw_cells','draw_sparks','third_explosion','industrial_slab','land_on','robot_turn','iteration_draw','cell_step','mini_world','mini_background','step_projectiles','hit_solid','collect_cell','burst','draw_charge','effect'):
     if release_trim and name in ('bridge_army','bridge_tint','bridge_world','bridge_drones','bridge_drone'):continue
+    if release_no_menu and name=='menu_bytes':continue
     a=lua.index('function '+name+'(')
     m=re.search(r'\nfunction ',lua[a+1:]);b=a+1+m.start() if m else len(lua)
     endings=list(re.finditer(r'\nend(?=[ \t]*(?:\n|$))',lua[a:b]))

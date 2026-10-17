@@ -105,3 +105,46 @@ end''')
         if name + '(' in code:
             raise ValueError('Removed achievement UI still referenced: ' + name)
     return preserve_game_data(original, code)
+
+
+def trim_menu(code, menu_source):
+    original = code
+    removed = set(re.findall(r'^function (\w+)\(', menu_source, re.M)) - {'save_progress'}
+    for name in sorted(removed):
+        if 'function ' + name + '(' in code:
+            code = replace_function(code, name, '')
+    code = re.sub(r'^menu_labels=[^\n]*\n', '', code, flags=re.M)
+    code = replace_function(code, 'skip_update', '')
+    code = replace_once(code, ' if skip_update() then return end\n', '')
+    code = replace_once(code, 'if f_pressed("interact_before") then menu_begin() end',
+                        'if f_pressed("interact_before") then restart_campaign() end')
+    code = replace_once(code, 'key_hint("F","Return",46,118)',
+                        'key_hint("F","Restart",44,118)')
+    code = replace_once(code, '''  if caption and cx!=64 and main_menu>3 then choice_boxes(selected,"CONFIRM","BACK")
+  else rect(cx-22,86,cx+21,94,12) ui_text("CONFIRM",cx-14,88,7) end''',
+                        '  rect(cx-22,86,cx+21,94,12) ui_text("CONFIRM",cx-14,88,7)')
+    code = replace_once(code, 'key_hint("P","is the only way",28,53) ui_text("to back menu",42,66,7)',
+                        'key_hint("F","Restart",44,53)')
+    code = code.replace('(main_menu and 10 or 12)', '12').replace('main_menu and 10 or 7', '7')
+    code = replace_function(code, 'setting_value', '''function setting_value(i)
+ return split("1,50,100,150,200,1")[i]
+end''')
+    code = replace_once(code, ' if edge then\n  if e.mail==1 then',
+                        ' if edge then\n  if e.mail>=32 then restart_campaign() return true\n  elseif e.mail==1 then')
+    code = replace_once(code, ' if e.mail==1 then\n  pal(7,12)',
+                        ' if e.mail>=32 then key_hint("F","Restart",44,118) end\n if e.mail==1 then\n  pal(7,12)')
+    code += '''
+function restart_campaign()
+ scene=nil ending=nil fifth_story=nil bridge_loader=nil
+ deployed=nil reward_open=false dialog=nil
+ third_resources_ready=nil motifs_ready=nil portraits_ready=nil warehouse_portraits=nil
+ state="restart"
+ camera() pal() palt() fillp() poke(0x5f54,0)
+ reload(0x3100,0x3100,0x1200) start_round()
+ f_before=true interact_before=true reward_f=true scene_f=true
+end
+'''
+    for name in removed | {'main_menu', 'skip_update'}:
+        if re.search(r'\b' + re.escape(name) + r'\b', code):
+            raise ValueError('Removed menu still referenced: ' + name)
+    return preserve_game_data(original, code)

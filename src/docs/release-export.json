@@ -1,15 +1,15 @@
 {
-  "source_commit": "34355d8386e288956efe38d01f7f0bca086628ec",
-  "source_sha256": "d1e4f8462e0a5c0fb65120053f7c0fd840855d42c5058c17459684eb83646ec3",
+  "source_commit": "849e3a7f4293557e10133c4bb5b3b9fe4787405b",
+  "source_sha256": "f00a0480532418c1606a11d109ddb47154c5a4fe8c45b8b8ac5f2a3a358eb7b3",
   "requested_format": "single BBS p8.png",
-  "release_profile": "transition-no-achievements",
-  "source": "tmp\\png-release-transition-no-achievements\\game-build.p8",
+  "release_profile": "no-menu",
+  "source": "tmp\\png-release-no-menu\\game-build.p8",
   "baseline_cart_sha256": "3834e81d33151578fddca1f1ab5b15592a2c5e88c70050409ca4aa839d3f15d9",
   "status": "capacity_exceeded",
   "cover": "finished REVERSE title artwork without F Continue overlay",
-  "compressed_bytes": 47726,
+  "compressed_bytes": 42130,
   "compressed_limit": 15616,
-  "characters": 61097,
+  "characters": 55279,
   "runtime_tests_run": false,
   "compressor": "Shrinko8",
   "compressor_commit": "9c6f5ba03cdda92f0527145e9ce589f1af24c9cb",
@@ -17,7 +17,8 @@
   "required_ancestor_verified": true,
   "authorized_reductions": [
     "Remove only the fourth-to-fifth-level transition animation while retaining its dialogue and fifth-level entry.",
-    "If necessary, remove achievement popups, icons, photo wall, and achievement route nodes; retain save bits and ending-letter progression."
+    "If necessary, remove achievement popups, icons, photo wall, and achievement route nodes; retain save bits and ending-letter progression.",
+    "Remove the entire custom menu: level selection, settings, achievements, credits page, and P-key menu entry."
   ],
   "profiles": [
     {
@@ -37,12 +38,19 @@
       "tokens": 7466,
       "characters": 61097,
       "compressed_bytes": 47726
+    },
+    {
+      "profile": "no-menu",
+      "tokens": 7406,
+      "characters": 55279,
+      "compressed_bytes": 42130
     }
   ],
   "candidate_checks": {
+    "menu_references_absent": true,
     "program_references": {
-      "programs_inspected": 509,
-      "distinct_call_targets": 270,
+      "programs_inspected": 460,
+      "distinct_call_targets": 251,
       "unresolved_calls": []
     },
     "resources": {
@@ -64,8 +72,14 @@
     },
     "required_commit_60fd593_preserved": true,
     "original_full_cart_preserved": true,
-    "original_full_cart_sha256": "3834e81d33151578fddca1f1ab5b15592a2c5e88c70050409ca4aa839d3f15d9",
     "runtime_tests_run": false
   },
-  "remaining_work": "The authorized reductions still exceed the single-cart compressed limit by 32110 bytes. Further content changes require an expanded scope; no BBS-compatible PNG has been generated."
+  "no_menu_behavior": {
+    "entry": "First-level opening sequence",
+    "lab_reject": "F restarts the campaign",
+    "ending_letter_closed": "F restarts the campaign",
+    "settings": "Default values 1,50,100,150,200,1",
+    "save_progress": "Retained"
+  },
+  "remaining_work": "The no-menu candidate still exceeds the BBS single-PNG compressed code limit by 26514 bytes. No publishable PNG was generated."
 }
