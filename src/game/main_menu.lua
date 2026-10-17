@@ -1,3 +1,10 @@
+-- Explicit directory snapshot accompanies PICO-8's automatic cart data.
+function storage_set(index,value)
+ dset(index,value) save_dirty=true
+end
+function storage_flush()
+ if save_dirty then cstore(0,0x5e00,256,"ants_directory.p8") save_dirty=false end
+end
 -- The title bays are menu items; all dialogs share EVE's selector.
 save_keys={"intro","delivery","lab","fifth_intro","controls","gifts"}
 menu_labels=split("SELECT LEVEL,ENDLESS,MULTIPLAYER,ACHIEVEMENTS,SETTINGS,BACK")
@@ -59,8 +66,8 @@ function save_progress()
  end
  unlocked=max(node,unlocked)
  local values={node,picked,expired,run.pending or 0,unlocked,0,seen,1}
- for k=1,8 do if k!=6 and dget(k)!=values[k] then dset(k,values[k]) end end
- if dget(0)!=103 then dset(0,103) end
+ for k=1,8 do if k!=6 and dget(k)!=values[k] then storage_set(k,values[k]) end end
+ if dget(0)!=103 then storage_set(0,103) end
 end
 
 function menu_start(resume,n)
@@ -97,9 +104,9 @@ end
 function directory_reset()
  menu_start(false,1)
  save_ready=false menu_begin() save_ready=true
- for i=0,8 do dset(i,0) end
- dset(0,103) dset(1,1) dset(5,1)
- dset(31,0) dset(32,0)
+ for i=0,8 do storage_set(i,0) end
+ storage_set(0,103) storage_set(1,1) storage_set(5,1)
+ storage_set(31,0) storage_set(32,0)
  achievement_queue={} achievement_toast=nil
  main_menu=1 menu_open=true flow_prepare() menu_dirty=true
 end
@@ -125,7 +132,7 @@ function menu_update()
  if p and menu_open and main_menu%3==1 then
   if menu_toggle and time()<menu_toggle then
    menu_toggle=nil
-   if dget(6)!=6 and dget(5)<=2 then dset(6,6)
+   if dget(6)!=6 and dget(5)<=2 then storage_set(6,6)
    else directory_reset() return end
    local selected=flow flow_prepare() flow=selected menu_dirty=true
   else menu_toggle=time()+0.3 end
@@ -359,7 +366,7 @@ function settings_update(a,d,f,w,s)
  if f then
   if settings_row==0 then menu_open=false
   elseif settings_row==8 then menu_open=2 credits_page=1 credits_start=time()
-  elseif settings_row==7 then for i=1,6 do dset(24+i,0) end
+  elseif settings_row==7 then for i=1,6 do storage_set(24+i,0) end
   end
  end
  if a==d then return end
@@ -371,7 +378,7 @@ function settings_update(a,d,f,w,s)
   for j=1,6 do if options[j]==value then at=j end end
   value=options[(at+delta-1)%5+1]
  else value=mid(25,value+delta*25,1000) end
- dset(24+i,value)
+ storage_set(24+i,value)
 end
 
 function settings_draw()

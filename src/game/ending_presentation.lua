@@ -40,7 +40,7 @@ function ending_present_update()
   if e.mail==1 then
    e.mail=2
    local id=ending=="Luna" and 1 or ending=="Terra" and 2 or 3
-   dset(32,bor(dget(32),shl(1,id-1)))
+   storage_set(32,bor(dget(32),shl(1,id-1)))
    if dget(32)==7 then achievement_unlock(4) end
   elseif e.age>=1500 and e.mail==0 then e.mail=1 end
  end

@@ -30,3 +30,6 @@ __pycache__/
 !/src/level5/build.py
 !/src/level5/assembler.py
 /src/level5/planning-snapshot.md
+
+# Local directory save snapshots
+ants_directory.p8

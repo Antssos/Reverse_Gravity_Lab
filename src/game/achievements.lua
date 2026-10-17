@@ -16,7 +16,7 @@ end
 function achievement_unlock(id)
  local bit=shl(1,id-1)
  if band(dget(31),bit)==0 then
-  dset(31,bor(dget(31),bit)) add(achievement_queue,id)
+  storage_set(31,bor(dget(31),bit)) add(achievement_queue,id)
  end
 end
 

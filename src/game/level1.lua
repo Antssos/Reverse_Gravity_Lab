@@ -73,6 +73,7 @@ end
 function _init()
  run=nil
  cartdata("ants_reverse_v1")
+ reload(0x5e00,0,256,"ants_directory.p8")
  poke(0x5f2d,1) poke(0x5f30,1)
  start_round()
  if stat(6)=="cinematic" then
@@ -85,7 +86,7 @@ function _init()
    flow_prepare() flow=dget(1) flow_enter(true)
   elseif dget(0)>=101 and dget(1)>=1 and dget(1)<=5 then menu_start(true) end
  end
- save_ready=true save_progress()
+ save_ready=true save_progress() storage_flush()
 end
 
 function start_round()
