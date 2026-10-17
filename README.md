@@ -44,3 +44,5 @@ python src/tools/build_game.py --skip-runtime-check
 `tools`和`tests`仍按规则忽略；必要且实际改动的构建助手单独跟踪。完整重建还需要本地既有烘焙依赖及PICO-8；没有把整个工具目录或运行时加入Git。
 
 [游戏策划](plan/游戏策划.md) · [源码说明](src/README.md) · [结局呈现](src/docs/结局呈现.md) · [历史验收](src/docs/archive/1014-validation/FIVE_LEVEL_VALIDATION.md)
+
+指定现有卡带封装（不重建）：`python src/tools/package_windows.py --cart "卡带路径" --runtime "引擎目录" --output "输出.exe"`。启动器在游戏窗口位于前台时拦截 Esc，其他窗口不受影响。

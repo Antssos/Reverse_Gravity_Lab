@@ -1,5 +1,6 @@
 """Build a local-use single EXE containing the full PICO-8 runtime and cart."""
 from pathlib import Path
+import argparse
 import hashlib
 import os
 import subprocess
@@ -10,16 +11,25 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def main():
-    subprocess.run([sys.executable, str(ROOT / 'src/tools/build_game.py'),
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--cart', type=Path)
+    parser.add_argument('--runtime', type=Path)
+    parser.add_argument('--output', type=Path, default=ROOT / 'dist/ReverseGravityLab.exe')
+    args = parser.parse_args()
+    if args.cart is None:
+        subprocess.run([sys.executable, str(ROOT / 'src/tools/build_game.py'),
                     '--skip-runtime-check'], cwd=ROOT, check=True)
     runtime = Path(os.environ.get('PICO8_EXE', ROOT / 'pico-8/pico8.exe')).resolve().parent
+    if args.runtime:
+        runtime = args.runtime.resolve()
+    cart = (args.cart or ROOT / 'src/carts/practice.p8').resolve()
     staging = ROOT / 'tmp/windows-package'
     staging.mkdir(parents=True, exist_ok=True)
     payload = staging / 'payload.zip'
     with zipfile.ZipFile(payload, 'w', zipfile.ZIP_DEFLATED) as archive:
         for name in ('pico8.exe', 'pico8.dat', 'SDL2.dll', 'license.txt'):
             archive.write(runtime / name, name)
-        archive.write(ROOT / 'src/carts/practice.p8', 'game.p8')
+        archive.write(cart, 'game.p8')
     version = hashlib.sha256(payload.read_bytes()).hexdigest()[:20]
     source = staging / 'Launcher.cs'
     source.write_text(r'''
@@ -28,8 +38,27 @@ using System.Diagnostics;
 using System.IO;
 using System.IO.Compression;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
 class Launcher {
+    delegate IntPtr KeyboardHook(int code, IntPtr message, IntPtr data);
+    static KeyboardHook callback = FilterEscape;
+    static IntPtr hook;
+    static uint gameId;
+    [DllImport("user32.dll", SetLastError=true)] static extern IntPtr SetWindowsHookEx(int id, KeyboardHook callback, IntPtr module, uint thread);
+    [DllImport("user32.dll")] static extern bool UnhookWindowsHookEx(IntPtr value);
+    [DllImport("user32.dll")] static extern IntPtr CallNextHookEx(IntPtr value, int code, IntPtr message, IntPtr data);
+    [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr window, out uint process);
+    [DllImport("kernel32.dll", CharSet=CharSet.Auto)] static extern IntPtr GetModuleHandle(string name);
+    static IntPtr FilterEscape(int code, IntPtr message, IntPtr data) {
+        if (code >= 0 && Marshal.ReadInt32(data) == 0x1b) {
+            uint foreground;
+            GetWindowThreadProcessId(GetForegroundWindow(), out foreground);
+            if (foreground == gameId) return new IntPtr(1);
+        }
+        return CallNextHookEx(hook, code, message, data);
+    }
     [STAThread] static int Main() {
         try {
             string root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "ReverseGravityLab", "VERSION");
@@ -53,7 +82,18 @@ class Launcher {
             var start = new ProcessStartInfo(Path.Combine(root, "pico8.exe"), "-windowed 1 -width 640 -height 640 -run game.p8");
             start.WorkingDirectory = root;
             start.UseShellExecute = false;
-            using (var game = Process.Start(start)) { game.WaitForExit(); return game.ExitCode; }
+            using (var game = Process.Start(start)) {
+                gameId = (uint)game.Id;
+                hook = SetWindowsHookEx(13, callback, GetModuleHandle(null), 0);
+                if (hook == IntPtr.Zero) {
+                    game.Kill();
+                    throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error(), "Cannot disable Escape in the game window.");
+                }
+                try {
+                    while (!game.HasExited) { Application.DoEvents(); System.Threading.Thread.Sleep(10); }
+                    return game.ExitCode;
+                } finally { UnhookWindowsHookEx(hook); }
+            }
         } catch (Exception error) {
             MessageBox.Show(error.Message, "Reverse Gravity Lab", MessageBoxButtons.OK, MessageBoxIcon.Error);
             return 1;
@@ -61,8 +101,8 @@ class Launcher {
     }
 }
 '''.replace('VERSION', version), encoding='utf-8')
-    output = ROOT / 'dist/ReverseGravityLab.exe'
-    output.parent.mkdir(exist_ok=True)
+    output = args.output.resolve()
+    output.parent.mkdir(parents=True, exist_ok=True)
     compiler = Path(os.environ['WINDIR']) / 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
     subprocess.run([str(compiler), '/nologo', '/target:winexe', '/optimize+',
                     '/reference:System.IO.Compression.dll', '/reference:System.Windows.Forms.dll',
