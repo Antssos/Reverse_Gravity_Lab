@@ -434,9 +434,8 @@ end
 function credits_text()
  local text=credits_page==1 and "welcome to play" or "wscazsos@gmail.com"
  if credits_page==2 then
-  -- Entries 3, 4 and 5 are editable name placeholders.
-  local names=split("A Program Duck,Rhynic Studio,3,4,5",",",false)
-  text=names[flr(time()-credits_start)%5+1]
+  local names=split("A Program Duck,Rhynic Studio,1ul1aby,Sagittarius. X,kimiraikkeon,Maggie,yyf",",",false)
+  text=names[flr(time()-credits_start)%#names+1]
  end
  ui_text(text,64-#text*2,83,7)
 end
