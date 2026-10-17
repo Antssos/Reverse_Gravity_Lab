@@ -11,10 +11,10 @@ function menu_begin()
   if stage>2 or state=="lab_clear" or ending then cache_titles() end
   reload(0x3100,0x3100,0x1200) menu_music=true
  end
- menu_confirm=nil
+ menu_toggle=nil
  main_menu=1 menu_open=false menu_exit=false menu_dirty=true
  while stat(30) do local key=stat(31) end
- menu_keys={} menu_keys[9]=1
+ menu_keys={} menu_keys[9]=1 menu_keys[19]=1
  photo=1 flow_prepare()
 end
 function menu_bytes(addr,data)
@@ -30,7 +30,18 @@ function menu_return()
  jump_before=stat(28,44) flip_before=stat(28,26) reverse_before=flip_before _ENV[26]=flip_before
 end
 
--- Save only level-entry progress and reward choices, never transient actors.
+function directory_current()
+ if state=="dead" then return max(1,dget(1)) end
+ if ending then return ending=="Luna" and 31 or ending=="Terra" and 32 or 33 end
+ if reward_open then return stage==2 and 8 or stage==3 and 14 or stage==4 and 21 or 26 end
+ if stage==1 then return tutorial=="intro" and 2 or tutorial=="delivery" and 4 or state!="play" and 6 or collection_guidance and 5 or 3 end
+ if stage==2 then return state=="lab_clear" and 12 or state=="lab_invite" and 10 or brief_page and 7 or 9 end
+ if stage==3 then return state=="choice" and 18 or state=="capture" and 16 or dialog and (dialog_line<=6 and 13 or 16) or frame>=300 and 17 or 15 end
+ if stage==4 then return scene and 23 or dialog and 20 or 22 end
+ return boss.phase==3 and (ending_resolve()=="Terra" and 29 or 30) or fifth_story and 25 or boss.phase==2 and 28 or 27
+end
+
+-- Directory cursor and records are written only when their values change.
 function save_progress()
  if not save_ready then return end
  local picked,expired=0,0
@@ -40,10 +51,16 @@ function save_progress()
  end
  local seen=0
  for j=1,6 do if run.seen[save_keys[j]] then seen+=2^(j-1) end end
- local unlocked=max(stage,dget(5))
- local values={stage,picked,expired,run.pending or 0,unlocked,0,seen,stage==5 and fifth_entry.phase or 1}
+ local node=directory_current()
+ local unlocked=dget(5)
+ if dget(0)==0 then unlocked=node
+ elseif dget(0)<103 then
+  local entries=split("6,10,18,23,30") unlocked=entries[max(stage,unlocked)]
+ end
+ unlocked=max(node,unlocked)
+ local values={node,picked,expired,run.pending or 0,unlocked,0,seen,1}
  for k=1,8 do if k!=6 and dget(k)!=values[k] then dset(k,values[k]) end end
- dset(0,102)
+ if dget(0)!=103 then dset(0,103) end
 end
 
 function menu_start(resume,n)
@@ -52,7 +69,7 @@ function menu_start(resume,n)
  local expired=resume and dget(3) or 0
  local pending=resume and dget(4) or 0
  local seen=resume and dget(7) or 0
- local phase=resume and dget(8) or 1
+ local phase=resume and dget(0)<103 and dget(8) or 1
  save_ready=false main_menu=nil bridge_age=nil fifth_story=nil
  scene=nil ending=nil bridge_loader=nil menu_loader=nil menu_ram=nil
  third_resources_ready=nil motifs_ready=nil portraits_ready=nil warehouse_portraits=nil
@@ -73,13 +90,13 @@ function menu_start(resume,n)
   start_third()
   if n==4 then checkpoint={charge=0,gravity=1} start_fourth() music(7,0,7) end
  elseif n==5 then start_fifth({run=run,charge=0}) fifth_entry.phase=max(1,phase) if phase==2 then fifth_reset() end end
- save_ready=true save_progress()
+ save_ready=true
  f_before=true reward_f=true interact_before=true scene_f=true
 end
 
 function menu_pressed(key)
  local down=stat(28,key) local next=menu_keys[key]
- local fire=down and (not next or key!=9 and time()>=next)
+ local fire=down and (not next or key!=9 and key!=19 and time()>=next)
  menu_keys[key]=down and (fire and time()+0.15 or next) or nil
  return fire or not down and menu_taps[key] or false
 end
@@ -94,7 +111,14 @@ function menu_update()
  local a=menu_pressed(4) local d=menu_pressed(7)
  local f=menu_pressed(9)
  local w=menu_pressed(26) local s=menu_pressed(22)
- if a or d or w or s then menu_confirm=nil end
+ local p=menu_pressed(19)
+ if p and menu_open and main_menu%3==1 then
+  if menu_toggle and time()<menu_toggle then
+   menu_toggle=nil dset(6,dget(6)==6 and -1 or 6)
+   local selected=flow flow_prepare() flow=selected menu_dirty=true
+  else menu_toggle=time()+0.3 end
+ end
+ if a or d or w or s then menu_toggle=nil end
  if a or d or f or w or s then menu_dirty=true end
  if not menu_open or main_menu==6 then a=a or w d=d or s end
  if menu_open and main_menu<5 then
@@ -115,17 +139,10 @@ function menu_update()
   settings_update(a,d,f,w,s) return
  end
  if main_menu%3==1 and menu_open then
-  if menu_confirm and time()>=menu_confirm then
-   menu_confirm=nil menu_dirty=true
+  if f then
    if main_menu==4 then
     if photo<6 then main_menu=1 flow_prepare() flow=ord("ABCD,",photo)-33 end
    elseif flow_nodes[flow][10] then flow_enter() end
-  elseif f then
-   if menu_confirm then
-    menu_confirm=nil
-    dset(6,dget(6)==6 and -1 or 6)
-    local selected=flow flow_prepare() flow=selected
-   else menu_confirm=time()+0.3 end
   end
   if main_menu==1 then flow_x=mid(0,flow_nodes[flow][1]-64,flow_width-128) end
   return
@@ -172,16 +189,17 @@ end
 -- x, y, parent, entry chapter, glyph, label, entry action, action argument, optional achievement ID.
 function flow_prepare()
  flow_nodes=dialog_rows("24|60|0|1|1|L10 : MODERN TIMES|0|0;70|60|1|1|D11|D11 : CLOCK IN|12|intro;112|60|2|1|M11|M11 : THE DAILY GRIND|13|1;154|60|3|1|D12|D12 : NEXT IN LINE|12|delivery;196|60|4|1|M12|M12 : DELIVERY CIRCUIT|13|2;238|60|5|1|D13|D13 : A FAULT IN THE LINE|1|0;288|60|6|2|2|L20 : NEWTON'S ERROR|0|1;318|88|7|2|G10|G10 : ENTANGLEMENT|2|1;338|60|7|2|M21|M21 : ZERO-POTENTIAL POINT|13|1;388|60|9|2|D21|D21 : AN INVITATION|5|0;388|32|10|2||A05 : NINE TO FIVE|11|0|5;438|60|10|3|3|L30 : THE WILD HUNT|0|0;488|60|12|3|D31|D31 : A VOICE IN THE STATIC|13|0;513|88|13|3|G20|G20 : A NARROWER PATH|2|2;538|60|13|3|M31|M31 : THE PREY TURNS|13|1;580|60|15|3|D32|D32 : THE WHITE STAG|4|0;622|60|16|3|M32|M32 : THE GATE UNSEALED|13|2;664|60|17|3|C31|C31 : THE LAST CROSSROADS|5|0;714|60|18|4|4|L40 : INTO THE ABYSS|0|0;764|60|19|4|D41|D41 : A VOW AGAINST THE WORLD|13|0;789|88|20|4|G30|G30 : THE UNBEARABLE WEIGHT OF BEING|2|3;814|60|20|4|M41|M41 : FORTUNE'S WHEEL|13|1;856|60|22|4|D42|D42 : A VOICE FROM THE ABYSS|6|0;906|60|23|5|5|L50 : THE RED KING'S ENDGAME|0|0;956|60|24|5|D51|D51 : WHITE TO MOVE|7|0;981|88|25|5|G40|G40 : THE LAST GAMBIT|2|4;1006|60|25|5|M51|M51 : THE OPENING|13|1;1048|60|27|5|M52|M52 : NO SAFE SQUARE|8|1;1090|60|28|5|D53|D53 : CASTLING|9|Terra;1090|88|28|5|D54|D54 : FIREFLY|9|Sol;664|32|18|3||A01 : MARE TRANQUILLITATIS|11|Luna|1;1132|60|29|5||A02 : TERRA INCOGNITA|11|Terra|2;1132|88|30|5||A03 : THE SUN ALSO RAISE|11|Sol|3;1188|60|32|5||A04 : THE UNDELIVERED|11|Letter|4")
- local unlocked=dget(6)==6 and 5 or dget(6)==-1 and 0 or max(stage,dget(5))
+ local unlocked=dget(6)==6 and 34 or dget(6)==-1 and 0 or dget(5)
  flow_width=128
  for i=1,#flow_nodes do
   local n=flow_nodes[i]
   flow_width=max(flow_width,n[1]+24)
   if n[7]==0 and n[4]==stage then flow=i end
   if n[6]==0 then n[6]=n[5] end
-  n[10]=n[7]!=11 and n[4]<=unlocked or n[7]==11 and menu_recorded(n[9])
+  n[10]=n[7]!=11 and i<=unlocked or n[7]==11 and menu_recorded(n[9])
   n[11]=n[10] and 11 or 5
  end
+ if dget(0)==103 then flow=dget(1) end
  flow_x=mid(0,flow_nodes[flow][1]-64,flow_width-128)
 end
 function flow_move(direction)
@@ -190,9 +208,12 @@ function flow_move(direction)
  if target==0 then menu_exit=true else flow=target end
 end
 
-function flow_enter()
+function flow_enter(resume)
  local n=flow_nodes[flow] local k=n[7] local arg=n[8]
- if k==11 then main_menu=4 photo=n[9] return end
+ if k==11 then
+  if resume then menu_start(true,n[4]) ending_enter(arg) else main_menu=4 photo=n[9] end
+  return
+ end
  menu_start(true,n[4])
  if k%13==0 then
   if arg==0 then
@@ -202,6 +223,7 @@ function flow_enter()
   if stage==2 then lab_briefing_done()
   else
    tutorial_done()
+   if stage==1 then collection_guidance=arg==2 end
    if stage==1 and arg==2 then
     charge=level.capacity collection_guidance=true delivery_unlocked=true
    end

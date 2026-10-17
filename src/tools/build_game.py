@@ -389,7 +389,7 @@ lua=re.sub(r'flow_nodes=dialog_rows\("([^"\n]+)"\)',route_neighbors,lua)
 lua=lua.replace('@route_links@',json.dumps(''.join(route_links))[1:-1])
 lua=lua.replace('reload(0,0,0x3000)','restore_base()')
 lua=lua.replace('function iteration_draw()\n','function iteration_draw()\n if scene_draw() then return end\n')
-lua=lua.replace('function _update()', 'function base_update()').replace('function _draw()', 'function base_draw()')+'\nfunction _update() poke(0x5f30,1) if main_menu then menu_update() else iteration_update() end achievement_step() end\nfunction _draw() poke(0x5f30,1) if main_menu then menu_cached_draw() else iteration_draw() end achievement_draw() end\n'
+lua=lua.replace('function _update()', 'function base_update()').replace('function _draw()', 'function base_draw()')+'\nfunction _update() poke(0x5f30,1) if main_menu then menu_update() else iteration_update() end save_progress() achievement_step() end\nfunction _draw() poke(0x5f30,1) if main_menu then menu_cached_draw() else iteration_draw() end achievement_draw() end\n'
 if release_no_menu:
     lua=lua.replace('if main_menu then menu_update() else iteration_update() end','iteration_update()').replace('if main_menu then menu_cached_draw() else iteration_draw() end','iteration_draw()')
 lua=lua.replace('sfx(23,3)', 'sfx(23,3,0,4)')
@@ -646,7 +646,7 @@ if forwarding and 'function _lp(' in lua:
         lua=lua.replace('_ut(d,'+json.dumps('"')+')','_lp(d,'+json.dumps('"')+')',1)
 
 # Shorten native helper locals while retaining record keys and packed programs.
-for helper in ('execute','evaluate_calculation','read_calculation','compute','move_on_solids','land_on','robot_turn','cell_step','step_projectiles','decode_frame','menu_bytes','draw_charge','industrial_slab','draw_sparks','draw_cells'):
+for helper in dict.fromkeys((*short,'execute','evaluate_calculation','read_calculation','compute')):
     name=short.get(helper,helper)
     match=re.search(r'function '+re.escape(name)+r'\(([^)]*)\)',lua)
     if not match:continue
@@ -658,6 +658,7 @@ for helper in ('execute','evaluate_calculation','read_calculation','compute','mo
     body=lua[match.start():stop]
     chunks=re.split(r'("(?:\\.|[^"\\])*")',body)
     native_body=''.join(chunks[::2])
+    if len(re.findall(r'\bfunction\b',native_body))!=1:continue
     locals=set(re.findall(r'[A-Za-z_]\w*',match[1]))
     for declaration in re.findall(r'\blocal\s+([A-Za-z_]\w*(?:\s*,\s*[A-Za-z_]\w*)*)',native_body):
         locals.update(re.findall(r'[A-Za-z_]\w*',declaration))
@@ -675,7 +676,7 @@ for helper in ('execute','evaluate_calculation','read_calculation','compute','mo
 # Native calls can share short builtin aliases; packed programs and literals stay exact.
 parts=re.split(r'("(?:\\.|[^"\\])*")',lua)
 native=''.join(parts[::2])
-counts={name:len(re.findall(r'\b'+name+r'(?=\s*\()',native)) for name in ('all','rectfill','split','flr','sspr','sub','add','palt','del','min','max','mid','circfill','pset','memcpy','poke','peek')}
+counts={name:len(re.findall(r'\b'+name+r'(?=\s*\()',native)) for name in ('all','rectfill','split','flr','sspr','sub','add','palt','del','min','max','mid','circfill','pset','memcpy','poke','peek','line','rect','stat','time','abs','sqrt','rnd','cos','sin','music','sfx','band','bor','tonum','type','tostr','ord','chr','camera','clip','pal','fillp','cls','spr')}
 counts.update({name:len(re.findall(r'\b'+name+r'\b',native)) for name in ('true','false','_ENV')})
 used=set(re.findall(r'\b\w+\b',native));native_aliases={}
 for name,count in sorted(counts.items(),key=lambda item:-item[1]):

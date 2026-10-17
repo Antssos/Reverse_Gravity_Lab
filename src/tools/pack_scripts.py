@@ -107,6 +107,24 @@ def pack(code,functions,decoder,alphabet_name,literals_name,lookup_name):
   for child in pairs[index-len(base)]:retain(child)
  for stream in selected.values():
   for index in stream:retain(index)
+ # Inline leaf entries whose definition costs more than their stream savings.
+ # Parent pairs stay binary, and every expanded stream is checked below.
+ while True:
+  parents={child for index in needed for child in pairs[index-len(base)]}
+  uses=collections.Counter()
+  for value,stream in selected.items():
+   for index in stream:uses[index]+=frequency[value]
+  candidates=[]
+  for index in needed-parents:
+   a,b=pairs[index-len(base)]
+   cost=len(symbol(a))+len(symbol(b))
+   saving=cost-uses[index]*(cost-len(symbol(index)))
+   if saving>0:candidates.append((saving,index))
+  if not candidates:break
+  _,index=max(candidates)
+  children=pairs[index-len(base)]
+  needed.remove(index)
+  selected={value:[child for item in stream for child in (children if item==index else (item,))] for value,stream in selected.items()}
  mapping={i:i for i in range(len(base))};compact=[]
  for index in sorted(needed):
   a,b=pairs[index-len(base)]

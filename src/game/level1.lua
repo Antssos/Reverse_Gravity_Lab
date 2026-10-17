@@ -81,8 +81,11 @@ function _init()
  elseif stat(6)=="level2" then
   start_lab() music(7,0,7)
  else
-  if dget(0)>=101 and dget(1)>=1 and dget(1)<=5 then menu_start(true) else save_ready=true save_progress() end
+  if dget(0)>=103 and dget(1)>=1 and dget(1)<=33 then
+   flow_prepare() flow=dget(1) flow_enter(true)
+  elseif dget(0)>=101 and dget(1)>=1 and dget(1)<=5 then menu_start(true) end
  end
+ save_ready=true save_progress()
 end
 
 function start_round()
@@ -613,14 +616,14 @@ end
 -- Modal drone briefings: one physical F press advances exactly one page.
 function tutorial_done()
  if tutorial=="delivery" then delivery_unlocked=true end
- run.seen[tutorial]=true tutorial=nil
+ if tutorial then run.seen[tutorial]=true end tutorial=nil
  interact_before=stat(28,9) jump_before=stat(28,44)
 end
 
 -- Control reminder from the endless-mode briefing, reused after the D11 opening.
 function recall_popup()
  camera()
- popup_frame()
+ pal(1,0) pal(12,10) popup_frame() pal(0)
  ui_text("I remember...",38,40,7)
  pair_hint("Move",43,56)
  key_hint("SPACE","Jump",42,70)

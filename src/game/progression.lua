@@ -9,7 +9,6 @@ function round_enter(n)
  if n==1 then level.target=target elseif n==2 then lab.target=target else third.target=target end
  deployed=nil collector=run.collect and {x=player.x,y=player.y,w=6,h=6} or nil
  reward_open=false reward_f=stat(28,9)
- save_progress()
 end
 -- Slots 25..30 are separate from campaign progress and handoff data.
 function setting_value(i)
@@ -245,7 +244,6 @@ function deployed_move()
  player.x=deployed.x+deploy_x player.y=deployed.y+deploy_y player.vx=0 player.vy=0 player.grounded=true
 end
 function iteration_update()
- save_progress()
  if skip_update() then return end
  if stage!=5 and scene_update() then reward_f=stat(28,9) return end
  if stage==5 then fifth_update() return end
