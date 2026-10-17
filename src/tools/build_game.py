@@ -689,10 +689,6 @@ if native_aliases:
     lua=' '.join(('local ' if len(alias)==1 or name=='_ENV' else '')+alias+'='+name for name,alias in native_aliases.items())+'\n'+lua
     print('Native builtin aliases:',','.join(native_aliases))
 
-# Closing punctuation already separates Lua tokens; keep literal contents exact.
-parts=re.split(r'("(?:\\.|[^"\\])*")',lua)
-lua=''.join(part if i%2 else re.sub(r'([)}\]])\s+(?=[A-Za-z_(])',r'\1',part) for i,part in enumerate(parts))
-
 (tmp/'rom-resources.json').write_text(json.dumps(rom_manifest,indent=2),encoding='utf-8')
 from radio_audio import with_scan
 from ending_audio import with_ending_theme

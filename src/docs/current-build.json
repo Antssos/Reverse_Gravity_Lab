@@ -1,10 +1,10 @@
 {
-  "baseline_main": "fb1dbfa",
+  "baseline_main": "ec88c74",
   "branch": "main",
   "capacity": {
     "tokens": 8110,
     "token_limit": 8192,
-    "characters": 65415,
+    "characters": 65410,
     "character_limit": 65535
   },
   "program_reference_audit": {
@@ -75,9 +75,9 @@
   "gameplay_launched": false,
   "audio_auditioned": false,
   "runtime_report": null,
-  "practice_sha256": "789d27b2f7cac77b083033ee0c9945c9ed80217e907d46dcd4e26947c3cbecf7",
+  "practice_sha256": "6e9f47543cf3f4767d9b14c51fc9a67987c59ad0411614f37d368cf6c01533b0",
   "practice_sha256_line_endings": "CRLF",
-  "practice_lf_sha256": "c16593748786e9cf0889b015e65935c0c1c42591c0e6e90e4670d66ef971d5ee",
+  "practice_lf_sha256": "7fef3347593146c2f7b0cd8cb2094c9775715699378574cdfdd3202bf48de882",
   "prior_runtime_validation": {
     "baseline_main": "a4d898e",
     "report": null,
@@ -97,5 +97,6 @@
   "ui_and_lab_fix": "Preserve explicit popup line breaks, separate reward labels, block gifts during story scenes and synchronize F; native shared player collision with integer lab camera; Martis art title, UI-free workshop capture, Nine to Five caption and F return. M4.1 already correct in source.",
   "menu_response": "Dirty-frame menu cache in 0x8000 with existing menu RAM restore; 16 sprite scanlines per achievement icon instead of 256 interpreted pixels; real-time 150ms directional repeat. Removed D5.2, connected M5.1 directly to M5.2 and shifted subsequent nodes left 42px.",
   "copy_refactor": "文案1017对白、礼包全名和通讯；保留main菜单及演出，CHECK对白随阶段播放。",
-  "a_round_feedback": "Resume level entry and boss phase with gift choices and tutorial flags; reuse WALLE recall popup; suppress native pause; initialize menu routes and use immediate F confirmation; remove debug unlock."
+  "a_round_feedback": "Resume level entry and boss phase with gift choices and tutorial flags; reuse WALLE recall popup; suppress native pause; initialize menu routes and use immediate F confirmation; remove debug unlock.",
+  "boot_syntax_fix": "Removed the whitespace pass that joined PICO-8 single-line if statements to following lines. Rebuilt all cartridges with line boundaries retained; runtime checks skipped."
 }

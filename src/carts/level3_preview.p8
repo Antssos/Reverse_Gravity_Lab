@@ -166,20 +166,22 @@ hb	$ュDtはロはル♪?はウ3そVレFレbレヌン웃わレソレ^"#,(ロmレ
 kF	$ヲXワNュえヲ●ルSレ^ュあルpjワ웃▤ルC`Vキヲへン3`V"`V(^ワ,VレつˇャワルムルほッっロRレ░ッやルSぬルoンネッ.ッをルケヲsる2ル▒ンけ▤レ-ッをルBワさカャきレョレむヲ.ャ+レFルBソル0ワ`ャcレノルUワ:ルキッっ5ャゅルよルキルよレるルBレるルBュ★ャRワ~レむレるルよワMしロ░ッっ6ルよンわ"#?)ワ#ワ~ッっ7"#V+ャ'ワMルsレ◜レむヲ.レdレャワみ.ャゅャ'ワMワ#ル+6レむヲ.ル3ふレFルBュいほル웃ヲQレ?ッをルXGルケル0ッっ7ャ'レるルソルキルソワMルsヨ0ヲGレLワみ/ャゅルXGソル0ルキゆヲ◝レさよロ)ッをルケュ{ルムッRル▒ンけムルゆレ▥ルキルゆレ▥レるロ█0ロ█/ヲ)レ▥ヲ.ルQ/レxぬュおルせロラレaレxわュおレつˇルAルい2ヲのレ▥ッろュvワ,Lレしふワイレ=ャqミル_ン♪ウんワトッねは1ルtル▤レuウワタャy1ッんんワにハ5は4ッんょらんルQ1レdル_ロテロ5あ2ュwりルウわハ7よ1ルQロe7ルAュ1ル^.ャ_え6ン+わルQ3ッむルW5ワみ0レaイ.ッゃ6ン*ルo5ル♥.ヲ[あ.ワみ1"#9)ロe3ンをルモ.ュwは6ヘルo0ワみ2レaレろルBル3ュ ▤ヲャワみ3レaえ4ッゃヲo3"#8)トルQ1ッんン♪あ6ッ●ュいレaワlレろルまヒfロしルモ6"$D(ンラワみロR/え4ッゃ5ン*ヲャル^/は2ャqュか5ら0ロテレuさをュか6ュ✽ル0こサqヲゅヲ+"%_(ワCワXルBっレ%レりワムルiワみ7イ/レaイ/ヲすロタッゃ3ン*ッさレさワをロ◆5ロCロまjワ웃たッゅ.ュおュ▥ッ▥ル<"'+("#.)ルはロBル▒"4S(ゅッ/ッ●ッろラュ✽ル0らュかャ|ッろッrュ✽ル0ヲす7レ&ヲx5ワに.ル)ワンなュ5ルCレ=レッャ…
 fb	$ルとヲpワイレゆュZハレナンIワイclネュNはろレゆルほユ|ioたレXルU웃Jワ★AロチAヘルヨュ[セロいふリ1ロNッ❎ふレオヲとンeレクュe0ヲうュ]웃cWルキワヒンUロNレてふロふル♥ュ^ワ★ワFロチワFヘルヨワFそcWルケレ&ロカロ6Fたレ◜"#U(レ>ワFル0ュ8ンUルヨ"WD(>レEュa"#+)ヲチふワっワルュbワヌンUロNルねふリ0ヲとルちふヲルヲ░ヲヌロめT▒ンムヲとッ☉しヲu"<:)ャ∧ヲとンeンメレっュcワゅンUレi3ルヨュ[ワ`ロ_ルV3ロN1ッヲワろ▥りひ2ンヌキbュdヲなュe12ルrル46ュfレうルW3ッけレ4ヲ ッこル<ルちッGヲとルちルせヲロュe1ヲノワょュf5ふあ5"#8)あ4ワ★RロチレせュIル#16らル#17ワ★Aりルヨレせレdュ1ルりSたルモ0"#2(🐱ャよワ★"o//ルモ3ルモ4ッきレてふッRル♥ルい3"&L,ュ]ロチヲち"&:)ルヨッいンロ2ワ★Rルト17ッさュgュfロ_ルV/▥りンKャVなッKャはわロイロンルNュdルV.レっュcルイ.ュfワ^ラッこひレきルV2ル✽ヲにレ>レゆュhルイ2"&3+◝レoレv3ロNレてャp7ル♥ルほ6"$N<ネルほ5ルヨレゆワ`/ャp2ロ6ワもレX4ュe2ヲgワ★ッしレ+.ヲ▒ッLル0ヲ▒ル#ャツル0ルヲヲ▒ャてヲ▒ル#ワモレ%ˇレにュ+レX5レX6ュjッQルホ6ロ8ッこッEレ9ワ★`Sヲ}ャQワわロチfNュkレ4ロ◝ワlャPNわロ▤ワeロチッすュlレ4ッuワlレ>ッすわロ▤ルフルてルホ5ルりャりレt5ュjレうルル7ルすロチッしル▒ヲてレ4ロ◝ン✽ル,わレ-ッおレ4ッuン✽ホわレ?レ▥ン}~ルよン}ュ<ャ)ヲ]ひルAルル4ルりャりロy6ク3ル,✽3ル,ルBルソレ●ひルPク3ホ✽3ホルよ"#2*ュj4ふレほ3▥りャPMャVなレ>ュWロ<"'=+レほ2ュe2ンサ😐ロチュWン<cF~レL2ュjワ^レv2ンWCッ&ンWDャvルヌマヲとんレきつ6ッこャ✽ロミほ7ロtン<ルRレv1ル✽2ロGッqくル8😐ュTレゆまロwレi1レi2レi3ロか]]})do
 for r in E(_c(_lp(d,"\""),"\n",Y))do
-local p=_c(r,"\t",Y)if #p==2 then p[3]=p[2]p[2]="q"end
+local p=_c(r,"\t",Y)if(#p==2)p[3]=p[2]p[2]="q"
 _e[p[1]]=function(...)return _e[p[2]](p[3],...)end
 end
 end
 fP={}function q(M,...)local d=fP[M]if not d then
 d={}for bO in E(e("$ル@ルpンやワこヲ>",M))do
-local p=e("$ル@ルHレレ",bO)local a=p[1]if a=="j"then q("$qに/~はワMレりッロンゆヘ",p)elseif a=="w"then for j=2,4 do p[j]=dk(p[j])end
+local p=e("$ル@ルHレレ",bO)local a=p[1]if a=="j"then q("$qに/~はワMレりッロンゆヘ",p)
+elseif a=="w"then for j=2,4 do p[j]=dk(p[j])end
 elseif a=="p"then p[2]=e("$ル@レるロに.ワそマ",p)elseif a=="s"then p[2]=e("$ル@レるロに.ワそマ",p)p[3]=dk(p[3])else p[2]=dk(p[2])if a=="i"then q("$qに/⌂はワさレりッロンゆヘ",p)end end
 add(d,p)end
 fP[M]=d
 end
 local b={...}local i=1 local h={}local n=0
 while i<=#d do
-local p=d[i]local a=p[1]if a=="j"then i=p[2]elseif a=="i"then if bE(p[2],b)then i+=1 else i=p[3]end
+local p=d[i]local a=p[1]if a=="j"then i=p[2]
+elseif a=="i"then if bE(p[2],b)then i+=1 else i=p[3]end
 elseif a=="w"then
 local c=bE(p[2],b)local f=bE(p[3],b)c[f]=bE(p[4],b)i+=1
 elseif a=="v"then n+=1 h[n]=bE(p[2],b)i+=1
@@ -223,7 +225,8 @@ return bE(a,{...})end
 function F(cl,...)return G({},cl,...)end
 function G(ag,cl,...)local ib={...}if e("$ル@☉きqヲゅッワレね",cl)then cl=_b(cl,2)end
 for bO in E(e("$ル@ヲょ",cl))do
-local fR=e("$ル@ルHレレ",bO)local v=fR[2]local fS=e("$ル@☉きqヲゅ",v)if fS=="$"then v=ib[e("$ル@サqワし♪レりッロンゆ",v)]elseif fS=="s"then v=_b(v,2)elseif v=="t"then v=I
+local fR=e("$ル@ルHレレ",bO)local v=fR[2]local fS=e("$ル@☉きqヲゅ",v)if fS=="$"then v=ib[e("$ル@サqワし♪レりッロンゆ",v)]
+elseif fS=="s"then v=_b(v,2)elseif v=="t"then v=I
 elseif v=="f"then v=Y
 elseif v=="e"then v={}else v=tonum(v)end
 ag[fR[1]]=v
@@ -251,8 +254,8 @@ function _si(data,i)local n=ev[ord(data,i)]i+=1
 if(n>=205)n=204+(n-205)*216+ev[ord(data,i)]i+=1
 return n,i
 end
-function cG(_)if _b(_,1,2)=="!!"then return _ end
-if _b(_,1,1)!="$"then return _ut(_)end
+function cG(_)if(_b(_,1,2)=="!!")return _
+if(_b(_,1,1)!="$")return _ut(_)
 if not _p then
 _p=_c(_sb,"",Y)local i=1
 while i<=#_sd do
@@ -330,8 +333,11 @@ function dz()q("$ル}ロ^ャwワ&5ロは6レMャtワケレqニわレMャuヲnレ
 function eD(eE)if(not eF)q("$ル}レニワキヤaルhワタ2ル[ワす")eF=I
 q("$ン◝レ;ルリヤッ ")e("$ロSン$えレuロりャyルuルメル●ャzレ░",eE)q("$ン◝レ;ルリロs")end
 function iA()q("$ル7ロ☉웃ロ☉ヘヲe")local t=v0
-if(t==270)q("$ャ}ワq0レ[ぬロリよめレhぬ")if(t==450)q("$ル7t1ロ~レにワケロ!2ロWヲnロよわロ!3ロ~ワケロ!4ロWヲn")if t==180 then e("$ワ)んッ%")end
-if(t==180)eH(18)q("$ン)bCッ&^ン)bDャvルヌマ")if e("$ル@ワmレきヲエレ]レ▤",t)then
+if(t==270)q("$ャ}ワq0レ[ぬロリよめレhぬ")
+if(t==450)q("$ル7t1ロ~レにワケロ!2ロWヲnロよわロ!3ロ~ワケロ!4ロWヲn")
+if t==180 then e("$ワ)んッ%")end
+if(t==180)eH(18)
+q("$ン)bCッ&^ン)bDャvルヌマ")if e("$ル@ワmレきヲエレ]レ▤",t)then
 q("$ン)iなヲコッ❎わャ~ャY")q("$ヲミャ3ルへレひルうレひヘ")end
 if e("$ル@ワmレきヲエレ]レ▤",t)then
 for b in E(ar)do
@@ -604,15 +610,18 @@ end
 end
 function jU()local fi=e("$レVfOレ4ン◆ル0")local ah,ai=fi[1]-B.x-14,fi[2]-B.y-12
 local cW=ha(ah,ai)if cW<=.45 then
-q("$qヲてはルキレ_わュPはレるッA",fi)if e("$🐱@ン◆ンPfOルケふ")then q("$qレ5ルさmヲオ")elseif e("$🐱@ン◆ルて")then B.co=1 end
+q("$qヲてはルキレ_わュPはレるッA",fi)if e("$🐱@ン◆ンPfOルケふ")then q("$qレ5ルさmヲオ")
+elseif e("$🐱@ン◆ルて")then B.co=1 end
 q("$qレ5ン◆レ5ン◆レ4ルさmぬ")else q("$qヲてヲてワDレ#ルw2ッ8ュPッおゆzュ?d/b",ah,cW,ai)end
 q("$qレ5ッ▤りレ4ッ▤ロ:レえ_웃b_ヘ")if da>=210  then da=0 gZ()end
 if e("$🐱@ロMレd")then
 ea+=1
-if(ea>=450)ea=0 gZ(eb)q("$ル7c`ロ7そc`わ")end
+if(ea>=450)ea=0 gZ(eb)q("$ル7c`ロ7そc`わ")
+end
 for l in E(cv)do
 l.C+=1
-if e("$とAレ]ャくルせ",l)then del(cv,l)else
+if e("$とAレ]ャくルせ",l)then del(cv,l)
+else
 if l.C==45  then
 e("$ルナ.ワz")if(l.fh)ec[l.fh]=150
 end
@@ -650,7 +659,8 @@ _g()kf(z)if L.bK<6/z then hg(z)end
 end
 function kh(s,z)if(s.C>=540)return
 _g(0,Y)_g(15,I)for d in E(s.ki)do
-if(d.x>=H-24 and d.x<=H+128/z and d.y>=N-24 and d.y<=N+128/z)kj(d,s,z)end
+if(d.x>=H-24 and d.x<=H+128/z and d.y>=N-24 and d.y<=N+128/z)kj(d,s,z)
+end
 _g()end
 function kj(d,s,z)local x=(d.x+6)*z local y=(d.y+3)*z
 if not d.ao then
@@ -661,8 +671,10 @@ if(s.C<508 and s.C-s.eL>=4)sfx(17,3)s.eL=s.C
 end
 end
 if d.ao then
-if(s.C-d.ao<d.r)local r=(d.r-s.C+d.ao)*z _h(x,y,r,9)_h(x,y,r/2,10)else
-if z<=.3 then _d(x-2,y-1,x+1,y,6)_d(x-1,y-1,x,y,8)else bb(64,s.kk,18,12,d.x-3,d.y-3)end
+if(s.C-d.ao<d.r)local r=(d.r-s.C+d.ao)*z _h(x,y,r,9)_h(x,y,r/2,10)
+else
+if z<=.3 then _d(x-2,y-1,x+1,y,6)_d(x-1,y-1,x,y,8)
+else bb(64,s.kk,18,12,d.x-3,d.y-3)end
 bb(112,112,6,9,d.x+3,d.y+3+min(54,(s.C-d.ly)*.5)*mid(0,(508-s.C)/328,1))end
 end
 function km(x,y,bk,hj,f)if(f>=6)_d(x,y,bk,hj,0)return
@@ -676,10 +688,12 @@ function fl()for b in E(ar)do
 _f((b.w-6)*8,56,b.w,b.h,_a(b.x),_a(b.y),b.w,b.h)end
 end
 function fm()for p in E(cL)do
-if D==1 then spr(119+mid(0,_a((12-p.ac)/3),3),p.x-4,p.y-4)else pset(p.x,p.y,D==2 and p.c or kv[p.ac])end
+if D==1 then spr(119+mid(0,_a((12-p.ac)/3),3),p.x-4,p.y-4)
+else pset(p.x,p.y,D==2 and p.c or kv[p.ac])end
 end
 end
-ho={"intro","delivery","lab","fifth_intro","controls","gifts"}hq=_c("SELECT LEVEL,ENDLESS,MULTIPLAYER,ACHIEVEMENTS,SETTINGS,BACK")function cw(a,M)if(M)poke(a,ord(M,1,8192))return chr(peek(a,8192))end
+ho={"intro","delivery","lab","fifth_intro","controls","gifts"}hq=_c("SELECT LEVEL,ENDLESS,MULTIPLAYER,ACHIEVEMENTS,SETTINGS,BACK")function cw(a,M)if(M)poke(a,ord(M,1,8192))
+return chr(peek(a,8192))end
 function ed(title)e("$ュきワ?ヲ0レbレ_ワ…ャそっルtルオ",title)end
 kL={"!!れ <(A!(A あKケ❎!(F <-LH&.J♥#(そ<てPヨぬ<て(6オ#◆❎モ▒あ6$'れ","ROM:12407:92","!!ヒ*/🐱*🐱コ●🐱ユゅマいモ@ˇ;マ%ら`ˇPzら@ろ;マせ$@くPマI*xゅャ#マ%r*&C@%ユゅC@セ2は`セ🐱 %%`いv*えg🐱る*/🐱;","!!>5&あヒ')(v▒(ユ◆2(ぬヒ あ7 ▒ヨ▤f2P❎ュ✽Jヘ PTルけ(まあ9*あヒ[;_(ぬP<oFフ'Kあ=oF'J4-%F❎@ レ><"}kM=_c("A01 : LUNA,A02 : TERRA,A03 : SOL,A04 : UNDELIVERED LETTER,A05 : NINE TO FIVE")kN=_c("MARE TRANQUILLITATIS,TERRA INCOGNITA,THE SUN ALSO RAISE,THE UNDELIVERED,NINE TO FIVE")fr={}kv=_c("9,9,9,9,10,10,10,10,7,7,7,7")function dP(b,ft)add(bS,{x=b.x+b.w/2,y=b.y+b.h/2,ac=12,ft=ft})cp(b)end
 function hu()e("$ルナッアンそワGヲ0なル●レx}ュそロょ")q("$ル}レふ.ルち0}ャれロ#ル*レ8ッめ}ャれ")if D==4 then gD()end
@@ -692,7 +706,8 @@ e("$ロS35レをレいヲモン*",b)if e("$とAソルネほル웃",b)then e("$�
 end
 _g()for f in E(bS)do
 if f.ac>0 then
-if e("$ロ@ャュレうルもンPHネ")then q("$ル}ヲスン;ゅレBわソまK⌂",f)else q("$ル}ロみひんゅレBわひワ+}ッFˇレ(ルSわルミッ'aャx",f)end
+if e("$ロ@ャュレうルもンPHネ")then q("$ル}ヲスン;ゅレBわソまK⌂",f)
+else q("$ル}ロみひんゅレBわひワ+}ッFˇレ(ルSわルミッ'aャx",f)end
 else e("$ロS37ヲモロ ",f)end
 end
 fm()for c in E(dX())do kQ(c)end
@@ -708,7 +723,8 @@ end
 function kS()local hv,hw,kT,hx,hy=bc[1].x,bc[1].Z,k.x,Y,Y
 for m in E(bc)do
 m.cd=m.y
-if e("$とュつレウレI",m)then q("$ロムュつナュつルヒレ1ンちナンちレウヘッてルネ",m)else
+if e("$とュつレウレI",m)then q("$ロムュつナュつルヒレ1ンちナンちレウヘッてルネ",m)
+else
 local bm,fw=m[m.P],m.Z
 local dK=e("$ワcchえふル_ワこヲoレ░",m)q("$レれヲ#pルわ}gみ1",m)local dG,cg=m[m.P]-bm,Y
 if dK then
@@ -761,7 +777,8 @@ function fy(c)if(J==c)return
 for s in E(aT)do
 if s.craft==c then
 G(s,"craft:n|C:300")for b in E(au)do
-if(b.aB==c)q("$ル}ュtッにッワ/ルrッにまワめ",b)end
+if(b.aB==c)q("$ル}ュtッにッワ/ルrッにまワめ",b)
+end
 q("$レれ}jg▒ッにルNN▒",c)return
 end
 end
@@ -811,7 +828,8 @@ function kZ()for i=1,#aT do
 local s=aT[i]local c=s.craft
 if c then
 local P=c.P
-if e("$ル@ッLふライルて",P,i)then q("$レれュCャ◝ワB0ュ ュ!",c)else
+if e("$ル@ッLふライルて",P,i)then q("$レれュCャ◝ワB0ュ ュ!",c)
+else
 q("$qュこュこヲ?ヲ#pレウ,2ッ8",c,P)if e("$ロね~ゅakル웃",c,P)then c[P]=c.cm c.Z=1 end
 if e("$ロね~ゅヲ1レ&",c,P)then q("$qュこナヲ1レ1Xヲオ",c,P)end
 end
