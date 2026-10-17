@@ -1,0 +1,22 @@
+{
+  "artifact": "ReverseGravityLab.exe",
+  "packaged_at_local": "2026-10-17 17:54 Asia/Shanghai",
+  "version_description": "Full five-level cart snapshot packaged before later save fixes; not the current main cart.",
+  "exe_bytes": 10092544,
+  "exe_sha256": "8bd5e985b1b381a9032030182a8178cd53178fa93b3f0ce889d22c405e1f4b05",
+  "embedded_files": {
+    "pico8.exe": "9d0b31219e5363042df0df44171f2ab0b4ae922cd163c4627d7ed98cf29df893",
+    "pico8.dat": "91212d55b540ef2abf9d5df7bb46fb87f41c35f3e9d108ebd8680debab020be2",
+    "SDL2.dll": "6510202682a42c85928267e17746d88e972b062c99a4e01b750483954c59ddc8",
+    "license.txt": "905a56b8679aa4a76f4bb2f49f3113828ffb5844b3da9a2b4493856546f33f44",
+    "game.p8": "3834e81d33151578fddca1f1ab5b15592a2c5e88c70050409ca4aa839d3f15d9"
+  },
+  "static_verification": {
+    "zip_crc": "passed",
+    "embedded_payload_matches_staging": true,
+    "runtime_matches_local_engine": true
+  },
+  "runtime_tests_run": false,
+  "scope": "Local use only; includes development runtime.",
+  "pending": "Repackage after save persistence fixes are finalized; current artifact deliberately preserves its original snapshot."
+}

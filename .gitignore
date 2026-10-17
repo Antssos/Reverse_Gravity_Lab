@@ -6,6 +6,7 @@ __pycache__/
 
 # Local PICO-8 runtime
 /pico-8/
+/dist/
 
 # Large lecture recordings
 /teach/10.04

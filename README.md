@@ -27,6 +27,10 @@ PICO-8 单卡五关游戏。源码与正式卡带在当前 main 分支维护。
 
 ## 构建与维护
 
+本机单文件版：`dist/ReverseGravityLab.exe`。双击即可启动，内含完整五关卡带和本地 PICO-8 引擎，无需另外选择卡带。首次运行会释放到 `%LOCALAPPDATA%/ReverseGravityLab`，需要 Windows 的 .NET Framework 4.x。
+
+重新打包运行 `python src/tools/package_windows.py`，会先构建完整游戏并跳过运行测试。可通过 `PICO8_EXE` 指定引擎位置。此封装含完整开发引擎，仅供本机使用；依据 `pico-8/license.txt`，不得将其作为游戏发行版分发。对外发行应另用 PICO-8 原生导出。
+
 ```powershell
 python src/tools/build_game.py --skip-runtime-check
 ```
