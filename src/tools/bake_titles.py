@@ -29,6 +29,11 @@ log = (result.stdout+result.stderr).decode('utf-8', errors='replace')
 (tmp/'bake-titles-output.txt').write_text(log, encoding='utf-8')
 rows = re.findall(r'PIX:([0-9a-f]{128})', log)
 if len(rows)!=256: raise RuntimeError('Title capture failed: '+log[-1000:])
+# The release label uses the finished title artwork before gameplay UI is drawn.
+artpath = src / 'data/art.p8data'
+art = artpath.read_text()
+artpath.write_text(art.split('__label__\n')[0] + '__label__\n' +
+                   '\n'.join(rows[128:]) + '\n', encoding='utf-8', newline='\n')
 def encode(pixels):
     out=''; i=0
     while i<len(pixels):

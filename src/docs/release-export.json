@@ -1,0 +1,21 @@
+{
+  "source_commit": "1d291fe",
+  "branch": "main",
+  "requested_format": "p8.png",
+  "status": "blocked",
+  "cover": "finished REVERSE title artwork without F Continue overlay",
+  "build": {
+    "command": "python src/tools/build_game.py --skip-runtime-check",
+    "tokens": 8087,
+    "characters": 65343,
+    "runtime_tests_run": false
+  },
+  "native_export": {
+    "command": "pico-8/pico8.exe src/carts/practice.p8 -export src/carts/practice.p8.png",
+    "exit_code": 3221225477,
+    "output_file_created": false,
+    "baseline_main_export_exit_code": 3221225477,
+    "diagnostic_30000_character_prefix": "could not compress code"
+  },
+  "note": "No publishable PNG cartridge was generated. Native PNG export needs compression investigation; ordinary token and character checks are insufficient."
+}
