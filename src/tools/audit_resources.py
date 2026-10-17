@@ -8,7 +8,7 @@ def decode_literal(match):
  return match[2].removeprefix('\n') if match[1] is not None else json.loads(match[0])
 
 
-def audit(path,identifiers_path=None,include_menu=True):
+def audit(path,identifiers_path=None,include_menu=True,extra_sources=None):
  cart=Path(path).read_text(encoding='utf-8')
  code=cart.split('__lua__\n')[1].split('\n__gfx__')[0]
  ids=json.loads(Path(identifiers_path or ROOT/'tmp/game-identifiers.json').read_text(encoding='utf-8'))
@@ -18,12 +18,15 @@ def audit(path,identifiers_path=None,include_menu=True):
   m=LITERAL.match(code,head.end()) if head else None
   if not m:raise ValueError(name+' missing')
   return decode_literal(m)
- def part(s,name):return s.split('__'+name+'__\n')[1].split('\n__')[0].strip().splitlines()
+ def part(s,name):
+  sections=s.split('__'+name+'__\n',1)
+  return sections[1].split('\n__')[0].strip().splitlines() if len(sections)>1 else []
  alphabet=literal('pixel_alphabet');pairs=literal('pixel_pairs')
  vocab=list('0123456789abcdef~');lookup={c:i for i,c in enumerate(alphabet)}
  for i in range(0,len(pairs),2):vocab.append(vocab[lookup[pairs[i]]]+vocab[lookup[pairs[i+1]]])
- gfx=''.join(part(cart,'gfx'))
- rom=bytes(int(gfx[i+1]+gfx[i],16) for i in range(0,len(gfx),2))+bytes.fromhex(''.join(part(cart,'map')))+bytes.fromhex(''.join(part(cart,'gff')))
+ gfx=''.join(part(cart,'gfx')).ljust(16384,'0')
+ # P8 writers may omit all-zero sections and trailing zero rows.
+ rom=bytes(int(gfx[i+1]+gfx[i],16) for i in range(0,len(gfx),2))+bytes.fromhex(''.join(part(cart,'map'))).ljust(4096,b'\0')+bytes.fromhex(''.join(part(cart,'gff'))).ljust(256,b'\0')
  values=[];text_values=[]
  for m in LITERAL.finditer(code):
   try:v=decode_literal(m)
@@ -61,6 +64,7 @@ def audit(path,identifiers_path=None,include_menu=True):
  sources={'base_sprite':''.join(part(base,'gfx')),
           'base_map':''.join(f'{b&15:x}{b>>4:x}' for b in tiles),
           'ending_cg':''.join(part((ROOT/'src/carts/walle_eva_creation.p8').read_text(encoding='utf-8'),'gfx')).replace('e','f')}
+ sources.update(extra_sources or {})
  report={}
  for name,data in sources.items():
   if data not in streams:raise ValueError('Resource mismatch: '+name)

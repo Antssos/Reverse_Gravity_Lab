@@ -60,6 +60,9 @@ def main():
         'program_reference_audit': build_report['program_reference_audit'],
         'source_resource_round_trip': build_report['source_resource_round_trip'],
     }
+    for field in ('edition', 'retained_features', 'roof_resources', 'implementation_sha256'):
+        if field in build_report: report[field] = build_report[field]
+    report['source_tree_dirty'] = bool(subprocess.check_output(['git','status','--porcelain'],cwd=ROOT,text=True).strip())
     if required: report.update(required_ancestor=required, required_ancestor_verified=True)
     manifest = ROOT / 'src/docs/release-export.json'
     def write_report():

@@ -20,6 +20,13 @@ from pack_layouts import pack as pack_layouts
 from reuse_game_logic import pack as reuse_logic,replace_function
 from pack_ui_font import bake as bake_ui_font
 from pack_calculations import pack as pack_calculations
+
+# The standalone PNG edition has a native compact implementation. Keep the
+# previous VM candidate available for historical compression comparisons.
+if '--png-release' in sys.argv and '--legacy-png-vm' not in sys.argv:
+    from build_png_release import build
+    build()
+    raise SystemExit(0)
 def option(name, default):
     values=[arg.split('=',1)[1] for arg in sys.argv if arg.startswith(name+'=')]
     return values[-1] if values else default

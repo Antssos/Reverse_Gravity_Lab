@@ -32,8 +32,8 @@ P入口为`skip_update()`，普通流程与快进共用完成回调；结局入�
 python src/tools/export_release.py --profile png
 ```
 
-PNG 配置保留五关、全部对白与三结局，移除自定义菜单、成就界面、四到五关转场动画及存档。每次启动从第一关开始，结局信件关闭后按 F 重新开始。普通构建保留存档。
+PNG 配置使用 `game/png_release.lua` 的独立精简实现，保留五关、三结局、礼包选择、重力反转、部署和两阶段 Boss 战斗。原版主要美术、标题、角色立绘、仓库素材、音频与结局 CG 无损打包；关卡规模、对白、数值和演出经过调整。去掉自定义菜单、成就和存档，标题按 F 开始，读信后按 F 重新开始。普通构建保留原版实现和存档。
 
-候选位于 `tmp/png-release/game-build.p8`。导出工具显式选择配置，核对报告与候选摘要，并检查 token、字符数和压缩字节。全部达标后才写入 `src/carts/Gravity Lab.p8.png`；普通 `.p8` 卡带保持原样。`--profile full` 用完整内容构建独立候选；`--no-build` 复核已构建的所选配置。
+候选位于 `tmp/png-release/game-build.p8`，也可用 `python src/tools/build_game.py --skip-runtime-check --png-release` 只构建候选。导出工具显式选择配置，核对报告与候选摘要，并检查 token、字符数和压缩字节。全部达标后才写入 `src/carts/Gravity Lab.p8.png`，核对 PNG 回读后的代码、ROM 和封面；普通 `.p8` 卡带保持原样。`--profile full` 用完整内容构建独立候选；`--no-build` 复核已构建的所选配置。旧 VM 候选仅供容量研究，可加 `--legacy-png-vm` 构建；它仍然超限。
 
 压缩测量需要 Shrinko8 源码，默认位置为 `tmp/shrinko8`；可用 `SHRINKO8_DIR` 指定构建依赖，导出时可传入 `--shrinko8-dir`。具体结果见 [PNG 精简记录](docs/png-release.md)。

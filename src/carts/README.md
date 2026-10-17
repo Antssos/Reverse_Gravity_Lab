@@ -3,6 +3,7 @@
 | 文件 | 用途 |
 |---|---|
 | `Gravity Lab.p8` | 五关正式单卡，包含Luna、Terra、Sol |
+| `Gravity Lab.p8.png` | 可独立加载的五关精简版，三结局；关卡、演出和对白与完整版有区别 |
 | `level2_preview.p8`、`level3_preview.p8`、`level5_preview.p8` | 同一五关编译结果，启动参数选择关卡 |
 | `collector_preview.p8` | 预置能力的第五关拾取无人机入口 |
 | `level23_bridge_preview.p8` | 二三关扫描与监控入口 |

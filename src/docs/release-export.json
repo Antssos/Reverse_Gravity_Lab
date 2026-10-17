@@ -1,18 +1,18 @@
 {
-  "source_commit": "39e8ab3ed8a286b3d40bb795b3deb83078641a45",
-  "source_sha256": "37183ba7dc04274261522817ef1eeab34b60a23d7d21cdc1bd8765864b65918d",
+  "source_commit": "04476c007adf9f64cede6048f53564d43cf56089",
+  "source_sha256": "e2912b45e7cb1c9b9b31080c9a4c815d25ae2fc55335356794a9344c19cabee6",
   "baseline_cart_sha256": "4f8961f11906237d7a5745b9d22f37a26f3abe962560bc730035ed1790cfb1a1",
   "source": "tmp\\png-release\\game-build.p8",
   "release_profile": "png",
   "requested_format": "single BBS p8.png",
-  "status": "capacity_exceeded",
-  "characters": 61135,
+  "status": "exported",
+  "characters": 21791,
   "character_limit": 65535,
-  "compressed_bytes": 34242,
+  "compressed_bytes": 10298,
   "compressed_limit": 15616,
-  "compressed_over_limit": 18626,
+  "compressed_over_limit": 0,
   "compression": "Shrinko8 PXA",
-  "tokens": 8162,
+  "tokens": 5545,
   "token_limit": 8192,
   "runtime_tests_run": false,
   "gameplay_launched": false,
@@ -20,20 +20,20 @@
   "removed_features": [
     "custom_menu",
     "achievement_ui",
-    "level4_to_5_animation",
-    "persistent_save"
+    "persistent_save",
+    "full_size_level_layouts",
+    "long_cinematics",
+    "full_dialogue",
+    "original_fifth_phase_choreography"
   ],
   "codecs": {
-    "scripts": "bpe-programs",
-    "bindings": "plain",
-    "literals": "plain",
-    "dictionary_pairs": 96,
-    "calculation_saving": 24
+    "scripts": "native_lua",
+    "images": "lossless_rom_dictionary",
+    "minifier": "safe_no_rename"
   },
   "program_reference_audit": {
-    "programs_inspected": 317,
-    "distinct_call_targets": 239,
-    "unresolved_calls": []
+    "mode": "native_lua",
+    "packed_programs": 0
   },
   "source_resource_round_trip": {
     "base_sprite": {
@@ -50,6 +50,76 @@
       "nibbles": 16384,
       "exact": true,
       "sha256": "e2b38adcbfabe948a54fe0b6fdbb2b8405211b66d150e8adfd674bd46c9a1692"
+    },
+    "title_frame": {
+      "nibbles": 16384,
+      "exact": true,
+      "sha256": "ccb42f1e555079cd501379408ab79278845c85f2a64c720281629a5f325ac2a8"
+    },
+    "roof_sprites": {
+      "nibbles": 16384,
+      "exact": true,
+      "sha256": "005faee067ee9bab28f114d5c40a1c87976fdc9188dab693d91fe417b3760fd0"
+    },
+    "roof_map": {
+      "nibbles": 8192,
+      "exact": true,
+      "sha256": "79584449217dc57f50f765abab6c529ced691528f5c5e275182a4ad145e85444"
+    },
+    "roof_audio": {
+      "nibbles": 9216,
+      "exact": true,
+      "sha256": "6e66e2c09a102e29e0215b5555d323be88336935aadf6cbc4a3ef0640c35e3cd"
     }
-  }
+  },
+  "edition": "compact-five-chapter",
+  "retained_features": [
+    "five_chapters",
+    "three_endings",
+    "battery_collection",
+    "gravity_flip",
+    "gift_choices",
+    "capacity_upgrade",
+    "elastic_casing",
+    "deployment_mech",
+    "collector_drone",
+    "two_boss_combat_phases",
+    "moving_platforms",
+    "bombs",
+    "warning_laser",
+    "original_base_art",
+    "original_roof_art",
+    "original_title",
+    "original_portraits",
+    "original_ending_cg",
+    "original_base_audio",
+    "original_roof_audio",
+    "credits"
+  ],
+  "roof_resources": {
+    "roof_sprites": {
+      "bytes": 8192,
+      "sha256": "51322b8dbffcbc28f2430c25a7525a0a05c750d5bc47df0e7e18be6b9a067ba5"
+    },
+    "roof_map": {
+      "bytes": 4096,
+      "sha256": "4dc5960f5f6e7415f1af4121eefc41d5720a5430bcfbe97a6bacaab7b73289e5"
+    },
+    "roof_audio": {
+      "bytes": 4608,
+      "sha256": "1a15b44a75fbddac9521747c8c9b19a922abe9b0b6b0d21bbf57494fe2eb9828"
+    }
+  },
+  "implementation_sha256": {
+    "src/game/png_release.lua": "0d3f75a29d6e7d68e83092368c8c3706ad9cfb8093d488254b21c99036bc4972",
+    "src/tools/build_png_release.py": "ab006c72cb04b8f0127ba55da952856cb22f3b1446b9a65deb1b0105a5d6ceba",
+    "src/tools/build_game.py": "80d4d89e35110b4b36baa79a6a147016401ff9d4251b7d5732ec4e9be0b7e13f",
+    "src/tools/audit_resources.py": "a748611f2ef34b5a16f94808c734bcc5b4b51d9371174ef8f0649d8f41b4e73a"
+  },
+  "source_tree_dirty": true,
+  "required_ancestor": "04476c007adf9f64cede6048f53564d43cf56089",
+  "required_ancestor_verified": true,
+  "output": "src\\carts\\Gravity Lab.p8.png",
+  "output_sha256": "7d40a70710afb32c13640b5e339c1971006a854bd1533d97d66c9a3882fd33e0",
+  "exact_code_rom_label_round_trip": true
 }
