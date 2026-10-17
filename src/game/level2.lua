@@ -145,7 +145,7 @@ function lab_unload()
  if charge==0 then return end
  deposited=min(lab.target,deposited+charge) charge=0
  sfx(23,3)
- if deposited>=lab.target then lab_complete() end
+ if deposited>=lab.target then state="lab_invite" choice=1 interact_before=true music(-1) end
 end
 
 -- The surveillance feed is silent; its music transition stays at frame 180.
@@ -158,6 +158,15 @@ function lab_complete()
  end
 end
 function update_lab()
+ if state=="lab_reject" then return end
+ if state=="lab_invite" then
+  if key_pressed(4,"invite_a") then choice=1 end
+  if key_pressed(7,"invite_d") then choice=2 end
+  if f_pressed("interact_before") then
+   if choice==1 then lab_complete() else state="lab_reject" end
+  end
+  return
+ end
  if brief_page then update_lab_briefing() return end
  if state=="lab_dead" then
   menu_continue(start_lab) return
@@ -204,6 +213,15 @@ end
 
 function draw_lab()
  camera() pal()
+ if state=="lab_reject" then cls(0) return end
+ if state=="lab_invite" then
+  cls(0) rectfill(16,28,111,99,1) rect(16,28,111,99,12)
+  ui_text("INVITIATION",42,35,12)
+  ending_lines("WALLE, I found a way out, we, together! Will you come with me?",46,7,22)
+  choice_boxes(choice,"ACCEPT","REJECT")
+  pair_hint("Select",16,104) key_hint("F","Confirm",73,104)
+  return
+ end
  if state=="lab_dead" then
   draw_death() return
  elseif state=="lab_clear" then

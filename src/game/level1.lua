@@ -371,7 +371,7 @@ function dialogue_page(page)
  key_hint("F","Next",96,118)
 end
 function draw_dialog(line)
- draw_speech("Dr.Red",({"God, there's a\nfucking bomb here--","Oh no!\nThe Gravity Lab!",""})[line or 1],8,96)
+ draw_speech("Dr.Red",({"What the hell is\nthat doing here?","I didn't authorize\nany delivery--","Wait. That's a bomb!","My Gravity Lab is --!"})[line or 1],8,96)
 end
 function update_accident()
  accident_age+=1 frame+=1
@@ -623,7 +623,7 @@ end
 function update_tutorial()
  if f_pressed("f_before") then
   tutorial_page+=1
-  local count=tutorial=="intro" and 6 or 3
+  local count=5
   if tutorial_page>count then
    tutorial_done()
   end
@@ -641,19 +641,20 @@ function drone_portrait(x,y)
 end
 
 tutorial_pages={
- {"Dr.Red","Hey.",8,96},{"Dr.Red","WALL-E!",8,96},
- {"Dr.Red","Move it. Or do you\nwant to end up in\nthat shredder?",8,96},
- {"Dr.Red","Keep moving.",8,96},
- {"Dr.Red","Go collect those\nscrap batteries.",8,96},{"Dr.Red","Move, move!",8,96},
+ {"Dr.Red","Hey.",8,96},
+ {"Dr.Red","WALL-E! There you\nare.",8,96},
+ {"Dr.Red","The line's backed up\nagain.",8,96},
+ {"Dr.Red","Get it moving. We\nhave work to do.",8,96},
+ {"Dr.Red","And try not to blow\nyourself up this\ntime.",8,96},
  {"Dr.Red","Got them all, huh?",8,96},
- {"Dr.Red","Take them to the\ncharging station.",8,96},
- {"Dr.Red","The station is\nwaiting.",8,96}}
+ {"Dr.Red","Let's see what\nyou've got...",8,96},
+ {"Dr.Red","Too little! Dump\nthem into station,",8,96},
+ {"Dr.Red","And there's more\nwaiting.",8,96},
+ {"Dr.Red","Get back to work!",8,96}}
 function draw_tutorial()
- local page=tutorial_page+(tutorial=="delivery" and 6 or 0)
+ local page=tutorial_page+(tutorial=="delivery" and 5 or 0)
  dialogue_page(tutorial_pages[page])
  if page==4 then
-  pair_hint("Move",45,98) key_hint("SPACE","Jump",45,109)
- elseif page==5 then
   palt(0,false) palt(15,true) sspr(8,56,7,11,116,107,7,11) palt()
  elseif page==8 then
   palt(0,false) sspr(0,96,24,28,111,104,12,14) palt()

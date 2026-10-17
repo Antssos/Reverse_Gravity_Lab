@@ -271,7 +271,7 @@ function gift_intro_draw()
  if page==1 or page==5 then
   radio_draw(gift_age)
  else
-  draw_speech("E??",({"Hey, little guy,\nprepared two GIFTS.","One is for you.","Another is for RED!"})[page-1],12)
+  draw_speech("E??",({"Hey, little guy.\nStill on the clock?","I've got something\nfor you.","And something for\nRed, too."})[page-1],12)
   pal(7,5) pal(6,5) pal(12,5) draw_portrait(64) pal(0)
   key_hint("F","Next",96,118)
   if page==3 or page==4 and gift_age<30 then

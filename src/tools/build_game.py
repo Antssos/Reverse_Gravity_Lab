@@ -520,12 +520,35 @@ if pool:
         from pack_level3_resources import compress
         marker=next((c for c in ('\u3055','\u30bb') if c not in joined),None)
         if marker:
-            packed=compress(joined,marker=marker,minimum=7)
-            decoder='_ut'
+            # Three printable ASCII characters encode distance and length.
+            # This avoids five hex digits per reference in a prose-heavy pool.
+            seen={};output=[];at=0
+            while at<len(joined):
+                best=distance=0
+                for previous in reversed(seen.get(joined[at:at+3],[])[-1024:]):
+                    offset=at-previous
+                    if offset>7224:break
+                    size=0
+                    while size<min(93,len(joined)-at) and joined[previous+size]==joined[at+size]:size+=1
+                    if size>best:best,distance=size,offset
+                step=best if best>=5 else 1
+                output.append(marker+chr(33+distance//85)+chr(33+distance%85)+chr(33+best) if best>=5 else joined[at])
+                for index in range(at,at+step):seen.setdefault(joined[index:index+3],[]).append(index)
+                at+=step
+            packed=''.join(output)
+            parts=packed.split(marker);restored=parts[0]
+            for part in parts[1:]:
+                start=len(restored)-(ord(part[0])-33)*85-ord(part[1])+33
+                for index in range(ord(part[2])-33):restored+=restored[start+index]
+                restored+=part[3:]
+            assert restored==joined
+            decoder='_lp'
             compact=pool_name+'=split('+decoder+'('+json.dumps(packed,ensure_ascii=False)+','+json.dumps(marker,ensure_ascii=False)+'),"\\t",false)'
             if len(compact)<len(replacement):
                 print('Literal pool LZ saving:',len(replacement)-len(compact),'characters')
                 replacement=compact
+                lua='function _lp(d,m)local p=split(d,m,false)local o=p[1]for i=2,#p do local q=p[i]local a=sub(o,#o-(ord(q,1)-33)*85-ord(q,2)+34)local n=ord(q,3)-33 while n>0 do o..=sub(a,1,min(n,#a))n-=#a end o..=sub(q,4)end return o end\n'+lua
+                pool=re.search(r'\b'+re.escape(pool_name)+r'=\{([^\n]+)\}',lua)
         lua=lua[:pool.start()]+replacement+lua[pool.end():]
         print('Joined literal pool:',len(values),'entries,',len(joined),'characters')
 

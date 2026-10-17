@@ -50,9 +50,9 @@ end
 function accident_dialog()
  local t=accident_age
  if t<270 then
-  local line=flr(t/90)+1
+  local line=t<45 and 2 or t<90 and 3 or 4
   draw_dialog(line)
-  if line==3 then reverse_text(62,100,0.7,0,8,true) end
+
  else
   local u=t-270 local blend=min(1,u/30)
   local wx=(reverse_origin_x or player.x+8)*(1-blend)+(player.x+8)*blend
