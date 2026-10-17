@@ -8,10 +8,10 @@ def decode_literal(match):
  return match[2].removeprefix('\n') if match[1] is not None else json.loads(match[0])
 
 
-def audit(path):
+def audit(path,identifiers_path=None):
  cart=Path(path).read_text(encoding='utf-8')
  code=cart.split('__lua__\n')[1].split('\n__gfx__')[0]
- ids=json.loads((ROOT/'tmp/game-identifiers.json').read_text(encoding='utf-8'))
+ ids=json.loads(Path(identifiers_path or ROOT/'tmp/game-identifiers.json').read_text(encoding='utf-8'))
  masked=LITERAL.sub(lambda m:' '*len(m[0]),code)
  def literal(name):
   head=re.search(r'\b'+re.escape(ids.get(name,name))+r'=(?!=)',masked)

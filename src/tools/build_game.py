@@ -21,6 +21,14 @@ from pack_ui_font import bake as bake_ui_font
 from pack_calculations import pack as pack_calculations
 ROOT=Path(__file__).resolve().parents[2]
 src=ROOT/'src'; tmp=ROOT/'tmp'
+release_trim='--release-trim-transition' in sys.argv
+release_no_achievements='--release-no-achievements' in sys.argv
+if release_no_achievements and not release_trim:
+    raise SystemExit('--release-no-achievements requires --release-trim-transition')
+if release_trim:
+    tmp=tmp/('png-release-transition-no-achievements' if release_no_achievements else 'png-release-transition')
+    tmp.mkdir(parents=True,exist_ok=True)
+    if '--candidate-only' not in sys.argv:sys.argv.append('--candidate-only')
 if not any(flag in sys.argv for flag in ('--legacy-level12','--single-cart','--split-level3')):
     sys.argv.append('--single-cart')
 if '--logic-level3' in sys.argv or '--single-cart' in sys.argv:
@@ -339,6 +347,12 @@ base_restore=rom_bootstrap(rom_art)
 first=first.replace('function start_round()\n','function start_round()\n restore_base()\n')
 lua='\n'.join([pixel_helpers(first+motif_helpers+warehouse+third_art+delta_frames('title_frames')+base_restore),unpack_helper,base_restore,logic_helpers,motif_helpers,assets,first,industrial,delta_frames('title_frames'),cinematic,second,
  briefing,briefing_logic,warehouse,third_art,third])
+if release_trim:
+    from release_trim import trim_transition
+    lua=trim_transition(lua)
+    if release_no_achievements:
+        from release_trim import trim_achievement_ui
+        lua=trim_achievement_ui(lua)
 # Walk each branch in visual order before continuing to the next branch.
 route_links=[]
 def route_neighbors(match):
@@ -370,6 +384,8 @@ lua=lua.replace('reload(0,0,0x3000)','restore_base()')
 lua=lua.replace('function iteration_draw()\n','function iteration_draw()\n if scene_draw() then return end\n')
 lua=lua.replace('function _update()', 'function base_update()').replace('function _draw()', 'function base_draw()')+'\nfunction _update() poke(0x5f30,1) if main_menu then menu_update() else iteration_update() end achievement_step() end\nfunction _draw() if main_menu then menu_cached_draw() else iteration_draw() end achievement_draw() end\n'
 lua=lua.replace('sfx(23,3)', 'sfx(23,3,0,4)')
+if release_no_achievements:
+    lua=lua.replace('achievement_step()', '').replace('achievement_draw()', '')
 # Remove source helpers no longer reachable after the shared implementations.
 while True:
     unused=[]
@@ -408,6 +424,7 @@ if face:
     lua+='\nfunction land_on(p,b,oy,tolerance)\n'+body+'\nend\n'
 hot={}
 for name in ('move_on_solids','bridge_army','bridge_tint','bridge_world','bridge_drones','bridge_drone','menu_bytes','decode_frame','fourth_fog','fourth_route','fifth_sprite','fifth_items','fifth_beam_draw','draw_cells','draw_sparks','third_explosion','industrial_slab','land_on','robot_turn','iteration_draw','cell_step','mini_world','mini_background','step_projectiles','hit_solid','collect_cell','burst','draw_charge','effect'):
+    if release_trim and name in ('bridge_army','bridge_tint','bridge_world','bridge_drones','bridge_drone'):continue
     a=lua.index('function '+name+'(')
     m=re.search(r'\nfunction ',lua[a+1:]);b=a+1+m.start() if m else len(lua)
     endings=list(re.finditer(r'\nend(?=[ \t]*(?:\n|$))',lua[a:b]))
@@ -681,9 +698,9 @@ def raw_long_literal(m):
     return '['+fence+'['+value+']'+fence+']'
 lua=re.sub(r'"(?:\\.|[^"\\])*"',raw_long_literal,lua)
 candidate.write_text(head+lua+'\n'+art+'\n'+audio,encoding='utf-8')
-resource_audit=audit_resources(candidate)
+resource_audit=audit_resources(candidate,tmp/'game-identifiers.json')
 (tmp/'resource-audit.json').write_text(json.dumps(resource_audit,indent=2),encoding='utf-8')
-tokens,characters=token_count(candidate)
+tokens,characters=token_count(candidate,tmp)
 if tokens>8192 or characters>65535:
     raise SystemExit(f'Build rejected: {tokens}/8192 tokens, {characters}/65535 characters. Previous game preserved.')
 if '--skip-runtime-check' not in sys.argv:

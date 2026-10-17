@@ -1,72 +1,71 @@
 {
-  "source_commit": "03868d8dc124b76f29629e42afc17922df467bb7",
-  "source_sha256": "3834e81d33151578fddca1f1ab5b15592a2c5e88c70050409ca4aa839d3f15d9",
+  "source_commit": "34355d8386e288956efe38d01f7f0bca086628ec",
+  "source_sha256": "d1e4f8462e0a5c0fb65120053f7c0fd840855d42c5058c17459684eb83646ec3",
   "requested_format": "single BBS p8.png",
+  "release_profile": "transition-no-achievements",
+  "source": "tmp\\png-release-transition-no-achievements\\game-build.p8",
+  "baseline_cart_sha256": "3834e81d33151578fddca1f1ab5b15592a2c5e88c70050409ca4aa839d3f15d9",
   "status": "capacity_exceeded",
   "cover": "finished REVERSE title artwork without F Continue overlay",
-  "compressed_bytes": 51237,
+  "compressed_bytes": 47726,
   "compressed_limit": 15616,
-  "characters": 65343,
+  "characters": 61097,
   "runtime_tests_run": false,
   "compressor": "Shrinko8",
   "compressor_commit": "9c6f5ba03cdda92f0527145e9ce589f1af24c9cb",
   "required_ancestor": "60fd5935fec76f4889c792f546d19ab2a32b6af7",
   "required_ancestor_verified": true,
-  "diagnostics": [
+  "authorized_reductions": [
+    "Remove only the fourth-to-fifth-level transition animation while retaining its dialogue and fifth-level entry.",
+    "If necessary, remove achievement popups, icons, photo wall, and achievement route nodes; retain save bits and ending-letter progression."
+  ],
+  "profiles": [
     {
-      "variant": "current cart, safe minification without renaming",
-      "compressed_bytes": 50981,
-      "characters": 64600,
-      "tokens": 7945,
-      "release_eligible": false
+      "profile": "full",
+      "tokens": 8087,
+      "characters": 65343,
+      "compressed_bytes": 51237
     },
     {
-      "variant": "ASCII programs without BPE",
-      "compressed_bytes": 57020,
-      "characters": 89170,
-      "tokens": 7943,
-      "release_eligible": false
+      "profile": "transition",
+      "tokens": 7490,
+      "characters": 62544,
+      "compressed_bytes": 49285
     },
     {
-      "variant": "raw programs without nested LZ",
-      "compressed_bytes": 43586,
-      "characters": 129319,
-      "tokens": 7850,
-      "release_eligible": false
-    },
-    {
-      "variant": "native source with safe minification",
-      "compressed_bytes": 36228,
-      "characters": 98593,
-      "tokens": 25520,
-      "release_eligible": false
-    },
-    {
-      "variant": "whole-program Parens-8 compilation, temporary diagnostic only",
-      "compressed_bytes": 48986,
-      "characters": 142941,
-      "tokens": 775,
-      "release_eligible": false
-    },
-    {
-      "variant": "Parens-8 with compressed compilation chunks, temporary diagnostic only",
-      "compressed_bytes": 74959,
-      "characters": 76796,
-      "tokens": 907,
-      "release_eligible": false
-    },
-    {
-      "variant": "aggressive native-source minification, not validated for gameplay equivalence",
-      "compressed_bytes": 32393,
-      "characters": 75952,
-      "tokens": 25516,
-      "release_eligible": false
+      "profile": "transition-no-achievements",
+      "tokens": 7466,
+      "characters": 61097,
+      "compressed_bytes": 47726
     }
   ],
-  "compression_modes": {
-    "pxa": 51237,
-    "legacy": 77716,
-    "pxa_fast": 52161
+  "candidate_checks": {
+    "program_references": {
+      "programs_inspected": 509,
+      "distinct_call_targets": 270,
+      "unresolved_calls": []
+    },
+    "resources": {
+      "base_sprite": {
+        "nibbles": 16384,
+        "exact": true,
+        "sha256": "d8854a1019d0cc83d22d03a44a82c28373163bb77c11d81a4263321781f62ca1"
+      },
+      "base_map": {
+        "nibbles": 8192,
+        "exact": true,
+        "sha256": "ab8338f2a7f02fc4978731f015cd6966c0326bdad08ae3ce0efc8e8339bc76b5"
+      },
+      "ending_cg": {
+        "nibbles": 16384,
+        "exact": true,
+        "sha256": "e2b38adcbfabe948a54fe0b6fdbb2b8405211b66d150e8adfd674bd46c9a1692"
+      }
+    },
+    "required_commit_60fd593_preserved": true,
+    "original_full_cart_preserved": true,
+    "original_full_cart_sha256": "3834e81d33151578fddca1f1ab5b15592a2c5e88c70050409ca4aa839d3f15d9",
+    "runtime_tests_run": false
   },
-  "scope_decision_required": "Preserve all content and undertake a separate substantial single-cart implementation rewrite, or specify content allowed to be removed. No content reduction has been applied."
+  "remaining_work": "The authorized reductions still exceed the single-cart compressed limit by 32110 bytes. Further content changes require an expanded scope; no BBS-compatible PNG has been generated."
 }

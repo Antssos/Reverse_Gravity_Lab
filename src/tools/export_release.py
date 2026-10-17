@@ -14,9 +14,11 @@ def main():
     parser.add_argument('--no-build', action='store_true')
     parser.add_argument('--shrinko8-dir', type=Path, default=ROOT / 'tmp/shrinko8')
     parser.add_argument('--require-ancestor')
+    parser.add_argument('--profile', choices=('full', 'transition', 'transition-no-achievements'))
     args = parser.parse_args()
     manifest = ROOT / 'src/docs/release-export.json'
     previous = json.loads(manifest.read_text(encoding='utf-8')) if manifest.exists() else {}
+    profile = args.profile or previous.get('release_profile', 'full')
     required = args.require_ancestor or previous.get('required_ancestor')
     if required:
         required = subprocess.check_output(
@@ -27,8 +29,12 @@ def main():
         if result.returncode:
             raise SystemExit(f'Release rejected: current branch does not include {required}.')
     if not args.no_build:
-        subprocess.run([sys.executable, str(ROOT / 'src/tools/build_game.py'),
-                        '--skip-runtime-check'], cwd=ROOT, check=True)
+        command = [sys.executable, str(ROOT / 'src/tools/build_game.py'), '--skip-runtime-check']
+        if profile != 'full':
+            command.append('--release-trim-transition')
+        if profile == 'transition-no-achievements':
+            command.append('--release-no-achievements')
+        subprocess.run(command, cwd=ROOT, check=True)
     if not (args.shrinko8_dir / 'pico_cart.py').is_file():
         parser.error('Provide the Shrinko8 source directory with --shrinko8-dir.')
     sys.path.insert(0, str(args.shrinko8_dir.resolve()))
@@ -37,8 +43,11 @@ def main():
     from pico_defs import k_code_size
     from utils import BinaryWriter, BytesIO
 
-    source = ROOT / 'src/carts/practice.p8'
-    target = source.with_suffix('.p8.png')
+    baseline = ROOT / 'src/carts/practice.p8'
+    source = baseline if profile == 'full' else ROOT / 'tmp' / (
+        'png-release-transition-no-achievements' if profile == 'transition-no-achievements'
+        else 'png-release-transition') / 'game-build.p8'
+    target = ROOT / 'src/carts/practice.p8.png'
     cart = read_cart(str(source))
     output = BytesIO()
     compress_code(BinaryWriter(output), cart.code, force_compress=True,
@@ -49,6 +58,9 @@ def main():
             ['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
         'source_sha256': hashlib.sha256(source.read_bytes()).hexdigest(),
         'requested_format': 'single BBS p8.png',
+        'release_profile': profile,
+        'source': str(source.relative_to(ROOT)),
+        'baseline_cart_sha256': hashlib.sha256(baseline.read_bytes()).hexdigest(),
         'status': 'capacity_exceeded' if size > k_code_size else 'exporting',
         'cover': 'finished REVERSE title artwork without F Continue overlay',
         'compressed_bytes': size,
