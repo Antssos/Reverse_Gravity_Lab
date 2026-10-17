@@ -268,7 +268,7 @@ function move_batteries()
 end
 
 function _update()
- if state=="lab" or state=="lab_dead" or state=="lab_clear" then update_lab() return end
+ if sub(state,1,3)=="lab" then update_lab() return end
  if state=="dead" or state=="title" then
   menu_continue(state=="dead" and start_round or start_lab) return
  end
@@ -567,7 +567,7 @@ function draw_death()
  key_hint("F","Restart",44,75)
 end
 function _draw()
- if state=="lab" or state=="lab_dead" or state=="lab_clear" then draw_lab() return end
+ if sub(state,1,3)=="lab" then draw_lab() return end
  pal(2,133,1) pal(3,134,1)
  if state=="dead" then draw_death() return end
  if state=="title" then
