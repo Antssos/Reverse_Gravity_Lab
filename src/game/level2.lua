@@ -266,7 +266,7 @@ function draw_lab()
  local pod=lab.pod
  industrial_pod(pod,true)
  power_hint(pod.x+pod.w/2,pod.y+pod.h+4,deposited,lab.target,player.grounded and gravity<0 and touch(player,pod) and charge>0,cam_x)
- if has_device and touch(player,lab.device) then key_hint("W","Reverse",lab.device.x-12,lab.device.y-10) end
+ if has_device and touch(player,lab.device) then camera() key_hint("W","Reverse in any place",8,108) camera(cam_x,cam_y) end
  for side=1,2 do local port=lab.ports[side]
   draw_asset("emitter_idle",port.x-(side==1 and 13 or 2),port.y-8,side==2)
  end

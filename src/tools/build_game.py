@@ -389,7 +389,7 @@ lua=re.sub(r'flow_nodes=dialog_rows\("([^"\n]+)"\)',route_neighbors,lua)
 lua=lua.replace('@route_links@',json.dumps(''.join(route_links))[1:-1])
 lua=lua.replace('reload(0,0,0x3000)','restore_base()')
 lua=lua.replace('function iteration_draw()\n','function iteration_draw()\n if scene_draw() then return end\n')
-lua=lua.replace('function _update()', 'function base_update()').replace('function _draw()', 'function base_draw()')+'\nfunction _update() poke(0x5f30,1) if main_menu then menu_update() else iteration_update() end achievement_step() end\nfunction _draw() if main_menu then menu_cached_draw() else iteration_draw() end achievement_draw() end\n'
+lua=lua.replace('function _update()', 'function base_update()').replace('function _draw()', 'function base_draw()')+'\nfunction _update() poke(0x5f30,1) if main_menu then menu_update() else iteration_update() end achievement_step() end\nfunction _draw() poke(0x5f30,1) if main_menu then menu_cached_draw() else iteration_draw() end achievement_draw() end\n'
 if release_no_menu:
     lua=lua.replace('if main_menu then menu_update() else iteration_update() end','iteration_update()').replace('if main_menu then menu_cached_draw() else iteration_draw() end','iteration_draw()')
 lua=lua.replace('sfx(23,3)', 'sfx(23,3,0,4)')
@@ -645,21 +645,53 @@ if forwarding and 'function _lp(' in lua:
         lua=lua[:forwarding.start(1)]+replacement+lua[forwarding.end(1):]
         lua=lua.replace('_ut(d,'+json.dumps('"')+')','_lp(d,'+json.dumps('"')+')',1)
 
+# Shorten native helper locals while retaining record keys and packed programs.
+for helper in ('execute','evaluate_calculation','read_calculation','compute','move_on_solids','land_on','robot_turn','cell_step','step_projectiles','decode_frame','menu_bytes','draw_charge','industrial_slab','draw_sparks','draw_cells'):
+    name=short.get(helper,helper)
+    match=re.search(r'function '+re.escape(name)+r'\(([^)]*)\)',lua)
+    if not match:continue
+    following=re.search(r'\nfunction ',lua[match.end():])
+    stop=match.end()+following.start() if following else len(lua)
+    endings=list(re.finditer(r'\nend(?=\n|$)',lua[match.start():stop]))
+    if not endings:continue
+    stop=match.start()+endings[-1].end()
+    body=lua[match.start():stop]
+    chunks=re.split(r'("(?:\\.|[^"\\])*")',body)
+    native_body=''.join(chunks[::2])
+    locals=set(re.findall(r'[A-Za-z_]\w*',match[1]))
+    for declaration in re.findall(r'\blocal\s+([A-Za-z_]\w*(?:\s*,\s*[A-Za-z_]\w*)*)',native_body):
+        locals.update(re.findall(r'[A-Za-z_]\w*',declaration))
+    used=set(re.findall(r'\b[A-Za-z_]\w*\b',native_body));renames={}
+    for local in sorted(locals,key=lambda n:(-len(re.findall(r'\b'+re.escape(n)+r'\b',native_body)),n)):
+        if len(local)<2 or re.search(r'\.\s*'+re.escape(local)+r'\b|[{,]\s*'+re.escape(local)+r'\s*=',native_body):continue
+        alias=next((c for c in 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ' if c not in used),None)
+        if alias is None:break
+        used.add(alias);renames[local]=alias
+    if renames:
+        pattern=re.compile(r'\b('+'|'.join(map(re.escape,renames))+r')\b')
+        body=''.join(p if i%2 else pattern.sub(lambda m:renames[m[0]],p) for i,p in enumerate(chunks))
+        lua=lua[:match.start()]+body+lua[stop:]
+
 # Native calls can share short builtin aliases; packed programs and literals stay exact.
 parts=re.split(r'("(?:\\.|[^"\\])*")',lua)
 native=''.join(parts[::2])
 counts={name:len(re.findall(r'\b'+name+r'(?=\s*\()',native)) for name in ('all','rectfill','split','flr','sspr','sub','add','palt','del','min','max','mid','circfill','pset','memcpy','poke','peek')}
-counts.update({name:len(re.findall(r'\b'+name+r'\b',native)) for name in ('true','false')})
+counts.update({name:len(re.findall(r'\b'+name+r'\b',native)) for name in ('true','false','_ENV')})
 used=set(re.findall(r'\b\w+\b',native));native_aliases={}
-for name,count in counts.items():
+for name,count in sorted(counts.items(),key=lambda item:-item[1]):
     if (len(name)-2)*count-len(name)-5<5:continue
-    alias=next('_'+chr(97+i) for i in range(26) if '_'+chr(97+i) not in used)
+    alias=next((c for c in 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ' if c not in used),None)
+    if alias is None:alias=next('_'+chr(97+i) for i in range(26) if '_'+chr(97+i) not in used)
     used.add(alias);native_aliases[name]=alias
 if native_aliases:
     pattern=re.compile(r'\b('+'|'.join(native_aliases)+r')\b')
     lua=''.join(part if i%2 else pattern.sub(lambda m:native_aliases[m[0]],part) for i,part in enumerate(parts))
-    lua=' '.join(alias+'='+name for name,alias in native_aliases.items())+'\n'+lua
+    lua=' '.join(('local ' if len(alias)==1 or name=='_ENV' else '')+alias+'='+name for name,alias in native_aliases.items())+'\n'+lua
     print('Native builtin aliases:',','.join(native_aliases))
+
+# Closing punctuation already separates Lua tokens; keep literal contents exact.
+parts=re.split(r'("(?:\\.|[^"\\])*")',lua)
+lua=''.join(part if i%2 else re.sub(r'([)}\]])\s+(?=[A-Za-z_(])',r'\1',part) for i,part in enumerate(parts))
 
 (tmp/'rom-resources.json').write_text(json.dumps(rom_manifest,indent=2),encoding='utf-8')
 from radio_audio import with_scan

@@ -1,4 +1,5 @@
 -- The title bays are menu items; all dialogs share EVE's selector.
+save_keys={"intro","delivery","lab","fifth_intro","controls","gifts"}
 menu_labels=split("SELECT LEVEL,ENDLESS,MULTIPLAYER,ACHIEVEMENTS,SETTINGS,BACK")
 function menu_begin()
  if not main_menu then
@@ -13,6 +14,7 @@ function menu_begin()
  main_menu=1 menu_open=false menu_exit=false menu_dirty=true
  while stat(30) do local key=stat(31) end
  menu_keys={} menu_keys[9]=1
+ photo=1 flow_prepare()
 end
 function menu_bytes(addr,data)
  if (data) poke(addr,ord(data,1,8192))
@@ -35,29 +37,41 @@ function save_progress()
   if run.picked[i] then picked+=2^(i-1) end
   if run.expired[i] then expired+=2^(i-1) end
  end
- dset(1,stage) dset(2,picked) dset(3,expired) dset(0,101)
+ local seen=0
+ for j=1,6 do if run.seen[save_keys[j]] then seen+=2^(j-1) end end
+ local unlocked=max(stage,dget(5))
+ local values={stage,picked,expired,run.pending or 0,unlocked,0,seen,stage==5 and fifth_entry.phase or 1}
+ for k=1,8 do if dget(k)!=values[k] then dset(k,values[k]) end end
+ dset(0,102)
 end
 
 function menu_start(resume,n)
  n=n or (resume and dget(1) or 1)
  local picked=resume and dget(2) or 0
  local expired=resume and dget(3) or 0
+ local pending=resume and dget(4) or 0
+ local seen=resume and dget(7) or 0
+ local phase=resume and dget(8) or 1
  save_ready=false main_menu=nil bridge_age=nil fifth_story=nil
  scene=nil ending=nil bridge_loader=nil menu_loader=nil menu_ram=nil
  third_resources_ready=nil motifs_ready=nil portraits_ready=nil warehouse_portraits=nil
  state="menu" reload(0x3100,0x3100,0x1200) start_round()
  for i=1,4 do
   run.done[i]=i<n
-  run.picked[i]=i<n and band(picked,2^(i-1))!=0
-  run.expired[i]=i<n and band(expired,2^(i-1))!=0
+  run.picked[i]=band(picked,2^(i-1))!=0
+  run.expired[i]=band(expired,2^(i-1))!=0
  end
- run.capacity=run.picked[1] and 50 or 25
+ for j=1,6 do local key=save_keys[j] run.seen[key]=band(seen,2^(j-1))!=0 end
+ run.pending=pending>0 and pending<=n and pending or nil
+ if run.seen.intro then tutorial=nil recall_open=not run.seen.controls end
+ if run.seen.delivery then delivery_unlocked=true collection_guidance=true end
+ run.capacity=run.picked[1] and 50 or 25 level.capacity=run.capacity
  run.bounce=run.picked[2] run.deploy=run.picked[3] run.collect=run.picked[4]
  if n==2 then start_lab() music(7,0,7)
  elseif n==3 or n==4 then
   start_third()
   if n==4 then checkpoint={charge=0,gravity=1} start_fourth() music(7,0,7) end
- elseif n==5 then start_fifth({run=run,charge=0}) end
+ elseif n==5 then start_fifth({run=run,charge=0}) fifth_entry.phase=max(1,phase) if phase==2 then fifth_reset() end end
  save_ready=true save_progress()
  f_before=true reward_f=true interact_before=true scene_f=true
 end
@@ -89,10 +103,8 @@ function menu_update()
    if s and photo<=8 then photo+=4 end
    if a and photo%4!=1 then photo-=1 end
    if d and photo%4!=0 then photo+=1 end
-   if a or d or w or s then flow_confirm=nil end
   elseif s then menu_exit=false end
   if menu_exit then
-   flow_confirm=nil
    if f then menu_open=false menu_exit=false end
    return
   end
@@ -101,27 +113,15 @@ function menu_update()
   settings_update(a,d,f,w,s) return
  end
  if main_menu%3==1 and menu_open then
-  if flow_confirm and time()>flow_confirm then
-   menu_dirty=true
-   flow_confirm=nil
+  if f then
    if main_menu==4 then
     if photo<6 then main_menu=1 flow_prepare() flow=ord("ABCD,",photo)-33 end
-   elseif flow_nodes[flow][10] or flow_nodes[flow][7]==11 then flow_enter() end
-  elseif f then
-   if flow_confirm then
-    flow_confirm=nil
-    local tab=main_menu
-    if dget(6)==6 then
-     for reset=0,7 do dset(reset,0) end
-     dset(31,0) dset(32,0) achievement_queue={} achievement_toast=nil
-     menu_start(false,1) menu_begin() main_menu=tab menu_open=1
-    else dset(6,6) dset(31,31) dset(32,7) end
-    local selected=flow flow_prepare() flow=selected
-   else flow_confirm=time()+0.3 end
+   elseif flow_nodes[flow][10] then flow_enter() end
   end
   if main_menu==1 then flow_x=mid(0,flow_nodes[flow][1]-64,flow_width-128) end
   return
  end
+
  if menu_open then
   if f then if main_menu==6 then menu_return() else menu_open=false end end
   return
@@ -163,20 +163,19 @@ end
 -- x, y, parent, entry chapter, glyph, label, entry action, action argument, optional achievement ID.
 function flow_prepare()
  flow_nodes=dialog_rows("24|60|0|1|1|L10 : MODERN TIMES|0|0;70|60|1|1|D11|D11 : CLOCK IN|12|intro;112|60|2|1|M11|M11 : THE DAILY GRIND|13|1;154|60|3|1|D12|D12 : NEXT IN LINE|12|delivery;196|60|4|1|M12|M12 : DELIVERY CIRCUIT|13|2;238|60|5|1|D13|D13 : A FAULT IN THE LINE|1|0;288|60|6|2|2|L20 : NEWTON'S ERROR|0|1;318|88|7|2|G10|G10 : ENTANGLEMENT|2|1;338|60|7|2|M21|M21 : ZERO-POTENTIAL POINT|13|1;388|60|9|2|D21|D21 : AN INVITATION|5|0;388|32|10|2||A05 : NINE TO FIVE|11|0|5;438|60|10|3|3|L30 : THE WILD HUNT|0|0;488|60|12|3|D31|D31 : A VOICE IN THE STATIC|13|0;513|88|13|3|G20|G20 : A NARROWER PATH|2|2;538|60|13|3|M31|M31 : THE PREY TURNS|13|1;580|60|15|3|D32|D32 : THE WHITE STAG|4|0;622|60|16|3|M32|M32 : THE GATE UNSEALED|13|2;664|60|17|3|C31|C31 : THE LAST CROSSROADS|5|0;714|60|18|4|4|L40 : INTO THE ABYSS|0|0;764|60|19|4|D41|D41 : A VOW AGAINST THE WORLD|13|0;789|88|20|4|G30|G30 : THE UNBEARABLE WEIGHT OF BEING|2|3;814|60|20|4|M41|M41 : FORTUNE'S WHEEL|13|1;856|60|22|4|D42|D42 : A VOICE FROM THE ABYSS|6|0;906|60|23|5|5|L50 : THE RED KING'S ENDGAME|0|0;956|60|24|5|D51|D51 : WHITE TO MOVE|7|0;981|88|25|5|G40|G40 : THE LAST GAMBIT|2|4;1006|60|25|5|M51|M51 : THE OPENING|13|1;1048|60|27|5|M52|M52 : NO SAFE SQUARE|8|1;1090|60|28|5|D53|D53 : CASTLING|9|Terra;1090|88|28|5|D54|D54 : FIREFLY|9|Sol;664|32|18|3||A01 : MARE TRANQUILLITATIS|11|Luna|1;1132|60|29|5||A02 : TERRA INCOGNITA|11|Terra|2;1132|88|30|5||A03 : THE SUN ALSO RAISE|11|Sol|3;1188|60|32|5||A04 : THE UNDELIVERED|11|Letter|4")
- local unlocked=dget(6)==6
+ local unlocked=max(stage,dget(5))
  flow_width=128
  for i=1,#flow_nodes do
   local n=flow_nodes[i]
   flow_width=max(flow_width,n[1]+24)
   if n[7]==0 and n[4]==stage then flow=i end
   if n[6]==0 then n[6]=n[5] end
-  n[10]=unlocked or n[7]==11 and band(dget(31),shl(1,n[9]-1))!=0
+  n[10]=n[7]!=11 and n[4]<=unlocked or n[7]==11 and band(dget(31),shl(1,n[9]-1))!=0
   n[11]=n[10] and 11 or 5
  end
  flow_x=mid(0,flow_nodes[flow][1]-64,flow_width-128)
 end
 function flow_move(direction)
- flow_confirm=nil
  if menu_exit then menu_exit=direction!=4 return end
  local target=ord("@route_links@",(flow-1)*4+direction)-52
  if target==0 then menu_exit=true else flow=target end
@@ -186,7 +185,6 @@ function flow_enter()
  local n=flow_nodes[flow] local k=n[7] local arg=n[8]
  if k==11 then main_menu=4 photo=n[9] return end
  menu_start(true,n[4])
- if n[4]>=4 then run.deploy=true run.picked[3]=true run.expired[3]=nil end
  if k%13==0 then
   if arg==0 then
    if stage==3 and k==13 then for before=1,3 do warehouse_advance(true) end end
@@ -324,7 +322,7 @@ function settings_update(a,d,f,w,s)
  local i=settings_row local value=setting_value(i)
  if i==1 or i==6 then
   local options=split("0.5,1,2,4,10") local at=2
-  for j=1,5 do if options[j]==value then at=j end end
+  for j=1,6 do if options[j]==value then at=j end end
   value=options[(at+delta-1)%5+1]
  else value=mid(25,value+delta*25,1000) end
  dset(24+i,value)

@@ -73,7 +73,8 @@ end
 function _init()
  run=nil
  cartdata("ants_reverse_v1")
- poke(0x5f2d,1)
+ poke(0x5f2d,1) poke(0x5f30,1)
+ if dget(6)==6 then dset(6,0) dset(31,0) dset(32,0) end
  start_round()
  if stat(6)=="cinematic" then
   tutorial=nil delivery_unlocked=true collection_guidance=true
@@ -81,7 +82,7 @@ function _init()
  elseif stat(6)=="level2" then
   start_lab() music(7,0,7)
  else
-  save_ready=true
+  if dget(0)>=101 and dget(1)>=1 and dget(1)<=5 then menu_start(true) else save_ready=true save_progress() end
  end
 end
 
@@ -106,7 +107,7 @@ function start_round()
  recall_open=nil
  collection_guidance=false f_before=stat(28,9)
  round_enter(1)
- if run.seen.intro then tutorial=nil end
+ if run.seen.intro then tutorial=nil recall_open=not run.seen.controls end
  if run.seen.delivery then collection_guidance=true delivery_unlocked=true end
  init_reverse()
  cache_titles()
@@ -275,7 +276,7 @@ function _update()
  end
  if tutorial then update_tutorial() return end
  if recall_open then
-  if f_pressed("f_before") then recall_open=nil end
+  if f_pressed("f_before") then recall_open=nil run.seen.controls=true end
   return
  end
  if drone then update_drone() end
