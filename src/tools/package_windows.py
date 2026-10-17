@@ -6,12 +6,14 @@ import os
 import subprocess
 import sys
 import zipfile
+import uuid
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--fresh', action='store_true', help='Use a new empty local save directory')
     parser.add_argument('--cart', type=Path)
     parser.add_argument('--runtime', type=Path)
     parser.add_argument('--output', type=Path, default=ROOT / 'dist/ReverseGravityLab.exe')
@@ -27,6 +29,8 @@ def main():
     staging.mkdir(parents=True, exist_ok=True)
     payload = staging / 'payload.zip'
     with zipfile.ZipFile(payload, 'w', zipfile.ZIP_DEFLATED) as archive:
+        if args.fresh:
+            archive.comment = uuid.uuid4().hex.encode('ascii')
         for name in ('pico8.exe', 'pico8.dat', 'SDL2.dll', 'license.txt'):
             archive.write(runtime / name, name)
         archive.write(cart, 'game.p8')
