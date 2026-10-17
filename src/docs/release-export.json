@@ -1,21 +1,58 @@
 {
-  "source_commit": "1d291fe",
-  "branch": "main",
-  "requested_format": "p8.png",
-  "status": "blocked",
+  "source_commit": "da3e49e559842deb51f90ad5b80c10a5bc817726",
+  "source_sha256": "3834e81d33151578fddca1f1ab5b15592a2c5e88c70050409ca4aa839d3f15d9",
+  "requested_format": "single BBS p8.png",
+  "status": "capacity_exceeded",
   "cover": "finished REVERSE title artwork without F Continue overlay",
-  "build": {
-    "command": "python src/tools/build_game.py --skip-runtime-check",
-    "tokens": 8087,
-    "characters": 65343,
-    "runtime_tests_run": false
-  },
-  "native_export": {
-    "command": "pico-8/pico8.exe src/carts/practice.p8 -export src/carts/practice.p8.png",
-    "exit_code": 3221225477,
-    "output_file_created": false,
-    "baseline_main_export_exit_code": 3221225477,
-    "diagnostic_30000_character_prefix": "could not compress code"
-  },
-  "note": "No publishable PNG cartridge was generated. Native PNG export needs compression investigation; ordinary token and character checks are insufficient."
+  "compressed_bytes": 51237,
+  "compressed_limit": 15616,
+  "characters": 65343,
+  "runtime_tests_run": false,
+  "compressor": "Shrinko8",
+  "compressor_commit": "9c6f5ba03cdda92f0527145e9ce589f1af24c9cb",
+  "diagnostics": [
+    {
+      "variant": "current cart, safe minification without renaming",
+      "compressed_bytes": 50981,
+      "characters": 64600,
+      "tokens": 7945,
+      "release_eligible": false
+    },
+    {
+      "variant": "ASCII programs without BPE",
+      "compressed_bytes": 57020,
+      "characters": 89170,
+      "tokens": 7943,
+      "release_eligible": false
+    },
+    {
+      "variant": "raw programs without nested LZ",
+      "compressed_bytes": 43586,
+      "characters": 129319,
+      "tokens": 7850,
+      "release_eligible": false
+    },
+    {
+      "variant": "native source with safe minification",
+      "compressed_bytes": 36228,
+      "characters": 98593,
+      "tokens": 25520,
+      "release_eligible": false
+    },
+    {
+      "variant": "whole-program Parens-8 compilation, temporary diagnostic only",
+      "compressed_bytes": 48986,
+      "characters": 142941,
+      "tokens": 775,
+      "release_eligible": false
+    },
+    {
+      "variant": "Parens-8 with compressed compilation chunks, temporary diagnostic only",
+      "compressed_bytes": 74959,
+      "characters": 76796,
+      "tokens": 907,
+      "release_eligible": false
+    }
+  ],
+  "remaining_work": "A structural single-cart implementation change is required; format conversion and lossless repacking alone did not satisfy PNG, character, and token limits together."
 }
