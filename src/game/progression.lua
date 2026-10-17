@@ -95,6 +95,10 @@ function modal_popup(selected,letter,overlay,caption)
   if cx!=64 then ending_lines(letter,52,7,14,cx) end
   if caption and cx!=64 and main_menu>3 then choice_boxes(selected,"CONFIRM","BACK")
   else rect(cx-22,86,cx+21,94,12) ui_text("CONFIRM",cx-14,88,7) end
+ elseif state=="lab_invite" then
+  ui_text("INVITIATION",29,38,12)
+  ending_lines("WALLE, I found\na way out,\nwe, together!\nWill you come\nwith me?",45,7,14,51)
+  choice_boxes(selected,"ACCEPT","REJECT")
  elseif state=="choice" then
   ui_text("YOUR CHOICE?",22,42,7)
   choice_boxes(selected,"GET OUT","RETURN")
