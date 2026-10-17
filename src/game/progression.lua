@@ -25,8 +25,6 @@ function round_complete()
  if stage==1 then finish() elseif stage==2 then lab_complete()
  elseif stage==3 then warehouse_capture() else fourth_complete() end
 end
-gift_words=dialog_rows("I found this in the\nfactory. It could\nhelp us both.|I need it too, WALLE.\nIf you take it, I'll\nhave to find another\nway.;I was counting on\nthis one, too.|But it's your\nchoice, WALLE.;I need this one too,\nWALLE.|But you'll need it\nto reach me. Please,\ntake it.;I thought this might\nbe my way out.|If you take it, I'll\nhave to find another.")
-gift_warning={"WALLE... I'm hurt.\nI can't keep this\nchannel open.","You need that mech\nto reach me.","Please. Take it. Now."}
 function reward_update()
  if not reward_open then
   if not run.pending or stage==1 and tutorial or stage==2 and brief_page or dialog or fifth_story or state!="play" and state!="lab" or stage==1 and near_recycler() or (stage==2 or stage==5) and touch(player,lab.pod) or (stage==3 or stage==4) and near(gate) then
@@ -123,6 +121,10 @@ function modal_popup(selected,letter,overlay,caption)
  end
 end
 function draw_reward()
+ if not gift_words then
+  gift_words=dialog_rows("I found this in the\nfactory. It could\nhelp us both.|I need it too, WALLE.\nIf you take it, I'll\nhave to find another\nway.;I was counting on\nthis one, too.|But it's your\nchoice, WALLE.;I need this one too,\nWALLE.|But you'll need it\nto reach me. Please,\ntake it.;I thought this might\nbe my way out.|If you take it, I'll\nhave to find another.")
+  gift_warning=split("WALLE... I'm hurt.\nI can't keep this\nchannel open.|You need that mech\nto reach me.|Please. Take it. Now.","|",false)
+ end
  if reward_warning then
   if reward_age<45 then radio_draw(reward_age)
   else draw_speech("EVE: TIMED MESSAGE",gift_warning[min(3,flr((reward_age-45)/60)+1)],12,64) end

@@ -144,6 +144,8 @@ second=second.replace('print(split(bridge_text,"|",false)[beat+1],6,18,8)', 'loc
 second=second[:second.index('function lab_robot()')]+second[second.index('function draw_lab()'):]
 second=second.replace(' lab_robot() camera()', ' robot() camera()')
 second=second.replace(' lab_hint="space: jump to device"','')
+second=second.replace('for i,b in ipairs(lab.platforms) do industrial_slab(b,i==3) end',
+                      'for slab=1,#lab.platforms do industrial_slab(lab.platforms[slab],slab==3) end')
 second_original=second
 if include_third:
     second=second.replace('then state="third" end','then start_third() end')
@@ -377,6 +379,14 @@ while True:
     if not unused:break
     print('Unused helpers:',','.join(unused))
     for name in unused:lua=replace_function(lua,name,'')
+for name in ('gift_words','gift_warning'):
+    if not re.search(r'\b'+name+r'\s*=',lua):
+        raise ValueError('Required gift dialogue initializer removed: '+name)
+for name in ('ending_present_music','scene_blast_done','lab_bridge_done','gift_intro_done','fifth_intro_done'):
+    match=re.search(r'\nfunction '+name+r'\(\)\n(.*?)\nend(?=\n)',lua,re.S)
+    if match and len(re.findall(r'\b'+name+r'\b',lua))==2:
+        lua=lua[:match.start()]+lua[match.end():]
+        lua=lua.replace(name+'()',match[1])
 lua=lua.replace('function dialog_rows(data,reader)\n','function dialog_rows(data,reader)\n data=unpack_text(data)\n')
 lua=re.sub(r'\bf_pressed\(', 'key_pressed(9,',lua)
 lua=re.sub(r'\bedge_key\(', 'key_pressed(',lua)
