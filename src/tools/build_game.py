@@ -21,23 +21,22 @@ from reuse_game_logic import pack as reuse_logic,replace_function
 from pack_ui_font import bake as bake_ui_font
 from pack_calculations import pack as pack_calculations
 
-# The standalone PNG edition has a native compact implementation. Keep the
-# previous VM candidate available for historical compression comparisons.
-if '--png-release' in sys.argv and '--legacy-png-vm' not in sys.argv:
-    from build_png_release import build
-    build()
-    raise SystemExit(0)
+# PNG must use the original game's maps, mechanics and UI.
+preserve_png='--png-release' in sys.argv and '--legacy-png-vm' not in sys.argv
+if preserve_png and any(flag in sys.argv for flag in ('--release-no-menu','--release-no-achievements','--legacy-level12','--logic-level3','--split-level3')):
+    raise SystemExit('PNG release requires the original five maps, gameplay and UI. Conflicting trim/build flag rejected.')
 def option(name, default):
     values=[arg.split('=',1)[1] for arg in sys.argv if arg.startswith(name+'=')]
     return values[-1] if values else default
 
 png_release='--png-release' in sys.argv
-if png_release and '--release-no-menu' not in sys.argv:sys.argv.append('--release-no-menu')
+if png_release and not preserve_png and '--release-no-menu' not in sys.argv:sys.argv.append('--release-no-menu')
+if preserve_png and '--release-trim-transition' not in sys.argv:sys.argv.append('--release-trim-transition')
 script_codec=option('--script-codec','bpe-programs' if png_release else 'bpe')
 binding_codec=option('--binding-codec','plain' if png_release else 'lz')
 literal_codec=option('--literal-codec','plain' if png_release else 'lz')
-dictionary_pairs=int(option('--dictionary-pairs','96' if png_release else '2600'))
-calculation_saving=int(option('--calculation-saving','24' if png_release else '1'))
+dictionary_pairs=int(option('--dictionary-pairs','128' if preserve_png else '96' if png_release else '2600'))
+calculation_saving=int(option('--calculation-saving','1' if preserve_png else '24' if png_release else '1'))
 if calculation_saving<1:raise SystemExit('Calculation saving must be positive')
 if dictionary_pairs<0 or dictionary_pairs>2600:raise SystemExit('Dictionary pair limit must be 0..2600')
 if script_codec not in ('bpe','bpe-programs','plain') or binding_codec not in ('lz','plain') or literal_codec not in ('lz','plain'):
@@ -373,6 +372,9 @@ first=first.replace('function draw_explosion(y,t,spacing)\n','function draw_expl
 first=first.replace('circfill(p.x,p.y,p.r+(160-p.life)*0.035,p.life>60 and 5 or 1)','circfill(left+p.x*z,p.y*z,(p.r+(160-p.life)*0.035)*z,p.life>60 and 5 or 1)')
 first=first.replace('blast(x,y,r)\n   end','blast(left+x*z,y*z,r*z)\n   end').replace('rectfill(p.x,p.y,p.x+3,p.y+4,p.c)','rectfill(left+p.x*z,p.y*z,left+(p.x+3)*z,(p.y+4)*z,p.c)')
 briefing_logic=(src/'game/lab_dialogue.lua').read_text().replace('local edge,radio=f_pressed("interact_before"),lab_pages[brief_page][4]==3','local page=lab_pages[brief_page] local edge,radio=f_pressed("interact_before"),page[4]==3')
+if preserve_png:
+    from png_presentations import reduce_cg
+    warehouse=reduce_cg(warehouse)
 industrial=(src/'game/industrial.lua').read_text()
 industrial=industrial[:industrial.index('function industrial_lamp(')]+'function industrial_lamp(x,y) motif(19,x-12,y-2) end\n'+industrial[industrial.index('function industrial_scene('):]
 rom_art=(src/'data/art.p8data').read_text()
@@ -425,7 +427,11 @@ if release_no_menu:
 lua=lua.replace('sfx(23,3)', 'sfx(23,3,0,4)')
 if release_no_achievements:
     lua=lua.replace('achievement_step()', '').replace('achievement_draw()', '')
-if png_release:
+if preserve_png:
+    from png_presentations import trim
+    lua,preservation=trim(lua)
+    (tmp/'preservation.json').write_text(json.dumps(preservation,indent=2)+'\n',encoding='utf-8')
+elif png_release:
     from release_trim import trim_save
     lua=trim_save(lua)
 # Remove source helpers no longer reachable after the shared implementations.
@@ -468,6 +474,7 @@ hot={}
 for name in ('move_on_solids','bridge_army','bridge_tint','bridge_world','bridge_drones','bridge_drone','menu_bytes','decode_frame','fourth_fog','fourth_route','fifth_sprite','fifth_items','fifth_beam_draw','draw_cells','draw_sparks','third_explosion','industrial_slab','land_on','robot_turn','iteration_draw','cell_step','mini_world','mini_background','step_projectiles','hit_solid','collect_cell','burst','draw_charge','effect'):
     if release_trim and name in ('bridge_army','bridge_tint','bridge_world','bridge_drones','bridge_drone'):continue
     if release_no_menu and name=='menu_bytes':continue
+    if preserve_png and not re.search(r'\bfunction '+re.escape(name)+r'\(',lua):continue
     a=lua.index('function '+name+'(')
     m=re.search(r'\nfunction ',lua[a+1:]);b=a+1+m.start() if m else len(lua)
     endings=list(re.finditer(r'\nend(?=[ \t]*(?:\n|$))',lua[a:b]))
@@ -771,7 +778,11 @@ def raw_long_literal(m):
     return '['+fence+'['+value+']'+fence+']'
 lua=re.sub(r'"(?:\\.|[^"\\])*"',raw_long_literal,lua)
 candidate.write_text(head+lua+'\n'+art+'\n'+audio,encoding='utf-8')
-resource_audit=audit_resources(candidate,tmp/'game-identifiers.json',include_menu=not release_no_menu)
+extra_resources={}
+if preserve_png:
+    from png_presentations import REDUCED_CG
+    extra_resources['ending_cg']=REDUCED_CG
+resource_audit=audit_resources(candidate,tmp/'game-identifiers.json',include_menu=not release_no_menu,extra_sources=extra_resources)
 (tmp/'resource-audit.json').write_text(json.dumps(resource_audit,indent=2),encoding='utf-8')
 tokens,characters=token_count(candidate,tmp)
 from cart_capacity import measure
@@ -788,12 +799,20 @@ report={
     'codecs':{'scripts':script_codec,'bindings':binding_codec,'literals':literal_codec,
               'dictionary_pairs':dictionary_pairs,'calculation_saving':calculation_saving},
     'release_profile':'png' if png_release else 'no-menu' if release_no_menu else 'transition-no-achievements' if release_no_achievements else 'transition' if release_trim else 'full',
-    'persistent_save':not png_release,
+    'persistent_save':not png_release or preserve_png,
     'runtime_tests_run':False,
     'gameplay_launched':False,
-    'removed_features':(['custom_menu','achievement_ui','level4_to_5_animation'] if release_no_menu else [])+(['persistent_save'] if png_release else []),
+    'removed_features':(['custom_menu','achievement_ui','level4_to_5_animation'] if release_no_menu else [])+(['persistent_save'] if png_release and not preserve_png else [])+(['long_cinematics','full_resolution_ending_cg','external_save_mirror'] if preserve_png else []),
     'status':'capacity_exceeded' if not capacity_ok or png_release and capacity['compressed_over_limit'] else 'built',
 }
+if preserve_png:
+    preserved_sources=[src/'game'/name for name in ('level1.lua','level2.lua','level3.lua','level4.lua','level5.lua',
+                       'progression.lua','main_menu.lua','ui_prompts.lua')]+[src/'level5/abilities.lua',src/'level5/integrated_render.lua']
+    preservation['editable_sources_sha256']={str(path.relative_to(ROOT)):hashlib.sha256(path.read_bytes()).hexdigest() for path in preserved_sources}
+    report.update(edition='original-gameplay-preserved',preservation=preservation,
+                  retained_features=['original_maps','original_physics','original_rewards','original_boss_logic',
+                                     'original_menu','original_hud','original_modals','original_settings','original_achievements'],
+                  ending_cg_resolution=[64,64])
 (tmp/'build-report.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
 print(f"Capacity: {tokens}/8192 tokens, {capacity['characters']}/65535 characters, {capacity['compressed_bytes']}/{capacity['compressed_limit']} compressed bytes.")
 if tokens>8192 or characters>65535:

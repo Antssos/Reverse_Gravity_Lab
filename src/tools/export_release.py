@@ -38,6 +38,9 @@ def main():
     if not source.is_file() or not build_report_path.is_file():
         raise SystemExit('Build the selected profile before using --no-build.')
     build_report = json.loads(build_report_path.read_text(encoding='utf-8'))
+    if args.profile=='png' and (build_report.get('edition')!='original-gameplay-preserved' or
+                               not build_report.get('preservation',{}).get('protected_functions_exact')):
+        raise SystemExit('PNG candidate rejected: original maps, mechanics and UI preservation report required.')
     digest = hashlib.sha256(source.read_bytes()).hexdigest()
     if build_report.get('source_sha256') != digest or build_report.get('release_profile') != args.profile:
         raise SystemExit('Candidate differs from its build report or selected profile.')
@@ -60,7 +63,7 @@ def main():
         'program_reference_audit': build_report['program_reference_audit'],
         'source_resource_round_trip': build_report['source_resource_round_trip'],
     }
-    for field in ('edition', 'retained_features', 'roof_resources', 'implementation_sha256'):
+    for field in ('edition', 'retained_features', 'roof_resources', 'implementation_sha256', 'preservation', 'ending_cg_resolution'):
         if field in build_report: report[field] = build_report[field]
     report['source_tree_dirty'] = bool(subprocess.check_output(['git','status','--porcelain'],cwd=ROOT,text=True).strip())
     if required: report.update(required_ancestor=required, required_ancestor_verified=True)
@@ -68,6 +71,11 @@ def main():
     def write_report():
         manifest.write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
     if not fits:
+        if args.profile=='png' and tokens<=8192 and capacity['characters']<=65535:
+            review=ROOT/'src/carts/archive/png-original-preserved.p8'
+            review.write_bytes(source.read_bytes())
+            report.update(review_candidate=str(review.relative_to(ROOT)),review_candidate_sha256=digest,
+                          review_candidate_is_png=False)
         write_report()
         raise SystemExit(f"PNG export blocked: {capacity['compressed_bytes']}/{capacity['compressed_limit']} compressed bytes, "
                          f"{tokens}/8192 tokens, {capacity['characters']}/65535 characters. Previous releases preserved.")

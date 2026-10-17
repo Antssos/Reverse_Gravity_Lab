@@ -32,8 +32,12 @@ P入口为`skip_update()`，普通流程与快进共用完成回调；结局入�
 python src/tools/export_release.py --profile png
 ```
 
-PNG 配置使用 `game/png_release.lua` 的独立精简实现，保留五关、三结局、礼包选择、重力反转、部署和两阶段 Boss 战斗。原版主要美术、标题、角色立绘、仓库素材、音频与结局 CG 无损打包；关卡规模、对白、数值和演出经过调整。去掉自定义菜单、成就和存档，标题按 F 开始，读信后按 F 重新开始。普通构建保留原版实现和存档。
+PNG 构建直接组装原版五关源码，保留原地图、物理、礼包、Boss 规则和 UI，包括菜单、选关、HUD、对白框、设置及成就。移除了上一版独立精简玩法实现。现在只缩短动画和剧情演出，将结局 CG 降为 64×64 再放大显示；保留原字体和交互组件。
 
-候选位于 `tmp/png-release/game-build.p8`，也可用 `python src/tools/build_game.py --skip-runtime-check --png-release` 只构建候选。导出工具显式选择配置，核对报告与候选摘要，并检查 token、字符数和压缩字节。全部达标后才写入 `src/carts/Gravity Lab.p8.png`，核对 PNG 回读后的代码、ROM 和封面；普通 `.p8` 卡带保持原样。`--profile full` 用完整内容构建独立候选；`--no-build` 复核已构建的所选配置。旧 VM 候选仅供容量研究，可加 `--legacy-png-vm` 构建；它仍然超限。
+构建在演出处理前后核对 247 个受保护函数、完整关卡配置和 UI 数据。初始化仅移除外部存档镜像读取，仍使用原版 cartdata；第二到第三关只调整过场时钟。原版可编辑地图、玩法与 UI 源文件保持原样。核对详情见 `tmp/png-release/preservation.json`，同样写入导出报告。
 
-压缩测量需要 Shrinko8 源码，默认位置为 `tmp/shrinko8`；可用 `SHRINKO8_DIR` 指定构建依赖，导出时可传入 `--shrinko8-dir`。具体结果见 [PNG 精简记录](docs/png-release.md)。
+当前候选是 `tmp/png-release/game-build.p8`。token 和字符数达标，压缩代码仍超过单张 PNG 的 15,616 字节限制，所以没有导出新的 `.p8.png`。旧简化版已从发行路径撤下并存入 `carts/archive/rejected-compact-2026-10-18.p8.png`；它不符合此次保留要求。
+
+可用 `python src/tools/build_game.py --skip-runtime-check --png-release` 重建候选；`--no-build` 复核现有候选。PNG 导出必须带原版保留报告，旧精简实现及删除菜单/成就的候选会被拒绝。普通 `.p8` 构建仍使用原有完整游戏流程。
+
+压缩测量需要 Shrinko8，默认位置 `tmp/shrinko8`，可通过 `SHRINKO8_DIR` 或导出参数 `--shrinko8-dir` 指定。结果与限制见 [PNG 发行记录](docs/png-release.md)。
