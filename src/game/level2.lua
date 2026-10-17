@@ -231,7 +231,6 @@ function draw_lab()
  end
  if state=="lab_invite" then
   cls(0) modal_popup(choice)
-  pair_hint("Select",16,104) key_hint("F","Confirm",73,104)
   return
  end
  if state=="lab_dead" then

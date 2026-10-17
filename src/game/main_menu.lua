@@ -10,7 +10,7 @@ function menu_begin()
   if stage>2 or state=="lab_clear" or ending then cache_titles() end
   reload(0x3100,0x3100,0x1200) menu_music=true
  end
- main_menu=1 menu_open=false menu_exit=false
+ main_menu=1 menu_open=false menu_exit=false menu_dirty=true
  while stat(30) do local key=stat(31) end
  menu_keys={} menu_keys[9]=1
 end
@@ -63,10 +63,12 @@ function menu_start(resume,n)
 end
 
 function menu_pressed(key)
- local age=stat(28,key) and (menu_keys[key] or 0)+1 or 0
- menu_keys[key]=age
- return age==1 or key!=9 and age>9 and age%4==2 or age==0 and menu_taps[key] or false
+ local down=stat(28,key) local next=menu_keys[key]
+ local fire=down and (not next or key!=9 and time()>=next)
+ menu_keys[key]=down and (fire and time()+0.15 or next) or nil
+ return fire or not down and menu_taps[key] or false
 end
+
 function menu_update()
  if menu_music then music(7,500,7) menu_music=nil end
  menu_taps={}
@@ -77,6 +79,7 @@ function menu_update()
  local a=menu_pressed(4) local d=menu_pressed(7)
  local f=menu_pressed(9)
  local w=menu_pressed(26) local s=menu_pressed(22)
+ if a or d or f or w or s then menu_dirty=true end
  if not menu_open or main_menu==6 then a=a or w d=d or s end
  if menu_open and main_menu<5 then
   if main_menu==1 then
@@ -99,6 +102,7 @@ function menu_update()
  end
  if main_menu%3==1 and menu_open then
   if flow_confirm and time()>flow_confirm then
+   menu_dirty=true
    flow_confirm=nil
    if main_menu==4 then
     if photo<6 then main_menu=1 flow_prepare() flow=ord("ABCD,",photo)-33 end
@@ -127,6 +131,12 @@ function menu_update()
  end
 end
 
+function menu_cached_draw()
+ if menu_dirty or main_menu==5 then
+  menu_draw() memcpy(0x8000,0x6000,0x2000) menu_dirty=false
+ else memcpy(0x6000,0x8000,0x2000) end
+end
+
 function menu_draw()
  camera() pal() palt() fillp() poke(0x5f54,0)
  pal(2,133,1) pal(3,3,1) pal(15,135,1)
@@ -152,7 +162,7 @@ end
 
 -- x, y, parent, entry chapter, glyph, label, entry action, action argument, optional achievement ID.
 function flow_prepare()
- flow_nodes=dialog_rows("24|60|0|1|1|L1.0 : MODERN TIMES|0|0;70|60|1|1|D1.1|D1.1 : CLOCK IN|12|intro;112|60|2|1|M1.1|M1.1 : THE DAILY GRIND|13|1;154|60|3|1|D1.2|D1.2 : NEXT IN LINE|12|delivery;196|60|4|1|M1.2|M1.2 : DELIVERY CIRCUIT|13|2;238|60|5|1|D1.3|D1.3 : A FAULT IN THE LINE|1|0;288|60|6|2|2|L2.0 : NEWTON'S ERROR|0|1;318|88|7|2|G1|G1.0 : ENTANGLEMENT|2|1;338|60|7|2|M2.1|M2.1: ZERO-POTENTIAL POINT|13|1;388|60|9|2|C2.1|C2.1 : INVITIATION|5|0;388|32|10|2||A05 : NINE TO FIVE|11|0|5;438|60|10|3|3|L3.0 : THE WILD HUNT|0|0;488|60|12|3|D3.1|D3.1: A VOICE IN THE STATIC|13|0;513|88|13|3|G2|G2.0 :A NARROWER PATH|2|2;538|60|13|3|M3.1|M3.1 :THE PREY TURNS|13|1;580|60|15|3|D3.2|D3.2 : THE WHITE STAG|4|0;622|60|16|3|M3.2|M3.2 : THE GATE UNSEALED|13|2;664|60|17|3|C3.1|C3.1 : THE LAST CROSSROADS|5|0;714|60|18|4|4|L4.0 : INTO THE ABYSS|0|0;764|60|19|4|D4.1|D4.1 : A VOW AGAINST THE WORLD|13|0;789|88|20|4|G3|G3.0 : THE UNBEARABLE WEIGHT OF BEING|2|3;814|60|20|4|M4.1|M4.1 : FORTUNE'S WHEEL|13|1;856|60|22|4|D4.2|D4.2 : A VOICE FROM THE ABYSS|6|0;906|60|23|5|5|L5.0 : THE RED KING'S ENDGAME|0|0;956|60|24|5|D5.1|D5.1 : WHITE TO MOVE|7|0;981|88|25|5|G4|G4.0 : THE LAST GAMBIT|2|4;1006|60|25|5|M5.1|M5.1 : THE OPENING|13|1;1048|60|27|5|D5.2|D5.2 : CHECK|8|0;1090|60|28|5|M5.2|M5.2 : NO SAFE SQUARE|8|1;1132|60|29|5|D5.3|D5.3 : CASTLING|9|Terra;1132|88|29|5|D5.4|D5.4 : FIREFLY|9|Sol;664|32|18|3||A01 : MARE TRANQUILLITATIS|11|Luna|1;1174|60|30|5||A02 : TERRA INCOGNITA|11|Terra|2;1174|88|31|5||A03 : THE SUN ALSO RAISE|11|Sol|3;1230|60|33|5||A04 : THE UNDELIVERED|11|Letter|4")
+ flow_nodes=dialog_rows("24|60|0|1|1|L1.0 : MODERN TIMES|0|0;70|60|1|1|D1.1|D1.1 : CLOCK IN|12|intro;112|60|2|1|M1.1|M1.1 : THE DAILY GRIND|13|1;154|60|3|1|D1.2|D1.2 : NEXT IN LINE|12|delivery;196|60|4|1|M1.2|M1.2 : DELIVERY CIRCUIT|13|2;238|60|5|1|D1.3|D1.3 : A FAULT IN THE LINE|1|0;288|60|6|2|2|L2.0 : NEWTON'S ERROR|0|1;318|88|7|2|G1|G1.0 : ENTANGLEMENT|2|1;338|60|7|2|M2.1|M2.1: ZERO-POTENTIAL POINT|13|1;388|60|9|2|C2.1|C2.1 : INVITIATION|5|0;388|32|10|2||A05 : NINE TO FIVE|11|0|5;438|60|10|3|3|L3.0 : THE WILD HUNT|0|0;488|60|12|3|D3.1|D3.1: A VOICE IN THE STATIC|13|0;513|88|13|3|G2|G2.0 :A NARROWER PATH|2|2;538|60|13|3|M3.1|M3.1 :THE PREY TURNS|13|1;580|60|15|3|D3.2|D3.2 : THE WHITE STAG|4|0;622|60|16|3|M3.2|M3.2 : THE GATE UNSEALED|13|2;664|60|17|3|C3.1|C3.1 : THE LAST CROSSROADS|5|0;714|60|18|4|4|L4.0 : INTO THE ABYSS|0|0;764|60|19|4|D4.1|D4.1 : A VOW AGAINST THE WORLD|13|0;789|88|20|4|G3|G3.0 : THE UNBEARABLE WEIGHT OF BEING|2|3;814|60|20|4|M4.1|M4.1 : FORTUNE'S WHEEL|13|1;856|60|22|4|D4.2|D4.2 : A VOICE FROM THE ABYSS|6|0;906|60|23|5|5|L5.0 : THE RED KING'S ENDGAME|0|0;956|60|24|5|D5.1|D5.1 : WHITE TO MOVE|7|0;981|88|25|5|G4|G4.0 : THE LAST GAMBIT|2|4;1006|60|25|5|M5.1|M5.1 : THE OPENING|13|1;1048|60|27|5|M5.2|M5.2 : NO SAFE SQUARE|8|1;1090|60|28|5|D5.3|D5.3 : CASTLING|9|Terra;1090|88|28|5|D5.4|D5.4 : FIREFLY|9|Sol;664|32|18|3||A01 : MARE TRANQUILLITATIS|11|Luna|1;1132|60|29|5||A02 : TERRA INCOGNITA|11|Terra|2;1132|88|30|5||A03 : THE SUN ALSO RAISE|11|Sol|3;1188|60|32|5||A04 : THE UNDELIVERED|11|Letter|4")
  local unlocked=dget(6)==6
  flow_width=128
  for i=1,#flow_nodes do

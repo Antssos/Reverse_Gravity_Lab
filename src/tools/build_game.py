@@ -366,7 +366,7 @@ lua=re.sub(r'flow_nodes=dialog_rows\("([^"\n]+)"\)',route_neighbors,lua)
 lua=lua.replace('@route_links@',json.dumps(''.join(route_links))[1:-1])
 lua=lua.replace('reload(0,0,0x3000)','restore_base()')
 lua=lua.replace('function iteration_draw()\n','function iteration_draw()\n if scene_draw() then return end\n')
-lua=lua.replace('function _update()', 'function base_update()').replace('function _draw()', 'function base_draw()')+'\nfunction _update() poke(0x5f30,1) if main_menu then menu_update() else iteration_update() end achievement_step() end\nfunction _draw() if main_menu then menu_draw() else iteration_draw() end achievement_draw() end\n'
+lua=lua.replace('function _update()', 'function base_update()').replace('function _draw()', 'function base_draw()')+'\nfunction _update() poke(0x5f30,1) if main_menu then menu_update() else iteration_update() end achievement_step() end\nfunction _draw() if main_menu then menu_cached_draw() else iteration_draw() end achievement_draw() end\n'
 lua=lua.replace('sfx(23,3)', 'sfx(23,3,0,4)')
 # Remove source helpers no longer reachable after the shared implementations.
 while True:

@@ -5,10 +5,12 @@ achievement_names=split("MARE TRANQUILLITATIS,TERRA INCOGNITA,THE SUN ALSO RAISE
 achievement_queue={}
 
 function achievement_icon(id,x,y)
- if id>4 then memcpy(0x5500,0,128) else decode_frame(achievement_arts[id],0x5500,128) end
- for dot=0,255 do
-  pset(x+dot%16,y+flr(dot/16),band(shr(peek(0x5500+flr(dot/2)),dot%2*4),15))
+ if id>4 then memcpy(0x8000,0,128) else decode_frame(achievement_arts[id],0x8000,128) end
+ poke(0x5f54,0x80)
+ for row=0,15 do
+  sspr(row%8*16,flr(row/8),16,1,x,y+row)
  end
+ poke(0x5f54,0)
 end
 
 function achievement_unlock(id)
