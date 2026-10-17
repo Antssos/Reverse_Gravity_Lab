@@ -29,8 +29,8 @@ function reverse_text(cx,cy,scale,angle,c,shout,industrial)
  end
 end
 
-function dim_workshop()
- local f=fade
+function dim_workshop(f)
+ f=f or fade
  if f<=0 then return end
  pal(5,f>=2 and 0 or 1)
  pal(13,f>=2 and 0 or 5) pal(6,f>=3 and 0 or 5)

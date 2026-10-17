@@ -3,6 +3,20 @@ import re,json,collections
 from pack_pixels import ALPHABET
 from pack_level3_resources import compress
 
+ESCAPE=len(ALPHABET)-8
+
+def encode_symbol(index):
+ return ALPHABET[index] if index<ESCAPE else ALPHABET[ESCAPE+(index-ESCAPE)//len(ALPHABET)]+ALPHABET[(index-ESCAPE)%len(ALPHABET)]
+
+def decode_symbols(value):
+ indices={c:i for i,c in enumerate(ALPHABET)}
+ at=0
+ while at<len(value):
+  index=indices[value[at]];at+=1
+  if index>=ESCAPE:
+   index=ESCAPE+(index-ESCAPE)*len(ALPHABET)+indices[value[at]];at+=1
+  yield index
+
 def pack(code,functions,decoder,alphabet_name,literals_name,lookup_name):
  pattern=re.compile(r'\b('+'|'.join(map(re.escape,functions))+r')\(("(?:\\.|[^"\\])*")')
  pool=re.search(r'\b'+re.escape(literals_name)+r'=\{([^\n]+)\}',code)
@@ -31,9 +45,11 @@ def pack(code,functions,decoder,alphabet_name,literals_name,lookup_name):
   return out
  decoded={v:expand(v) for v in values}
  base=''.join(sorted(set(''.join(values)+''.join(decoded.values()))));indices={v:i for i,v in enumerate(base)}
- def dictionary(samples):
+ escape=ESCAPE
+ symbol=encode_symbol
+ def dictionary(samples,limit):
   streams=[[indices[c] for c in v] for v in samples];pairs=[]
-  for _ in range(len(ALPHABET)-len(base)):
+  for _ in range(limit):
    counts=collections.Counter(pair for s in streams for pair in zip(s,s[1:]))
    if not counts:break
    pair,count=counts.most_common(1)[0]
@@ -55,42 +71,61 @@ def pack(code,functions,decoder,alphabet_name,literals_name,lookup_name):
    for v in dict.fromkeys((decoded[original],original)):
     costs=[0]*(len(v)+1);choice=[None]*len(v)
     for at in range(len(v)-1,-1,-1):
-     options=[(1+costs[at+len(s)],-len(s),i) for s,i in prefixes[v[at]] if v.startswith(s,at)]
+     options=[(len(symbol(i))+costs[at+len(s)],-len(s),i) for s,i in prefixes[v[at]] if v.startswith(s,at)]
      cost,negative_length,index=min(options);costs[at]=cost;choice[at]=(index,-negative_length)
     encoded=[];at=0
     while at<len(v):
-     index,length=choice[at];encoded.append(ALPHABET[index]);at+=length
+     index,length=choice[at];encoded.append(symbol(index));at+=length
     choices.append('$'+''.join(encoded))
    enc[original]=min(choices,key=len)
   score=sum(frequency[v]*min(len(enc.get(v,v)),len(v)) for v in values)
-  return score,pairs,enc
+  return score+sum(len(symbol(a))+len(symbol(b)) for a,b in pairs),pairs,enc
  raw=list(decoded.values())
- variants=[raw,values,raw+values,raw*2+values,raw+values*2]
- variants += [sorted(sample, key=key) for sample in (raw,values,raw+values)
-              for key in (lambda v:v,lambda v:v[::-1],lambda v:(len(v),v),lambda v:(-len(v),v),lambda v:v[-4:],lambda v:v[-8:])]
- _,pairs,enc=min((dictionary(sample) for sample in variants),key=lambda item:item[0])
+ variants=[raw,raw+values,raw*2+values]
+ _,pairs,enc=min((dictionary(sample,limit) for sample in variants for limit in (1800,)),key=lambda item:item[0])
  def encode(v):return enc.get(v,v) if len(enc.get(v,v))<len(v) else v
  code=pattern.sub(lambda m:m[1]+'('+json.dumps(encode(json.loads(m[2])),ensure_ascii=False),code)
  pool=re.search(r'\b'+re.escape(literals_name)+r'=\{([^\n]+)\}',code)
  if pool:
   content=','.join(json.dumps(encode(v),ensure_ascii=False) for v in literals)
   code=code[:pool.start(1)]+content+code[pool.end(1):]
- defs=''.join(ALPHABET[a]+ALPHABET[b] for a,b in pairs)
+ defs=''.join(symbol(a)+symbol(b) for a,b in pairs)
+ vocab=list(base)
+ for a,b in pairs:vocab.append(vocab[a]+vocab[b])
+ for original,encoded in enc.items():
+  out=[];at=1
+  while at<len(encoded):
+   index=ALPHABET.index(encoded[at]);at+=1
+   if index>=escape:index=escape+(index-escape)*len(ALPHABET)+ALPHABET.index(encoded[at]);at+=1
+   out.append(vocab[index])
+  assert expand(''.join(out))==decoded[original], 'Extended script dictionary round trip failed'
+
  helper='''
 _sb=BASE
 _sd=DEFS
+function _si(data,i)
+ local n=LOOKUP[ord(data,i)] i+=1
+ if n>=ESCAPE then n=OFFSET+(n-ESCAPE)*WIDTH+LOOKUP[ord(data,i)] i+=1 end
+ return n,i
+end
 function DECODER(_)
  if sub(_,1,2)=="!!" then return _ end
  if sub(_,1,1)!="$" then return _ut(_) end
  if not _p then
   _p=split(_sb,"",false)
-  for i=1,#_sd,2 do add(_p,_p[LOOKUP[ord(_sd,i)]].._p[LOOKUP[ord(_sd,i+1)]]) end
+  local i=1
+  while i<=#_sd do
+   local a,b a,i=_si(_sd,i) b,i=_si(_sd,i)
+   add(_p,_p[a].._p[b])
+  end
  end
- local _o=""
- for i=2,#_ do _o..=_p[LOOKUP[ord(_,i)]] end
+ local _o="" local i=2
+ while i<=#_ do
+  local n n,i=_si(_,i) _o..=_p[n]
+ end
  return _ut(_o)
 end
-'''.replace('BASE',json.dumps(base)).replace('DEFS',json.dumps(defs,ensure_ascii=False)).replace('DECODER',decoder).replace('ALPHABET',alphabet_name).replace('LOOKUP',lookup_name)
+'''.replace('WIDTH',str(len(ALPHABET))).replace('ESCAPE',str(escape+1)).replace('OFFSET',str(escape)).replace('BASE',json.dumps(base)).replace('DEFS',json.dumps(defs,ensure_ascii=False)).replace('DECODER',decoder).replace('ALPHABET',alphabet_name).replace('LOOKUP',lookup_name)
  code=code.replace('function '+decoder+'(', 'function _ut(',1)
  print('BPE script dictionary:',len(base),'base symbols,',len(pairs),'pairs')
  return code.replace('function _ut(',helper+'\nfunction _ut(',1)

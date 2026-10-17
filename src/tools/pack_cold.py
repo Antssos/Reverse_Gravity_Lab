@@ -118,12 +118,13 @@ class Body:
 def pack(code):
  PURE.update({'peek','deli','ord','chr'})
  names=set(re.findall(r'function (\w+)\(',code));PURE.update(names|set('printh band bor bxor bnot shl shr cartdata dget dset extcmd cocreate coresume costatus assert yield compute calculate add del sfx music reload srand stat time poke memcpy memset palt pal camera clip cls rect rectfill line pset spr sspr print map circ circfill fillp type tostr tonum split sub'.split()))
- protected=set('credits_text ending_reveal bridge_backdrop ending_lines empty touch overlap step_particles integrate integrate_y patrol player_input player_animation evaluate_calculation read_calculation calculate compute record assign unpack_text decode_frame unpack_pixels draw_portrait third_transport move_on_solids step_projectiles robot_turn reverse_text iteration_draw cell_step collector_step draw_charge deploy_update aircraft_update update_third fourth_route load_third_resources fifth_projectiles fifth_swarm fifth_full_map fifth_swarm_unit'.split())
+ protected=set('ending_reveal empty touch overlap step_particles integrate integrate_y patrol player_input player_animation evaluate_calculation read_calculation calculate compute record assign unpack_text decode_frame unpack_pixels draw_portrait third_transport move_on_solids step_projectiles robot_turn reverse_text iteration_draw cell_step collector_step draw_charge deploy_update aircraft_update update_third fourth_route load_third_resources fifth_projectiles fifth_swarm fifth_full_map fifth_swarm_unit'.split())
  blocks=re.split(r'(?=\nfunction \w+\()', '\n'+code);out=[];count=0
  for block in blocks:
   m=re.match(r'\nfunction (\w+)\(([^)]*)\)\n',block)
-  if not m or m[1] in protected or (' in all(' in block and (not m[1].startswith('fifth_') and m[1] not in {'ending_present_update','ending_present_draw','ending_lines','draw_speech','workshop','base_draw','draw_third','floor_gap','third_flip','menu_draw','menu_start','save_progress'} or 'del(' in block)) or '...' in m[2]:out.append(block);continue
-  end=block.rfind('\nend')
+  if not m or m[1] in protected or (' in all(' in block and (not m[1].startswith('fifth_') and m[1] not in {'ending_present_update','ending_present_draw','ending_lines','draw_speech','workshop','base_draw','draw_third','floor_gap','third_flip','menu_draw','menu_start','save_progress','bridge_army'} or 'del(' in block)) or '...' in m[2]:out.append(block);continue
+  ends=list(re.finditer(r'\nend(?=\s*(?:\n|$))',block))
+  end=ends[-1].start() if ends else -1
   if end<0:out.append(block);continue
   try:
    params=[p.strip() for p in m[2].split(',') if p.strip()];body=Body(block[m.end():end],params);body.block()

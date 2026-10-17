@@ -504,11 +504,7 @@ function workshop()
  draw_asset("fan",20,34)
  draw_asset("machine",153,86)
  -- Roof truss and steel floor with two open maintenance shafts.
- rectfill(0,14,191,22,0)
- line(0,15,191,15,5) line(0,22,191,22,9)
- for x=0,191,12 do
-  line(x,17,x+5,21,9) line(x+5,21,x+10,17,9)
- end
+ industrial_truss(0,14,192)
  for x=0,191,8 do
   if not floor_gap({x=x,w=8}) then
    draw_asset("floor",x,108)

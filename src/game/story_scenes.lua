@@ -99,13 +99,8 @@ function scene_update()
      scene_bridge_depart()
     else s.page=bridge_pages[s.index] end
    end
-  elseif s.step=="turn" then
-   s.rotation=s.age<24 and 0.5*(1-s.age/24) or 0.5*mid(0,(s.age-36)/24,1)
-   if s.age>=60 then s.step="rise" s.age=0 gravity=-1 end
-  elseif s.step=="rise" then
-   player.y=s.from_y-s.age*1.5 player.vx=0 player.vy=-1.5
-   cam_y=player.y-64
-   if s.age>=240 then s.step="black" s.age=0 music(-1,500) end
+  elseif s.step=="rise" or s.step=="reveal" or s.step=="exit" then
+   scene_bridge_motion(s)
   elseif s.step=="black" then
    if s.age==15 then music(-1) scene_bridge_enter(true) end
    if s.age==30 then music(7,500,7) end
@@ -152,8 +147,10 @@ function scene_update()
 end
 
 function scene_bridge_depart()
- local s=scene s.step="turn" s.age=0 s.page=nil gravity=-1
- s.from_y=player.y
+ local s=scene s.step="rise" s.age=0 s.page=nil gravity=-1
+ player.vy=-0.25
+ s.radius=0
+ s.army={} s.cells={} s.sound=-4
 end
 function scene_sol_depart()
  local s=scene s.step="fly" s.page=nil s.age=0
@@ -161,4 +158,49 @@ function scene_sol_depart()
 end
 function scene_blast_done()
  run.done[5]=true ending_enter(scene.ending)
+end
+
+-- Finish revealing the first view before the second half-turn and pullback.
+function scene_bridge_motion(s)
+ integrate(player,0,-0.006,1)
+ if s.age==660 then cam_y=player.y-112 s.from_y=player.y end
+ if s.age>=660 then
+  player.y=s.from_y-128*min(1,(s.age-660)/113)
+ end
+ player.vy=max(-0.6,player.vy)
+ s.zoom=s.age>=570 and min(1,0.25+(s.age-570)/120) or 1-min(0.75,max(0,s.age-180)/240)
+ if s.step=="rise" or s.age<420 or s.age>=570 and s.age<660 then
+  scene_pan(player.x+8-64/s.zoom,player.y+8-(64+56*mid(0,(s.age-570)/90,1))/s.zoom)
+ end
+ if s.step=="rise" then
+  if s.age>=90 then s.step="reveal" s.age=0 end
+ else
+  local turn=s.age<=180 and min(60,s.age) or 120+(s.age-180)/2
+  s.rotation=0.5+reverse_angle(270+turn)
+  if s.age>=420 then s.rotation=0.5 end
+  s.radius=s.age*0.037/s.zoom
+  s.wing=s.age<180 and 96+flr(s.age/2)%2*16 or 96
+  s.clear=s.age<420 and 1.5+2.5*s.age/420 or s.age<456 and 5 or s.age<480 and 6 or s.age<496 and 7 or 8
+  if s.age<=420 and s.age%4==0 then bridge_army(s) end
+  if s.age==508 then sfx(58,3) end
+  if s.age>=773 then s.step="black" s.age=0 music(-1,500) end
+ end
+end
+
+-- The cascade and final 32-frame blast finish in 120 frames (4 seconds).
+-- At minimum zoom, rings fire immediately with 36, 24, 16, 12 frame gaps.
+function bridge_army(s)
+ for y=flr(cam_y/24)*24,cam_y+128/s.zoom,24 do
+  for x=flr(cam_x/24)*24,cam_x+128/s.zoom,24 do
+   local key=y*8+x/24
+   if not s.cells[key] then bridge_spawn(s,x,y,key) end
+  end
+ end
+end
+function bridge_spawn(s,x,y,key)
+ local dx=(x-player.x-2)/16 local dy=(y-player.y-5)/16
+ if dx*dx+dy*dy<=s.radius*s.radius then
+  s.cells[key]=true
+  add(s.army,{x=x,y=y,born=s.age,r=12})
+ end
 end

@@ -395,10 +395,12 @@ if face:
     lua=lua[:face.start()]+'    land_on(p,b,oy,tolerance)'+lua[face.end():]
     lua+='\nfunction land_on(p,b,oy,tolerance)\n'+body+'\nend\n'
 hot={}
-for name in ('achievement_icon','menu_pressed','menu_bytes','decode_frame','fourth_fog','fourth_route','fifth_boss_hit','fifth_sprite','fifth_items','fifth_beam_draw','land_on','robot_turn','reverse_text','iteration_draw','cell_step','mini_world','mini_background','step_projectiles','hit_solid','collect_cell','burst','draw_charge','deployed_move','effect'):
+for name in ('bridge_army','bridge_tint','bridge_world','bridge_drones','bridge_drone','achievement_icon','menu_bytes','decode_frame','fourth_fog','fourth_route','fifth_sprite','land_on','robot_turn','reverse_text','iteration_draw','cell_step','mini_world','mini_background','step_projectiles','hit_solid','collect_cell','burst','draw_charge','deployed_move','effect'):
     a=lua.index('function '+name+'(')
     m=re.search(r'\nfunction ',lua[a+1:]);b=a+1+m.start() if m else len(lua)
-    endfunc=lua.rfind('\nend',a,b)+4
+    endings=list(re.finditer(r'\nend(?=[ \t]*(?:\n|$))',lua[a:b]))
+    if not endings:raise ValueError('Missing function end: '+name)
+    endfunc=a+endings[-1].end()
     hot[name]=lua[a:endfunc]+'\n'
     lua=lua[:a]+'function '+name+'() end\n'+lua[endfunc:]
 lua=inline_config(reuse_aliases(lua)).replace("fifth_config={}","")
@@ -502,7 +504,7 @@ from audit_programs import audit as audit_programs
 program_audit=audit_programs(lua)
 (tmp/'program-audit.json').write_text(json.dumps(program_audit,indent=2),encoding='utf-8')
 print('Packed program reference audit:',program_audit)
-from pack_bindings import pack as pack_bindings
+from pack_bindings import pack as pack_bindings,optimal_chunk
 lua,bindings=pack_bindings(lua,[short.get("start_round","start_round")])
 print('Shared forwarding bindings:',bindings)
 lua,art,rom_manifest=pack_rom(lua,rom_art)
@@ -518,7 +520,7 @@ if pool:
         assert joined.split('\t')==values
         replacement=pool_name+'=split('+json.dumps(joined,ensure_ascii=False)+',"\\t",false)'
         from pack_level3_resources import compress
-        marker=next((c for c in ('\u3055','\u30bb') if c not in joined),None)
+        marker=next((c for c in ('"','\u3055','\u30bb') if c not in joined),None)
         if marker:
             # Three printable ASCII characters encode distance and length.
             # This avoids five hex digits per reference in a prose-heavy pool.
@@ -529,17 +531,17 @@ if pool:
                     offset=at-previous
                     if offset>7224:break
                     size=0
-                    while size<min(93,len(joined)-at) and joined[previous+size]==joined[at+size]:size+=1
+                    while size<min(91,len(joined)-at) and joined[previous+size]==joined[at+size]:size+=1
                     if size>best:best,distance=size,offset
                 step=best if best>=5 else 1
-                output.append(marker+chr(33+distance//85)+chr(33+distance%85)+chr(33+best) if best>=5 else joined[at])
+                output.append(marker+chr(35+distance//85)+chr(35+distance%85)+chr(35+best) if best>=5 else joined[at])
                 for index in range(at,at+step):seen.setdefault(joined[index:index+3],[]).append(index)
                 at+=step
             packed=''.join(output)
             parts=packed.split(marker);restored=parts[0]
             for part in parts[1:]:
-                start=len(restored)-(ord(part[0])-33)*85-ord(part[1])+33
-                for index in range(ord(part[2])-33):restored+=restored[start+index]
+                start=len(restored)-(ord(part[0])-35)*85-ord(part[1])+35
+                for index in range(ord(part[2])-35):restored+=restored[start+index]
                 restored+=part[3:]
             assert restored==joined
             decoder='_lp'
@@ -547,7 +549,7 @@ if pool:
             if len(compact)<len(replacement):
                 print('Literal pool LZ saving:',len(replacement)-len(compact),'characters')
                 replacement=compact
-                lua='function _lp(d,m)local p=split(d,m,false)local o=p[1]for i=2,#p do local q=p[i]local a=sub(o,#o-(ord(q,1)-33)*85-ord(q,2)+34)local n=ord(q,3)-33 while n>0 do o..=sub(a,1,min(n,#a))n-=#a end o..=sub(q,4)end return o end\n'+lua
+                lua='function _lp(d,m)local p=split(d,m,false)local o=p[1]for i=2,#p do local q=p[i]local a=sub(o,#o-(ord(q,1)-35)*85-ord(q,2)+36)local n=ord(q,3)-35 while n>0 do o..=sub(a,1,min(n,#a))n-=#a end o..=sub(q,4)end return o end\n'+lua
                 pool=re.search(r'\b'+re.escape(pool_name)+r'=\{([^\n]+)\}',lua)
         lua=lua[:pool.start()]+replacement+lua[pool.end():]
         print('Joined literal pool:',len(values),'entries,',len(joined),'characters')
@@ -555,7 +557,7 @@ if pool:
 # Native calls can share short builtin aliases; packed programs and literals stay exact.
 parts=re.split(r'("(?:\\.|[^"\\])*")',lua)
 native=''.join(parts[::2])
-counts={name:len(re.findall(r'\b'+name+r'(?=\s*\()',native)) for name in ('all','rectfill','split','flr','sspr','sub','add','palt','del')}
+counts={name:len(re.findall(r'\b'+name+r'(?=\s*\()',native)) for name in ('all','rectfill','split','flr','sspr','sub','add','palt','del','min','max','mid','circfill','pset','memcpy','poke','peek')}
 counts.update({name:len(re.findall(r'\b'+name+r'\b',native)) for name in ('true','false')})
 used=set(re.findall(r'\b\w+\b',native));native_aliases={}
 for name,count in counts.items():
@@ -575,6 +577,8 @@ from achievement_audio import with_achievement
 audio=with_achievement(with_ending_theme(with_scan((src/'data/audio.p8data').read_text())))
 head='pico-8 cartridge // http://www.pico-8.com\nversion 43\n__lua__\n'
 candidate=tmp/('game-split-build.p8' if split_levels else 'game-build.p8' if single_cart else 'game-optimized.p8')
+# Also compact the flat conditionals emitted by the late packing helpers.
+lua=short_if(lua)
 lua='\n'.join(line.strip() for line in lua.splitlines() if line.strip())
 pieces=re.split(r'("(?:\\.|[^"\\])*")',lua)
 lua=''.join(p if i%2 else re.sub(r'([)\]}]) +(then|do|end)\b',r'\1\2',p) for i,p in enumerate(pieces))
@@ -586,7 +590,7 @@ lua=''.join(p if i%2 else re.sub(r'(function [A-Za-z_]\w*\([^\n)]*\))\n',r'\1',p
 pieces=re.split(r'("(?:\\.|[^"\\])*")',lua)
 masked=''.join(' '*len(p) if i%2 else p for i,p in enumerate(pieces))
 cuts={m.start()+1 for m in re.finditer(r'[)\]}]\n(?=[A-Za-z_])',masked)
-      if not re.search(r'\b(if|return)\b',masked[masked.rfind('\n',0,m.start())+1:m.start()])}
+      if not re.search(r'\bif\b',masked[masked.rfind('\n',0,m.start())+1:m.start()])}
 lua=''.join(c for i,c in enumerate(lua) if i not in cuts)
 # Quotes delimit tokens themselves; surrounding horizontal padding is optional.
 pieces=re.split(r'("(?:\\.|[^"\\])*")',lua)

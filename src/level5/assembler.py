@@ -84,16 +84,17 @@ def debug_init(lua,body,translator,aliases):
     data=compress('`'.join(':'.join(str(v) for v in row) for row in program.rows))
     base=json.loads(re.search(r'_sb=("(?:\\.|[^"\\])*")',lua)[1])
     defs=json.loads(re.search(r'_sd=("(?:\\.|[^"\\])*")',lua)[1])
-    ids={c:i for i,c in enumerate(ALPHABET)}
+    from pack_scripts import encode_symbol,decode_symbols
+    definitions=list(decode_symbols(defs))
     stream=[base.index(c) for c in data]
-    for j in range(0,len(defs),2):
-        pair=(ids[defs[j]],ids[defs[j+1]]);value=len(base)+j//2
+    for j in range(0,len(definitions),2):
+        pair=(definitions[j],definitions[j+1]);value=len(base)+j//2
         out=[];i=0
         while i<len(stream):
             if i+1<len(stream) and tuple(stream[i:i+2])==pair:out.append(value);i+=2
             else:out.append(stream[i]);i+=1
         stream=out
-    encoded='$'+''.join(ALPHABET[i] for i in stream)
+    encoded='$'+''.join(encode_symbol(i) for i in stream)
     entry='function _init() '+aliases['execute']+'('+json.dumps(encoded,ensure_ascii=False)+') end\n'
     a=lua.index('function _init()');b=lua.index('function '+aliases.get('start_round','start_round')+'()',a)
     return lua[:a]+entry+lua[b:]

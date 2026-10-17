@@ -1,15 +1,15 @@
 {
-  "baseline_main": "f13bda2",
+  "baseline_main": "760d3e6",
   "branch": "main",
   "capacity": {
-    "tokens": 7808,
+    "tokens": 8164,
     "token_limit": 8192,
-    "characters": 65464,
+    "characters": 65432,
     "character_limit": 65535
   },
   "program_reference_audit": {
-    "programs_inspected": 582,
-    "distinct_call_targets": 278,
+    "programs_inspected": 593,
+    "distinct_call_targets": 286,
     "unresolved_calls": []
   },
   "rom_resources": {
@@ -75,21 +75,23 @@
   "gameplay_launched": false,
   "audio_auditioned": false,
   "runtime_report": null,
-  "practice_sha256": "f4618474d1fb0d9bc285c71ada97f0c0a4e2d78cc5e771370a2eb0cd41f0fdc1",
+  "practice_sha256": "3c3090f1b89cd9fc2e7219042d500333e3e98241daa1c35dcdbb1383aed30a47",
   "practice_sha256_line_endings": "CRLF",
-  "practice_lf_sha256": "46492122410d34e70de318dd6e91f4b6813387109e1e1f9f3ceb6fde9187f953",
+  "practice_lf_sha256": "2236ac67bb1201e62f2f553b062dd32a4d57c5b51b2f7c24847e0de6fc179498",
   "prior_runtime_validation": {
     "baseline_main": "a4d898e",
     "report": null,
     "note": "Historical main validation predates this UI change; not rerun."
   },
   "boot_decode_fix": "Restore native pixel base initialization; reject unescaped LZ markers in calculation literals during build.",
-  "feature_branch": "codex/route-selection-viewport",
+  "feature_branch": "视频重制2.0",
   "fifth_turret_ui": "Instant press-to-fire, 30-frame cooldown, 5 energy per shot. Right-aligned deployment map, yellow 10-cell ammo bar and left-bottom key hints; removed numeric turret energy readouts. Restored B menu/P pause, boss bomb removal and aligned HP bar on latest main.",
   "boss_bounds": "Normal and deployed views share the exact 64x64 sprite bounds for contact damage and projectile hits through fifth_boss_hit. World left=boss.x-18, top=boss.y-20. Deploy only changes rendering scale/camera.",
   "build_isolation": null,
   "literal_pool": "Lossless tab-separated string pool with split(...,false); static order/empty-value round trip and ROM audits passed.",
   "route_graph": "Updated G1-G4 branch origins, 3px main line, C3.1 diamond without F1, separate forced Terra/Sol scenes and vertically aligned F2/F3.",
   "native_builtin_aliases": "Lossless aliases for frequent native builtins and boolean constants; packed programs and string literals preserved.",
-  "achievement_letters": "A4 UNDELIVERED LETTER unlocks after confirming all three ending letters; mail bits persist in dset(32)."
+  "achievement_letters": "A4 UNDELIVERED LETTER unlocks after confirming all three ending letters; mail bits persist in dset(32).",
+  "merged_feature_head": "1d1967b",
+  "video_transition": "Four-second concentric drone cascade, one-second pause, bottom-aligned WALLE return, shared workshop palette reveal and disappearance, synchronized upward exit; native drawing and panorama cache retained."
 }

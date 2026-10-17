@@ -32,11 +32,11 @@ def audit(path):
   tail=re.match(r',("(?:\\.|[^"\\])*")\)',code[m.end():])
   if tail:
    marker=json.loads(tail[1])
-   if marker in ('\u3055','\u30bb') and marker in v:
+   if marker in ('"','\u3055','\u30bb') and marker in v:
     pieces=v.split(marker);v=pieces[0]
     for piece in pieces[1:]:
-     start=len(v)-(ord(piece[0])-33)*85-ord(piece[1])+33
-     for j in range(ord(piece[2])-33):v+=v[start+j]
+     start=len(v)-(ord(piece[0])-35)*85-ord(piece[1])+35
+     for j in range(ord(piece[2])-35):v+=v[start+j]
      v+=piece[3:]
   for v in v.split("\t"):
    if re.fullmatch(r'ROM:\d+:\d+',v):

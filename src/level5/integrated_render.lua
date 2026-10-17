@@ -161,8 +161,8 @@ function fifth_items(list,sx,sy)
  end
 end
 
-function fifth_sprite(sx,sy,w,h,x,y)
- sspr(sx,sy,w,h,fifth_left+x*fifth_scale,y*fifth_scale,w*fifth_scale,h*fifth_scale)
+function fifth_sprite(sx,sy,w,h,x,y,flip)
+ sspr(sx,sy,w,h,fifth_left+x*fifth_scale,y*fifth_scale,w*fifth_scale,h*fifth_scale,flip)
 end
 
 function fifth_beam_draw(l)
@@ -178,6 +178,114 @@ function fifth_beam_draw(l)
  fillp()
 end
 
+-- Tile-space projection expands the world view without enlarging fog cells.
+function bridge_world(z)
+ cls(2) palt(0,false)
+ for y=flr(cam_y/8)*8,cam_y+128/z,8 do
+  local row=y>=0 and y/8 or 4+(y/8)%12
+  for x=flr(cam_x/8)*8,cam_x+128/z,8 do
+   local column=48+x/8
+   if x<0 or x>=32 and y<0 then column=52+(x/8-4)%20 end
+   if x==24 then column=48 end
+   local id=mget(column,row)
+   fifth_sprite(id%16*8,flr(id/16)*8,8,8,x,y,x==24)
+  end
+ end
+ palt()
+ bridge_ruins(z)
+ if scene.radius<6/z then bridge_fog(z) end
+end
+
+function bridge_backdrop()
+ local s=scene local z=s.zoom or 1
+ fifth_scale=z fifth_left=0
+ if s.step=="exit" then cls(0)
+ else
+  if s.step=="reveal" and s.age>=420 and s.age<570 then
+   if not s.saved then bridge_world(z) memcpy(0xe000,0x6000,0x2000) s.saved=true end
+   memcpy(0x6000,0xe000,0x2000)
+  else bridge_world(z) end
+  bridge_drones(s,z)
+ end
+ if s.step=="reveal" and s.age>=660 then
+  camera() bridge_fog(1,true)
+  camera(cam_x*z,cam_y*z)
+ end
+ robot_turn(player,s.rotation,z)
+end
+
+
+function bridge_drones(s,z)
+ if s.age>=540 then return end
+ palt(0,false) palt(15,true)
+ for d in all(s.army) do
+  if d.x>=cam_x-24 and d.x<=cam_x+128/z and d.y>=cam_y-24 and d.y<=cam_y+128/z then
+   bridge_drone(d,s,z)
+  end
+ end
+ palt()
+end
+
+function bridge_drone(d,s,z)
+ local x=(d.x+6)*z local y=(d.y+3)*z
+ if not d.hit then
+  local dx=(d.x-player.x-2)/16 local dy=(d.y-player.y-5)/16
+  if s.age>=508 or dx*dx+dy*dy<=s.clear*s.clear then
+   d.hit=s.age d.r=s.age>=508 and 32 or 12
+   if s.age<508 and s.age-s.sound>=4 then sfx(17,3) s.sound=s.age end
+  end
+ end
+ if d.hit then
+  if s.age-d.hit<d.r then
+   local r=(d.r-s.age+d.hit)*z
+   circfill(x,y,r,9) circfill(x,y,r/2,10)
+  end
+ else
+  if z<=0.3 then rectfill(x-2,y-1,x+1,y,6) rectfill(x-1,y-1,x,y,8)
+  else fifth_sprite(64,s.wing,18,12,d.x-3,d.y-3) end
+  fifth_sprite(112,112,6,9,d.x+3,d.y+3+min(54,(s.age-d.born)*0.5)*mid(0,(508-s.age)/328,1))
+ end
+end
+
+-- Reuse the same scar sprite left by the fourth-level corridor explosions.
+function bridge_ruins(z)
+ palt(0,false) palt(15,true)
+ for y=flr(cam_y/96)*96,min(0,cam_y+128/z),96 do
+  industrial_truss(-192*z,y*z,184,z) industrial_truss(40*z,y*z,216,z)
+  fifth_sprite(32,96,32,16,-40,y-4,true) fifth_sprite(32,96,32,16,32,y-4)
+  fifth_sprite(32,96,32,16,-40,y+32) fifth_sprite(32,96,32,16,48,y+48,true)
+ end
+ palt()
+end
+
+function bridge_fog(z,vanish)
+ local s=scene local size=16*z
+ camera() memcpy(0xc000,0x6000,0x2000) poke(0x5f54,0xc0)
+ for by=0,ceil(8/z)-(vanish and 1 or 0) do
+  local wy=(vanish and cam_y or flr(cam_y/16)*16)+by*16
+  local y=(wy-cam_y)*z
+  for bx=0,ceil(8/z)-(vanish and 1 or 0) do
+   local wx=(vanish and cam_x or flr(cam_x/16)*16)+bx*16
+   local x=(wx-cam_x)*z local n=by*8+bx
+   local f=0
+   if vanish then
+    local delay=n%11==0 and 6 or 0
+    f=mid(0,6+flr((s.age-660-(n+1)*113/64-delay)/3),6)
+   else
+    local shaft=wx>=0 and wx<32
+    if not shaft and (wy<0 or wx<0) then
+     local dx=(wx-player.x)/16 local dy=(wy-player.y)/16
+     f=mid(0,ceil((sqrt(dx*dx+dy*dy)-s.radius)*2),6)
+    end
+   end
+   if f>0 and x<128 and y<128 then bridge_tint(max(0,ceil(x)),max(0,ceil(y)),min(127,ceil(x+size)-1),min(127,ceil(y+size)-1),f) end
+  end
+ end
+ poke(0x5f54,0) pal() pal(2,133,1) pal(3,134,1)
+ camera(cam_x*z,cam_y*z)
+end
+
+
 function scene_draw()
  if ending then return ending_present_draw() end
  if not scene then return false end
@@ -186,8 +294,10 @@ function scene_draw()
  if s.step=="black" then cls(0) return true end
  if stage==5 then fifth_world(s.scale) fifth_hud()
  else
-  camera(cam_x,cam_y)
-  if s.step=="rise" then bridge_backdrop() else third_art_world() end
+  camera(cam_x*(s.zoom or 1),cam_y*(s.zoom or 1))
+  if s.step=="rise" or s.step=="reveal" or s.step=="exit" then bridge_backdrop()
+  else third_art_world() industrial_truss(32,0,224)
+   industrial_slab({x=28,y=0,w=4,h=192}) end
   camera()
  end
  if s.step=="signal" then
@@ -214,15 +324,6 @@ function scene_draw()
  return true
 end
 
-function bridge_backdrop()
-  fade=min(5,scene.age/36) dim_workshop()
-  workshop() fourth_fog()
-  accident_age=scene.age+270 draw_accident()
-  pal(0) palt(0,false)
-  local y=flr(cam_y/8)*8
-  map(48,0,cam_x,y,1,17) map(79,0,cam_x+120,y,1,17)
-  palt() robot_turn(player)
-end
 
 function fifth_gravity(x,y)
  x=x or fifth_left+lab.width*fifth_scale/2
@@ -232,4 +333,13 @@ function fifth_gravity(x,y)
  for i=1,16,2 do
   line(x+ord(points,i)-64,y+(ord(points,i+1)-64)*gravity,6)
  end
+end
+
+
+-- Both directions use the opening workshop's exact palette stages.
+function bridge_tint(x,y,right,bottom,f)
+ if f>=6 then rectfill(x,y,right,bottom,0) return end
+ dim_workshop(f)
+ sspr(x,y,right-x+1,bottom-y+1,x,y)
+ pal()
 end
