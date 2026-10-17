@@ -143,7 +143,7 @@ add('for battle=1,6000 do test_keys[9]=false test_keys[22]=false test_keys[26]=f
 add('if fifth_story or scene and scene.page then test_keys[9]=battle%8==0 end')
 add('if not scene and not fifth_story and not ending then if turret.energy==0 then if deployed then test_keys[22]=true else player.x=10 player.y=8 player.vx=0 player.vy=0 player.grounded=true if gravity>0 then test_keys[26]=true end charge=50 test_keys[9]=battle%2==0 end elseif not deployed then player.x=100 player.y=lab.platforms[4].y+4 player.vx=0 player.vy=0 player.grounded=true test_keys[22]=battle%2==0 else test_keys[9]=battle%32==0 end end')
 add(tick())
-add('if battle%120==0 then printh("BATTLE "..battle.." phase "..boss.phase.." hp "..boss.hp.." mem "..stat(0)) end')
+add('if battle%120==0 then printh("BATTLE "..battle.." phase "..boss.phase.." hp "..boss.hp.." mem "..stat(0).." deploy "..tostr(run.deploy).." dep "..tostr(deployed!=nil).." energy "..turret.energy) end')
 add('if ending then assert(ending=="Terra","full route ending") printh("TOUR default HP boss PASS") break end end')
 add('assert(ending=="Terra","complete boss battle")')
 wait('letterclock',1565)
