@@ -1,5 +1,5 @@
 {
-  "source_commit": "da3e49e559842deb51f90ad5b80c10a5bc817726",
+  "source_commit": "25e02565ab56d6ace713eb4cdc3324d1470593f0",
   "source_sha256": "3834e81d33151578fddca1f1ab5b15592a2c5e88c70050409ca4aa839d3f15d9",
   "requested_format": "single BBS p8.png",
   "status": "capacity_exceeded",
@@ -52,7 +52,20 @@
       "characters": 76796,
       "tokens": 907,
       "release_eligible": false
+    },
+    {
+      "variant": "aggressive native-source minification, not validated for gameplay equivalence",
+      "compressed_bytes": 32393,
+      "characters": 75952,
+      "tokens": 25516,
+      "release_eligible": false
     }
   ],
-  "remaining_work": "A structural single-cart implementation change is required; format conversion and lossless repacking alone did not satisfy PNG, character, and token limits together."
+  "remaining_work": "A structural single-cart implementation change is required; format conversion and lossless repacking alone did not satisfy PNG, character, and token limits together.",
+  "compression_modes": {
+    "pxa": 51237,
+    "legacy": 77716,
+    "pxa_fast": 52161
+  },
+  "scope_decision_required": "Preserve all content and undertake a separate substantial single-cart implementation rewrite, or specify content allowed to be removed. No content reduction has been applied."
 }
