@@ -257,7 +257,7 @@ function flow_draw()
    if kind==11 and enabled then achievement_icon(n[9],x-8,y-7) end
    if c==7 then rect(x-w-3,y-h-3,x+w+3,y+h+3,10) end
   end
-  local text=not enabled and "?" or kind==0 and "LEVEL "..n[4] or kind==11 and "" or tostr(n[5])
+  local text=not enabled and "?" or kind==0 and "LEVEL "..sub(n[6],2,2) or kind==11 and "" or tostr(n[5])
   ui_text(text,x-#text*2,y-2,c)
   end
  end

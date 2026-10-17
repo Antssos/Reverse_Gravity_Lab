@@ -50,7 +50,7 @@ end
 function accident_dialog()
  local t=accident_age
  if t<270 then
-  local line=t<45 and 2 or t<90 and 3 or 4
+  local line=t<90 and 2 or t<180 and 3 or 4
   draw_dialog(line)
 
  else

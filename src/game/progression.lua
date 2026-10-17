@@ -329,5 +329,5 @@ end
 function gift_intro_done()
  gift_page=6
  player.x=recycler.x+recycler.w/2-player.w/2 player.vx=0 player.vy=0
- run.seen.gifts=true run.pending=1 state="delivery_wait" delivery_wait=30
+ run.seen.gifts=true run.pending=1 state="delivery_wait" delivery_wait=90
 end
