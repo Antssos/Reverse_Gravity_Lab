@@ -149,7 +149,7 @@ end
 function scene_bridge_depart()
  local s=scene s.step="rise" s.age=0 s.page=nil gravity=-1
  player.vy=-0.25
- s.row=-1 s.side=0 s.radius=0
+ s.radius=0
  s.army={} s.cells={} s.sound=-4
 end
 function scene_sol_depart()
@@ -163,18 +163,14 @@ end
 -- Finish revealing the first view before the second half-turn and pullback.
 function scene_bridge_motion(s)
  integrate(player,0,-0.006,1)
- if s.age==690 then s.from_y=player.y end
- if s.age>=690 then
-  player.y=s.from_y+(cam_y-16-s.from_y)*min(1,(s.age-690)/113)
+ if s.age==660 then cam_y=player.y-112 s.from_y=player.y end
+ if s.age>=660 then
+  player.y=s.from_y-128*min(1,(s.age-660)/113)
  end
  player.vy=max(-0.6,player.vy)
- s.zoom=s.age>=510 and min(1,0.25+(s.age-510)/120) or 1-min(0.75,max(0,s.age-180)/240)
- if s.step=="rise" or s.age<420 or s.age>=510 and s.age<690 then
-  scene_pan(player.x+8-64/s.zoom,player.y+8-64/s.zoom)
- end
- if s.age%2==0 and s.row>=flr((player.y+8)/16)-3 then
-  s.side+=1
-  if s.side==2 then s.side=0 s.row-=1 end
+ s.zoom=s.age>=570 and min(1,0.25+(s.age-570)/120) or 1-min(0.75,max(0,s.age-180)/240)
+ if s.step=="rise" or s.age<420 or s.age>=570 and s.age<660 then
+  scene_pan(player.x+8-64/s.zoom,player.y+8-(64+56*mid(0,(s.age-570)/90,1))/s.zoom)
  end
  if s.step=="rise" then
   if s.age>=90 then s.step="reveal" s.age=0 end
@@ -184,15 +180,15 @@ function scene_bridge_motion(s)
   if s.age>=420 then s.rotation=0.5 end
   s.radius=s.age*0.037/s.zoom
   s.wing=s.age<180 and 96+flr(s.age/2)%2*16 or 96
-  s.clear=s.age<420 and 1.5+2.5*s.age/420 or s.age<432 and 5 or s.age<440 and 6 or s.age<445 and 7 or 8
+  s.clear=s.age<420 and 1.5+2.5*s.age/420 or s.age<456 and 5 or s.age<480 and 6 or s.age<496 and 7 or 8
   if s.age<=420 and s.age%4==0 then bridge_army(s) end
-  if s.age==448 then sfx(58,3) end
-  if s.age>=803 then s.step="black" s.age=0 music(-1,500) end
+  if s.age==508 then sfx(58,3) end
+  if s.age>=773 then s.step="black" s.age=0 music(-1,500) end
  end
 end
 
--- The cascade and final 32-frame blast finish in 60 frames (2 seconds).
--- At minimum zoom, rings fire immediately with 12, 8, 5, 3 frame gaps.
+-- The cascade and final 32-frame blast finish in 120 frames (4 seconds).
+-- At minimum zoom, rings fire immediately with 36, 24, 16, 12 frame gaps.
 function bridge_army(s)
  for y=flr(cam_y/24)*24,cam_y+128/s.zoom,24 do
   for x=flr(cam_x/24)*24,cam_x+128/s.zoom,24 do

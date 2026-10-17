@@ -201,13 +201,13 @@ function bridge_backdrop()
  fifth_scale=z fifth_left=0
  if s.step=="exit" then cls(0)
  else
-  if s.step=="reveal" and s.age>=420 and s.age<510 then
+  if s.step=="reveal" and s.age>=420 and s.age<570 then
    if not s.saved then bridge_world(z) memcpy(0xe000,0x6000,0x2000) s.saved=true end
    memcpy(0x6000,0xe000,0x2000)
   else bridge_world(z) end
   bridge_drones(s,z)
  end
- if s.step=="reveal" and s.age>=690 then
+ if s.step=="reveal" and s.age>=660 then
   camera() bridge_fog(1,true)
   camera(cam_x*z,cam_y*z)
  end
@@ -216,7 +216,7 @@ end
 
 
 function bridge_drones(s,z)
- if s.age>=480 then return end
+ if s.age>=540 then return end
  palt(0,false) palt(15,true)
  for d in all(s.army) do
   if d.x>=cam_x-24 and d.x<=cam_x+128/z and d.y>=cam_y-24 and d.y<=cam_y+128/z then
@@ -230,9 +230,9 @@ function bridge_drone(d,s,z)
  local x=(d.x+6)*z local y=(d.y+3)*z
  if not d.hit then
   local dx=(d.x-player.x-2)/16 local dy=(d.y-player.y-5)/16
-  if s.age>=448 or dx*dx+dy*dy<=s.clear*s.clear then
-   d.hit=s.age d.r=s.age>=448 and 32 or 12
-   if s.age<448 and s.age-s.sound>=4 then sfx(17,3) s.sound=s.age end
+  if s.age>=508 or dx*dx+dy*dy<=s.clear*s.clear then
+   d.hit=s.age d.r=s.age>=508 and 32 or 12
+   if s.age<508 and s.age-s.sound>=4 then sfx(17,3) s.sound=s.age end
   end
  end
  if d.hit then
@@ -243,7 +243,7 @@ function bridge_drone(d,s,z)
  else
   if z<=0.3 then rectfill(x-2,y-1,x+1,y,6) rectfill(x-1,y-1,x,y,8)
   else fifth_sprite(64,s.wing,18,12,d.x-3,d.y-3) end
-  fifth_sprite(112,112,6,9,d.x+3,d.y+3+min(54,(s.age-d.born)*0.5)*mid(0,(448-s.age)/268,1))
+  fifth_sprite(112,112,6,9,d.x+3,d.y+3+min(54,(s.age-d.born)*0.5)*mid(0,(508-s.age)/328,1))
  end
 end
 
@@ -270,7 +270,7 @@ function bridge_fog(z,vanish)
    local f=0
    if vanish then
     local delay=n%11==0 and 6 or 0
-    f=mid(0,flr((s.age-690-(n+delay)*1.5)/3),6)
+    f=mid(0,6+flr((s.age-660-(n+1)*113/64-delay)/3),6)
    else
     local shaft=wx>=0 and wx<32
     if not shaft and (wy<0 or wx<0) then
