@@ -162,14 +162,14 @@ end
 
 -- Finish revealing the first view before the second half-turn and pullback.
 function scene_bridge_motion(s)
- integrate(player,0,s.step=="exit" and -0.018 or -0.006,1)
- if s.step=="exit" then
-  if player.y+16<cam_y then s.step="black" s.age=0 music(-1,500) end
-  return
+ integrate(player,0,-0.006,1)
+ if s.age==690 then s.from_y=player.y end
+ if s.age>=690 then
+  player.y=s.from_y+(cam_y-16-s.from_y)*min(1,(s.age-690)/113)
  end
  player.vy=max(-0.6,player.vy)
  s.zoom=s.age>=510 and min(1,0.25+(s.age-510)/120) or 1-min(0.75,max(0,s.age-180)/240)
- if s.step=="rise" or s.age<420 or s.age>=510 then
+ if s.step=="rise" or s.age<420 or s.age>=510 and s.age<690 then
   scene_pan(player.x+8-64/s.zoom,player.y+8-64/s.zoom)
  end
  if s.age%2==0 and s.row>=flr((player.y+8)/16)-3 then
@@ -184,26 +184,27 @@ function scene_bridge_motion(s)
   if s.age>=420 then s.rotation=0.5 end
   s.radius=s.age*0.037/s.zoom
   s.wing=s.age<180 and 96+flr(s.age/2)%2*16 or 96
+  s.clear=s.age<420 and 1.5+2.5*s.age/420 or s.age<432 and 5 or s.age<440 and 6 or s.age<445 and 7 or 8
   if s.age<=420 and s.age%4==0 then bridge_army(s) end
   if s.age==448 then sfx(58,3) end
-  if s.age>=810 then s.step="exit" s.age=0 end
+  if s.age>=803 then s.step="black" s.age=0 music(-1,500) end
  end
 end
 
 -- The cascade and final 32-frame blast finish in 60 frames (2 seconds).
 -- At minimum zoom, rings fire immediately with 12, 8, 5, 3 frame gaps.
 function bridge_army(s)
- local seen=s.cells local fleet=s.army
- if s.age<=420 then
-  for row=flr(cam_y/24),flr((cam_y+128/s.zoom)/24) do
-   for col=flr(cam_x/24),flr((cam_x+128/s.zoom)/24) do
-    local x=col*24 local y=row*24 local key=(row+128)*128+col+64
-    local dx=(x+6-player.x-8)/16 local dy=(y+3-player.y-8)/16
-    if not seen[key] and dx*dx+dy*dy<=s.radius*s.radius then
-     seen[key]=true
-     add(fleet,{x=x,y=y,born=s.age,by=y+9,r=12})
-    end
-   end
+ for y=flr(cam_y/24)*24,cam_y+128/s.zoom,24 do
+  for x=flr(cam_x/24)*24,cam_x+128/s.zoom,24 do
+   local key=y*8+x/24
+   if not s.cells[key] then bridge_spawn(s,x,y,key) end
   end
+ end
+end
+function bridge_spawn(s,x,y,key)
+ local dx=(x-player.x-2)/16 local dy=(y-player.y-5)/16
+ if dx*dx+dy*dy<=s.radius*s.radius then
+  s.cells[key]=true
+  add(s.army,{x=x,y=y,born=s.age,r=12})
  end
 end

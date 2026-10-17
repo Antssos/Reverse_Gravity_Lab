@@ -217,7 +217,6 @@ end
 
 function bridge_drones(s,z)
  if s.age>=480 then return end
- s.clear=s.age<420 and 1.5+2.5*s.age/420 or s.age<432 and 5 or s.age<440 and 6 or s.age<445 and 7 or 8
  palt(0,false) palt(15,true)
  for d in all(s.army) do
   if d.x>=cam_x-24 and d.x<=cam_x+128/z and d.y>=cam_y-24 and d.y<=cam_y+128/z then
@@ -237,7 +236,10 @@ function bridge_drone(d,s,z)
   end
  end
  if d.hit then
-  if s.age-d.hit<d.r then blast(x,y,(d.r-s.age+d.hit)*z) end
+  if s.age-d.hit<d.r then
+   local r=(d.r-s.age+d.hit)*z
+   circfill(x,y,r,9) circfill(x,y,r/2,10)
+  end
  else
   if z<=0.3 then rectfill(x-2,y-1,x+1,y,6) rectfill(x-1,y-1,x,y,8)
   else fifth_sprite(64,s.wing,18,12,d.x-3,d.y-3) end
@@ -258,28 +260,28 @@ end
 
 function bridge_fog(z,vanish)
  local s=scene local size=16*z
- camera()
- for by=0,ceil(8/z)-1 do
-  local y=by*size
-  for bx=0,ceil(8/z)-1 do
-   local x=bx*size
-   local wx=cam_x+x/z local wy=cam_y+y/z
-   local row=flr(wy/16) local n=flr(y/size)*8+flr(x/size)
+ camera() memcpy(0xc000,0x6000,0x2000) poke(0x5f54,0xc0)
+ for by=0,ceil(8/z)-(vanish and 1 or 0) do
+  local wy=(vanish and cam_y or flr(cam_y/16)*16)+by*16
+  local y=(wy-cam_y)*z
+  for bx=0,ceil(8/z)-(vanish and 1 or 0) do
+   local wx=(vanish and cam_x or flr(cam_x/16)*16)+bx*16
+   local x=(wx-cam_x)*z local n=by*8+bx
    local f=0
    if vanish then
     local delay=n%11==0 and 6 or 0
-    f=mid(0,ceil((s.age-690-(n+delay)*1.5)/3),6)
+    f=mid(0,flr((s.age-690-(n+delay)*1.5)/3),6)
    else
-    local shaft=wx>=0 and wx<32 and (row>s.row or row==s.row and wx<16 and s.side==1)
+    local shaft=wx>=0 and wx<32
     if not shaft and (wy<0 or wx<0) then
      local dx=(wx-player.x)/16 local dy=(wy-player.y)/16
      f=mid(0,ceil((sqrt(dx*dx+dy*dy)-s.radius)*2),6)
     end
    end
-   if f>0 then bridge_tint(ceil(x),ceil(y),ceil(x+size)-1,ceil(y+size)-1,f) end
+   if f>0 and x<128 and y<128 then bridge_tint(max(0,ceil(x)),max(0,ceil(y)),min(127,ceil(x+size)-1),min(127,ceil(y+size)-1),f) end
   end
  end
- pal() pal(2,133,1) pal(3,134,1)
+ poke(0x5f54,0) pal() pal(2,133,1) pal(3,134,1)
  camera(cam_x*z,cam_y*z)
 end
 
@@ -336,8 +338,6 @@ end
 function bridge_tint(x,y,right,bottom,f)
  if f>=6 then rectfill(x,y,right,bottom,0) return end
  dim_workshop(f)
- for py=y,min(127,bottom) do
-  for px=x,min(127,right) do pset(px,py,pget(px,py)) end
- end
+ sspr(x,y,right-x+1,bottom-y+1,x,y)
  pal()
 end
