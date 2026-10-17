@@ -24,7 +24,7 @@ def audit(path,identifiers_path=None):
  for i in range(0,len(pairs),2):vocab.append(vocab[lookup[pairs[i]]]+vocab[lookup[pairs[i+1]]])
  gfx=''.join(part(cart,'gfx'))
  rom=bytes(int(gfx[i+1]+gfx[i],16) for i in range(0,len(gfx),2))+bytes.fromhex(''.join(part(cart,'map')))+bytes.fromhex(''.join(part(cart,'gff')))
- values=[]
+ values=[];text_values=[]
  for m in LITERAL.finditer(code):
   try:v=decode_literal(m)
   except ValueError:continue
@@ -39,6 +39,7 @@ def audit(path,identifiers_path=None):
      for j in range(ord(piece[2])-35):v+=v[start+j]
      v+=piece[3:]
   for v in v.split("\t"):
+   text_values.append(v)
    if re.fullmatch(r'ROM:\d+:\d+',v):
     _,at,n=v.split(':');at=int(at);n=int(n)
     if at+n>0x3100:raise ValueError('ROM reference out of bounds')
@@ -64,6 +65,28 @@ def audit(path,identifiers_path=None):
  for name,data in sources.items():
   if data not in streams:raise ValueError('Resource mismatch: '+name)
   report[name]={'nibbles':len(data),'exact':True,'sha256':hashlib.sha256(data.encode()).hexdigest()}
+ # Verify menu data after every text/program compression pass.
+ from pack_scripts import decode_symbols
+ program_vocab=list(literal('_sb'));definitions=list(decode_symbols(literal('_sd')))
+ for at in range(0,len(definitions),2):
+  program_vocab.append(program_vocab[definitions[at]]+program_vocab[definitions[at+1]])
+ menu=(ROOT/'src/game/main_menu.lua').read_text(encoding='utf-8')
+ route=json.loads(re.search(r'flow_nodes=dialog_rows\(("(?:\\.|[^"\\])*")\)',menu)[1])
+ recovered=[]
+ for value in text_values:
+  if not value.startswith('$') and not value.startswith(route[:10]):continue
+  try:
+   data=''.join(program_vocab[index] for index in decode_symbols(value[1:])) if value.startswith('$') else value
+   pieces=data.split('~');data=pieces[0]
+   for piece in pieces[1:]:
+    start=len(data)-int(piece[:3],16)
+    for i in range(int(piece[3:5],16)):data+=data[start+i]
+    data+=piece[5:]
+   if data.startswith(route[:10]):recovered.append(data)
+  except (IndexError,ValueError,KeyError):continue
+ if route not in recovered or any(value!=route for value in recovered):
+  raise ValueError('Menu route data differs from editable source')
+ report['menu_routes']={'nodes':len(route.split(';')),'exact':True,'sha256':hashlib.sha256(route.encode()).hexdigest()}
  return report
 
 

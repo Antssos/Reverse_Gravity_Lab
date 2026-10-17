@@ -1,10 +1,10 @@
 {
-  "baseline_main": "ec88c74",
+  "baseline_main": "f50a9b7",
   "branch": "main",
   "capacity": {
     "tokens": 8110,
     "token_limit": 8192,
-    "characters": 65410,
+    "characters": 65401,
     "character_limit": 65535
   },
   "program_reference_audit": {
@@ -68,6 +68,11 @@
       "nibbles": 16384,
       "exact": true,
       "sha256": "e2b38adcbfabe948a54fe0b6fdbb2b8405211b66d150e8adfd674bd46c9a1692"
+    },
+    "menu_routes": {
+      "nodes": 34,
+      "exact": true,
+      "sha256": "59fe3eaf36dbd3755712df50b67adc1f265878e33a3a9645d8ef480c3b46f8d2"
     }
   },
   "build_command": "python src/tools/build_game.py --skip-runtime-check",
@@ -75,9 +80,9 @@
   "gameplay_launched": false,
   "audio_auditioned": false,
   "runtime_report": null,
-  "practice_sha256": "6e9f47543cf3f4767d9b14c51fc9a67987c59ad0411614f37d368cf6c01533b0",
+  "practice_sha256": "6a533aa17fe396362ccf2a8f5577b6d6a1066ddcd53fef1b0d924e8fd4497d9f",
   "practice_sha256_line_endings": "CRLF",
-  "practice_lf_sha256": "7fef3347593146c2f7b0cd8cb2094c9775715699378574cdfdd3202bf48de882",
+  "practice_lf_sha256": "dcd4864f77cb63f9ba25c988c4bb94b992aa703a68ebdfdb5404a0f16ffcb02a",
   "prior_runtime_validation": {
     "baseline_main": "a4d898e",
     "report": null,
@@ -98,5 +103,6 @@
   "menu_response": "Dirty-frame menu cache in 0x8000 with existing menu RAM restore; 16 sprite scanlines per achievement icon instead of 256 interpreted pixels; real-time 150ms directional repeat. Removed D5.2, connected M5.1 directly to M5.2 and shifted subsequent nodes left 42px.",
   "copy_refactor": "文案1017对白、礼包全名和通讯；保留main菜单及演出，CHECK对白随阶段播放。",
   "a_round_feedback": "Resume level entry and boss phase with gift choices and tutorial flags; reuse WALLE recall popup; suppress native pause; initialize menu routes and use immediate F confirmation; remove debug unlock.",
-  "boot_syntax_fix": "Removed the whitespace pass that joined PICO-8 single-line if statements to following lines. Rebuilt all cartridges with line boundaries retained; runtime checks skipped."
+  "boot_syntax_fix": "Removed the whitespace pass that joined PICO-8 single-line if statements to following lines. Rebuilt all cartridges with line boundaries retained; runtime checks skipped.",
+  "menu_literal_fix": "Restrict literal-ID remapping to opcode 6 at instruction boundaries in packed programs. Preserve route rows and ordinary numeric operands. Restored chapter-2 entry from corrupted chapter 3; all 34 shipped menu nodes match editable source exactly."
 }

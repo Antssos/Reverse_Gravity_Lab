@@ -235,16 +235,30 @@ def pack(code):
     table='calculation_ops={'+','.join('["'+key+'"]='+body for key,body in rows if key in OPCODES)+'}\n'
     helpers=HELPERS[:start]+table+HELPERS[end:]
     code=''.join(out)
-    used=set(int(n) for n in re.findall(r'6\|(\d+)',code))
+    # Literal IDs occur only at instruction boundaries inside packed programs.
+    # Numeric operands and dialogue/route rows must remain byte-for-byte intact.
+    reference=re.compile(r'(?<![\w|])6\|(\d+)')
+    def is_program(value):
+        return isinstance(value,str) and re.match(r'^(?:[0-6]\||[sicrvjw]:)',value) is not None
+    def references(value):
+        return {int(n) for n in reference.findall(value)} if is_program(value) else set()
+    def decode(value):
+        try:return json.loads(value)
+        except json.JSONDecodeError:return None
+    strings=[decode(m[0]) for m in re.finditer(r'"(?:\\.|[^"\\])*"',code)]
+    used=set().union(*(references(value) for value in strings))
     while True:
-        expanded=used|{int(n) for i in used for n in re.findall(r'6\|(\d+)',LITERALS[i-1])}
+        expanded=used|set().union(*(references(LITERALS[i-1]) for i in used))
         if expanded==used:break
         used=expanded
     indices={old:i+1 for i,old in enumerate(sorted(used))}
-    rewrite=lambda value:re.sub(r'6\|(\d+)',lambda m:'6|'+str(indices[int(m[1])]),value)
+    def rewrite(value):
+        return reference.sub(lambda m:'6|'+str(indices[int(m[1])]),value) if is_program(value) else value
     values=[rewrite(LITERALS[i-1]) for i in sorted(used)]
+    code=re.sub(r'"(?:\\.|[^"\\])*"',lambda m:json.dumps(rewrite(decode(m[0]))) if is_program(decode(m[0])) else m[0],code)
+
     literals='calculation_literals={'+','.join(json.dumps(v) for v in values)+'}\n'
-    return literals+helpers+rewrite(code),groups
+    return literals+helpers+code,groups
 
 HELPERS='''
 calculation_cache={}
