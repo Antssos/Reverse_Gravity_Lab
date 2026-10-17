@@ -162,16 +162,16 @@ end
 
 -- Finish revealing the first view before the second half-turn and pullback.
 function scene_bridge_motion(s)
- if s.step=="exit" or s.age<690 then
-  integrate(player,0,s.step=="exit" and -0.018 or -0.006,1)
- else player.vy=0 end
+ integrate(player,0,s.step=="exit" and -0.018 or -0.006,1)
  if s.step=="exit" then
   if player.y+16<cam_y then s.step="black" s.age=0 music(-1,500) end
   return
  end
  player.vy=max(-0.6,player.vy)
- s.zoom=s.age>=570 and min(1,0.25+(s.age-570)/120) or 1-min(0.75,max(0,s.age-180)/240)
- scene_pan(player.x+8-64/s.zoom,player.y+8-64/s.zoom)
+ s.zoom=s.age>=510 and min(1,0.25+(s.age-510)/120) or 1-min(0.75,max(0,s.age-180)/240)
+ if s.step=="rise" or s.age<420 or s.age>=510 then
+  scene_pan(player.x+8-64/s.zoom,player.y+8-64/s.zoom)
+ end
  if s.age%2==0 and s.row>=flr((player.y+8)/16)-3 then
   s.side+=1
   if s.side==2 then s.side=0 s.row-=1 end
@@ -184,9 +184,9 @@ function scene_bridge_motion(s)
   if s.age>=420 then s.rotation=0.5 end
   s.radius=s.age*0.037/s.zoom
   s.wing=s.age<180 and 96+flr(s.age/2)%2*16 or 96
-  if s.age<=448 and (s.age>=420 or s.age%4==0) then bridge_army(s) end
+  if s.age<=420 and s.age%4==0 then bridge_army(s) end
   if s.age==448 then sfx(58,3) end
-  if s.age>=900 then s.step="exit" s.age=0 end
+  if s.age>=810 then s.step="exit" s.age=0 end
  end
 end
 
@@ -194,7 +194,7 @@ end
 -- At minimum zoom, rings fire immediately with 12, 8, 5, 3 frame gaps.
 function bridge_army(s)
  local seen=s.cells local fleet=s.army
- if s.age<448 then
+ if s.age<=420 then
   for row=flr(cam_y/24),flr((cam_y+128/s.zoom)/24) do
    for col=flr(cam_x/24),flr((cam_x+128/s.zoom)/24) do
     local x=col*24 local y=row*24 local key=(row+128)*128+col+64
@@ -206,21 +206,4 @@ function bridge_army(s)
    end
   end
  end
- for d in all(fleet) do
-  if not d.hit then
-   local dx=(d.x+6-player.x-8)/16 local dy=(d.y+3-player.y-8)/16
-   local distance=sqrt(dx*dx+dy*dy)*16
-   local radius=s.age<420 and 24+40*s.age/420 or s.age<432 and 80 or s.age<440 and 96 or s.age<445 and 112 or 128
-   if s.age>=448 or distance<=radius then
-    d.hit=s.age d.r=s.age>=448 and 32 or 12
-    if s.age<448 and s.age-s.sound>=4 then sfx(17,3) s.sound=s.age end
-   else
-    local turn=max(180,d.born+24) d.kill=d.kill or 448 local t=min(s.age,turn)-d.born
-    local drop=6+min(48,t*0.4+t*t*0.009)
-    if s.age>turn then drop*=max(0,1-(s.age-turn)/max(1,d.kill-turn)) end
-    d.by=d.y+3+drop
-   end
-  end
- end
 end
-
