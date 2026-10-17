@@ -8,7 +8,7 @@ def decode_literal(match):
  return match[2].removeprefix('\n') if match[1] is not None else json.loads(match[0])
 
 
-def audit(path,identifiers_path=None):
+def audit(path,identifiers_path=None,include_menu=True):
  cart=Path(path).read_text(encoding='utf-8')
  code=cart.split('__lua__\n')[1].split('\n__gfx__')[0]
  ids=json.loads(Path(identifiers_path or ROOT/'tmp/game-identifiers.json').read_text(encoding='utf-8'))
@@ -65,6 +65,7 @@ def audit(path,identifiers_path=None):
  for name,data in sources.items():
   if data not in streams:raise ValueError('Resource mismatch: '+name)
   report[name]={'nibbles':len(data),'exact':True,'sha256':hashlib.sha256(data.encode()).hexdigest()}
+ if not include_menu:return report
  # Verify menu data after every text/program compression pass.
  from pack_scripts import decode_symbols
  program_vocab=list(literal('_sb'));definitions=list(decode_symbols(literal('_sd')))

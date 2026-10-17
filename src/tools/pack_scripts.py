@@ -18,21 +18,20 @@ def decode_symbols(value):
    index=ESCAPE+(index-ESCAPE)*len(ALPHABET)+indices[value[at]];at+=1
   yield index
 
-def pack(code,functions,decoder,alphabet_name,literals_name,lookup_name):
+def pack(code,functions,decoder,alphabet_name,literals_name,lookup_name,programs_only=False,pair_limit=2600):
  pattern=re.compile(r'\b('+'|'.join(map(re.escape,functions))+r')\(("(?:\\.|[^"\\])*")')
  pool=re.search(r'\b'+re.escape(literals_name)+r'=\{([^\n]+)\}',code)
- literals=re.findall(r'"(?:\\.|[^"\\])*"',pool[1]) if pool else []
- literals=[compress(json.loads(v)) if '~' not in json.loads(v) and not json.loads(v).startswith('!!') else json.loads(v) for v in literals]
- # Expression literals are decoded at runtime too. Reject unescaped LZ
- # markers here, rather than publishing a cartridge that fails on startup.
- for value in literals:
-  if value.startswith('!!'):continue
-  for piece in value.split('~')[1:]:
-   if not re.match(r'^[0-9a-f]{5}',piece):
-    raise ValueError('Literal contains an unescaped LZ marker: '+repr(value[:80]))
+ original_literals=[json.loads(v) for v in re.findall(r'"(?:\\.|[^"\\])*"',pool[1])] if pool else []
+ def is_program(value):return re.match(r'^(?:[0-6]\||[sicrvjw]:)',value) is not None
+ # Quote raw literal markers before the runtime's shared text decoder.
+ def prepare(value):
+  if value.startswith('!!'):return value
+  if value.startswith('!t') or any(not re.match(r'^[0-9a-f]{5}',part) for part in value.split('~')[1:]):return '!t'+value
+  return compress(value) if '~' not in value and (not programs_only or is_program(value)) else value
+ literals=[prepare(value) for value in original_literals]
  values=[json.loads(m[2]) for m in pattern.finditer(code)]+literals
  frequency=collections.Counter(values)
- values=list(dict.fromkeys(v for v in values if v.isascii() and not v.startswith('!!') and len(v)>=16))
+ values=list(dict.fromkeys(v for v in values if v.isascii() and not v.startswith(('!!','!t')) and len(v)>=16 and (not programs_only or is_program(v))))
  # Train on original programs rather than numeric LZ offsets; the runtime's
  # final plain-text decoder accepts both forms without changing execution.
  def expand(value):
@@ -45,6 +44,10 @@ def pack(code,functions,decoder,alphabet_name,literals_name,lookup_name):
    out+=piece[5:]
   return out
  decoded={v:expand(v) for v in values}
+ for original,prepared in zip(original_literals,literals):
+  restored=prepared[2:] if prepared.startswith('!t') else expand(prepared) if not prepared.startswith('!!') else prepared
+  expected=original if original.startswith(('!!','!t')) else expand(original)
+  assert restored==expected, 'Literal preparation round trip failed'
  base=''.join(sorted(set(''.join(values)+''.join(decoded.values()))));indices={v:i for i,v in enumerate(base)}
  escape=ESCAPE
  symbol=encode_symbol
@@ -91,12 +94,12 @@ def pack(code,functions,decoder,alphabet_name,literals_name,lookup_name):
   return score+sum(len(symbol(a))+len(symbol(b)) for index in needed for a,b in [pairs[index-len(base)]]),pairs,enc
  raw=list(decoded.values())
  variants=[raw,raw+values,raw*2+values]
- cache_key=hashlib.sha256(code.encode('utf-8')+Path(__file__).read_bytes()).hexdigest()
+ cache_key=hashlib.sha256(code.encode('utf-8')+Path(__file__).read_bytes()+str((programs_only,pair_limit)).encode()).hexdigest()
  cache=Path(__file__).resolve().parents[2]/'tmp'/('script-dictionary-'+cache_key+'.json')
  try:
   pairs,enc=json.loads(cache.read_text(encoding='utf-8'))
  except (FileNotFoundError,json.JSONDecodeError):
-  _,pairs,enc=min((dictionary(sample,2600) for sample in variants),key=lambda item:item[0])
+  _,pairs,enc=min((dictionary(sample,pair_limit) for sample in variants),key=lambda item:item[0])
   cache.write_text(json.dumps([pairs,enc],ensure_ascii=False),encoding='utf-8')
  # Keep only vocabulary reachable from streams actually selected for packing.
  selected={v:list(decode_symbols(data[1:])) for v,data in enc.items() if len(data)<len(v)}
@@ -158,6 +161,7 @@ function _si(data,i)
  return n,i
 end
 function DECODER(_)
+ if sub(_,1,2)=="!t" then return sub(_,3) end
  if sub(_,1,2)=="!!" then return _ end
  if sub(_,1,1)!="$" then return _ut(_) end
  if not _p then

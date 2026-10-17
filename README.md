@@ -2,7 +2,7 @@
 
 PICO-8 单卡五关游戏。源码与正式卡带在当前 main 分支维护。
 
-双击 [完整游戏](src/launchers/run_game.cmd) 从第一关开始。PICO-8 位于本地 `pico-8/pico8.exe`，也可用 `PICO8_EXE` 指定。正式产物是 [practice.p8](src/carts/practice.p8)，运行时无需外部图片、音频或其他卡带。
+双击 [完整游戏](src/launchers/run_game.cmd) 从第一关开始。PICO-8 位于本地 `pico-8/pico8.exe`，也可用 `PICO8_EXE` 指定。正式产物是 [Gravity Lab.p8](<src/carts/Gravity Lab.p8>)，运行时无需外部图片、音频或其他卡带。
 
 | 按键 | 行为 |
 |---|---|

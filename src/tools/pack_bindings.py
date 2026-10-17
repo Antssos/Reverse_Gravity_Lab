@@ -38,7 +38,7 @@ def optimal_chunk(encoded):
     assert restored==data
     return min((encoded,result),key=len)
 
-def pack(code,excluded=()):
+def pack(code,excluded=(),codec='lz'):
     rows=[]
     protected={'_init','_update','_draw','start_round'}|set(excluded)
     def replace(m):
@@ -63,7 +63,8 @@ def pack(code,excluded=()):
     orders += [sorted(rows,key=lambda row:(row.split('\t')[-1][:n],row)) for n in (2,4,8,16)]
     orders += [list(reversed(order)) for order in orders[:]]
     candidates=[]
-    for order,limit in ((order,limit) for order in orders for limit in (24000,28000,30000,32000)):
+    limits=(30000,) if codec=='plain' else (24000,28000,30000,32000)
+    for order,limit in ((order,limit) for order in orders for limit in limits):
         chunks=[];chunk=[];size=0
         for row in order:
             if size+len(row)+1>limit and chunk:
@@ -72,11 +73,19 @@ def pack(code,excluded=()):
         if chunk:chunks.append('\n'.join(chunk))
         assert all('"' not in value for value in chunks)
         # Different UI programs alter the best LZ threshold; choose losslessly.
-        for minimum in (6, 7, 8):
-            candidates.append([compress(value,'"',minimum) for value in chunks])
+        if codec=='plain':
+            candidates.append(chunks)
+        else:
+            for minimum in (6, 7, 8):
+                candidates.append([compress(value,'"',minimum) for value in chunks])
     finalists=sorted(set(map(tuple,candidates)),key=lambda values:sum(map(len,values)))[:10]
-    chunks=min(([optimal_chunk(value) for value in values] for values in finalists),
-               key=lambda values:sum(map(len,values)))
+    if codec=='plain':
+        from cart_capacity import compressed_text_size
+        # Measure the joined table: registration order affects outer PXA matches.
+        chunks=min(set(map(tuple,candidates)),key=lambda values:(compressed_text_size(','.join(json.dumps(s,ensure_ascii=False) for s in values)),values))
+    else:
+        chunks=min(([optimal_chunk(value) for value in values] for values in finalists),
+                   key=lambda values:sum(map(len,values)))
     prefix='for d in all({'+','.join(json.dumps(s,ensure_ascii=False) for s in chunks)+'}) do\n'
     prefix+='for r in all(split(_ut(d,'+json.dumps('"')+'),"\\n",false)) do\nlocal p=split(r,"\\t",false)\n'
     prefix+='if #p==2 then p[3]=p[2] p[2]='+json.dumps(runner)+' end\n'

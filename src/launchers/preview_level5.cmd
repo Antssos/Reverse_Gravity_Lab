@@ -2,4 +2,4 @@
 cd /d "%~dp0.."
 set "GAMEJAM_PICO=..\pico-8\pico8.exe"
 if defined PICO8_EXE set "GAMEJAM_PICO=%PICO8_EXE%"
-start "" "%GAMEJAM_PICO%" -windowed 1 -width 768 -height 768 -run "carts\practice.p8" -p level5
+start "" "%GAMEJAM_PICO%" -windowed 1 -width 768 -height 768 -run "carts\Gravity Lab.p8" -p level5

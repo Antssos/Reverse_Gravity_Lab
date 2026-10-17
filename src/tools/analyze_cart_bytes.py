@@ -7,6 +7,7 @@ import math
 import re
 import subprocess
 import sys
+import argparse
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tmp/shrinko8'))
@@ -45,14 +46,20 @@ def expand_rle(data):
 
 
 def main():
-    source = ROOT / 'src/carts/practice.p8'
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--cart',type=Path,default=ROOT/'src/carts/Gravity Lab.p8')
+    parser.add_argument('--snapshot-dir',type=Path,default=ROOT/'tmp')
+    parser.add_argument('--output',type=Path,default=ROOT/'src/docs/full-cart-byte-breakdown.json')
+    args=parser.parse_args()
+    source=args.cart.resolve()
+    snapshot=args.snapshot_dir.resolve()
     digest = hashlib.sha256(source.read_bytes()).hexdigest()
-    if hashlib.sha256((ROOT / 'tmp/game-build.p8').read_bytes()).hexdigest() != digest:
-        raise SystemExit('Full-cart symbol snapshot differs; rebuild the full cart first.')
-    subprocess.run(['git', 'merge-base', '--is-ancestor', '60fd593', 'HEAD'], cwd=ROOT, check=True)
     cart = read_cart(str(source))
+    built=read_cart(str(snapshot/'game-build.p8'))
+    if cart.code!=built.code or cart.rom!=built.rom or cart.label.array!=built.label.array:
+        raise SystemExit('Cart snapshot differs; select its matching build directory.')
     code = cart.code
-    ids = json.loads((ROOT / 'tmp/game-identifiers.json').read_text())
+    ids = json.loads((snapshot/'game-identifiers.json').read_text())
     literals = list(LITERAL.finditer(code))
     masked = LITERAL.sub(lambda m: ' ' * len(m[0]), code)
     labels = ['native_lua'] * len(code)
@@ -140,7 +147,7 @@ def main():
     pixels['level3_sprites'] = ''.join(section(third_art, 'gfx'))
     third_baked = (ROOT / 'tmp/level3-resources.p8').read_text(encoding='utf-8')
     pixels['level3_baked_sprites'] = ''.join(section(third_baked, 'gfx'))
-    full_intermediate = (ROOT / 'tmp/before-cold.lua').read_text(encoding='utf-8')
+    full_intermediate = (snapshot/'before-cold.lua').read_text(encoding='utf-8')
     third_runtime = re.search(r'if not third_resources_ready then decode_frame\("([0-9a-f~]+)"',
                               full_intermediate)
     if third_runtime:
@@ -158,7 +165,7 @@ def main():
     for i, data in enumerate(re.findall(r'"([^"\n]+)"', achievements), 1):
         pixels['achievement_icon_' + str(i)] = expand_rle(data)
     hashes = {hashlib.sha256(data.encode()).hexdigest(): key for key, data in pixels.items()}
-    resource_manifest = json.loads((ROOT / 'tmp/rom-resources.json').read_text())
+    resource_manifest = json.loads((snapshot/'rom-resources.json').read_text())
     streams = []
     for stream in resource_manifest['streams']:
         offset, size = stream['offset'], stream['bytes']
@@ -172,7 +179,7 @@ def main():
                   dict(category='sfx', bytes=0x1100), dict(category='music_patterns', bytes=0x100)]
     for row in allocation:
         row['rom_share_percent'] = round(row['bytes'] / k_rom_size * 100, 2)
-    profiles = json.loads((ROOT / 'src/docs/release-export.json').read_text())['profiles']
+    profiles = json.loads((ROOT / 'src/docs/release-export.json').read_text()).get('profiles',[])
     for profile in profiles:
         profile['full_share_percent'] = round(profile['compressed_bytes'] / compressed * 100, 2)
         profile['saved_vs_full'] = compressed - profile['compressed_bytes']
@@ -192,7 +199,7 @@ def main():
         raise ValueError('Source attribution total differs')
     if sum(row['compressed_attributed_bytes'] for row in breakdown) != compressed:
         raise ValueError('Compressed attribution total differs')
-    target = ROOT / 'src/docs/full-cart-byte-breakdown.json'
+    target = args.output
     target.write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
     print(json.dumps(report, indent=2))
 

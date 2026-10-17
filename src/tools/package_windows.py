@@ -24,7 +24,7 @@ def main():
     runtime = Path(os.environ.get('PICO8_EXE', ROOT / 'pico-8/pico8.exe')).resolve().parent
     if args.runtime:
         runtime = args.runtime.resolve()
-    cart = (args.cart or ROOT / 'src/carts/practice.p8').resolve()
+    cart = (args.cart or ROOT / 'src/carts/Gravity Lab.p8').resolve()
     staging = ROOT / 'tmp/windows-package'
     staging.mkdir(parents=True, exist_ok=True)
     payload = staging / 'payload.zip'

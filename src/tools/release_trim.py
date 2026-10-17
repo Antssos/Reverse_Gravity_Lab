@@ -62,7 +62,7 @@ end''')
     return preserve_game_data(original, code)
 
 
-def trim_achievement_ui(code):
+def trim_achievement_ui(code,include_menu=True):
     original = code
     # Keep save bits and ending-letter progression; omit the optional UI.
     for name in ('achievement_icon', 'achievement_step', 'achievement_draw', 'photo_draw'):
@@ -73,6 +73,7 @@ end''')
     code = re.sub(r'^achievement_(?:arts|labels|names|queue)=[^\n]*\n', '', code, flags=re.M)
     code = code.replace('achievement_step()', '').replace('achievement_draw()', '')
     code = code.replace(' achievement_queue={} achievement_toast=nil', '')
+    if not include_menu:return preserve_game_data(original, code)
     start = code.index('  elseif main_menu==4 and not menu_exit then')
     end = code.index('  elseif s then menu_exit=false end', start)
     code = code[:start] + code[end:]
@@ -80,14 +81,18 @@ end''')
                         ' if main_menu==1 and menu_open then')
     code = replace_once(code, '''   if main_menu==4 then
     if photo<6 then main_menu=1 flow_prepare() flow=ord("ABCD,",photo)-33 end
-   elseif flow_nodes[flow][10] or flow_nodes[flow][7]==11 then flow_enter() end''',
+   elseif flow_nodes[flow][10] then flow_enter() end''',
                         '   if flow_nodes[flow][10] then flow_enter() end')
     code = replace_once(code, ' elseif main_menu==4 and menu_open then photo_draw()\n', '\n')
     code = replace_once(code, ' elseif a!=d then main_menu=(main_menu+(a and -2 or 0))%6+1',
                         ''' elseif a!=d then
   main_menu=(main_menu+(a and -2 or 0))%6+1
   if main_menu==4 then main_menu=a and 3 or 5 end''')
-    code = replace_once(code, ' if k==11 then main_menu=4 photo=n[9] return end\n', '')
+    code = replace_once(code, ''' if k==11 then
+  if resume then menu_start(true,n[4]) ending_enter(arg) else main_menu=4 photo=n[9] end
+  return
+ end
+''', '')
     code = replace_once(code, '   if kind==11 and enabled then achievement_icon(n[9],x-8,y-7) end\n', '')
     pattern = re.compile(r'flow_nodes=dialog_rows\("([^"\n]+)"\)')
     def remove_photo_nodes(match):
@@ -109,11 +114,14 @@ end''')
 
 def trim_menu(code, menu_source):
     original = code
-    removed = set(re.findall(r'^function (\w+)\(', menu_source, re.M)) - {'save_progress'}
+    removed = set(re.findall(r'^function (\w+)\(', menu_source, re.M)) - {'save_progress','storage_set','directory_current'}
     for name in sorted(removed):
         if 'function ' + name + '(' in code:
             code = replace_function(code, name, '')
     code = re.sub(r'^menu_labels=[^\n]*\n', '', code, flags=re.M)
+    code = code.replace(' storage_flush()', '')
+    code = replace_once(code, ' reload(0x5e00,0,256,"ants_directory.p8")\n', '')
+    code = replace_once(code, 'dset(index,value) save_dirty=true', 'dset(index,value)')
     code = replace_function(code, 'skip_update', '')
     code = replace_once(code, ' if skip_update() then return end\n', '')
     code = replace_once(code, 'if f_pressed("interact_before") then menu_begin() end',
@@ -129,10 +137,16 @@ def trim_menu(code, menu_source):
     code = replace_function(code, 'setting_value', '''function setting_value(i)
  return split("1,50,100,150,200,1")[i]
 end''')
-    code = replace_once(code, ' if edge then\n  if e.mail==1 then',
-                        ' if edge then\n  if e.mail>=32 then restart_campaign() return true\n  elseif e.mail==1 then')
-    code = replace_once(code, ' if e.mail==1 then\n  pal(7,12)',
-                        ' if e.mail>=32 then key_hint("F","Restart",44,118) end\n if e.mail==1 then\n  pal(7,12)')
+    code = replace_once(code, 'if e.mail>=32 then menu_begin()',
+                        'if e.mail>=32 then restart_campaign()')
+    code = replace_once(code, 'key_hint("F","Menu",96,118)',
+                        'key_hint("F","Restart",84,118)')
+    code = replace_once(code, '''  if dget(0)>=103 and dget(1)>=1 and dget(1)<=33 then
+   flow_prepare() flow=dget(1) flow_enter(true)
+  elseif dget(0)>=101 and dget(1)>=1 and dget(1)<=5 then menu_start(true) end
+  if band(dget(31),7)!=0 then save_ready=true menu_begin() end
+''', '')
+    code = replace_once(code, 'if not save_ready or main_menu then', 'if not save_ready then')
     code += '''
 function restart_campaign()
  scene=nil ending=nil fifth_story=nil bridge_loader=nil
@@ -148,3 +162,23 @@ end
         if re.search(r'\b' + re.escape(name) + r'\b', code):
             raise ValueError('Removed menu still referenced: ' + name)
     return preserve_game_data(original, code)
+
+
+def trim_save(code):
+    """Keep campaign state in memory and remove persistent storage from PNGs."""
+    for name in ('save_progress','storage_set','directory_current','achievement_unlock'):
+        code=replace_function(code,name,'')
+    code=re.sub(r'\bsave_progress\(\)', '', code)
+    code=re.sub(r'\bstorage_flush\(\)', '', code)
+    code=re.sub(r'\bachievement_unlock\((?:id\+1|\d+)\)', '', code)
+    code=replace_once(code, ' cartdata("ants_reverse_v1")\n', '')
+    code=re.sub(r'\bsave_ready=(?:true|false)\s*', '', code)
+    code=re.sub(r'^save_keys=[^\n]*\n', '', code, flags=re.M)
+    code=replace_once(code, '''   local id=ending=="Luna" and 1 or ending=="Terra" and 2 or 3
+   storage_set(32,bor(dget(32),shl(1,id-1)))
+   if dget(32)==7 then  end
+''', '')
+    if re.search(r'\b(?:cartdata|dget|dset|cstore|storage_set|storage_flush|save_progress|save_ready)\b',code):
+        raise ValueError('Persistent storage remains in PNG release: '+str(re.findall(r'\b(?:cartdata|dget|dset|cstore|storage_set|storage_flush|save_progress|save_ready)\b',code)))
+    if 'ants_directory.p8' in code:raise ValueError('External save cart remains in PNG release')
+    return code

@@ -3,6 +3,7 @@ import re
 import subprocess
 import sys
 import json
+import hashlib
 from check_cart import token_count
 from rom_resources import bootstrap as rom_bootstrap,pack as pack_rom
 from audit_resources import audit as audit_resources
@@ -19,6 +20,21 @@ from pack_layouts import pack as pack_layouts
 from reuse_game_logic import pack as reuse_logic,replace_function
 from pack_ui_font import bake as bake_ui_font
 from pack_calculations import pack as pack_calculations
+def option(name, default):
+    values=[arg.split('=',1)[1] for arg in sys.argv if arg.startswith(name+'=')]
+    return values[-1] if values else default
+
+png_release='--png-release' in sys.argv
+if png_release and '--release-no-menu' not in sys.argv:sys.argv.append('--release-no-menu')
+script_codec=option('--script-codec','bpe-programs' if png_release else 'bpe')
+binding_codec=option('--binding-codec','plain' if png_release else 'lz')
+literal_codec=option('--literal-codec','plain' if png_release else 'lz')
+dictionary_pairs=int(option('--dictionary-pairs','96' if png_release else '2600'))
+calculation_saving=int(option('--calculation-saving','24' if png_release else '1'))
+if calculation_saving<1:raise SystemExit('Calculation saving must be positive')
+if dictionary_pairs<0 or dictionary_pairs>2600:raise SystemExit('Dictionary pair limit must be 0..2600')
+if script_codec not in ('bpe','bpe-programs','plain') or binding_codec not in ('lz','plain') or literal_codec not in ('lz','plain'):
+    raise SystemExit('Unknown script, binding or literal codec')
 ROOT=Path(__file__).resolve().parents[2]
 src=ROOT/'src'; tmp=ROOT/'tmp'
 release_no_menu='--release-no-menu' in sys.argv
@@ -30,7 +46,13 @@ release_no_achievements='--release-no-achievements' in sys.argv
 if release_no_achievements and not release_trim:
     raise SystemExit('--release-no-achievements requires --release-trim-transition')
 if release_trim:
-    tmp=tmp/('png-release-no-menu' if release_no_menu else 'png-release-transition-no-achievements' if release_no_achievements else 'png-release-transition')
+    tmp=tmp/('png-release' if png_release else 'png-release-no-menu' if release_no_menu else 'png-release-transition-no-achievements' if release_no_achievements else 'png-release-transition')
+    tmp.mkdir(parents=True,exist_ok=True)
+    if '--candidate-only' not in sys.argv:sys.argv.append('--candidate-only')
+candidate_dir=option('--candidate-dir','')
+if candidate_dir:
+    tmp=Path(candidate_dir).resolve()
+    if not tmp.is_relative_to(ROOT/'tmp'):raise SystemExit('Candidate directory must be inside workspace tmp/')
     tmp.mkdir(parents=True,exist_ok=True)
     if '--candidate-only' not in sys.argv:sys.argv.append('--candidate-only')
 if not any(flag in sys.argv for flag in ('--legacy-level12','--single-cart','--split-level3')):
@@ -356,7 +378,7 @@ if release_trim:
     lua=trim_transition(lua)
     if release_no_achievements:
         from release_trim import trim_achievement_ui
-        lua=trim_achievement_ui(lua)
+        lua=trim_achievement_ui(lua,include_menu=not release_no_menu)
     if release_no_menu:
         from release_trim import trim_menu
         lua=trim_menu(lua,(src/'game/main_menu.lua').read_text(encoding='utf-8-sig'))
@@ -392,9 +414,13 @@ lua=lua.replace('function iteration_draw()\n','function iteration_draw()\n if sc
 lua=lua.replace('function _update()', 'function base_update()').replace('function _draw()', 'function base_draw()')+'\nfunction _update() poke(0x5f30,1) if main_menu then menu_update() else iteration_update() end save_progress() achievement_step() storage_flush() end\nfunction _draw() poke(0x5f30,1) if main_menu then menu_cached_draw() else iteration_draw() end achievement_draw() end\n'
 if release_no_menu:
     lua=lua.replace('if main_menu then menu_update() else iteration_update() end','iteration_update()').replace('if main_menu then menu_cached_draw() else iteration_draw() end','iteration_draw()')
+    lua=lua.replace('storage_flush()', '')
 lua=lua.replace('sfx(23,3)', 'sfx(23,3,0,4)')
 if release_no_achievements:
     lua=lua.replace('achievement_step()', '').replace('achievement_draw()', '')
+if png_release:
+    from release_trim import trim_save
+    lua=trim_save(lua)
 # Remove source helpers no longer reachable after the shared implementations.
 while True:
     unused=[]
@@ -478,7 +504,7 @@ if '--calculation-plans' in sys.argv:
     from pack_calls import pack as pack_calls
     lua,call_count=pack_calls(lua)
     print("Shared call programs:",call_count)
-    lua,calculations=pack_calculations(lua)
+    lua,calculations=pack_calculations(lua,minimum_saving=calculation_saving)
     for name,original in protected.items():
         lua=lua.replace('function '+name+'(a,b) return nil end\n',original)
     print('Shared calculation programs:',calculations)
@@ -528,6 +554,7 @@ for name in public:
 (tmp/'game-identifiers.json').write_text(json.dumps(identifiers))
 (tmp/'game-symbols.json').write_text(json.dumps(short))
 from pack_level3_resources import compress
+(tmp/'before-script-codecs.lua').write_text(lua,encoding='utf-8')
 for name in ('calculate','compute','draw_plan','execute'):
     alias=short.get(name,name)
     pattern_data=re.compile(r'\b'+alias+r'\(("(?:\\.|[^"\\])*")')
@@ -536,15 +563,15 @@ for name in ('calculate','compute','draw_plan','execute'):
         if '~' in data:return m[0]
         packed=compress(data)
         return alias+'('+json.dumps(packed) if len(packed)<len(data) else m[0]
-    lua=pattern_data.sub(compact_data,lua)
+    if literal_codec=='lz':lua=pattern_data.sub(compact_data,lua)
 from pack_scripts import pack as pack_scripts
-lua=pack_scripts(lua,[short.get(n,n) for n in ('calculate','compute','execute','dialog_rows')],short.get('unpack_text','unpack_text'),identifiers.get('pixel_alphabet','pixel_alphabet'),identifiers.get('calculation_literals','calculation_literals'),identifiers.get('pixel_lookup','pixel_lookup'))
+lua=pack_scripts(lua,[short.get(n,n) for n in ('calculate','compute','execute','dialog_rows')],short.get('unpack_text','unpack_text'),identifiers.get('pixel_alphabet','pixel_alphabet'),identifiers.get('calculation_literals','calculation_literals'),identifiers.get('pixel_lookup','pixel_lookup'),programs_only=script_codec!='bpe',pair_limit=0 if script_codec=='plain' else dictionary_pairs)
 from audit_programs import audit as audit_programs
 program_audit=audit_programs(lua)
 (tmp/'program-audit.json').write_text(json.dumps(program_audit,indent=2),encoding='utf-8')
 print('Packed program reference audit:',program_audit)
 from pack_bindings import pack as pack_bindings,optimal_chunk
-lua,bindings=pack_bindings(lua,[short.get("start_round","start_round")])
+lua,bindings=pack_bindings(lua,[short.get("start_round","start_round")],codec=binding_codec)
 print('Shared forwarding bindings:',bindings)
 lua,art,rom_manifest=pack_rom(lua,rom_art)
 # Preserve the exact literal order, but avoid one Lua token per pool entry.
@@ -560,7 +587,7 @@ if pool:
         replacement=pool_name+'=split('+json.dumps(joined,ensure_ascii=False)+',"\\t",false)'
         from pack_level3_resources import compress
         marker=next((c for c in ('"','\u3055','\u30bb') if c not in joined),None)
-        if marker:
+        if marker and literal_codec=='lz':
             # Three printable ASCII characters encode distance and length.
             # This avoids five hex digits per reference in a prose-heavy pool.
             seen={};matches=[]
@@ -604,7 +631,7 @@ if pool:
 
 # Forwarding rows can reuse the literal pool's compact LZ decoder.
 forwarding=re.search(r'for d in all\(\{([^\n]+)\}\) do',lua)
-if forwarding and 'function _lp(' in lua:
+if forwarding and 'function _lp(' in lua and binding_codec=='lz':
     chunks=[]
     for quoted in re.findall(r'"(?:\\.|[^"\\])*"',forwarding[1]):
         encoded=json.loads(quoted);parts=encoded.split('"');data=parts[0]
@@ -737,11 +764,35 @@ def raw_long_literal(m):
     return '['+fence+'['+value+']'+fence+']'
 lua=re.sub(r'"(?:\\.|[^"\\])*"',raw_long_literal,lua)
 candidate.write_text(head+lua+'\n'+art+'\n'+audio,encoding='utf-8')
-resource_audit=audit_resources(candidate,tmp/'game-identifiers.json')
+resource_audit=audit_resources(candidate,tmp/'game-identifiers.json',include_menu=not release_no_menu)
 (tmp/'resource-audit.json').write_text(json.dumps(resource_audit,indent=2),encoding='utf-8')
 tokens,characters=token_count(candidate,tmp)
+from cart_capacity import measure
+capacity=measure(candidate)
+capacity.update(tokens=tokens,token_limit=8192)
+capacity_ok=tokens<=8192 and capacity['characters']<=65535
+report={
+    'candidate':str(candidate.relative_to(ROOT)),
+    'source_sha256':hashlib.sha256(candidate.read_bytes()).hexdigest(),
+    'capacity':capacity,
+    'program_reference_audit':program_audit,
+    'source_resource_round_trip':resource_audit,
+    'rom_resources':rom_manifest,
+    'codecs':{'scripts':script_codec,'bindings':binding_codec,'literals':literal_codec,
+              'dictionary_pairs':dictionary_pairs,'calculation_saving':calculation_saving},
+    'release_profile':'png' if png_release else 'no-menu' if release_no_menu else 'transition-no-achievements' if release_no_achievements else 'transition' if release_trim else 'full',
+    'persistent_save':not png_release,
+    'runtime_tests_run':False,
+    'gameplay_launched':False,
+    'removed_features':(['custom_menu','achievement_ui','level4_to_5_animation'] if release_no_menu else [])+(['persistent_save'] if png_release else []),
+    'status':'capacity_exceeded' if not capacity_ok or png_release and capacity['compressed_over_limit'] else 'built',
+}
+(tmp/'build-report.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
+print(f"Capacity: {tokens}/8192 tokens, {capacity['characters']}/65535 characters, {capacity['compressed_bytes']}/{capacity['compressed_limit']} compressed bytes.")
 if tokens>8192 or characters>65535:
     raise SystemExit(f'Build rejected: {tokens}/8192 tokens, {characters}/65535 characters. Previous game preserved.')
+if png_release and capacity['compressed_over_limit']:
+    raise SystemExit('PNG build rejected: compressed capacity exceeded. Previous game preserved.')
 if '--skip-runtime-check' not in sys.argv:
     # Execute the actual compiled candidate, including its unchanged initialization.
     # Source-only fixtures cannot detect mistakes introduced by packing transforms.
@@ -756,7 +807,7 @@ if '--skip-runtime-check' not in sys.argv:
     (tmp/'built-level2-startup-output.txt').write_text(runtime_log,encoding='utf-8')
     if 'RUNNING:' not in runtime_log or 'error' in runtime_log.lower() or 'program too large' in runtime_log or 'out of memory' in runtime_log:
         raise SystemExit('Build rejected: compiled second-level startup failed. Previous game preserved.\n'+runtime_log)
-publish={src/('carts/'+name+'.p8'):candidate.read_bytes() for name in ('practice','level2_preview','level3_preview','level5_preview')}
+publish={src/('carts/'+name+'.p8'):candidate.read_bytes() for name in ('Gravity Lab','level2_preview','level3_preview','level5_preview')}
 def fixture_lua(code, init):
     a=code.index('function _init()')
     b=code.index('function '+short.get('start_round','start_round')+'()',a)

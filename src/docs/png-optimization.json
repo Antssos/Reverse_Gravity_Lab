@@ -1,0 +1,188 @@
+{
+  "baseline_commit": "39e8ab3ed8a286b3d40bb795b3deb83078641a45",
+  "baseline_cart_sha256": "4f8961f11906237d7a5745b9d22f37a26f3abe962560bc730035ed1790cfb1a1",
+  "baseline_compressed_bytes": 50788,
+  "final_candidate_sha256": "37183ba7dc04274261522817ef1eeab34b60a23d7d21cdc1bd8765864b65918d",
+  "final_capacity": {
+    "compressed_bytes": 34242,
+    "compressed_limit": 15616,
+    "compressed_over_limit": 18626,
+    "characters": 61135,
+    "character_limit": 65535,
+    "tokens": 8162,
+    "token_limit": 8192
+  },
+  "game_source_sha256": {
+    "src\\game\\achievements.lua": "9f06442e4c8bf6743d03386189a24cc9ccd1322bc66871376573ef487fccc2dd",
+    "src\\game\\cinematic.lua": "37a4f992eaf73c0902eced297c09329b9abb402bcada7a53d125fbf9360d591c",
+    "src\\game\\ending_presentation.lua": "4afa2d9be2da057d63aff1164137534d0758dd8125326783911101942bf05ff7",
+    "src\\game\\industrial.lua": "96285f273db67faedbb704271c9feb371cb4ce77e93fdc3cae43ac9d04f7469b",
+    "src\\game\\lab_dialogue.lua": "aba8ac7bae67303f8209d9582425a38c743c75693e461ff6ed93e6536638e06f",
+    "src\\game\\level1.lua": "91cedecc21b9aad974c66039f27d2c602759b1bc6582511db1b0e51b295cdfe2",
+    "src\\game\\level2.lua": "8fd710c811cf4cbd579d6d75cdb87f780000c23d08cfe22c5372dd3066cfd3d7",
+    "src\\game\\level3.lua": "e387dea446d071a443931706eb4547e92594d8a131121e10d7f39787d08ae1c6",
+    "src\\game\\level3_art.lua": "711693b62fee7815201ff4a7f5d34ad094df99bb9b705e8d2f8b93c0a05ee507",
+    "src\\game\\level4.lua": "c0e4ce3a74277de89fac04c2491f72ae884eebdc894aca3f20629f9e151e239e",
+    "src\\game\\level5.lua": "fe1d4fbd93a70b50e257faab59ba2fed3e88f1c93a65f867ac0652da7cdf6766",
+    "src\\game\\main_menu.lua": "7889779aa6aabf104b115b13f539246179ee42eec4cc7200bc807a59a9104604",
+    "src\\game\\progression.lua": "fcc7d76dfd2854c6a21b3b40c0208c67d84afe1430febbb1049ba6c72945884a",
+    "src\\game\\resource_decode.lua": "d461bd703be31066a6f3ebc265f2d10664da5920318ce2e780feed1bed6f3347",
+    "src\\game\\skip_units.lua": "3b9413a511f56c3c8947a3e2fe225ae01442f445ade72e94b12347741542cafb",
+    "src\\game\\story_scenes.lua": "84228ffd364f29f32b51159df7bafd60addf1556e99860792c8176fe8feb4843",
+    "src\\game\\ui_prompts.lua": "321da9d2ff14d02305c28b1384cc02724d59c79585c522de15919d63fbe95784",
+    "src\\game\\warehouse_story.lua": "47bd716977a3867979f00c3887cd2af44913381b65ba15ac06b24a930d3305fe"
+  },
+  "game_source_files_unchanged": true,
+  "audio_rom_exact": true,
+  "cover_exact": true,
+  "persistent_save": false,
+  "runtime_tests_run": false,
+  "gameplay_launched": false,
+  "status": "capacity_exceeded",
+  "trials": [
+    {
+      "name": "plain scripts",
+      "persistent_save": true,
+      "tokens": 7220,
+      "characters": 105533,
+      "compressed_bytes": 36157
+    },
+    {
+      "name": "plain scripts with inner LZ",
+      "persistent_save": true,
+      "tokens": 7314,
+      "characters": 74848,
+      "compressed_bytes": 46916
+    },
+    {
+      "name": "program dictionary 128",
+      "persistent_save": true,
+      "tokens": 7360,
+      "characters": 61964,
+      "compressed_bytes": 36181
+    },
+    {
+      "name": "program dictionary 128, calculation saving 8",
+      "persistent_save": true,
+      "tokens": 7683,
+      "characters": 61012,
+      "compressed_bytes": 35835
+    },
+    {
+      "name": "no save, native arithmetic",
+      "persistent_save": false,
+      "tokens": 8383,
+      "characters": 59426,
+      "compressed_bytes": 34291
+    },
+    {
+      "name": "no save, dictionary 128, calculation saving 16",
+      "persistent_save": false,
+      "tokens": 8039,
+      "characters": 59744,
+      "compressed_bytes": 34709
+    },
+    {
+      "name": "no save, dictionary 96, calculation saving 24",
+      "persistent_save": false,
+      "tokens": 8162,
+      "characters": 61135,
+      "compressed_bytes": 34242
+    }
+  ],
+  "full_build_compatibility": {
+    "candidate": "tmp\\full-compatibility\\game-build.p8",
+    "source_sha256": "23c30b508bcbfb289a5e7683d42b53f5e541adba76362fa1061a30ff1b1da85b",
+    "capacity": {
+      "characters": 65349,
+      "character_limit": 65535,
+      "compressed_bytes": 50802,
+      "compressed_limit": 15616,
+      "compressed_over_limit": 35186,
+      "compression": "Shrinko8 PXA",
+      "tokens": 8150,
+      "token_limit": 8192
+    },
+    "program_reference_audit": {
+      "programs_inspected": 538,
+      "distinct_call_targets": 285,
+      "unresolved_calls": []
+    },
+    "source_resource_round_trip": {
+      "base_sprite": {
+        "nibbles": 16384,
+        "exact": true,
+        "sha256": "d8854a1019d0cc83d22d03a44a82c28373163bb77c11d81a4263321781f62ca1"
+      },
+      "base_map": {
+        "nibbles": 8192,
+        "exact": true,
+        "sha256": "ab8338f2a7f02fc4978731f015cd6966c0326bdad08ae3ce0efc8e8339bc76b5"
+      },
+      "ending_cg": {
+        "nibbles": 16384,
+        "exact": true,
+        "sha256": "e2b38adcbfabe948a54fe0b6fdbb2b8405211b66d150e8adfd674bd46c9a1692"
+      },
+      "menu_routes": {
+        "nodes": 34,
+        "exact": true,
+        "sha256": "59fe3eaf36dbd3755712df50b67adc1f265878e33a3a9645d8ef480c3b46f8d2"
+      }
+    },
+    "rom_resources": {
+      "bytes": 12499,
+      "streams": [
+        {
+          "offset": 0,
+          "bytes": 3338,
+          "encoded_sha256": "8e00b36ddf479bffbb05cd046280f0e7ab8a935d5d220d82b22a260b9066109a"
+        },
+        {
+          "offset": 3338,
+          "bytes": 2888,
+          "encoded_sha256": "a6e95a11895e88a04e56bb26927af21417894a56bf71c107c5397dc6aa28a538"
+        },
+        {
+          "offset": 6226,
+          "bytes": 2828,
+          "encoded_sha256": "eb12d5a77e06befcce29874cfc2f1f013f9540611652d9ffc094a7d735af3c1b"
+        },
+        {
+          "offset": 9054,
+          "bytes": 2000,
+          "encoded_sha256": "0522f26812bd1a5f208522c6346a091ae562d461716aeccfa9ec45bed1181241"
+        },
+        {
+          "offset": 11054,
+          "bytes": 1223,
+          "encoded_sha256": "53b23f495bee140a69cf8da5680ec816fac6b88a699cdce1c2eab90c7ce1112d"
+        },
+        {
+          "offset": 12277,
+          "bytes": 130,
+          "encoded_sha256": "c9ec2768e0c5785162966eddb9407c5242bf082f28cc6c1dfa9102b4b3c1efa9"
+        },
+        {
+          "offset": 12407,
+          "bytes": 92,
+          "encoded_sha256": "52f66bdddbfcdef4842e63f9d0b4e7c0ec50cd80133e27a1e61cf011c3c0c6f8"
+        }
+      ],
+      "code_characters_saved": 12425
+    },
+    "codecs": {
+      "scripts": "bpe",
+      "bindings": "lz",
+      "literals": "lz",
+      "dictionary_pairs": 2600,
+      "calculation_saving": 1
+    },
+    "release_profile": "full",
+    "persistent_save": true,
+    "runtime_tests_run": false,
+    "gameplay_launched": false,
+    "removed_features": [],
+    "status": "built"
+  }
+}

@@ -1,6 +1,6 @@
 # 源码与构建
 
-当前正式游戏为单个[carts/practice.p8](carts/practice.p8)。关卡预览共用同一编译结果，以启动参数选择关卡；collector与二三关桥接预览只替换初始化入口。原CG[carts/walle_eva_creation.p8](carts/walle_eva_creation.p8)保留原路径。
+当前正式游戏为单个[carts/Gravity Lab.p8](<carts/Gravity Lab.p8>)。关卡预览共用同一编译结果，以启动参数选择关卡；collector与二三关桥接预览只替换初始化入口。原CG[carts/walle_eva_creation.p8](carts/walle_eva_creation.p8)保留原路径。
 
 | 目录 | 内容 |
 |---|---|
@@ -25,3 +25,15 @@ ROM资源容器使用原精灵和地图的12KiB空间。原素材先编码到容
 P入口为`skip_update()`，普通流程与快进共用完成回调；结局入口为`ending_enter(name)`，统一转入`ending_present_begin`。内部接口见[结局呈现](docs/结局呈现.md)与[收尾方案](../plan/1015收尾迭代.md)。
 
 旧版本的测试记录只说明当时产物，不验证本轮版本。[当前构建清单](docs/current-build.json)记录静态结果；[历史五关验收](docs/archive/1014-validation/FIVE_LEVEL_VALIDATION.md)完整保留原日志和截图。
+
+## PNG 发行候选
+
+```powershell
+python src/tools/export_release.py --profile png
+```
+
+PNG 配置保留五关、全部对白与三结局，移除自定义菜单、成就界面、四到五关转场动画及存档。每次启动从第一关开始，结局信件关闭后按 F 重新开始。普通构建保留存档。
+
+候选位于 `tmp/png-release/game-build.p8`。导出工具显式选择配置，核对报告与候选摘要，并检查 token、字符数和压缩字节。全部达标后才写入 `src/carts/Gravity Lab.p8.png`；普通 `.p8` 卡带保持原样。`--profile full` 用完整内容构建独立候选；`--no-build` 复核已构建的所选配置。
+
+压缩测量需要 Shrinko8 源码，默认位置为 `tmp/shrinko8`；可用 `SHRINKO8_DIR` 指定构建依赖，导出时可传入 `--shrinko8-dir`。具体结果见 [PNG 精简记录](docs/png-release.md)。

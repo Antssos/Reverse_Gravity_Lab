@@ -106,7 +106,7 @@ class Compiler:
         OPCODES.add(op)
         return a+b+['4|'+op+'|2']
 
-def pack(code):
+def pack(code,minimum_saving=1):
     # Preserve operators referenced by previously emitted cold programs.
     tokens=[(m[0],m.start(),m.end()) for m in LEX.finditer(code) if not m[0].startswith('--')]
     out=[];position=0;i=0;groups=0
@@ -140,7 +140,7 @@ def pack(code):
             replacement='calculate('+json.dumps(payload)+(','+','.join(compiler.vars) if compiler.vars else '')+')'
             original_cost=sum(1 for t,_,_ in tokens[start:parser.i] if t not in ('.',',',')',']'))
             cost=3+sum(len(LEX.findall(v))-v.count('.') for v in compiler.vars)
-            if original_cost<=cost or not any(t[0] in PRECEDENCE or t[0].endswith('=') and t[0]!='=' for t in tokens[start:parser.i]):raise ValueError('No saving')
+            if original_cost-cost<minimum_saving or not any(t[0] in PRECEDENCE or t[0].endswith('=') and t[0]!='=' for t in tokens[start:parser.i]):raise ValueError('No saving')
             out.extend((code[position:tokens[start][1]],replacement));position=end;i=parser.i;groups+=1
         except (ValueError,IndexError,TypeError,json.JSONDecodeError):i=start+1
     out.append(code[position:]);code=''.join(out)
@@ -158,7 +158,7 @@ def pack(code):
             cost=sum(1 for t,_,_ in tokens[i+1:parser.i] if t not in ('.',',',')',']'))
             script=';'.join(compiler.emit(expression))
             newcost=3+sum(len(LEX.findall(v))-v.count('.') for v in compiler.vars)
-            if cost<=newcost:continue
+            if cost-newcost<minimum_saving:continue
             replacement='compute('+json.dumps(script)+(','+','.join(compiler.vars) if compiler.vars else '')+')'
             first=tokens[i+1][1];last=tokens[parser.i-1][2]
             out.extend((code[position:first],replacement));position=last;groups+=1
@@ -174,7 +174,7 @@ def pack(code):
             cost=sum(1 for t,_,_ in tokens[i:parser.i] if t not in ('.',',',')',']'))
             script=';'.join(compiler.emit(expression))
             newcost=3+sum(len(LEX.findall(v))-v.count('.') for v in compiler.vars)
-            if cost<=newcost:continue
+            if cost-newcost<minimum_saving:continue
             replacement='compute('+json.dumps(script)+(','+','.join(compiler.vars) if compiler.vars else '')+')'
             last=tokens[parser.i-1][2]
             out.extend((code[position:start],replacement));position=last;groups+=1
@@ -208,7 +208,7 @@ def pack(code):
             cost=sum(1 for t,_,_ in tokens[first:last] if t not in ('.',',',')',']'))
             script=';'.join(compiler.emit(expression))
             newcost=3+sum(len(LEX.findall(v))-v.count('.') for v in compiler.vars)
-            if cost<=newcost:continue
+            if cost-newcost<minimum_saving:continue
             replacement='compute('+json.dumps(script)+(','+','.join(compiler.vars) if compiler.vars else '')+')'
             out.extend((code[position:start],replacement));position=end;groups+=1
         except (ValueError,IndexError,TypeError,json.JSONDecodeError):continue
@@ -223,7 +223,7 @@ def pack(code):
             cost=sum(1 for t,_,_ in tokens[i+3:parser.i] if t not in ('.',',',')',']'))
             script=';'.join(compiler.emit(expression))
             newcost=3+sum(len(LEX.findall(v))-v.count('.') for v in compiler.vars)
-            if cost<=newcost:continue
+            if cost-newcost<minimum_saving:continue
             replacement='compute('+json.dumps(script)+(','+','.join(compiler.vars) if compiler.vars else '')+')'
             first=tokens[i+3][1];last=tokens[parser.i-1][2]
             out.extend((code[position:first],replacement));position=last;groups+=1

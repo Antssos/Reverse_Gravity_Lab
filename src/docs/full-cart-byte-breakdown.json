@@ -1,64 +1,64 @@
 {
-  "full_cart": "src\\carts\\practice.p8",
-  "full_cart_sha256": "3834e81d33151578fddca1f1ab5b15592a2c5e88c70050409ca4aa839d3f15d9",
-  "pico8_code_bytes": 65343,
-  "utf8_p8_file_bytes": 168353,
-  "compressed_code_bytes": 51237,
+  "full_cart": "src\\carts\\Gravity Lab.p8",
+  "full_cart_sha256": "4f8961f11906237d7a5745b9d22f37a26f3abe962560bc730035ed1790cfb1a1",
+  "pico8_code_bytes": 65273,
+  "utf8_p8_file_bytes": 164177,
+  "compressed_code_bytes": 50788,
   "compressed_code_limit": 15616,
-  "compressed_over_limit": 35621,
+  "compressed_over_limit": 35172,
   "compressed_source_breakdown": [
     {
       "category": "forwarding_programs",
-      "source_bytes": 20143,
-      "compressed_attributed_bytes": 19389,
-      "compressed_share_percent": 37.84
+      "source_bytes": 21090,
+      "compressed_attributed_bytes": 20120,
+      "compressed_share_percent": 39.62
     },
     {
       "category": "shared_literal_pool",
-      "source_bytes": 12094,
-      "compressed_attributed_bytes": 11577,
-      "compressed_share_percent": 22.59
+      "source_bytes": 12142,
+      "compressed_attributed_bytes": 11419,
+      "compressed_share_percent": 22.48
     },
     {
       "category": "native_lua",
-      "source_bytes": 20081,
-      "compressed_attributed_bytes": 8637,
-      "compressed_share_percent": 16.86
+      "source_bytes": 19466,
+      "compressed_attributed_bytes": 8342,
+      "compressed_share_percent": 16.43
     },
     {
       "category": "script_dictionary",
-      "source_bytes": 5522,
-      "compressed_attributed_bytes": 5720,
-      "compressed_share_percent": 11.16
+      "source_bytes": 4808,
+      "compressed_attributed_bytes": 4936,
+      "compressed_share_percent": 9.72
     },
     {
       "category": "other_packed_programs",
-      "source_bytes": 5206,
-      "compressed_attributed_bytes": 4149,
-      "compressed_share_percent": 8.1
+      "source_bytes": 5399,
+      "compressed_attributed_bytes": 4179,
+      "compressed_share_percent": 8.23
     },
     {
       "category": "other_literals",
-      "source_bytes": 1465,
-      "compressed_attributed_bytes": 950,
-      "compressed_share_percent": 1.85
+      "source_bytes": 1536,
+      "compressed_attributed_bytes": 979,
+      "compressed_share_percent": 1.93
     },
     {
       "category": "pixel_dictionary",
       "source_bytes": 618,
       "compressed_attributed_bytes": 582,
-      "compressed_share_percent": 1.14
+      "compressed_share_percent": 1.15
     },
     {
       "category": "inline_image_streams",
       "source_bytes": 214,
-      "compressed_attributed_bytes": 224,
+      "compressed_attributed_bytes": 223,
       "compressed_share_percent": 0.44
     },
     {
       "category": "header_and_alignment",
       "source_bytes": 0,
-      "compressed_attributed_bytes": 9,
+      "compressed_attributed_bytes": 8,
       "compressed_share_percent": 0.02
     }
   ],
@@ -135,39 +135,6 @@
   ],
   "cart_format_capacity": 32768,
   "label_code_bytes": 0,
-  "profiles_vs_full": [
-    {
-      "profile": "full",
-      "tokens": 8087,
-      "characters": 65343,
-      "compressed_bytes": 51237,
-      "full_share_percent": 100.0,
-      "saved_vs_full": 0
-    },
-    {
-      "profile": "transition",
-      "tokens": 7490,
-      "characters": 62544,
-      "compressed_bytes": 49285,
-      "full_share_percent": 96.19,
-      "saved_vs_full": 1952
-    },
-    {
-      "profile": "transition-no-achievements",
-      "tokens": 7466,
-      "characters": 61097,
-      "compressed_bytes": 47726,
-      "full_share_percent": 93.15,
-      "saved_vs_full": 3511
-    },
-    {
-      "profile": "no-menu",
-      "tokens": 7406,
-      "characters": 55279,
-      "compressed_bytes": 42130,
-      "full_share_percent": 82.23,
-      "saved_vs_full": 9107
-    }
-  ],
+  "profiles_vs_full": [],
   "runtime_tests_run": false
 }
