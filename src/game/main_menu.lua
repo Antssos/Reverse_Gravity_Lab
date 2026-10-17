@@ -43,7 +43,7 @@ end
 
 -- Directory cursor and records are written only when their values change.
 function save_progress()
- if not save_ready then return end
+ if not save_ready or main_menu then return end
  local picked,expired=0,0
  for i=1,4 do
   if run.picked[i] then picked+=2^(i-1) end
@@ -94,6 +94,16 @@ function menu_start(resume,n)
  f_before=true reward_f=true interact_before=true scene_f=true
 end
 
+function directory_reset()
+ menu_start(false,1)
+ save_ready=false menu_begin() save_ready=true
+ for i=0,8 do dset(i,0) end
+ dset(0,103) dset(1,1) dset(5,1)
+ dset(31,0) dset(32,0)
+ achievement_queue={} achievement_toast=nil
+ main_menu=1 menu_open=true flow_prepare() menu_dirty=true
+end
+
 function menu_pressed(key)
  local down=stat(28,key) local next=menu_keys[key]
  local fire=down and (not next or key!=9 and key!=19 and time()>=next)
@@ -114,7 +124,9 @@ function menu_update()
  local p=menu_pressed(19)
  if p and menu_open and main_menu%3==1 then
   if menu_toggle and time()<menu_toggle then
-   menu_toggle=nil dset(6,dget(6)==6 and -1 or 6)
+   menu_toggle=nil
+   if dget(6)!=6 and dget(5)<=2 then dset(6,6)
+   else directory_reset() return end
    local selected=flow flow_prepare() flow=selected menu_dirty=true
   else menu_toggle=time()+0.3 end
  end
@@ -189,7 +201,7 @@ end
 -- x, y, parent, entry chapter, glyph, label, entry action, action argument, optional achievement ID.
 function flow_prepare()
  flow_nodes=dialog_rows("24|60|0|1|1|L10 : MODERN TIMES|0|0;70|60|1|1|D11|D11 : CLOCK IN|12|intro;112|60|2|1|M11|M11 : THE DAILY GRIND|13|1;154|60|3|1|D12|D12 : NEXT IN LINE|12|delivery;196|60|4|1|M12|M12 : DELIVERY CIRCUIT|13|2;238|60|5|1|D13|D13 : A FAULT IN THE LINE|1|0;288|60|6|2|2|L20 : NEWTON'S ERROR|0|1;318|88|7|2|G10|G10 : ENTANGLEMENT|2|1;338|60|7|2|M21|M21 : ZERO-POTENTIAL POINT|13|1;388|60|9|2|D21|D21 : AN INVITATION|5|0;388|32|10|2||A05 : NINE TO FIVE|11|0|5;438|60|10|3|3|L30 : THE WILD HUNT|0|0;488|60|12|3|D31|D31 : A VOICE IN THE STATIC|13|0;513|88|13|3|G20|G20 : A NARROWER PATH|2|2;538|60|13|3|M31|M31 : THE PREY TURNS|13|1;580|60|15|3|D32|D32 : THE WHITE STAG|4|0;622|60|16|3|M32|M32 : THE GATE UNSEALED|13|2;664|60|17|3|C31|C31 : THE LAST CROSSROADS|5|0;714|60|18|4|4|L40 : INTO THE ABYSS|0|0;764|60|19|4|D41|D41 : A VOW AGAINST THE WORLD|13|0;789|88|20|4|G30|G30 : THE UNBEARABLE WEIGHT OF BEING|2|3;814|60|20|4|M41|M41 : FORTUNE'S WHEEL|13|1;856|60|22|4|D42|D42 : A VOICE FROM THE ABYSS|6|0;906|60|23|5|5|L50 : THE RED KING'S ENDGAME|0|0;956|60|24|5|D51|D51 : WHITE TO MOVE|7|0;981|88|25|5|G40|G40 : THE LAST GAMBIT|2|4;1006|60|25|5|M51|M51 : THE OPENING|13|1;1048|60|27|5|M52|M52 : NO SAFE SQUARE|8|1;1090|60|28|5|D53|D53 : CASTLING|9|Terra;1090|88|28|5|D54|D54 : FIREFLY|9|Sol;664|32|18|3||A01 : MARE TRANQUILLITATIS|11|Luna|1;1132|60|29|5||A02 : TERRA INCOGNITA|11|Terra|2;1132|88|30|5||A03 : THE SUN ALSO RAISE|11|Sol|3;1188|60|32|5||A04 : THE UNDELIVERED|11|Letter|4")
- local unlocked=dget(6)==6 and 34 or dget(6)==-1 and 0 or dget(5)
+ local unlocked=dget(6)==6 and 34 or dget(5)
  flow_width=128
  for i=1,#flow_nodes do
   local n=flow_nodes[i]
