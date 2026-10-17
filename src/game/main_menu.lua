@@ -101,7 +101,7 @@ function menu_update()
   if flow_confirm and time()>flow_confirm then
    flow_confirm=nil
    if main_menu==4 then
-    if photo<=#achievement_arts then main_menu=1 flow_prepare() flow=#flow_nodes-#achievement_arts+photo end
+    if photo<6 then main_menu=1 flow_prepare() flow=ord("ABCD,",photo)-33 end
    elseif flow_nodes[flow][10] or flow_nodes[flow][7]==11 then flow_enter() end
   elseif f then
    if flow_confirm then
@@ -111,7 +111,7 @@ function menu_update()
      for reset=0,7 do dset(reset,0) end
      dset(31,0) dset(32,0) achievement_queue={} achievement_toast=nil
      menu_start(false,1) menu_begin() main_menu=tab menu_open=1
-    else dset(6,6) dset(31,2^#achievement_arts-1) dset(32,7) end
+    else dset(6,6) dset(31,31) dset(32,7) end
     local selected=flow flow_prepare() flow=selected
    else flow_confirm=time()+0.3 end
   end
@@ -152,7 +152,7 @@ end
 
 -- x, y, parent, entry chapter, glyph, label, entry action, action argument, optional achievement ID.
 function flow_prepare()
- flow_nodes=dialog_rows("24|60|0|1|1|L1.0 : MODERN TIMES|0|0;70|60|1|1|D1.1|D1.1 : CLOCK IN|12|intro;112|60|2|1|M1.1|M1.1 : THE DAILY GRIND|13|1;154|60|3|1|D1.2|D1.2 : NEXT IN LINE|12|delivery;196|60|4|1|M1.2|M1.2 : DELIVERY CIRCUIT|13|2;238|60|5|1|D1.3|D1.3 : A FAULT IN THE LINE|1|0;288|60|6|2|2|L2.0 : NEWTON'S ERROR|0|1;318|88|7|2|G1|G1.0 : ENTANGLEMENT|2|1;338|60|7|2|M2.1|M2.1: ZERO-POTENTIAL POINT|13|1;388|60|9|3|3|L3.0 : THE WILD HUNT|0|0;438|60|10|3|D3.1|D3.1: A VOICE IN THE STATIC|13|0;463|88|11|3|G2|G2.0 :A NARROWER PATH|2|2;488|60|11|3|M3.1|M3.1 :THE PREY TURNS|13|1;530|60|13|3|D3.2|D3.2 : THE WHITE STAG|4|0;572|60|14|3|M3.2|M3.2 : THE GATE UNSEALED|13|2;614|60|15|3|C3.1|C3.1 : THE LAST CROSSROADS|5|0;664|60|16|4|4|L4.0 : INTO THE ABYSS|0|0;714|60|17|4|D4.1|D4.1 : A VOW AGAINST THE WORLD|13|0;739|88|18|4|G3|G3.0 : THE UNBEARABLE WEIGHT OF BEING|2|3;764|60|18|4|M4.1|M4.1 : FORTUNE'S WHEEL|13|1;806|60|20|4|D4.2|D4.2 : A VOICE FROM THE ABYSS|6|0;856|60|21|5|5|L5.0 : THE RED KING'S ENDGAME|0|0;906|60|22|5|D5.1|D5.1 : WHITE TO MOVE|7|0;931|88|23|5|G4|G4.0 : THE LAST GAMBIT|2|4;956|60|23|5|M5.1|M5.1 : THE OPENING|13|1;998|60|25|5|D5.2|D5.2 : CHECK|8|0;1040|60|26|5|M5.2|M5.2 : NO SAFE SQUARE|8|1;1082|60|27|5|D5.3|D5.3 : CASTLING|9|Terra;1082|88|27|5|D5.4|D5.4 : FIREFLY|9|Sol;614|32|16|3|A1|A01 : MARE TRANQUILLITATIS|11|Luna|1;1124|60|28|5|A2|A02 : TERRA INCOGNITA|11|Terra|2;1124|88|29|5|A3|A03 : THE SUN ALSO RAISE|11|Sol|3;1180|60|31|5|A4|A04 : THE UNDELIVERED|11|Letter|4")
+ flow_nodes=dialog_rows("24|60|0|1|1|L1.0 : MODERN TIMES|0|0;70|60|1|1|D1.1|D1.1 : CLOCK IN|12|intro;112|60|2|1|M1.1|M1.1 : THE DAILY GRIND|13|1;154|60|3|1|D1.2|D1.2 : NEXT IN LINE|12|delivery;196|60|4|1|M1.2|M1.2 : DELIVERY CIRCUIT|13|2;238|60|5|1|D1.3|D1.3 : A FAULT IN THE LINE|1|0;288|60|6|2|2|L2.0 : NEWTON'S ERROR|0|1;318|88|7|2|G1|G1.0 : ENTANGLEMENT|2|1;338|60|7|2|M2.1|M2.1: ZERO-POTENTIAL POINT|13|1;388|60|9|2|C2.1|C2.1 : INVITIATION|5|0;388|32|10|2||A05 : NINE TO FIVE|11|0|5;438|60|10|3|3|L3.0 : THE WILD HUNT|0|0;488|60|12|3|D3.1|D3.1: A VOICE IN THE STATIC|13|0;513|88|13|3|G2|G2.0 :A NARROWER PATH|2|2;538|60|13|3|M3.1|M3.1 :THE PREY TURNS|13|1;580|60|15|3|D3.2|D3.2 : THE WHITE STAG|4|0;622|60|16|3|M3.2|M3.2 : THE GATE UNSEALED|13|2;664|60|17|3|C3.1|C3.1 : THE LAST CROSSROADS|5|0;714|60|18|4|4|L4.0 : INTO THE ABYSS|0|0;764|60|19|4|D4.1|D4.1 : A VOW AGAINST THE WORLD|13|0;789|88|20|4|G3|G3.0 : THE UNBEARABLE WEIGHT OF BEING|2|3;814|60|20|4|M4.1|M4.1 : FORTUNE'S WHEEL|13|1;856|60|22|4|D4.2|D4.2 : A VOICE FROM THE ABYSS|6|0;906|60|23|5|5|L5.0 : THE RED KING'S ENDGAME|0|0;956|60|24|5|D5.1|D5.1 : WHITE TO MOVE|7|0;981|88|25|5|G4|G4.0 : THE LAST GAMBIT|2|4;1006|60|25|5|M5.1|M5.1 : THE OPENING|13|1;1048|60|27|5|D5.2|D5.2 : CHECK|8|0;1090|60|28|5|M5.2|M5.2 : NO SAFE SQUARE|8|1;1132|60|29|5|D5.3|D5.3 : CASTLING|9|Terra;1132|88|29|5|D5.4|D5.4 : FIREFLY|9|Sol;664|32|18|3||A01 : MARE TRANQUILLITATIS|11|Luna|1;1174|60|30|5||A02 : TERRA INCOGNITA|11|Terra|2;1174|88|31|5||A03 : THE SUN ALSO RAISE|11|Sol|3;1230|60|33|5||A04 : THE UNDELIVERED|11|Letter|4")
  local unlocked=dget(6)==6
  flow_width=128
  for i=1,#flow_nodes do
@@ -185,7 +185,8 @@ function flow_enter()
    if stage==1 and arg==2 then
     charge=level.capacity collection_guidance=true delivery_unlocked=true
    end
-   if stage==3 or stage==4 then warehouse_advance(true) warehouse_advance(true)
+   if stage==3 or stage==4 then
+    for i=1,stage==3 and 4 or 2 do warehouse_advance(true) end
     if stage==3 and arg==2 then
      frame=300 warehouse_eve_arrive() warehouse_advance(true) warehouse_advance(true)
     end
@@ -198,8 +199,12 @@ function flow_enter()
   if stage==5 then fifth_phase_pending=false end
  elseif k==4 then frame=300 warehouse_eve_arrive()
  elseif k==5 then
-  dialog=nil run.done[3]=true state="choice" choice=nil choice_ready=false
-  reload(0x3100,0x3100,0x1200) music(7,0,7)
+  dialog=nil choice=nil choice_ready=false
+  if stage==2 then state="lab_invite" deposited=lab.target music(-1)
+  else
+   run.done[3]=true state="choice"
+   reload(0x3100,0x3100,0x1200) music(7,0,7)
+  end
  elseif k==6 then run.seen.fourth_bridge=nil dialog=nil scene_begin("bridge",true)
  elseif k==7 then fifth_talk("intro")
  elseif k==8 or k==9 then
@@ -251,15 +256,15 @@ function flow_draw()
    if kind==11 and enabled then achievement_icon(n[9],x-8,y-7) end
    if c==7 then rect(x-w-3,y-h-3,x+w+3,y+h+3,10) end
   end
-  local text=not enabled and "?" or kind==0 and "LEVEL "..n[4] or kind==11 and "" or tostr(n[5])
+  local text=not enabled and "?" or kind==0 and "LEVEL "..sub(n[6],2,2) or kind==11 and "" or tostr(n[5])
   ui_text(text,x-#text*2,y-2,c)
   end
  end
  camera() clip()
  rectfill(flow_x/flow_width*128,105,(flow_x+128)/flow_width*128-1,106,5)
  local n=flow_nodes[flow]
- rectfill(1,108,126,116,1) line(1,108,1,116,10)
- ending_lines(n[10] and n[6] or "?",108,10,29,64)
+ rectfill(1,107,126,118,1)
+ ending_lines(n[10] and n[6] or "?",#n[6]>29 and 107 or 110,10,29,0)
  menu_back(menu_exit)
 end
 
@@ -274,10 +279,10 @@ function photo_draw()
   local c=i==photo and not menu_exit and 10 or 5
   rect(x,y,x+25,y+25,c) rect(x+1,y+1,x+24,y+24,c)
   rect(x+3,y+3,x+22,y+22,c)
-  if i<=#achievement_arts and band(dget(31),shl(1,i-1))!=0 then achievement_icon(i,x+5,y+5)
+  if i<6 and band(dget(31),shl(1,i-1))!=0 then achievement_icon(i,x+5,y+5)
   else ui_text("?",x+11,y+10,c) end
  end
- local unlocked=photo<=#achievement_arts and band(dget(31),shl(1,photo-1))!=0
+ local unlocked=photo<6 and band(dget(31),shl(1,photo-1))!=0
  rectfill(4,106,123,118,1) line(4,106,4,118,10)
  ui_text(unlocked and achievement_labels[photo] or "?",6,108,10)
  ui_text(unlocked and "RECORDED" or "NOT RECORDED",6,114,13)

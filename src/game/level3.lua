@@ -42,7 +42,7 @@ function start_third(seed)
  if not carry then music(0,0,7) end
  if bridge_age!=true then round_enter(3) end
  quad_phase(slots[1].craft,0)
- exit_floor=platforms[3] warehouse_talk(3,4) bridge_age=nil
+ exit_floor=platforms[3] warehouse_talk(1,4) bridge_age=nil
 end
 
 function quad_phase(c,clock)

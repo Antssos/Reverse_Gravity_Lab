@@ -95,16 +95,20 @@ function modal_popup(selected,letter,overlay,caption)
   if cx!=64 then ending_lines(letter,52,7,14,cx) end
   if caption and cx!=64 and main_menu>3 then choice_boxes(selected,"CONFIRM","BACK")
   else rect(cx-22,86,cx+21,94,12) ui_text("CONFIRM",cx-14,88,7) end
+ elseif state=="lab_invite" then
+  ui_text("INVITIATION",29,38,12)
+  ending_lines("WALLE, I found\na way out,\nwe, together!\nWill you come\nwith me?",45,7,14,51)
+  choice_boxes(selected,"ACCEPT","REJECT")
  elseif state=="choice" then
   ui_text("YOUR CHOICE?",22,42,7)
   choice_boxes(selected,"GET OUT","RETURN")
  else
   rectfill(22,41,28,47,9) rect(22,41,28,47,7)
   line(25,41,25,47,8) line(22,43,28,43,8)
-  ui_text("GIFT RECEIVED",30,42,7)
+  ending_lines("A MODEST\nOFFERING",38,7,14,51)
   local labels={"[50 CELLS]","[CELL BOUNCER]","[DEPLOYMENT]","[COLLECTOR]"}
   local title=labels[run.pending]
-  ui_text(title,51-#title*2,49,7)
+  ui_text(title,51-#title*2,56,7)
   choice_boxes(selected,"ACCEPT","REJECT")
  end
  if not letter then
@@ -325,5 +329,5 @@ end
 function gift_intro_done()
  gift_page=6
  player.x=recycler.x+recycler.w/2-player.w/2 player.vx=0 player.vy=0
- run.seen.gifts=true run.pending=1 state="delivery_wait" delivery_wait=30
+ run.seen.gifts=true run.pending=1 state="delivery_wait" delivery_wait=90
 end

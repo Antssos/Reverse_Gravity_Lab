@@ -145,7 +145,9 @@ function lab_unload()
  if charge==0 then return end
  deposited=min(lab.target,deposited+charge) charge=0
  sfx(23,3)
- if deposited>=lab.target then state="lab_invite" choice=1 interact_before=true music(-1) end
+ if deposited>=lab.target then
+  state="lab_invite" choice=nil choice_ready=false interact_before=true music(-1)
+ end
 end
 
 -- The surveillance feed is silent; its music transition stays at frame 180.
@@ -160,10 +162,11 @@ end
 function update_lab()
  if state=="lab_reject" then return end
  if state=="lab_invite" then
-  if key_pressed(4,"invite_a") then choice=1 end
-  if key_pressed(7,"invite_d") then choice=2 end
-  if f_pressed("interact_before") then
-   if choice==1 then lab_complete() else state="lab_reject" end
+  local a,d=stat(28,4),stat(28,7)
+  if not a and not d then choice_ready=true end
+  if choice_ready and a!=d then choice=a and 1 or 2 end
+  if f_pressed("interact_before") and choice then
+   if choice==1 then lab_complete() else state="lab_reject" achievement_unlock(5) end
   end
   return
  end
@@ -213,12 +216,9 @@ end
 
 function draw_lab()
  camera() pal()
- if state=="lab_reject" then cls(0) return end
+ if state=="lab_reject" then cls(7) ui_text("NINE TO FIVE",40,61,0) return end
  if state=="lab_invite" then
-  cls(0) rectfill(16,28,111,99,1) rect(16,28,111,99,12)
-  ui_text("INVITIATION",42,35,12)
-  ending_lines("WALLE, I found a way out, we, together! Will you come with me?",46,7,22)
-  choice_boxes(choice,"ACCEPT","REJECT")
+  cls(0) modal_popup(choice)
   pair_hint("Select",16,104) key_hint("F","Confirm",73,104)
   return
  end

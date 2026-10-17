@@ -184,7 +184,7 @@ function finish()
  if state!="play" then return end
  run.done[stage]=true
  if not run.seen.gifts then state="gift_intro" gift_age=0 gift_page=1 radio_begin() return end
- state="delivery_wait" delivery_wait=30
+ state="delivery_wait" delivery_wait=90
 end
 
 function begin_accident()
@@ -388,7 +388,7 @@ function update_accident()
   robot_entry_y=player.y-cam_y
  end
  if t==180 then music(7,1200,7) end
- if t==90 then
+ if t==180 then
   explosion_start(18)
  end
  step_particles(smoke,0)
@@ -422,7 +422,7 @@ function roof_flash(x)
 end
 function draw_accident()
  local t=accident_age
- if t<90 then
+ if t<180 then
   roof_flash(0)
  else
   rectfill(crack_x,0,crack_x+roof_blast_width-1,20,0)
@@ -431,7 +431,7 @@ function draw_accident()
    spr(196,x,12,4,2)
   end
   palt()
-  draw_explosion(17,t-90,20)
+  draw_explosion(17,t-180,20)
  end
 end
 
@@ -578,7 +578,7 @@ function _draw()
   camera() cls(0) ui_text("third",54,61,7)
   return
  end
- local shake=state=="accident" and accident_age>=90 and accident_age<115 and (frame%3-1) or 0
+ local shake=state=="accident" and accident_age>=180 and accident_age<205 and (frame%3-1) or 0
  if state=="accident" then dim_workshop() end
  camera(flr(cam_x)+shake,flr(cam_y))
  workshop()

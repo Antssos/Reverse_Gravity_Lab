@@ -524,8 +524,8 @@ if pool:
         if marker:
             # Three printable ASCII characters encode distance and length.
             # This avoids five hex digits per reference in a prose-heavy pool.
-            seen={};output=[];at=0
-            while at<len(joined):
+            seen={};matches=[]
+            for at in range(len(joined)):
                 best=distance=0
                 for previous in reversed(seen.get(joined[at:at+3],[])[-1024:]):
                     offset=at-previous
@@ -533,10 +533,19 @@ if pool:
                     size=0
                     while size<min(91,len(joined)-at) and joined[previous+size]==joined[at+size]:size+=1
                     if size>best:best,distance=size,offset
-                step=best if best>=5 else 1
-                output.append(marker+chr(35+distance//85)+chr(35+distance%85)+chr(35+best) if best>=5 else joined[at])
-                for index in range(at,at+step):seen.setdefault(joined[index:index+3],[]).append(index)
-                at+=step
+                matches.append((best,distance))
+                seen.setdefault(joined[at:at+3],[]).append(at)
+            costs=[0]*(len(joined)+1);choices=[None]*len(joined)
+            for at in range(len(joined)-1,-1,-1):
+                costs[at]=1+costs[at+1];choices[at]=(1,0)
+                best,distance=matches[at]
+                for size in range(5,best+1):
+                    if 4+costs[at+size]<costs[at]:costs[at]=4+costs[at+size];choices[at]=(size,distance)
+            output=[];at=0
+            while at<len(joined):
+                size,distance=choices[at]
+                output.append(marker+chr(35+distance//85)+chr(35+distance%85)+chr(35+size) if size>=5 else joined[at])
+                at+=size
             packed=''.join(output)
             parts=packed.split(marker);restored=parts[0]
             for part in parts[1:]:
