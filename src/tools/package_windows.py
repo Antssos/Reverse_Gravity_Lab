@@ -101,10 +101,19 @@ class Launcher {
     }
 }
 '''.replace('VERSION', version), encoding='utf-8')
+    from PIL import Image
+    palette = ['000000','1d2b53','7e2553','008751','ab5236','5f574f','c2c3c7','fff1e8',
+               'ff004d','ffa300','ffec27','00e436','29adff','83769c','ff77a8','ffccaa']
+    rows = cart.read_text(encoding='utf-8-sig').split('__label__\n')[1].split('__')[0].strip().splitlines()
+    cover = Image.new('RGB', (128, 128))
+    cover.putdata([tuple(bytes.fromhex(palette[int(pixel, 16)])) for row in rows for pixel in row])
+    icon = staging / 'game.ico'
+    cover.resize((256, 256), Image.Resampling.NEAREST).save(icon, sizes=[(16,16),(32,32),(48,48),(128,128),(256,256)])
+    cover.resize((512,512), Image.Resampling.NEAREST).save(ROOT / 'dist/game-icon.png')
     output = args.output.resolve()
     output.parent.mkdir(parents=True, exist_ok=True)
     compiler = Path(os.environ['WINDIR']) / 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
-    subprocess.run([str(compiler), '/nologo', '/target:winexe', '/optimize+',
+    subprocess.run([str(compiler), '/nologo', '/target:winexe', '/optimize+', f'/win32icon:{icon}',
                     '/reference:System.IO.Compression.dll', '/reference:System.Windows.Forms.dll',
                     f'/resource:{payload},payload', f'/out:{output}', str(source)], check=True)
     print(f'Packaged: {output} ({output.stat().st_size:,} bytes)')
