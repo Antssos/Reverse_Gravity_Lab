@@ -398,7 +398,9 @@ hot={}
 for name in ('bridge_tint','bridge_world','bridge_drones','bridge_drone','achievement_icon','menu_pressed','menu_bytes','decode_frame','fourth_fog','fourth_route','fifth_boss_hit','fifth_sprite','fifth_items','fifth_beam_draw','land_on','robot_turn','reverse_text','iteration_draw','cell_step','mini_world','mini_background','step_projectiles','hit_solid','collect_cell','burst','draw_charge','deployed_move','effect'):
     a=lua.index('function '+name+'(')
     m=re.search(r'\nfunction ',lua[a+1:]);b=a+1+m.start() if m else len(lua)
-    endfunc=lua.rfind('\nend',a,b)+4
+    endings=list(re.finditer(r'\nend(?=[ \t]*(?:\n|$))',lua[a:b]))
+    if not endings:raise ValueError('Missing function end: '+name)
+    endfunc=a+endings[-1].end()
     hot[name]=lua[a:endfunc]+'\n'
     lua=lua[:a]+'function '+name+'() end\n'+lua[endfunc:]
 lua=inline_config(reuse_aliases(lua)).replace("fifth_config={}","")
