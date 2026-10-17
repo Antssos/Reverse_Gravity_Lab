@@ -1,0 +1,12 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "运行完整游戏（PICO-8）",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "cmd /c src\\launchers\\run_game.cmd",
+      "cwd": "${workspaceFolder}"
+    }
+  ]
+}
