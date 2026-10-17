@@ -162,13 +162,15 @@ end
 
 -- Finish revealing the first view before the second half-turn and pullback.
 function scene_bridge_motion(s)
- integrate(player,0,s.step=="exit" and -0.018 or -0.006,1)
+ if s.step=="exit" or s.age<690 then
+  integrate(player,0,s.step=="exit" and -0.018 or -0.006,1)
+ else player.vy=0 end
  if s.step=="exit" then
   if player.y+16<cam_y then s.step="black" s.age=0 music(-1,500) end
   return
  end
  player.vy=max(-0.6,player.vy)
- s.zoom=s.age>=450 and min(1,0.25+(s.age-450)/120) or 1-min(0.75,max(0,s.age-180)/240)
+ s.zoom=s.age>=570 and min(1,0.25+(s.age-570)/120) or 1-min(0.75,max(0,s.age-180)/240)
  scene_pan(player.x+8-64/s.zoom,player.y+8-64/s.zoom)
  if s.age%2==0 and s.row>=flr((player.y+8)/16)-3 then
   s.side+=1
@@ -179,23 +181,21 @@ function scene_bridge_motion(s)
  else
   local turn=s.age<=180 and min(60,s.age) or 120+(s.age-180)/2
   s.rotation=0.5+reverse_angle(270+turn)
+  if s.age>=420 then s.rotation=0.5 end
   s.radius=s.age*0.037/s.zoom
   s.wing=s.age<180 and 96+flr(s.age/2)%2*16 or 96
-  if s.age==180 then s.center=player.y-108 end
-  if s.age<450 and (s.age%4==0 or s.age==390) then bridge_army(s) end
-  if s.age==390 then
-   crack_x=player.x-256 roof_blast_width=512 s.blast_y=player.y
-   explosion_start(s.blast_y,58)
-  end
-  if s.age>=390 and s.age<450 then step_particles(smoke,0) step_particles(debris,0.12) end
-  if s.age>=660 then s.step="exit" s.age=0 end
+  if s.age<=540 and s.age%4==0 then bridge_army(s) end
+  if s.age==540 then sfx(58,3) end
+  if s.age>=900 then s.step="exit" s.age=0 end
  end
 end
 
 -- Only revealed cells become actors; the returning wave clears a small core.
+
+
 function bridge_army(s)
  local seen=s.cells local fleet=s.army
- if s.age<390 then
+ if s.age<540 then
   for row=flr(cam_y/24),flr((cam_y+128/s.zoom)/24) do
    for col=flr(cam_x/24),flr((cam_x+128/s.zoom)/24) do
     local x=col*24 local y=row*24 local key=(row+128)*128+col+64
@@ -209,14 +209,14 @@ function bridge_army(s)
  end
  for d in all(fleet) do
   if not d.hit then
-   if s.age>180 and not d.kill then
-    d.kill=280+sqrt(((d.x-player.x)/16)^2+((d.y-s.center)/16)^2)*35.2
-   end
-   if s.age>=390 or d.kill and s.age>=d.kill then
-    d.hit=s.age d.r=s.age>=390 and 32 or 12
-    if s.age<390 and s.age-s.sound>=4 then sfx(17,3) s.sound=s.age end
+   local dx=(d.x+6-player.x-8)/16 local dy=(d.y+3-player.y-8)/16
+   local distance=sqrt(dx*dx+dy*dy)*16
+   local radius=s.age<=420 and 24+40*min(1,s.age/420) or 64+16*min(4,flr((s.age-420)/22))
+   if s.age>=540 or distance<=radius then
+    d.hit=s.age d.r=s.age>=540 and 32 or 12
+    if s.age<540 and s.age-s.sound>=4 then sfx(17,3) s.sound=s.age end
    else
-    local turn=max(180,d.born+24) local t=min(s.age,turn)-d.born
+    local turn=max(180,d.born+24) d.kill=d.kill or 540 local t=min(s.age,turn)-d.born
     local drop=6+min(48,t*0.4+t*t*0.009)
     if s.age>turn then drop*=max(0,1-(s.age-turn)/max(1,d.kill-turn)) end
     d.by=d.y+3+drop
@@ -224,3 +224,4 @@ function bridge_army(s)
   end
  end
 end
+

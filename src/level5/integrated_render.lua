@@ -200,17 +200,16 @@ function bridge_backdrop()
  local s=scene local z=s.zoom or 1
  fifth_scale=z fifth_left=0
  if s.step=="exit" then cls(0)
- elseif s.age>=450 then cls(2)
  else
   bridge_world(z) bridge_drones(s,z)
-  if s.age>=390 then draw_explosion(s.blast_y,s.age-390,24,z,0) end
  end
- if s.step=="reveal" and s.age>=540 then
-  camera() rectfill(0,max(0,128-(s.age-540)*128/120),127,127,0)
+ if s.step=="reveal" and s.age>=780 then
+  camera() rectfill(0,max(0,128-(s.age-780)*128/120),127,127,0)
   camera(cam_x*z,cam_y*z)
  end
  robot_turn(player,s.rotation,z)
 end
+
 
 function bridge_drones(s,z)
  palt(0,false) palt(15,true)
