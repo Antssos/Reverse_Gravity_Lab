@@ -25,6 +25,8 @@ function round_complete()
  if stage==1 then finish() elseif stage==2 then lab_complete()
  elseif stage==3 then warehouse_capture() else fourth_complete() end
 end
+gift_words=dialog_rows("I found this in the\nfactory. It could\nhelp us both.|I need it too, WALLE.\nIf you take it, I'll\nhave to find another\nway.;I was counting on\nthis one, too.|But it's your\nchoice, WALLE.;I need this one too,\nWALLE.|But you'll need it\nto reach me. Please,\ntake it.;I thought this might\nbe my way out.|If you take it, I'll\nhave to find another.")
+gift_warning={"WALLE... I'm hurt.\nI can't keep this\nchannel open.","You need that mech\nto reach me.","Please. Take it. Now."}
 function reward_update()
  if not reward_open then
   if not run.pending or stage==1 and tutorial or stage==2 and brief_page or dialog or fifth_story or state!="play" and state!="lab" or stage==1 and near_recycler() or (stage==2 or stage==5) and touch(player,lab.pod) or (stage==3 or stage==4) and near(gate) then
@@ -34,19 +36,25 @@ function reward_update()
  local f=key_pressed(9,"reward_f")
  if not reward_open then
   if not f then return false end
-  reward_open=true reward_choice=nil reward_ready=false reward_warning=false
+  reward_open=true reward_choice=nil reward_ready=false reward_warning=false reward_page=1
  else
   if reward_warning then
-   if f then reward_warning=false reward_choice=nil reward_ready=false end
-   return true
+   reward_age+=1
+   if reward_age<225 then return true end
+   reward_warning=false reward_choice=1
+  else
+   if reward_page<=2 then
+    if f then reward_page+=1 end
+    return true
+   end
+   local a,d=stat(28,4),stat(28,7)
+   if not a and not d then reward_ready=true end
+   if reward_ready and a!=d then reward_choice=a and 1 or 2 end
+   if not f or not reward_choice then return true end
   end
-  local a,d=stat(28,4),stat(28,7)
-  if not a and not d then reward_ready=true end
-  if reward_ready and a!=d then reward_choice=a and 1 or 2 end
-  if not f or not reward_choice then return true end
   local n=run.pending
   if reward_choice==2 and n==3 then
-   reward_warning=true return true
+   reward_warning=true reward_age=0 radio_begin() return true
   end
   run.pending=nil reward_open=false
   if reward_choice==2 then run.expired[n]=true
@@ -96,19 +104,17 @@ function modal_popup(selected,letter,overlay,caption)
   if caption and cx!=64 and main_menu>3 then choice_boxes(selected,"CONFIRM","BACK")
   else rect(cx-22,86,cx+21,94,12) ui_text("CONFIRM",cx-14,88,7) end
  elseif state=="lab_invite" then
-  ui_text("INVITIATION",29,38,12)
-  ending_lines("WALLE, I found\na way out,\nwe, together!\nWill you come\nwith me?",45,7,14,51)
+  ui_text("AN INVITATION",25,38,12)
+  ending_lines("Will you come with me?",52,7,14,51)
   choice_boxes(selected,"ACCEPT","REJECT")
  elseif state=="choice" then
   ui_text("YOUR CHOICE?",22,42,7)
   choice_boxes(selected,"GET OUT","RETURN")
  else
-  rectfill(22,41,28,47,9) rect(22,41,28,47,7)
-  line(25,41,25,47,8) line(22,43,28,43,8)
-  ending_lines("A MODEST\nOFFERING",38,7,14,51)
-  local labels={"[50 CELLS]","[CELL BOUNCER]","[DEPLOYMENT]","[COLLECTOR]"}
+  ui_text("GIFT RECEIVED",25,38,7)
+  local labels=split("ION BATTERY UPGRADE KIT|COMPOSITE ELASTIC BATTERY CASING|DEPLOYMENT MODE MECH|MICRO-INTEGRATED DRONE","|",false)
   local title=labels[run.pending]
-  ui_text(title,51-#title*2,56,7)
+  ending_lines(title,49,7,16,51)
   choice_boxes(selected,"ACCEPT","REJECT")
  end
  if not letter then
@@ -117,11 +123,12 @@ function modal_popup(selected,letter,overlay,caption)
  end
 end
 function draw_reward()
- modal_popup(reward_choice)
  if reward_warning then
-  draw_speech("EVE: TIMED MESSAGE","I suggest you\naccept this gift.",12,64)
-  key_hint("F","Next",96,118)
- end
+  if reward_age<45 then radio_draw(reward_age)
+  else draw_speech("EVE: TIMED MESSAGE",gift_warning[min(3,flr((reward_age-45)/60)+1)],12,64) end
+ elseif reward_page<=2 then
+  draw_speech("EVE",gift_words[run.pending][reward_page],12,64) key_hint("F","Next",96,118)
+ else modal_popup(reward_choice) end
 end
 function choice_boxes(selected,left,right)
  for i=1,2 do
@@ -275,7 +282,8 @@ function gift_intro_draw()
  if page==1 or page==5 then
   radio_draw(gift_age)
  else
-  draw_speech("E??",({"Hey, little guy.\nStill on the clock?","I've got something\nfor you.","And something for\nRed, too."})[page-1],12)
+  local lines=split("Hey, little guy.\nStill on the clock?|I've got something\nfor you.|And something for\nRed, too.","|",false)
+  draw_speech("E??",lines[page-1],12)
   pal(7,5) pal(6,5) pal(12,5) draw_portrait(64) pal(0)
   key_hint("F","Next",96,118)
   if page==3 or page==4 and gift_age<30 then

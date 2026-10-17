@@ -44,7 +44,7 @@ function skip_current()
   return
  end
  if state=="lab_clear" then
-  if bridge_age>=450 and not bridge_loader then start_third() return end
+  if bridge_age>=540 and not bridge_loader then start_third() return end
   skip_lab_resources()
   skip_radio()
   if bridge_age<180 then music(0,0,7) end
@@ -84,7 +84,8 @@ function skip_scene()
  if scene.kind=="bridge" and (scene.step=="signal" or scene.step=="speech") then
   skip_radio()
   scene_bridge_depart()
- elseif scene.kind=="finale" and scene.step=="speech" then scene_sol_depart()
+ elseif scene.kind=="finale" and scene.step=="speech" then
+  if scene.ending=="Sol" then scene_sol_depart() else scene.step="lock" scene.page=nil end
  elseif scene.kind=="finale" then
   if scene.step!="blast" then
    if scene.step=="fly" then

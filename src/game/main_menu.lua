@@ -57,7 +57,7 @@ function menu_start(resume,n)
  elseif n==3 or n==4 then
   start_third()
   if n==4 then checkpoint={charge=0,gravity=1} start_fourth() music(7,0,7) end
- elseif n==5 then start_fifth({run=run}) end
+ elseif n==5 then start_fifth({run=run,charge=0}) end
  save_ready=true save_progress()
  f_before=true reward_f=true interact_before=true scene_f=true
 end
@@ -152,7 +152,7 @@ end
 
 -- x, y, parent, entry chapter, glyph, label, entry action, action argument, optional achievement ID.
 function flow_prepare()
- flow_nodes=dialog_rows("24|60|0|1|1|L1.0 : MODERN TIMES|0|0;70|60|1|1|D1.1|D1.1 : CLOCK IN|12|intro;112|60|2|1|M1.1|M1.1 : THE DAILY GRIND|13|1;154|60|3|1|D1.2|D1.2 : NEXT IN LINE|12|delivery;196|60|4|1|M1.2|M1.2 : DELIVERY CIRCUIT|13|2;238|60|5|1|D1.3|D1.3 : A FAULT IN THE LINE|1|0;288|60|6|2|2|L2.0 : NEWTON'S ERROR|0|1;318|88|7|2|G1|G1.0 : ENTANGLEMENT|2|1;338|60|7|2|M2.1|M2.1: ZERO-POTENTIAL POINT|13|1;388|60|9|2|C2.1|C2.1 : INVITIATION|5|0;388|32|10|2||A05 : NINE TO FIVE|11|0|5;438|60|10|3|3|L3.0 : THE WILD HUNT|0|0;488|60|12|3|D3.1|D3.1: A VOICE IN THE STATIC|13|0;513|88|13|3|G2|G2.0 :A NARROWER PATH|2|2;538|60|13|3|M3.1|M3.1 :THE PREY TURNS|13|1;580|60|15|3|D3.2|D3.2 : THE WHITE STAG|4|0;622|60|16|3|M3.2|M3.2 : THE GATE UNSEALED|13|2;664|60|17|3|C3.1|C3.1 : THE LAST CROSSROADS|5|0;714|60|18|4|4|L4.0 : INTO THE ABYSS|0|0;764|60|19|4|D4.1|D4.1 : A VOW AGAINST THE WORLD|13|0;789|88|20|4|G3|G3.0 : THE UNBEARABLE WEIGHT OF BEING|2|3;814|60|20|4|M4.1|M4.1 : FORTUNE'S WHEEL|13|1;856|60|22|4|D4.2|D4.2 : A VOICE FROM THE ABYSS|6|0;906|60|23|5|5|L5.0 : THE RED KING'S ENDGAME|0|0;956|60|24|5|D5.1|D5.1 : WHITE TO MOVE|7|0;981|88|25|5|G4|G4.0 : THE LAST GAMBIT|2|4;1006|60|25|5|M5.1|M5.1 : THE OPENING|13|1;1048|60|27|5|D5.2|D5.2 : CHECK|8|0;1090|60|28|5|M5.2|M5.2 : NO SAFE SQUARE|8|1;1132|60|29|5|D5.3|D5.3 : CASTLING|9|Terra;1132|88|29|5|D5.4|D5.4 : FIREFLY|9|Sol;664|32|18|3||A01 : MARE TRANQUILLITATIS|11|Luna|1;1174|60|30|5||A02 : TERRA INCOGNITA|11|Terra|2;1174|88|31|5||A03 : THE SUN ALSO RAISE|11|Sol|3;1230|60|33|5||A04 : THE UNDELIVERED|11|Letter|4")
+ flow_nodes=dialog_rows("24|60|0|1|1|L10 : MODERN TIMES|0|0;70|60|1|1|D11|D11 : CLOCK IN|12|intro;112|60|2|1|M11|M11 : THE DAILY GRIND|13|1;154|60|3|1|D12|D12 : NEXT IN LINE|12|delivery;196|60|4|1|M12|M12 : DELIVERY CIRCUIT|13|2;238|60|5|1|D13|D13 : A FAULT IN THE LINE|1|0;288|60|6|2|2|L20 : NEWTON'S ERROR|0|1;318|88|7|2|G10|G10 : ENTANGLEMENT|2|1;338|60|7|2|M21|M21 : ZERO-POTENTIAL POINT|13|1;388|60|9|2|D21|D21 : AN INVITATION|5|0;388|32|10|2||A05 : NINE TO FIVE|11|0|5;438|60|10|3|3|L30 : THE WILD HUNT|0|0;488|60|12|3|D31|D31 : A VOICE IN THE STATIC|13|0;513|88|13|3|G20|G20 : A NARROWER PATH|2|2;538|60|13|3|M31|M31 : THE PREY TURNS|13|1;580|60|15|3|D32|D32 : THE WHITE STAG|4|0;622|60|16|3|M32|M32 : THE GATE UNSEALED|13|2;664|60|17|3|C31|C31 : THE LAST CROSSROADS|5|0;714|60|18|4|4|L40 : INTO THE ABYSS|0|0;764|60|19|4|D41|D41 : A VOW AGAINST THE WORLD|13|0;789|88|20|4|G30|G30 : THE UNBEARABLE WEIGHT OF BEING|2|3;814|60|20|4|M41|M41 : FORTUNE'S WHEEL|13|1;856|60|22|4|D42|D42 : A VOICE FROM THE ABYSS|6|0;906|60|23|5|5|L50 : THE RED KING'S ENDGAME|0|0;956|60|24|5|D51|D51 : WHITE TO MOVE|7|0;981|88|25|5|G40|G40 : THE LAST GAMBIT|2|4;1006|60|25|5|M51|M51 : THE OPENING|13|1;1048|60|27|5|D52|D52 : CHECK|8|0;1090|60|28|5|M52|M52 : NO SAFE SQUARE|8|1;1132|60|29|5|D53|D53 : CASTLING|9|Terra;1132|88|29|5|D54|D54 : FIREFLY|9|Sol;664|32|18|3||A01 : MARE TRANQUILLITATIS|11|Luna|1;1174|60|30|5||A02 : TERRA INCOGNITA|11|Terra|2;1174|88|31|5||A03 : THE SUN ALSO RAISE|11|Sol|3;1230|60|33|5||A04 : THE UNDELIVERED|11|Letter|4")
  local unlocked=dget(6)==6
  flow_width=128
  for i=1,#flow_nodes do
@@ -178,7 +178,10 @@ function flow_enter()
  menu_start(true,n[4])
  if n[4]>=4 then run.deploy=true run.picked[3]=true run.expired[3]=nil end
  if k%13==0 then
-  if arg==0 then return end
+  if arg==0 then
+   if stage==3 and k==13 then for before=1,3 do warehouse_advance(true) end end
+   return
+  end
   if stage==2 then lab_briefing_done()
   else
    tutorial_done()
@@ -186,21 +189,21 @@ function flow_enter()
     charge=level.capacity collection_guidance=true delivery_unlocked=true
    end
    if stage==3 or stage==4 then
-    for i=1,stage==3 and 4 or 2 do warehouse_advance(true) end
+    for i=1,stage==3 and 6 or 3 do warehouse_advance(true) end
     if stage==3 and arg==2 then
-     frame=300 warehouse_eve_arrive() warehouse_advance(true) warehouse_advance(true)
+     frame=300 warehouse_eve_arrive() for after=1,4 do warehouse_advance(true) end
     end
    elseif stage==5 then fifth_story=nil fifth_phase_pending=false run.seen.fifth_intro=true end
   end
  elseif k==1 then tutorial=nil state="gift_intro" gift_age=0 gift_page=1 radio_begin()
  elseif k==2 then
   dialog=nil brief_page=nil fifth_story=nil run.pending=arg run.picked[arg]=nil run.expired[arg]=nil
-  reward_open=true reward_choice=2 reward_ready=false reward_warning=false
+  reward_open=true reward_choice=nil reward_ready=false reward_warning=false reward_page=1
   if stage==5 then fifth_phase_pending=false end
  elseif k==4 then frame=300 warehouse_eve_arrive()
  elseif k==5 then
   dialog=nil choice=nil choice_ready=false
-  if stage==2 then state="lab_invite" deposited=lab.target music(-1)
+  if stage==2 then state="lab_invite" invite_page=1 deposited=lab.target music(-1)
   else
    run.done[3]=true state="choice"
    reload(0x3100,0x3100,0x1200) music(7,0,7)
@@ -264,7 +267,7 @@ function flow_draw()
  rectfill(flow_x/flow_width*128,105,(flow_x+128)/flow_width*128-1,106,5)
  local n=flow_nodes[flow]
  rectfill(1,107,126,118,1)
- ending_lines(n[10] and n[6] or "?",#n[6]>29 and 107 or 110,10,29,0)
+ ending_lines(n[10] and n[6] or "?",n[10] and #n[6]>29 and 107 or 110,10,29,0)
  menu_back(menu_exit)
 end
 

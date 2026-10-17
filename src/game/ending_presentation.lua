@@ -49,7 +49,7 @@ end
 function ending_lines(text,y,c,width,center)
  local row="" local lines={}
  for word in all(split(text," ",false)) do
-  if #row+#word+1>width then add(lines,row) row="" end
+  if #row>0 and #row+#word+1>width then add(lines,row) row="" end
   row..=(#row>0 and " " or "")..word
  end
  add(lines,row)

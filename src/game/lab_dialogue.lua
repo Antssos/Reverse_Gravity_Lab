@@ -1,4 +1,4 @@
--- Speech advances on F; the two radio interruptions last 1.5 seconds.
+-- Speech advances on F; radio interruptions last 1.5 seconds.
 function render_lab_briefing()
  brief_age=0
  local page=lab_pages[brief_page]
@@ -18,11 +18,6 @@ function draw_lab_briefing()
  local p=lab_pages[brief_page]
  if p[4]==3 then radio_draw(brief_age) return end
  draw_speech(p[1],p[2],p[3],p[5])
- if p[4]==1 then
-  palt(0,false) sspr(120,48,8,10,115,108,8,10) palt()
- elseif p[4]==2 then
-  palt(0,false) sspr(0,96,24,28,111,104,12,14) palt()
- end
  key_hint("F","Next",96,118)
 end
 

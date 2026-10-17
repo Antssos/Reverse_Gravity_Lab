@@ -590,7 +590,7 @@ candidate=tmp/('game-split-build.p8' if split_levels else 'game-build.p8' if sin
 lua=short_if(lua)
 lua='\n'.join(line.strip() for line in lua.splitlines() if line.strip())
 pieces=re.split(r'("(?:\\.|[^"\\])*")',lua)
-lua=''.join(p if i%2 else re.sub(r'([)\]}]) +(then|do|end)\b',r'\1\2',p) for i,p in enumerate(pieces))
+lua=''.join(p if i%2 else re.sub(r'([)\]}]) +(then|do|end|and|or)\b',r'\1\2',p) for i,p in enumerate(pieces))
 # Named function headers end with a delimiter; their line break is optional.
 pieces=re.split(r'("(?:\\.|[^"\\])*")',lua)
 lua=''.join(p if i%2 else re.sub(r'(function [A-Za-z_]\w*\([^\n)]*\))\n',r'\1',p) for i,p in enumerate(pieces))

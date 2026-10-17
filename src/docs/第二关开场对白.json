@@ -1,86 +1,80 @@
 [
   [
     "WALLE",
-    "Alert! Gravity sensor error. Components damaged.",
+    "My gravity sensor's going crazy. Where am I?",
     10,
     0
   ],
   [
-    "WALLE",
-    "Wrong location! Where am I?",
-    10,
-    0
+    "CHANNEL 42",
+    "SIGNAL INTERFERENCE",
+    12,
+    3
   ],
   [
     "EVE",
-    "Silly robot, your gravity sensor is fine. That explosion scrambled the force field here.",
+    "You're in the Gravity Lab. The blast messed up the field.",
     12,
     0
   ],
   [
     "WALLE",
-    "What do I do? I need to get back to work as soon as possible.",
+    "How do I get back to work?",
     10,
     0
   ],
   [
     "EVE",
-    "Forget those scrap batteries. You are just one step away from escaping this junkyard!",
-    12,
-    0
-  ],
-  [
-    "WALLE",
-    "Escaping?",
-    10,
-    0
-  ],
-  [
-    "EVE",
-    "Yes. Go find...",
+    "Forget work, WALLE. You can get out of there.",
     12,
     0
   ],
   [
     "EVE",
-    "Oh no, he is coming. I have to cut the connection. Listen on port 42. I sent you the key.",
+    "Wait. He's picking up the signal.",
     12,
     0
   ],
   [
-    "WALLE",
-    "Radio?",
-    10,
+    "EVE",
+    "Switch to channel 42. I sent you the key.",
+    12,
     0
   ],
   [
-    "SIGNAL",
-    "[Radio static]",
-    6,
+    "CHANNEL 42",
+    "SIGNAL INTERFERENCE",
+    12,
     3
   ],
   [
     "Dr.Red",
-    "Damn it! The whole gravity lab force field is a mess.",
+    "What the hell happened to my lab?",
     8,
     0
   ],
   [
     "Dr.Red",
-    "First, find the gravity sensor.",
+    "Half my systems are down, and I can't get a clear reading on anything!",
     8,
-    1
+    0
   ],
   [
     "Dr.Red",
-    "Then restore the power supply.",
+    "WALLE, find the gravity sensor. Then get the power back on.",
     8,
-    2
+    0
   ],
   [
-    "SIGNAL",
-    "[Radio static]",
-    6,
+    "Dr.Red",
+    "I don't care what broke. Just get this place running again!",
+    8,
+    0
+  ],
+  [
+    "CHANNEL 42",
+    "SIGNAL INTERFERENCE",
+    12,
     3
   ]
 ]
