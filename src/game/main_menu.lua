@@ -48,9 +48,15 @@ function directory_current()
  return boss.phase==3 and (ending_resolve()=="Terra" and 29 or 30) or fifth_story and 25 or boss.phase==2 and 28 or 27
 end
 
--- Directory cursor and records are written only when their values change.
+-- Commit progress and the current gift state together when an M segment ends.
 function save_progress()
  if not save_ready or main_menu then return end
+ local node=directory_current()
+ local completed=split("4,6,10,16,18,23,28,29,30")
+ local boundary=false
+ for checkpoint in all(completed) do if node==checkpoint then boundary=true end end
+ if not boundary then node=dget(0)==103 and max(1,dget(1)) or 1 end
+ if dget(0)==103 and dget(1)==node then return end
  local picked,expired=0,0
  for i=1,4 do
   if run.picked[i] then picked+=2^(i-1) end
@@ -58,7 +64,6 @@ function save_progress()
  end
  local seen=0
  for j=1,6 do if run.seen[save_keys[j]] then seen+=2^(j-1) end end
- local node=directory_current()
  local unlocked=dget(5)
  if dget(0)==0 then unlocked=node
  elseif dget(0)<103 then

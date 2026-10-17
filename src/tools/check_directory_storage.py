@@ -23,7 +23,13 @@ for name,action,want_stage,want_override in [
  ('unlock',names['storage_set']+'(6,6)',1,6),
  ('reopen_unlock','',1,6),
  ('third_node',names['flow_prepare']+'() '+ids['flow']+'=15 '+names['flow_enter']+'() '+names['save_progress']+'()',3,6),
+ ('reopen_unfinished','',1,6),
+ ('third_m_end',names['flow_prepare']+'() '+ids['flow']+'=16 '+names['flow_enter']+'() '+names['save_progress']+'()',3,6),
  ('reopen_third','',3,6),
+ ('same_level',names['save_progress']+'() assert(not '+ids['save_dirty']+')',3,6),
+ ('gift_deferred',ids['run']+'.'+ids['picked']+'[1]=true '+names['save_progress']+'() assert(dget(2)==0 and not '+ids['save_dirty']+')',3,6),
+ ('gift_m_end',names['flow_prepare']+'() '+ids['flow']+'=18 '+names['flow_enter']+'() '+ids['run']+'.'+ids['picked']+'[1]=true '+names['save_progress']+'()',3,6),
+ ('reopen_gift','assert(dget(2)==1 and '+ids['run']+'.'+ids['picked']+'[1])',3,6),
  ('reset_again',names['directory_reset']+'()',1,0),
  ('reopen_again','',1,0)]:
  driver='\nfunction _init() probe_boot() '+action+' '+names['storage_flush']+'() printh("RESULT:"..'+ids['stage']+'..","..dget(0)..","..dget(1)..","..dget(5)..","..dget(6)) end\n'
@@ -31,6 +37,6 @@ for name,action,want_stage,want_override in [
  if not m:raise RuntimeError(log[-1000:])
  values=list(map(int,m.groups()));assert values[0]==want_stage and values[1]==103 and values[4]==want_override,(name,values)
  if name in ('reset','reset_again'):assert values[2:4]==[1,1],values
- if name=='reopen_third':assert values[2]==15,values
+ if name=='reopen_third':assert values[2]==16,values
  results.append({'case':name,'stage':values[0],'version':values[1],'node':values[2],'reached':values[3],'unlock':values[4]});print(name,values,flush=True)
 (folder/'results.json').write_text(json.dumps(results,indent=2)+'\n',encoding='utf-8')
