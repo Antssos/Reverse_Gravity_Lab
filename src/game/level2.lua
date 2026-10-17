@@ -42,8 +42,8 @@ function lab_layout()
 end
 
 function lab_camera()
- cam_x=mid(0,player.x+8-64,lab.width-128)
- cam_y=mid(0,player.y+8-72,lab.height-128)
+ cam_x=flr(mid(0,player.x+8-64,lab.width-128))
+ cam_y=flr(mid(0,player.y+8-72,lab.height-128))
 end
 
 function lab_solids()
@@ -160,13 +160,21 @@ function lab_complete()
  end
 end
 function update_lab()
- if state=="lab_reject" then return end
+ if state=="lab_reject" then
+  if f_pressed("interact_before") then menu_begin() end
+  return
+ end
  if state=="lab_invite" then
   local a,d=stat(28,4),stat(28,7)
   if not a and not d then choice_ready=true end
   if choice_ready and a!=d then choice=a and 1 or 2 end
   if f_pressed("interact_before") and choice then
-   if choice==1 then lab_complete() else state="lab_reject" achievement_unlock(5) end
+   if choice==1 then lab_complete() else
+    achievement_unlock(5)
+    local saved=run save_ready=false start_round() run=saved save_ready=true tutorial=nil
+    camera(32,0) workshop() robot() camera()
+    memcpy(0x8000,0x6000,0x2000) stage=2 state="lab_reject" interact_before=true music(-1)
+   end
   end
   return
  end
@@ -216,7 +224,11 @@ end
 
 function draw_lab()
  camera() pal()
- if state=="lab_reject" then cls(7) ui_text("NINE TO FIVE",40,61,0) return end
+ if state=="lab_reject" then
+  memcpy(0x6000,0x8000,0x2000)
+  rectfill(0,0,127,29,0) rectfill(0,100,127,127,0)
+  ending_title(12,13,"Martis") ui_text("NINE TO FIVE",40,105,12) key_hint("F","Return",46,118) return
+ end
  if state=="lab_invite" then
   cls(0) modal_popup(choice)
   pair_hint("Select",16,104) key_hint("F","Confirm",73,104)

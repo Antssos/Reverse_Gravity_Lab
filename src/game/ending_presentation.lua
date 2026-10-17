@@ -48,11 +48,13 @@ end
 -- Wrap by words; each semantic caption keeps its full 300-frame slot.
 function ending_lines(text,y,c,width,center)
  local row="" local lines={}
- for word in all(split(text," ",false)) do
+ for paragraph in all(split(text,"\n",false)) do
+ for word in all(split(paragraph," ",false)) do
   if #row+#word+1>width then add(lines,row) row="" end
   row..=(#row>0 and " " or "")..word
  end
- add(lines,row)
+ add(lines,row) row=""
+ end
  for line in all(lines) do ui_text(line,max(4,center-#line*2),y,c) y+=7 end
 end
 
@@ -81,9 +83,9 @@ function ending_present_draw()
  return true
 end
 
-function ending_title(ink,accent)
- local glyphs={L="PPPP_",U="QQQQN",N="QYUSQ",A="NQ_QQ",T="_DDDD",E="_P^P_",R="^Q^TR",S="OPNA^",O="NQQQN"}
- local text=ending
+function ending_title(ink,accent,text)
+ local glyphs={M="Q_UQQ",I="_DDD_",L="PPPP_",U="QQQQN",N="QYUSQ",A="NQ_QQ",T="_DDDD",E="_P^P_",R="^Q^TR",S="OPNA^",O="NQQQN"}
+ text=text or ending
  local x=64-#text*6
  for i=1,#text do
   local ch=ord(text,i) if ch>=97 then ch-=32 end

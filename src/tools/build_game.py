@@ -395,7 +395,7 @@ if face:
     lua=lua[:face.start()]+'    land_on(p,b,oy,tolerance)'+lua[face.end():]
     lua+='\nfunction land_on(p,b,oy,tolerance)\n'+body+'\nend\n'
 hot={}
-for name in ('bridge_army','bridge_tint','bridge_world','bridge_drones','bridge_drone','achievement_icon','menu_bytes','decode_frame','fourth_fog','fourth_route','fifth_sprite','land_on','robot_turn','reverse_text','iteration_draw','cell_step','mini_world','mini_background','step_projectiles','hit_solid','collect_cell','burst','draw_charge','deployed_move','effect'):
+for name in ('move_on_solids','bridge_army','bridge_tint','bridge_world','bridge_drones','bridge_drone','menu_bytes','decode_frame','fourth_fog','fourth_route','fifth_sprite','land_on','robot_turn','iteration_draw','cell_step','mini_world','mini_background','step_projectiles','hit_solid','collect_cell','burst','draw_charge','effect'):
     a=lua.index('function '+name+'(')
     m=re.search(r'\nfunction ',lua[a+1:]);b=a+1+m.start() if m else len(lua)
     endings=list(re.finditer(r'\nend(?=[ \t]*(?:\n|$))',lua[a:b]))

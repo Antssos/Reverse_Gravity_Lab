@@ -27,7 +27,7 @@ function round_complete()
 end
 function reward_update()
  if not reward_open then
-  if not run.pending or stage==1 and tutorial or stage==2 and brief_page or dialog or fifth_story or state!="play" and state!="lab" or stage==1 and near_recycler() or (stage==2 or stage==5) and touch(player,lab.pod) or (stage==3 or stage==4) and near(gate) then
+  if not run.pending or scene or tutorial or stage==2 and brief_page or dialog or fifth_story or state!="play" and state!="lab" or stage==1 and near_recycler() or (stage==2 or stage==5) and touch(player,lab.pod) or (stage==3 or stage==4) and near(gate) then
    reward_f=stat(28,9) return false
   end
  end
@@ -105,10 +105,10 @@ function modal_popup(selected,letter,overlay,caption)
  else
   rectfill(22,41,28,47,9) rect(22,41,28,47,7)
   line(25,41,25,47,8) line(22,43,28,43,8)
-  ending_lines("A MODEST\nOFFERING",38,7,14,51)
+  ending_lines("A MODEST\nOFFERING",45,7,14,54)
   local labels={"[50 CELLS]","[CELL BOUNCER]","[DEPLOYMENT]","[COLLECTOR]"}
   local title=labels[run.pending]
-  ui_text(title,51-#title*2,56,7)
+  ui_text(title,51-#title*2,63,7)
   choice_boxes(selected,"ACCEPT","REJECT")
  end
  if not letter then
@@ -233,7 +233,7 @@ function deployed_move()
 end
 function iteration_update()
  if skip_update() then return end
- if stage!=5 and scene_update() then return end
+ if stage!=5 and scene_update() then reward_f=stat(28,9) return end
  if stage==5 then fifth_update() return end
  if reward_update() then return end
  if state=="gift_intro" then gift_intro_update() return end
