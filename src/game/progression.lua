@@ -105,10 +105,10 @@ function modal_popup(selected,letter,overlay,caption)
  else
   rectfill(22,41,28,47,9) rect(22,41,28,47,7)
   line(25,41,25,47,8) line(22,43,28,43,8)
-  ui_text("GIFT RECEIVED",30,42,7)
+  ending_lines("A MODEST\nOFFERING",38,7,14,51)
   local labels={"[50 CELLS]","[CELL BOUNCER]","[DEPLOYMENT]","[COLLECTOR]"}
   local title=labels[run.pending]
-  ui_text(title,51-#title*2,49,7)
+  ui_text(title,51-#title*2,56,7)
   choice_boxes(selected,"ACCEPT","REJECT")
  end
  if not letter then
