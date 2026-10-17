@@ -177,7 +177,7 @@ function update_lab()
    if choice==1 then lab_complete() else
     achievement_unlock(5)
     local saved=run save_ready=false start_round() run=saved save_ready=true tutorial=nil
-    camera(32,0) workshop() robot() camera()
+    camera(32,20) workshop() robot() camera()
     memcpy(0x8000,0x6000,0x2000) stage=2 state="lab_reject" interact_before=true music(-1)
    end
   end
@@ -230,9 +230,11 @@ end
 function draw_lab()
  camera() pal()
  if state=="lab_reject" then
+  pal(2,133,1) pal(3,134,1)
   memcpy(0x6000,0x8000,0x2000)
   rectfill(0,0,127,29,0) rectfill(0,100,127,127,0)
-  ending_title(12,13,"Martis") ui_text("NINE TO FIVE",40,105,12) key_hint("F","Return",46,118) return
+  pal(13,ending_palette[14],1)
+  ending_title(7,13,"Martis") ui_text("NINE TO FIVE",40,105,7) key_hint("F","Return",46,118) return
  end
  if state=="lab_invite" then
   cls(0)
