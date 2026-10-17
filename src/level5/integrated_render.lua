@@ -204,7 +204,7 @@ function bridge_backdrop()
   bridge_world(z) bridge_drones(s,z)
  end
  if s.step=="reveal" and s.age>=780 then
-  camera() rectfill(0,max(0,128-(s.age-780)*128/120),127,127,0)
+  camera() bridge_fog(1,true)
   camera(cam_x*z,cam_y*z)
  end
  robot_turn(player,s.rotation,z)
@@ -243,19 +243,33 @@ function bridge_ruins(z)
  palt()
 end
 
-function bridge_fog(z)
- local s=scene local radius=s.radius*s.radius
- for y=flr(cam_y/16)*16,cam_y+128/z,16 do
-  for x=flr(cam_x/16)*16,cam_x+128/z,16 do
-   local row=flr(y/16)
-   local shaft=x>=0 and x<32 and (row>s.row or row==s.row and x==0 and s.side==1)
-   local dx=(x-player.x)/16 local dy=(y-player.y)/16
-   if not shaft and (y<0 or x<0) and dx*dx+dy*dy>radius then
-    rectfill(x*z,y*z,(x+16)*z-1,(y+16)*z-1,2)
+function bridge_fog(z,vanish)
+ local s=scene local size=16*z
+ camera()
+ for by=0,ceil(8/z)-1 do
+  local y=by*size
+  for bx=0,ceil(8/z)-1 do
+   local x=bx*size
+   local wx=cam_x+x/z local wy=cam_y+y/z
+   local row=flr(wy/16) local n=flr(y/size)*8+flr(x/size)
+   local f=0
+   if vanish then
+    local delay=n%11==0 and 6 or 0
+    f=mid(0,ceil((s.age-780-(n+delay)*1.5)/3),6)
+   else
+    local shaft=wx>=0 and wx<32 and (row>s.row or row==s.row and wx<16 and s.side==1)
+    if not shaft and (wy<0 or wx<0) then
+     local dx=(wx-player.x)/16 local dy=(wy-player.y)/16
+     f=mid(0,ceil((sqrt(dx*dx+dy*dy)-s.radius)*2),6)
+    end
    end
+   if f>0 then bridge_tint(ceil(x),ceil(y),ceil(x+size)-1,ceil(y+size)-1,f) end
   end
  end
+ pal() pal(2,133,1) pal(3,134,1)
+ camera(cam_x*z,cam_y*z)
 end
+
 
 function scene_draw()
  if ending then return ending_present_draw() end
@@ -302,4 +316,15 @@ function fifth_gravity()
  for i=1,16,2 do
   line(fifth_left+lab.width*fifth_scale/2+ord(points,i)-64,64+(ord(points,i+1)-64)*gravity,6)
  end
+end
+
+
+-- Both directions use the opening workshop's exact palette stages.
+function bridge_tint(x,y,right,bottom,f)
+ if f>=6 then rectfill(x,y,right,bottom,0) return end
+ dim_workshop(f)
+ for py=y,min(127,bottom) do
+  for px=x,min(127,right) do pset(px,py,pget(px,py)) end
+ end
+ pal()
 end

@@ -82,7 +82,7 @@ def pack(code,functions,decoder,alphabet_name,literals_name,lookup_name):
   return score+sum(len(symbol(a))+len(symbol(b)) for a,b in pairs),pairs,enc
  raw=list(decoded.values())
  variants=[raw,raw+values,raw*2+values]
- _,pairs,enc=min((dictionary(sample,limit) for sample in variants for limit in (900,)),key=lambda item:item[0])
+ _,pairs,enc=min((dictionary(sample,limit) for sample in variants for limit in (980,)),key=lambda item:item[0])
  def encode(v):return enc.get(v,v) if len(enc.get(v,v))<len(v) else v
  code=pattern.sub(lambda m:m[1]+'('+json.dumps(encode(json.loads(m[2])),ensure_ascii=False),code)
  pool=re.search(r'\b'+re.escape(literals_name)+r'=\{([^\n]+)\}',code)

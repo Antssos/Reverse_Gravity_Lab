@@ -184,16 +184,17 @@ function scene_bridge_motion(s)
   if s.age>=420 then s.rotation=0.5 end
   s.radius=s.age*0.037/s.zoom
   s.wing=s.age<180 and 96+flr(s.age/2)%2*16 or 96
-  if s.age<=508 and s.age%4==0 then bridge_army(s) end
-  if s.age==508 then sfx(58,3) end
+  if s.age<=448 and (s.age>=420 or s.age%4==0) then bridge_army(s) end
+  if s.age==448 then sfx(58,3) end
   if s.age>=900 then s.step="exit" s.age=0 end
  end
 end
 
--- At minimum zoom, rings fire immediately with 36, 24, 16, 12 frame gaps.
+-- The cascade and final 32-frame blast finish in 60 frames (2 seconds).
+-- At minimum zoom, rings fire immediately with 12, 8, 5, 3 frame gaps.
 function bridge_army(s)
  local seen=s.cells local fleet=s.army
- if s.age<508 then
+ if s.age<448 then
   for row=flr(cam_y/24),flr((cam_y+128/s.zoom)/24) do
    for col=flr(cam_x/24),flr((cam_x+128/s.zoom)/24) do
     local x=col*24 local y=row*24 local key=(row+128)*128+col+64
@@ -209,12 +210,12 @@ function bridge_army(s)
   if not d.hit then
    local dx=(d.x+6-player.x-8)/16 local dy=(d.y+3-player.y-8)/16
    local distance=sqrt(dx*dx+dy*dy)*16
-   local radius=s.age<420 and 24+40*s.age/420 or s.age<456 and 80 or s.age<480 and 96 or s.age<496 and 112 or 128
-   if s.age>=508 or distance<=radius then
-    d.hit=s.age d.r=s.age>=508 and 32 or 12
-    if s.age<508 and s.age-s.sound>=4 then sfx(17,3) s.sound=s.age end
+   local radius=s.age<420 and 24+40*s.age/420 or s.age<432 and 80 or s.age<440 and 96 or s.age<445 and 112 or 128
+   if s.age>=448 or distance<=radius then
+    d.hit=s.age d.r=s.age>=448 and 32 or 12
+    if s.age<448 and s.age-s.sound>=4 then sfx(17,3) s.sound=s.age end
    else
-    local turn=max(180,d.born+24) d.kill=d.kill or 508 local t=min(s.age,turn)-d.born
+    local turn=max(180,d.born+24) d.kill=d.kill or 448 local t=min(s.age,turn)-d.born
     local drop=6+min(48,t*0.4+t*t*0.009)
     if s.age>turn then drop*=max(0,1-(s.age-turn)/max(1,d.kill-turn)) end
     d.by=d.y+3+drop
