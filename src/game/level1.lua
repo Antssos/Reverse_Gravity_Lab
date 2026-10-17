@@ -654,7 +654,9 @@ tutorial_pages={
 function draw_tutorial()
  local page=tutorial_page+(tutorial=="delivery" and 5 or 0)
  dialogue_page(tutorial_pages[page])
- if page==4 then
+ if page==1 then
+  pair_hint("Move",45,98) key_hint("SPACE","Jump",45,109)
+ elseif page==4 then
   palt(0,false) palt(15,true) sspr(8,56,7,11,116,107,7,11) palt()
  elseif page==8 then
   palt(0,false) sspr(0,96,24,28,111,104,12,14) palt()
