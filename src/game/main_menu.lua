@@ -11,6 +11,7 @@ function menu_begin()
   if stage>2 or state=="lab_clear" or ending then cache_titles() end
   reload(0x3100,0x3100,0x1200) menu_music=true
  end
+ menu_confirm=nil
  main_menu=1 menu_open=false menu_exit=false menu_dirty=true
  while stat(30) do local key=stat(31) end
  menu_keys={} menu_keys[9]=1
@@ -41,7 +42,7 @@ function save_progress()
  for j=1,6 do if run.seen[save_keys[j]] then seen+=2^(j-1) end end
  local unlocked=max(stage,dget(5))
  local values={stage,picked,expired,run.pending or 0,unlocked,0,seen,stage==5 and fifth_entry.phase or 1}
- for k=1,8 do if dget(k)!=values[k] then dset(k,values[k]) end end
+ for k=1,8 do if k!=6 and dget(k)!=values[k] then dset(k,values[k]) end end
  dset(0,102)
 end
 
@@ -93,6 +94,7 @@ function menu_update()
  local a=menu_pressed(4) local d=menu_pressed(7)
  local f=menu_pressed(9)
  local w=menu_pressed(26) local s=menu_pressed(22)
+ if a or d or w or s then menu_confirm=nil end
  if a or d or f or w or s then menu_dirty=true end
  if not menu_open or main_menu==6 then a=a or w d=d or s end
  if menu_open and main_menu<5 then
@@ -113,10 +115,17 @@ function menu_update()
   settings_update(a,d,f,w,s) return
  end
  if main_menu%3==1 and menu_open then
-  if f then
+  if menu_confirm and time()>=menu_confirm then
+   menu_confirm=nil menu_dirty=true
    if main_menu==4 then
     if photo<6 then main_menu=1 flow_prepare() flow=ord("ABCD,",photo)-33 end
    elseif flow_nodes[flow][10] then flow_enter() end
+  elseif f then
+   if menu_confirm then
+    menu_confirm=nil
+    dset(6,dget(6)==6 and -1 or 6)
+    local selected=flow flow_prepare() flow=selected
+   else menu_confirm=time()+0.3 end
   end
   if main_menu==1 then flow_x=mid(0,flow_nodes[flow][1]-64,flow_width-128) end
   return
@@ -163,14 +172,14 @@ end
 -- x, y, parent, entry chapter, glyph, label, entry action, action argument, optional achievement ID.
 function flow_prepare()
  flow_nodes=dialog_rows("24|60|0|1|1|L10 : MODERN TIMES|0|0;70|60|1|1|D11|D11 : CLOCK IN|12|intro;112|60|2|1|M11|M11 : THE DAILY GRIND|13|1;154|60|3|1|D12|D12 : NEXT IN LINE|12|delivery;196|60|4|1|M12|M12 : DELIVERY CIRCUIT|13|2;238|60|5|1|D13|D13 : A FAULT IN THE LINE|1|0;288|60|6|2|2|L20 : NEWTON'S ERROR|0|1;318|88|7|2|G10|G10 : ENTANGLEMENT|2|1;338|60|7|2|M21|M21 : ZERO-POTENTIAL POINT|13|1;388|60|9|2|D21|D21 : AN INVITATION|5|0;388|32|10|2||A05 : NINE TO FIVE|11|0|5;438|60|10|3|3|L30 : THE WILD HUNT|0|0;488|60|12|3|D31|D31 : A VOICE IN THE STATIC|13|0;513|88|13|3|G20|G20 : A NARROWER PATH|2|2;538|60|13|3|M31|M31 : THE PREY TURNS|13|1;580|60|15|3|D32|D32 : THE WHITE STAG|4|0;622|60|16|3|M32|M32 : THE GATE UNSEALED|13|2;664|60|17|3|C31|C31 : THE LAST CROSSROADS|5|0;714|60|18|4|4|L40 : INTO THE ABYSS|0|0;764|60|19|4|D41|D41 : A VOW AGAINST THE WORLD|13|0;789|88|20|4|G30|G30 : THE UNBEARABLE WEIGHT OF BEING|2|3;814|60|20|4|M41|M41 : FORTUNE'S WHEEL|13|1;856|60|22|4|D42|D42 : A VOICE FROM THE ABYSS|6|0;906|60|23|5|5|L50 : THE RED KING'S ENDGAME|0|0;956|60|24|5|D51|D51 : WHITE TO MOVE|7|0;981|88|25|5|G40|G40 : THE LAST GAMBIT|2|4;1006|60|25|5|M51|M51 : THE OPENING|13|1;1048|60|27|5|M52|M52 : NO SAFE SQUARE|8|1;1090|60|28|5|D53|D53 : CASTLING|9|Terra;1090|88|28|5|D54|D54 : FIREFLY|9|Sol;664|32|18|3||A01 : MARE TRANQUILLITATIS|11|Luna|1;1132|60|29|5||A02 : TERRA INCOGNITA|11|Terra|2;1132|88|30|5||A03 : THE SUN ALSO RAISE|11|Sol|3;1188|60|32|5||A04 : THE UNDELIVERED|11|Letter|4")
- local unlocked=max(stage,dget(5))
+ local unlocked=dget(6)==6 and 5 or dget(6)==-1 and 0 or max(stage,dget(5))
  flow_width=128
  for i=1,#flow_nodes do
   local n=flow_nodes[i]
   flow_width=max(flow_width,n[1]+24)
   if n[7]==0 and n[4]==stage then flow=i end
   if n[6]==0 then n[6]=n[5] end
-  n[10]=n[7]!=11 and n[4]<=unlocked or n[7]==11 and band(dget(31),shl(1,n[9]-1))!=0
+  n[10]=n[7]!=11 and n[4]<=unlocked or n[7]==11 and menu_recorded(n[9])
   n[11]=n[10] and 11 or 5
  end
  flow_x=mid(0,flow_nodes[flow][1]-64,flow_width-128)
@@ -284,6 +293,9 @@ function menu_header(title)
  cls(0) rectfill(0,0,127,14,1)
  ui_text(title,6,5,10)
 end
+function menu_recorded(id)
+ return dget(6)==6 or dget(6)!=-1 and band(dget(31),shl(1,id-1))!=0
+end
 function photo_draw()
  menu_header("ACHIEVEMENTS")
  for i=1,12 do
@@ -291,10 +303,10 @@ function photo_draw()
   local c=i==photo and not menu_exit and 10 or 5
   rect(x,y,x+25,y+25,c) rect(x+1,y+1,x+24,y+24,c)
   rect(x+3,y+3,x+22,y+22,c)
-  if i<6 and band(dget(31),shl(1,i-1))!=0 then achievement_icon(i,x+5,y+5)
+  if i<6 and menu_recorded(i) then achievement_icon(i,x+5,y+5)
   else ui_text("?",x+11,y+10,c) end
  end
- local unlocked=photo<6 and band(dget(31),shl(1,photo-1))!=0
+ local unlocked=photo<6 and menu_recorded(photo)
  rectfill(4,106,123,118,1) line(4,106,4,118,10)
  ui_text(unlocked and achievement_labels[photo] or "?",6,108,10)
  ui_text(unlocked and "RECORDED" or "NOT RECORDED",6,114,13)

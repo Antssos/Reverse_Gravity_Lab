@@ -112,7 +112,7 @@ function modal_popup(selected,letter,overlay,caption)
   ui_text("YOUR CHOICE?",22,42,7)
   choice_boxes(selected,"GET OUT","RETURN")
  else
-  ui_text("GIFT RECEIVED",25,38,7)
+  ui_text("GIFT RECEIVED",25,39,7)
   local labels=split("ION BATTERY UPGRADE KIT|COMPOSITE ELASTIC BATTERY CASING|DEPLOYMENT MODE MECH|MICRO-INTEGRATED DRONE","|",false)
   local title=labels[run.pending]
   ending_lines(title,49,7,16,51)

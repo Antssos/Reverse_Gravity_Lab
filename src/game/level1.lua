@@ -74,7 +74,6 @@ function _init()
  run=nil
  cartdata("ants_reverse_v1")
  poke(0x5f2d,1) poke(0x5f30,1)
- if dget(6)==6 then dset(6,0) dset(31,0) dset(32,0) end
  start_round()
  if stat(6)=="cinematic" then
   tutorial=nil delivery_unlocked=true collection_guidance=true
