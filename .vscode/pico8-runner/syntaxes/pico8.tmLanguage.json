@@ -1,0 +1,27 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "PICO-8 Lua",
+  "scopeName": "source.pico8",
+  "patterns": [
+    { "match": "^pico-8 cartridge.*$", "name": "comment.line.header.pico8" },
+    { "match": "^(version)\\s+(\\d+)", "captures": { "1": { "name": "keyword.other.pico8" }, "2": { "name": "constant.numeric.pico8" } } },
+    { "begin": "^__lua__\\s*$", "beginCaptures": { "0": { "name": "keyword.control.section.pico8" } }, "end": "(?=^__[a-z0-9_]+__\\s*$)", "contentName": "source.lua.pico8", "patterns": [{ "include": "#lua" }] },
+    { "begin": "^__(?:gfx|gff|map|sfx|music|label)__\\s*$", "beginCaptures": { "0": { "name": "keyword.control.section.pico8" } }, "end": "(?=^__[a-z0-9_]+__\\s*$)", "contentName": "markup.raw.resource.pico8" }
+  ],
+  "repository": {
+    "lua": { "patterns": [
+      { "begin": "--\\[(=*)\\[", "end": "\\]\\1\\]", "name": "comment.block.pico8" },
+      { "match": "--.*$", "name": "comment.line.double-dash.pico8" },
+      { "begin": "\"", "end": "\"", "name": "string.quoted.double.pico8", "patterns": [{ "match": "\\\\.", "name": "constant.character.escape.pico8" }] },
+      { "begin": "'", "end": "'", "name": "string.quoted.single.pico8", "patterns": [{ "match": "\\\\.", "name": "constant.character.escape.pico8" }] },
+      { "begin": "\\[(=*)\\[", "end": "\\]\\1\\]", "name": "string.quoted.other.multiline.pico8" },
+      { "match": "\\b(function)\\s+([A-Za-z_][A-Za-z0-9_.:]*)", "captures": { "1": { "name": "keyword.control.pico8" }, "2": { "name": "entity.name.function.pico8" } } },
+      { "match": "\\b(?:if|then|else|elseif|end|function|return|for|while|do|repeat|until|in|local|break|goto)\\b", "name": "keyword.control.pico8" },
+      { "match": "\\b(?:true|false|nil)\\b", "name": "constant.language.pico8" },
+      { "match": "\\b(?:and|or|not)\\b", "name": "keyword.operator.logical.pico8" },
+      { "match": "(?<![\\w.])(?:0[xX][0-9a-fA-F]+(?:\\.[0-9a-fA-F]+)?|0[bB][01]+(?:\\.[01]+)?|[0-9]+(?:\\.[0-9]+)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?(?!\\w)", "name": "constant.numeric.pico8" },
+      { "match": "\\b[A-Za-z_][A-Za-z0-9_]*(?=\\s*\\()", "name": "entity.name.function.call.pico8" },
+      { "match": "[+*/%=<>~!&|^#-]+|\\.\\.", "name": "keyword.operator.pico8" }
+    ] }
+  }
+}

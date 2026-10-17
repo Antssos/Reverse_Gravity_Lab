@@ -1,0 +1,70 @@
+{
+  "name": "gamejam-pico8-runner",
+  "displayName": "GameJam PICO-8 Run",
+  "description": "Save and run the active PICO-8 cartridge with F5.",
+  "version": "0.0.3",
+  "publisher": "gamejam-local",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "main": "./extension.js",
+  "activationEvents": [
+    "onCommand:gamejam.pico8.run"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "pico8",
+        "aliases": [
+          "PICO-8 Lua",
+          "pico8"
+        ],
+        "extensions": [
+          ".p8"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "pico8",
+        "scopeName": "source.pico8",
+        "path": "./syntaxes/pico8.tmLanguage.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "gamejam.pico8.run",
+        "title": "PICO-8: 运行当前卡带",
+        "icon": "$(play)"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "gamejam.pico8.run",
+        "key": "f5",
+        "when": "(editorTextFocus && resourceExtname == .p8) || (config.gamejam.pico8.enableProjectF5 && !inDebugMode)"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "gamejam.pico8.run",
+          "when": "resourceExtname == .p8",
+          "group": "navigation"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "GameJam PICO-8",
+      "properties": {
+        "gamejam.pico8.enableProjectF5": {
+          "type": "boolean",
+          "default": false,
+          "scope": "resource",
+          "description": "在此项目中使用 F5 启动当前卡带或完整游戏。"
+        }
+      }
+    }
+  }
+}
