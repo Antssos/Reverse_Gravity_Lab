@@ -14,7 +14,7 @@ if not scene and not fifth_story and not ending and test_tick>140 then
  elseif not deployed then
   player.x=100 player.y=lab.platforms[4].y+4 player.vx=0 player.vy=0 player.grounded=true
   test_keys[22]=test_tick%2==0
- else test_keys[44]=test_tick%32!=0 end
+ else test_keys[9]=test_tick%32==0 end
 end
 if test_tick%120==0 then
  printh("COMBAT "..test_tick.." phase "..boss.phase.." hp "..boss.hp.." energy "..turret.energy.." bombs "..#bombs.." dep "..tostr(deployed!=nil).." scene "..tostr(scene and scene.step))

@@ -4,7 +4,7 @@ Only fourth-level map helpers are replaced to make room for the driver.
 All fifth-level update/draw functions and compiled programs remain unchanged.
 """
 from pathlib import Path
-import json,re,sys,subprocess
+import json,re,sys,subprocess,time
 sys.path.insert(0,'src/tools')
 import pack_cold
 from pack_calculations import PURE
@@ -19,7 +19,7 @@ def translate(source):
  parts=re.split(r'("(?:\\.|[^"\\])*")',source)
  return ''.join(p if i%2 else re.sub(r'\b[A-Za-z_]\w*\b',lambda m:name(m[0]),p) for i,p in enumerate(parts))
 def replace_function(source,ident,body):
- masked=re.sub(r'"(?:\\.|[^"\\])*"',lambda m:' '*len(m[0]),source)
+ masked=re.sub(r'"(?:\\.|[^"\\])*"|\[(=*)\[.*?\]\1\]',lambda m:' '*len(m[0]),source,flags=re.S)
  start=re.search(r'\bfunction '+re.escape(ident)+r'\(',masked).start()
  depth=0
  for m in re.finditer(r'\b(function|if|for|while|repeat|until|end)\b',masked[start:]):
@@ -71,18 +71,23 @@ function _update()
 end
 '''.replace('EXEC',name('execute')).replace('STEP',json.dumps(compile(step))).replace('LIMIT',str(limit)).replace('{{CASE}}',case).replace('SPEED',str(speed))
  target=Path('tmp/fifth-'+case+'.p8')
- target.write_text(head+'__lua__\n'+shim+lua+body+'\n__gfx__'+art,encoding='utf-8')
+ target.write_text(head+'__lua__\n'+shim+lua+'\n'+body+'\n__gfx__'+art,encoding='utf-8')
  raw=Path('tmp/fifth-'+case+'.raw.log')
  with raw.open('wb') as log:
   proc=subprocess.Popen(['pico-8/pico8.exe','-x',str(target.resolve())],cwd=Path.cwd(),stdout=log,stderr=subprocess.STDOUT,creationflags=0x08000000)
   timed_out=False
-  try:proc.wait(timeout=limit/20+20)
-  except subprocess.TimeoutExpired:timed_out=True;proc.kill();proc.wait()
+  deadline=time.monotonic()+max(120,limit/10+30)
+  while proc.poll() is None:
+   current=raw.read_text(encoding='utf-8',errors='replace').lower()
+   if time.monotonic()>deadline or any(bad in current for bad in ('runtime error','syntax error','could not load','program too large','out of memory')):
+    timed_out=time.monotonic()>deadline
+    proc.kill();proc.wait();break
+   time.sleep(0.1)
  out=raw.read_bytes()
  text=out.decode('utf-8',errors='replace')
  Path('tmp/fifth-'+case+'.log').write_text(text,encoding='utf-8')
  print(text[-5500:].encode('ascii','backslashreplace').decode())
- if timed_out or any(bad in text.lower() for bad in ('runtime error','could not load','program too large','out of memory')):
+ if timed_out or any(bad in text.lower() for bad in ('runtime error','syntax error','could not load','program too large','out of memory')):
   raise RuntimeError('Native validation failed; see '+str(raw))
  return text
 init='''

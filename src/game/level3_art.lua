@@ -39,7 +39,7 @@ function third_art_world()
  palt(0,false)
  if gate then sspr(0,96,24,28,gate.x,gate.y,gate.w,gate.h) end
  palt(15,true)
- for b in all(batteries) do sspr((b.w-6)*8,56,b.w,b.h,b.x,b.y,b.w,b.h) end
+ draw_cells()
  for b in all(bombs) do
   sspr(112,112,b.w,b.h,b.x,b.y,b.w,b.h)
   if b.age%8<4 then pset(b.x+2,b.y+4,8) end
@@ -51,7 +51,7 @@ function third_art_world()
    else blast(f.x,f.y,max(1,14-(12-f.life))) end
   else palt(0,false) palt(15,true) spr(196,f.x-16,f.y-8,4,2) palt() end
  end
- for p in all(sparks) do pset(p.x,p.y,spark_colors[p.life]) end
+ draw_sparks()
  for c in all(craft_list()) do third_aircraft(c) end
  if player.immune==0 or frame%4<2 then third_robot() end
 end

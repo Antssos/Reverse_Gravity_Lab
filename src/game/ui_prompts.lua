@@ -1,4 +1,15 @@
 -- Shared native-size keycaps and charging progress.
+function draw_cells()
+ for b in all(batteries) do
+  sspr((b.w-6)*8,56,b.w,b.h,flr(b.x),flr(b.y),b.w,b.h)
+ end
+end
+function draw_sparks()
+ for p in all(sparks) do
+  if stage==1 then spr(119+mid(0,flr((12-p.life)/3),3),p.x-4,p.y-4)
+  else pset(p.x,p.y,stage==2 and p.c or spark_colors[p.life]) end
+ end
+end
 function key_hint(key,label,x,y,c)
  c=c or 7
  local w=#key*4+4

@@ -271,11 +271,9 @@ function draw_lab()
   draw_asset("emitter_idle",port.x-(side==1 and 13 or 2),port.y-8,side==2)
  end
  palt(0,false) palt(15,true)
- for b in all(batteries) do
-  sspr((b.value-1)*8,56,b.w,b.h,b.x,b.y,b.w,b.h)
- end
+ draw_cells()
  palt()
- for p in all(sparks) do pset(p.x,p.y,p.c) end
+ draw_sparks()
  lab_robot() camera() draw_charge()
  if brief_page then draw_lab_briefing() end
 end

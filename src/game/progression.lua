@@ -194,13 +194,14 @@ function cell_step()
   for axis in all({"x","y"}) do
    local size=axis=="x" and "w" or "h" local velocity=axis=="x" and "vx" or "vy"
    local cross=axis=="x" and "y" or "x" local span=axis=="x" and "h" or "w"
+   local low=b[cross] local high=low+b[span] local extent=b[size]
    local old=b[axis] local speed=b[velocity] local target=old+speed local hit=nil
    for s in all(solids) do
-    if b[cross]<s[cross]+s[span] and b[cross]+b[span]>s[cross] then
-     if speed>0 and old+b[size]<=s[axis] and target+b[size]>=s[axis] then target=s[axis]-b[size] hit=s
+    if low<s[cross]+s[span] and high>s[cross] then
+     if speed>0 and old+extent<=s[axis] and target+extent>=s[axis] then target=s[axis]-extent hit=s
      elseif speed<0 and old>=s[axis]+s[size] and target<=s[axis]+s[size] then target=s[axis]+s[size] hit=s
-     elseif old<s[axis]+s[size] and old+b[size]>s[axis] and target<s[axis]+s[size] and target+b[size]>s[axis] then
-      target=old+b[size]/2<s[axis]+s[size]/2 and s[axis]-b[size] or s[axis]+s[size] hit=s end
+     elseif old<s[axis]+s[size] and old+extent>s[axis] and target<s[axis]+s[size] and target+extent>s[axis] then
+      target=old+extent/2<s[axis]+s[size]/2 and s[axis]-extent or s[axis]+s[size] hit=s end
     end
    end
    b[axis]=target

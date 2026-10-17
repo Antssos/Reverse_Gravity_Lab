@@ -11,6 +11,8 @@ function ending_present_begin(name)
  ending_card={age=-60,mail=0}
  camera() pal() palt() fillp() poke(0x5f54,0)
  ending_image_load()
+ memcpy(0x6000,0x8000,0x2000) ending_title(12,13)
+ memcpy(0x8000,0x6000,0x2000)
  ending_present_music()
 end
 
@@ -64,7 +66,7 @@ function ending_present_draw()
  camera() pal() palt() fillp() poke(0x5f54,0) cls(0)
  for i=1,16 do pal(i-1,ending_palette[i],1) end
  if t>=0 then
-  memcpy(0x6000,0x8000,0x2000) ending_title(12,13)
+  memcpy(0x6000,0x8000,0x2000)
   if t<30 then ending_reveal(t) end
   if t<900 then ending_lines(ending_words[ending][flr(t/300)+1],108,12,30,64)
   elseif t<1200 then ui_text("by Ants",50,108,12) end

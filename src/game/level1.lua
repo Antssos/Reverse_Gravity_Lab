@@ -584,15 +584,9 @@ function _draw()
  camera(flr(cam_x)+shake,flr(cam_y))
  workshop()
  palt(0,false) palt(15,true)
- for b in all(batteries) do
-  local a=asset["battery_"..b.value]
-  local sw,sh=b.w,b.h
-  sspr((a[1]%16)*8,flr(a[1]/16)*8,sw,sh,flr(b.x),flr(b.y),b.w,b.h)
- end
+ draw_cells()
  palt()
- for p in all(sparks) do
-  spr(119+mid(0,flr((12-p.life)/3),3),p.x-4,p.y-4)
- end
+ draw_sparks()
  if state=="accident" then draw_accident() end
  robot()
  camera()

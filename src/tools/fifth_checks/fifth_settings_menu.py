@@ -9,7 +9,7 @@ if test_tick==140 then
   fifth_phase_begin(2) assert(boss.max_hp==100*value)
   fifth_phase_begin(3) assert(boss.max_hp==999)
  end
- dset(30,1) fifth_reset()
+ dset(30,1) fifth_entry.phase=1 fifth_reset()
  printh("PASS FIVE BOSS MULTIPLIERS")
 end
 if test_tick==280 then
@@ -21,8 +21,8 @@ if test_tick==284 then assert(main_menu==1) printh("PASS P MENU") end
 if test_tick==286 then test_keys[4]=true end
 if test_tick==288 or test_tick==290 then test_keys[9]=true end
 if test_tick==294 then
- assert(not main_menu) assert(stage==5) assert(boss.phase==1)
- assert(test_ram_a==menu_bytes(0x8000)) assert(test_ram_b==menu_bytes(0xa000)) assert(test_ram_audio==menu_bytes(0x3100))
+ assert(not main_menu,"menu closed") assert(stage==5,"stage restored") assert(boss.phase==1,"phase restored")
+ assert(test_ram_a==menu_bytes(0x8000),"RAM 8000") assert(test_ram_b==menu_bytes(0xa000),"RAM a000") assert(test_ram_audio==menu_bytes(0x3100),"audio RAM")
  printh("PASS MENU RESTORES FIFTH CACHES AND AUDIO") extcmd("shutdown")
 end
 '''
