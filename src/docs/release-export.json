@@ -1,5 +1,5 @@
 {
-  "source_commit": "25e02565ab56d6ace713eb4cdc3324d1470593f0",
+  "source_commit": "03868d8dc124b76f29629e42afc17922df467bb7",
   "source_sha256": "3834e81d33151578fddca1f1ab5b15592a2c5e88c70050409ca4aa839d3f15d9",
   "requested_format": "single BBS p8.png",
   "status": "capacity_exceeded",
@@ -10,6 +10,8 @@
   "runtime_tests_run": false,
   "compressor": "Shrinko8",
   "compressor_commit": "9c6f5ba03cdda92f0527145e9ce589f1af24c9cb",
+  "required_ancestor": "60fd5935fec76f4889c792f546d19ab2a32b6af7",
+  "required_ancestor_verified": true,
   "diagnostics": [
     {
       "variant": "current cart, safe minification without renaming",
@@ -61,7 +63,6 @@
       "release_eligible": false
     }
   ],
-  "remaining_work": "A structural single-cart implementation change is required; format conversion and lossless repacking alone did not satisfy PNG, character, and token limits together.",
   "compression_modes": {
     "pxa": 51237,
     "legacy": 77716,

@@ -13,7 +13,19 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--no-build', action='store_true')
     parser.add_argument('--shrinko8-dir', type=Path, default=ROOT / 'tmp/shrinko8')
+    parser.add_argument('--require-ancestor')
     args = parser.parse_args()
+    manifest = ROOT / 'src/docs/release-export.json'
+    previous = json.loads(manifest.read_text(encoding='utf-8')) if manifest.exists() else {}
+    required = args.require_ancestor or previous.get('required_ancestor')
+    if required:
+        required = subprocess.check_output(
+            ['git', 'rev-parse', '--verify', required + '^{commit}'],
+            cwd=ROOT, text=True).strip()
+        result = subprocess.run(['git', 'merge-base', '--is-ancestor', required, 'HEAD'],
+                                cwd=ROOT)
+        if result.returncode:
+            raise SystemExit(f'Release rejected: current branch does not include {required}.')
     if not args.no_build:
         subprocess.run([sys.executable, str(ROOT / 'src/tools/build_game.py'),
                         '--skip-runtime-check'], cwd=ROOT, check=True)
@@ -48,7 +60,12 @@ def main():
             ['git', '-C', str(args.shrinko8_dir), 'rev-parse', 'HEAD'],
             text=True).strip(),
     }
-    manifest = ROOT / 'src/docs/release-export.json'
+    if required:
+        report.update(required_ancestor=required, required_ancestor_verified=True)
+    if previous.get('source_sha256') == report['source_sha256']:
+        for field in ('diagnostics', 'compression_modes', 'scope_decision_required'):
+            if field in previous:
+                report[field] = previous[field]
     if size > k_code_size:
         manifest.write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
         raise SystemExit(f'PNG export blocked: {size}/{k_code_size} compressed bytes. '
