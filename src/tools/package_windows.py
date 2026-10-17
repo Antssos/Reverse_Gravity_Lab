@@ -30,6 +30,7 @@ def main():
         for name in ('pico8.exe', 'pico8.dat', 'SDL2.dll', 'license.txt'):
             archive.write(runtime / name, name)
         archive.write(cart, 'game.p8')
+        archive.writestr('ants_directory.p8', 'pico-8 cartridge // http://www.pico-8.com\nversion 43\n__gfx__\n' + '0' * 128 + '\n')
     version = hashlib.sha256(payload.read_bytes()).hexdigest()[:20]
     source = staging / 'Launcher.cs'
     source.write_text(r'''
@@ -79,7 +80,9 @@ class Launcher {
                     }
                 } finally { gate.ReleaseMutex(); }
             }
-            var start = new ProcessStartInfo(Path.Combine(root, "pico8.exe"), "-windowed 1 -width 640 -height 640 -run game.p8");
+            string home = Path.Combine(root, "userdata");
+            Directory.CreateDirectory(home);
+            var start = new ProcessStartInfo(Path.Combine(root, "pico8.exe"), "-windowed 0 -home \"" + home + "\" -root_path \"" + root + "\" -run game.p8");
             start.WorkingDirectory = root;
             start.UseShellExecute = false;
             using (var game = Process.Start(start)) {
