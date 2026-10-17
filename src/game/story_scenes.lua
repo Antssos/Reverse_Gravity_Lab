@@ -1,12 +1,15 @@
 -- Story owns time and camera; renderers only read scene and ending.
 bridge_pages={
- {"EVE","Ouch... Can't believe\nI'm still alive...",12,64},
- {"WALLE","Oh! That's great!",10,0},
- {"EVE","Why are you still\nhere?",12,64},
- {"WALLE","I'm going to save\nyou. Where are you?",10,0},
- {"EVE","In the lab. But the\nlift is broken.",12,64},
- {"EVE","There's no way to\nget here.",12,64},
- {"WALLE","Don't worry...",10,0},
+ {"EVE","Ow... Yeah, I'm\nstill alive.",12,64},
+ {"WALLE","EVE! You're alive!",10,0},
+ {"EVE","What are you still\ndoing here?",12,64},
+ {"WALLE","I came back for you.",10,0},
+ {"EVE","You should've left,\nWALLE.",12,64},
+ {"WALLE","I said we'd leave\ntogether.",10,0},
+ {"EVE","I'm in the lab. They\nbrought me back here.",12,64},
+ {"EVE","The lift's broken.\nThere's no way up.",12,64},
+ {"WALLE","There has to be.",10,0},
+ {"EVE","WALLE, you can't---",12,64},
  {"WALLE","Gravity answers\nto me now.",10,0}}
 
 function ending_resolve()
@@ -45,11 +48,11 @@ function scene_begin(kind,phase)
   if fifth_cancel_charge then fifth_cancel_charge() end
   if phase==3 then scene.ending=ending_resolve() scene.scale=min(128/lab.width,128/lab.height) end
  elseif kind=="finale" then
-  scene.ending=type(phase)=="string" and phase or ending_resolve() scene.step="lock"
-  scene.scale=min(128/lab.width,128/lab.height) scene.locked=true
+  scene.ending=type(phase)=="string" and phase or ending_resolve()
+  scene.scale=min(128/lab.width,128/lab.height)
   scene.beam={x=(128-lab.width*scene.scale)/2+(player.x+8)*scene.scale,w=64}
   scene.step="speech" scene.index=1
-  scene.pages=scene.ending=="Sol" and dialog_rows("Dr.Red|No moves left, WALLE.|8|96;EVE|WALLE, get out\nof there!|12|64;WALLE|EVE. Keep going.|10|0;EVE|WALLE...?|12|64") or dialog_rows("EVE|WALLE, move!|12|64;WALLE|EVE, no!|10|0;EVE|You came back for me.\nNow it's my turn.|12|64;WALLE|EVE!|10|0")
+  scene.pages=dialog_rows(scene.ending=="Sol" and "Dr.Red|No moves left,\nWALLE.|8|96;EVE|WALLE, get out of\nthere!|12|64;WALLE|EVE. Keep going.|10|0;EVE|WALLE...?|12|64" or "EVE|WALLE, move!|12|64;WALLE|EVE, no!|10|0;EVE|You came back for\nme. Now it's my\nturn.|12|64;WALLE|EVE!|10|0")
   scene.page=scene.pages[1]
  end
 end
@@ -99,7 +102,7 @@ function scene_update()
   elseif s.step=="speech" then
    if edge then
     s.index+=1
-    if s.index>8 then
+    if s.index>#bridge_pages then
      scene_bridge_depart()
     else s.page=bridge_pages[s.index] end
    end
@@ -128,7 +131,7 @@ function scene_update()
     if not s.page then s.step="return" end
    end
   elseif s.step=="return" then
-   if scene_pan(mid(0,player.x+8-64,lab.width-128),mid(0,player.y+8-72,lab.height-128)) then scene_resume() end
+    if scene_pan(mid(0,player.x+8-64,lab.width-128),mid(0,player.y+8-72,lab.height-128)) then scene_resume() end
   elseif s.step=="wait" and s.age>=30 then scene_begin("finale",s.ending) end
  elseif s.kind=="finale" then
   if s.step=="speech" then

@@ -42,7 +42,7 @@ function start_third(seed)
  if not carry then music(0,0,7) end
  if bridge_age!=true then round_enter(3) end
  quad_phase(slots[1].craft,0)
- exit_floor=platforms[3] warehouse_talk(1,4) bridge_age=nil
+ exit_floor=platforms[3] warehouse_talk(1,6) bridge_age=nil
 end
 
 function quad_phase(c,clock)
@@ -357,7 +357,7 @@ end
 
 function warehouse_eve_arrive()
  eva={x=third.eva_lo,y=third.eva_y,w=10,h=6,dir=1,next=frame+third.eva_interval}
- warehouse_talk(5,6)
+ warehouse_talk(7,10)
 end
 
 -- Two distinct compass directions; diagonal speed equals cardinal speed.

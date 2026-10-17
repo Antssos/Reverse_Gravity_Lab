@@ -1,5 +1,39 @@
 # 菜单及横向流程地图
 
+## 文案重构3.0：当前剧情流程
+
+当前编号和台词以[文案1017](../../plan/文案1017.md)为准，逐节点对应见[落实记录](copy-refactor-3.0.md)。下文2.0历史说明中的带小数点编号统一改为无小数点形式；第二关邀请节点使用D21 : AN INVITATION。
+
+```mermaid
+flowchart LR
+    L20[L20恢复供电] --> D21[D21 EVE邀请]
+    D21 -->|ACCEPT| CAM[监控命令 → 跳起 → How dare you. → 猎手机上线]
+    D21 -->|REJECT| A05[A05 NINE TO FIVE]
+    CAM --> L30[L30 Dr.Red追击3句]
+    L30 --> D31[D31 EVE回应3句]
+    D31 --> G20[G20 礼包通讯与选择]
+    G20 --> M31[M31 追击与反击]
+    M31 --> D32[D32 EVE抵达4句]
+    D32 --> M32[M32 供电与出口攻击]
+    M32 --> C31{C31 YOUR CHOICE?}
+    C31 -->|GET OUT| A01[A01 Luna]
+    C31 -->|RETURN| D41[D41 返回救援3句]
+    D41 --> G30{G30 礼包选择}
+    G30 -->|REJECT| TIMED[干扰与定时消息 → 接受礼包]
+    G30 -->|ACCEPT| M41[M41 反击与供电]
+    TIMED --> M41
+    M41 --> D42[D42 重新接通信号11句]
+    D42 --> D51[D51 面对Dr.Red 7句]
+    D51 --> G40[G40 礼包通讯与选择]
+    G40 --> M51[M51 第一阶段]
+    M51 -->|CHECK 2句| M52[M52 第二阶段]
+    M52 --> FINAL{本轮礼包记录}
+    FINAL -->|全部接受| D53[D53 CASTLING 4句 → Terra]
+    FINAL -->|有未接受| D54[D54 FIREFLY 4句 → Sol]
+```
+
+四份礼包先播放对应的EVE通讯，再显示物品全名及选择按钮。地图D31直接进入EVE回应，M31及M32入口按新对白页数跳转。L3机制讲解从角色对白中移除，操作引导交由后续设计。
+
 主菜单顺序：SELECT LEVEL、ENDLESS、MULTIPLAYER、ACHIEVEMENTS、SETTINGS、RETURN。
 
 ENDLESS 和 MULTIPLAYER 与其他项目一样：背景按钮未预选时保留原黄色，预选时显示深绿色底、浅绿色高光。进入这两项会由 WALLE 提示 COMING SOON.，弹窗仅有 CONFIRM，按 F 关闭，左右键和 P 不会关闭弹窗。底部键位使用灰底、白字、白框。

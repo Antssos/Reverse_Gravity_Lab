@@ -1,9 +1,10 @@
 """Lossless byte-pair dictionary coding for shared calculation streams."""
-import re,json,collections
+import re,json,collections,hashlib
+from pathlib import Path
 from pack_pixels import ALPHABET
 from pack_level3_resources import compress
 
-ESCAPE=len(ALPHABET)-8
+ESCAPE=len(ALPHABET)-12
 
 def encode_symbol(index):
  return ALPHABET[index] if index<ESCAPE else ALPHABET[ESCAPE+(index-ESCAPE)//len(ALPHABET)]+ALPHABET[(index-ESCAPE)%len(ALPHABET)]
@@ -78,11 +79,41 @@ def pack(code,functions,decoder,alphabet_name,literals_name,lookup_name):
      index,length=choice[at];encoded.append(symbol(index));at+=length
     choices.append('$'+''.join(encoded))
    enc[original]=min(choices,key=len)
+  needed=set()
+  def retain(index):
+   if index<len(base) or index in needed:return
+   needed.add(index)
+   for child in pairs[index-len(base)]:retain(child)
+  for value,data in enc.items():
+   if len(data)<len(value):
+    for index in decode_symbols(data[1:]):retain(index)
   score=sum(frequency[v]*min(len(enc.get(v,v)),len(v)) for v in values)
-  return score+sum(len(symbol(a))+len(symbol(b)) for a,b in pairs),pairs,enc
+  return score+sum(len(symbol(a))+len(symbol(b)) for index in needed for a,b in [pairs[index-len(base)]]),pairs,enc
  raw=list(decoded.values())
  variants=[raw,raw+values,raw*2+values]
- _,pairs,enc=min((dictionary(sample,limit) for sample in variants for limit in (1800,)),key=lambda item:item[0])
+ cache_key=hashlib.sha256(code.encode('utf-8')+Path(__file__).read_bytes()).hexdigest()
+ cache=Path(__file__).resolve().parents[2]/'tmp'/('script-dictionary-'+cache_key+'.json')
+ try:
+  pairs,enc=json.loads(cache.read_text(encoding='utf-8'))
+ except (FileNotFoundError,json.JSONDecodeError):
+  _,pairs,enc=min((dictionary(sample,2600) for sample in variants),key=lambda item:item[0])
+  cache.write_text(json.dumps([pairs,enc],ensure_ascii=False),encoding='utf-8')
+ # Keep only vocabulary reachable from streams actually selected for packing.
+ selected={v:list(decode_symbols(data[1:])) for v,data in enc.items() if len(data)<len(v)}
+ needed=set()
+ def retain(index):
+  if index<len(base) or index in needed:return
+  needed.add(index)
+  for child in pairs[index-len(base)]:retain(child)
+ for stream in selected.values():
+  for index in stream:retain(index)
+ mapping={i:i for i in range(len(base))};compact=[]
+ for index in sorted(needed):
+  a,b=pairs[index-len(base)]
+  mapping[index]=len(base)+len(compact)
+  compact.append((mapping[a],mapping[b]))
+ pairs=compact
+ enc={v:'$'+''.join(symbol(mapping[index]) for index in stream) for v,stream in selected.items()}
  def encode(v):return enc.get(v,v) if len(enc.get(v,v))<len(v) else v
  code=pattern.sub(lambda m:m[1]+'('+json.dumps(encode(json.loads(m[2])),ensure_ascii=False),code)
  pool=re.search(r'\b'+re.escape(literals_name)+r'=\{([^\n]+)\}',code)

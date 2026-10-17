@@ -146,15 +146,15 @@ function lab_unload()
  deposited=min(lab.target,deposited+charge) charge=0
  sfx(23,3)
  if deposited>=lab.target then
-  state="lab_invite" choice=nil choice_ready=false interact_before=true music(-1)
+  state="lab_invite" invite_page=1 choice=nil choice_ready=false interact_before=true music(-1)
  end
 end
 
 -- The surveillance feed is silent; its music transition stays at frame 180.
-bridge_text="GRAVITY LAB\nSYSTEM FAILURE\n\nCORE STATUS: OFFLINE|REMOTE ACCESS DETECTED\n\nDR.RED NETWORK\nCONNECTED|CAM-07 ONLINE\nTARGET FOUND\n\nUNIT: WALLE\nLOCATION: OUTDOOR STORAGE|DR.RED // COMMAND\n\nYOU BROKE MY LAB.|DEPLOY HUNTERS.\n\nHUNTER-01 ONLINE\nHUNTER-02 ONLINE|TARGET: WALLE\n\nPURSUIT START"
+bridge_text="GRAVITY LAB\nSYSTEM FAILURE\n\nCORE STATUS: OFFLINE|REMOTE ACCESS DETECTED\n\nDR.RED NETWORK\nCONNECTED|CAM-07 ONLINE\nTARGET FOUND\n\nUNIT: WALLE\nLOCATION: OUTDOOR STORAGE|DR.RED // COMMAND\n\nsudo WALL-E back|DR.RED // COMMAND|HUNTER UNITS\n\nHUNTER-01 ONLINE\nHUNTER-02 ONLINE|TARGET: WALLE\n\nPURSUIT START"
 function lab_complete()
  run.done[2]=true
- state="lab_clear" bridge_age=run.seen.bridge and 450 or 0 frame=0 brief_page=nil deposited=lab.target charge=0
+ state="lab_clear" bridge_age=run.seen.bridge and 540 or 0 frame=0 brief_page=nil deposited=lab.target charge=0
  music(-1)
  if run.seen.bridge then load_third_resources() music(0,0,7)
  end
@@ -165,10 +165,15 @@ function update_lab()
   return
  end
  if state=="lab_invite" then
+  local edge=f_pressed("interact_before")
+  if invite_page<=2 then
+   if edge then invite_page+=1 end
+   return
+  end
   local a,d=stat(28,4),stat(28,7)
   if not a and not d then choice_ready=true end
   if choice_ready and a!=d then choice=a and 1 or 2 end
-  if f_pressed("interact_before") and choice then
+  if edge and choice then
    if choice==1 then lab_complete() else
     achievement_unlock(5)
     local saved=run save_ready=false start_round() run=saved save_ready=true tutorial=nil
@@ -183,7 +188,7 @@ function update_lab()
   menu_continue(start_lab) return
  elseif state=="lab_clear" then
   frame+=1
-  bridge_age=min(450,bridge_age+1)
+  bridge_age=min(540,bridge_age+1)
   if bridge_age==1 then
    bridge_loader=cocreate(load_third_resources)
   end
@@ -192,8 +197,8 @@ function update_lab()
    if costatus(bridge_loader)=="dead" then bridge_loader=nil end
   end
   if bridge_age==180 then sfx(-1,3) music(0,0,7) end
-  if bridge_age>=450 and not bridge_loader then lab_bridge_done() end
-  menu_continue(start_third,bridge_age>=450 and not bridge_loader) return
+  if bridge_age>=540 and not bridge_loader then lab_bridge_done() end
+  menu_continue(start_third,bridge_age>=540 and not bridge_loader) return
  end
  player.immune=max(0,player.immune-1)
  lab_time+=1 frame+=1 flip_cooldown=max(0,flip_cooldown-1)
@@ -230,7 +235,10 @@ function draw_lab()
   ending_title(12,13,"Martis") ui_text("NINE TO FIVE",40,105,12) key_hint("F","Return",46,118) return
  end
  if state=="lab_invite" then
-  cls(0) modal_popup(choice)
+  cls(0)
+  if invite_page<=2 then
+   draw_speech("EVE",invite_page==1 and "WALLE, I found a\nway out." or "We could leave this\nplace. Together.",12,64) key_hint("F","Next",96,118)
+  else modal_popup(choice) end
   return
  end
  if state=="lab_dead" then
@@ -278,7 +286,8 @@ function draw_lab_bridge()
  if beat>=2 then
   pal(1,2) palt(0,false) map(48,10,4,50,15,7)
   rectfill(4,100,123,107,5) line(4,100,123,100,6)
-  palt(15,true) spr(0,34,78,2,2) palt()
+  local jump=max(0,1-abs(bridge_age-300)/30)*14
+  palt(15,true) spr(0,34,78-jump,2,2) palt()
   rect(31,75,53,95,8)
   rectfill(4,48,123,51,0) fillp(frame%6<3 and 0x5a5a or 0xa5a5)
   rectfill(4,48,123,51,8) fillp()
@@ -287,19 +296,20 @@ function draw_lab_bridge()
  rectfill(0,108,127,127,0) rect(2,2,125,125,2)
  print("RED PROTOCOL / CAM-07",6,8,8)
  print(split(bridge_text,"|",false)[beat+1],6,18,8)
- if beat>=4 then
-  local x=mid(-18,(bridge_age-360)/1.5-18,42)
+ if beat>=5 then
+  local x=mid(-18,(bridge_age-450)/1.5-18,42)
   palt(0,false) palt(15,true)
   sspr(64,96,18,12,x,62,18,12)
   sspr(64,96,18,12,110-x,62,18,12,true)
   palt()
  end
  line(4,frame%50+50,123,frame%50+50,8)
- if bridge_age>=450 then
+ if beat==4 then draw_speech("Dr.Red","How dare you.",8,96) end
+ if bridge_age>=540 then
   key_hint("F","Continue",42,112)
  end
 end
 
 function lab_bridge_done()
- bridge_age=450 run.seen.bridge=true
+ bridge_age=540 run.seen.bridge=true
 end

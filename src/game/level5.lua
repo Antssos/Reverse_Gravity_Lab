@@ -53,11 +53,7 @@ end
 
 function fifth_talk(kind)
  fifth_story=kind fifth_page=1
- local pages={
-  intro={{"Dr.Red","Back in my lab?\nYou brought a\nscrap heap to war.",8,96},
-   {"WALLE","EVE. I'm here.\nI'll shut him down.",10,0}},
- }
- fifth_pages=pages[kind]
+ fifth_pages=dialog_rows("Dr.Red|Back in my lab?\nYou brought a\nscrap heap to war.|8|96;WALLE|EVE. I'm here. I'll\nget you out.|10|0;Dr.Red|All this for one\nlittle drone?|8|96;WALLE|Her name is EVE.|10|0;Dr.Red|Names don't matter.\nPieces do.|8|96;WALLE|She's not a piece.|10|0;Dr.Red|Then make your move.|8|96")
 end
 
 function fifth_intro_done()

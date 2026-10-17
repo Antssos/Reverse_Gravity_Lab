@@ -144,6 +144,8 @@ second=second.replace('print(split(bridge_text,"|",false)[beat+1],6,18,8)', 'loc
 second=second[:second.index('function lab_robot()')]+second[second.index('function draw_lab()'):]
 second=second.replace(' lab_robot() camera()', ' robot() camera()')
 second=second.replace(' lab_hint="space: jump to device"','')
+second=second.replace('for i,b in ipairs(lab.platforms) do industrial_slab(b,i==3) end',
+                      'for slab=1,#lab.platforms do industrial_slab(lab.platforms[slab],slab==3) end')
 second_original=second
 if include_third:
     second=second.replace('then state="third" end','then start_third() end')
@@ -377,6 +379,16 @@ while True:
     if not unused:break
     print('Unused helpers:',','.join(unused))
     for name in unused:lua=replace_function(lua,name,'')
+for name in ('gift_words','gift_warning'):
+    if not re.search(r'\b'+name+r'\s*=',lua):
+        raise ValueError('Required gift dialogue initializer removed: '+name)
+for name in ('ending_present_music','scene_blast_done','lab_bridge_done','gift_intro_done','fifth_intro_done',
+             'update_approach','warehouse_overlay','ending_theme','third_move',
+             'menu_cached_draw','update_tutorial','fifth_supply'):
+    match=re.search(r'\nfunction '+name+r'\(\)\n(.*?)\nend(?=\n)',lua,re.S)
+    if match and len(re.findall(r'\b'+name+r'\b',lua))==2:
+        lua=lua[:match.start()]+lua[match.end():]
+        lua=lua.replace(name+'()',match[1])
 lua=lua.replace('function dialog_rows(data,reader)\n','function dialog_rows(data,reader)\n data=unpack_text(data)\n')
 lua=re.sub(r'\bf_pressed\(', 'key_pressed(9,',lua)
 lua=re.sub(r'\bedge_key\(', 'key_pressed(',lua)
@@ -563,6 +575,49 @@ if pool:
         lua=lua[:pool.start()]+replacement+lua[pool.end():]
         print('Joined literal pool:',len(values),'entries,',len(joined),'characters')
 
+# Forwarding rows can reuse the literal pool's compact LZ decoder.
+forwarding=re.search(r'for d in all\(\{([^\n]+)\}\) do',lua)
+if forwarding and 'function _lp(' in lua:
+    chunks=[]
+    for quoted in re.findall(r'"(?:\\.|[^"\\])*"',forwarding[1]):
+        encoded=json.loads(quoted);parts=encoded.split('"');data=parts[0]
+        for part in parts[1:]:
+            start=len(data)-int(part[:3],16)
+            for index in range(int(part[3:5],16)):data+=data[start+index]
+            data+=part[5:]
+        seen={};matches=[]
+        for at in range(len(data)):
+            best=distance=0
+            for previous in reversed(seen.get(data[at:at+3],[])[-1024:]):
+                offset=at-previous
+                if offset>7224:break
+                size=0
+                while size<min(91,len(data)-at) and data[previous+size]==data[at+size]:size+=1
+                if size>best:best,distance=size,offset
+            matches.append((best,distance));seen.setdefault(data[at:at+3],[]).append(at)
+        costs=[0]*(len(data)+1);choices=[None]*len(data)
+        for at in range(len(data)-1,-1,-1):
+            costs[at]=1+costs[at+1];choices[at]=(1,0)
+            for size in range(5,matches[at][0]+1):
+                if 4+costs[at+size]<costs[at]:costs[at]=4+costs[at+size];choices[at]=(size,matches[at][1])
+        output=[];at=0
+        while at<len(data):
+            size,distance=choices[at]
+            output.append('"'+chr(35+distance//85)+chr(35+distance%85)+chr(35+size) if size>=5 else data[at])
+            at+=size
+        packed=''.join(output);parts=packed.split('"');restored=parts[0]
+        for part in parts[1:]:
+            start=len(restored)-(ord(part[0])-35)*85-ord(part[1])+35
+            for index in range(ord(part[2])-35):restored+=restored[start+index]
+            restored+=part[3:]
+        assert restored==data
+        chunks.append(json.dumps(packed,ensure_ascii=False))
+    replacement=','.join(chunks)
+    if len(replacement)<len(forwarding[1]):
+        print('Forwarding LZ saving:',len(forwarding[1])-len(replacement),'characters')
+        lua=lua[:forwarding.start(1)]+replacement+lua[forwarding.end(1):]
+        lua=lua.replace('_ut(d,'+json.dumps('"')+')','_lp(d,'+json.dumps('"')+')',1)
+
 # Native calls can share short builtin aliases; packed programs and literals stay exact.
 parts=re.split(r'("(?:\\.|[^"\\])*")',lua)
 native=''.join(parts[::2])
@@ -590,7 +645,7 @@ candidate=tmp/('game-split-build.p8' if split_levels else 'game-build.p8' if sin
 lua=short_if(lua)
 lua='\n'.join(line.strip() for line in lua.splitlines() if line.strip())
 pieces=re.split(r'("(?:\\.|[^"\\])*")',lua)
-lua=''.join(p if i%2 else re.sub(r'([)\]}]) +(then|do|end)\b',r'\1\2',p) for i,p in enumerate(pieces))
+lua=''.join(p if i%2 else re.sub(r'([)\]}]) +(then|do|end|and|or)\b',r'\1\2',p) for i,p in enumerate(pieces))
 # Named function headers end with a delimiter; their line break is optional.
 pieces=re.split(r'("(?:\\.|[^"\\])*")',lua)
 lua=''.join(p if i%2 else re.sub(r'(function [A-Za-z_]\w*\([^\n)]*\))\n',r'\1',p) for i,p in enumerate(pieces))
