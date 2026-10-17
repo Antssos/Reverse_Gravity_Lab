@@ -76,9 +76,12 @@ function draw_gift(x,y,notice)
  line(x+4,y+5,x+10,y+5,c) pset(x+7,y+7,c)
  if pending then key_hint("F","",x+12,y) end
 end
-function modal_popup(selected,letter,overlay,caption)
- camera() if not overlay then pal() end rectfill(16,28,111,99,1)
+function popup_frame()
+ rectfill(16,28,111,99,1)
  rect(16,28,111,99,12) rect(17,29,110,98,12) rect(19,31,108,96,12)
+end
+function modal_popup(selected,letter,overlay,caption)
+ camera() if not overlay then pal() end popup_frame()
  line(22,35,36,35,12) line(22,37,28,37,7)
  line(95,91,105,91,12) line(101,89,105,89,7)
  local cx=caption=="NOTICE" and 64 or 51

@@ -103,6 +103,7 @@ function start_round()
  accident_age=0 crack_x=44 roof_blast_width=104 debris={} smoke={} fade=0
  reverse_y=58 reverse_vy=0 reverse_origin_x=nil reverse_origin_y=nil
  tutorial="intro" tutorial_page=1 delivery_unlocked=false
+ recall_open=nil
  collection_guidance=false f_before=stat(28,9)
  round_enter(1)
  if run.seen.intro then tutorial=nil end
@@ -273,6 +274,10 @@ function _update()
   menu_continue(state=="dead" and start_round or start_lab) return
  end
  if tutorial then update_tutorial() return end
+ if recall_open then
+  if f_pressed("f_before") then recall_open=nil end
+  return
+ end
  if drone then update_drone() end
  if state=="delivery_wait" then
   frame+=1 delivery_wait-=1
@@ -601,6 +606,7 @@ function _draw()
  elseif state=="accident" then
   accident_dialog()
  end
+ if recall_open then recall_popup() end
 end
 
 
@@ -611,11 +617,22 @@ function tutorial_done()
  interact_before=stat(28,9) jump_before=stat(28,44)
 end
 
+-- Control reminder from the endless-mode briefing, reused after the D11 opening.
+function recall_popup()
+ camera()
+ popup_frame()
+ ui_text("I remember...",38,40,7)
+ pair_hint("Move",43,56)
+ key_hint("SPACE","Jump",42,70)
+ key_hint("F","Confirm",44,86)
+end
+
 function update_tutorial()
  if f_pressed("f_before") then
   tutorial_page+=1
   local count=tutorial=="delivery" and 5 or 4
   if tutorial_page>count then
+   if tutorial=="intro" then recall_open=true end
    tutorial_done()
   end
  end
