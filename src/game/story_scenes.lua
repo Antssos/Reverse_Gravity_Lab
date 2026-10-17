@@ -78,10 +78,11 @@ function scene_resume()
 end
 
 function scene_blast()
- local s=scene s.step="blast" s.age=0 s.actor=nil s.page=nil s.beam=nil
+ local s=scene s.step="blast_pan" s.age=0 s.actor=nil s.page=nil s.beam=nil
+ deployed=nil s.scale=nil
  s.blast_x=boss.x+boss.w/2 s.blast_y=boss.y+boss.h/2
  crack_x=s.blast_x-24 roof_blast_width=48
- music(-1) explosion_start(s.blast_y,60)
+ music(-1)
 end
 
 function scene_update()
@@ -135,6 +136,10 @@ function scene_update()
    local d=sqrt((dx/2)^2+(dy/2)^2)*2
    if d<=3 then scene_blast()
    else a.x+=dx/d*3 a.y+=dy/d*3 end
+  elseif s.step=="blast_pan" then
+   if scene_pan(mid(0,s.blast_x-64,lab.width-128),mid(0,s.blast_y-64,lab.height-128)) then
+    s.step="blast" s.age=0 explosion_start(s.blast_y,60)
+   end
   elseif s.step=="blast" then
    step_particles(smoke,0) step_particles(debris,0.12)
    if s.age>=120 or s.age>1 and stat(49)!=60 then

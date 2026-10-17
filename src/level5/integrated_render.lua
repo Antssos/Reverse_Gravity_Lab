@@ -315,7 +315,9 @@ function scene_draw()
  if s.step=="blast" then
   if s.ending=="Terra" then pal(9,12) pal(10,7) pal(5,6) pal(1,12)
   else pal(9,5) pal(10,0) pal(1,0) end
-  draw_explosion(s.blast_y,s.age,8,s.scale,fifth_left)
+  camera(flr(cam_x),flr(cam_y))
+  draw_explosion(s.blast_y,s.age,8)
+  camera()
   pal() pal(2,133,1) pal(3,134,1)
  end
  if s.page then
