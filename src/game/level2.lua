@@ -166,7 +166,7 @@ function update_lab()
   if not a and not d then choice_ready=true end
   if choice_ready and a!=d then choice=a and 1 or 2 end
   if f_pressed("interact_before") and choice then
-   if choice==1 then lab_complete() else state="lab_reject" end
+   if choice==1 then lab_complete() else state="lab_reject" achievement_unlock(5) end
   end
   return
  end
@@ -216,7 +216,7 @@ end
 
 function draw_lab()
  camera() pal()
- if state=="lab_reject" then cls(0) return end
+ if state=="lab_reject" then cls(7) ui_text("NINE TO FIVE",40,61,0) return end
  if state=="lab_invite" then
   cls(0) modal_popup(choice)
   pair_hint("Select",16,104) key_hint("F","Confirm",73,104)
