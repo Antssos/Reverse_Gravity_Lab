@@ -6,13 +6,17 @@ data-only cartridge to avoid consuming the shipping cart's token/character budge
 This is an integration run, not an unassisted natural-play balance test.
 """
 from pathlib import Path
-import json,re,subprocess,sys,os
+import json,re,subprocess,sys,os,time
 sys.path.insert(0,str(Path('src/tools').resolve()))
 from pack_fields import pack as pack_fields
 cart=Path('tmp/game-build.p8').read_text(encoding='utf8')
 lua,rest=cart.split('__lua__\n',1)[1].split('__gfx__',1)
+if len(lua.rstrip('\n'))>65535:
+    raise SystemExit('Build candidate exceeds 65535 characters; finish a successful build before testing.')
 symbols=json.loads(Path('tmp/game-symbols.json').read_text())
 identifiers=json.loads(Path('tmp/game-identifiers.json').read_text())
+if cart!=Path('tmp/game-build.p8').read_text(encoding='utf8'):
+    raise SystemExit('Build candidate changed while loading; finish the build before testing.')
 def translate(code):
     code=pack_fields(code)
     parts=re.split(r'("(?:\\.|[^"\\])*")',code)
@@ -72,7 +76,7 @@ def encoded(data):
 
 lines=[]
 def add(s):lines.append(s)
-def tick():return 'iteration_update() iteration_draw() audit_tick=(audit_tick or 0)+1 if audit_tick%4==0 then flip() end'
+def tick():return 'audit_step()'
 def tap(key):return f'test_keys[{key}]=false {tick()} test_keys[{key}]=true {tick()} test_keys[{key}]=false'
 def modal(counter,guard,count=240):
     add(f'for {counter}=1,{count} do if {guard} then test_keys[9]={counter}%2==1 {tick()} end end test_keys[9]=false')
@@ -138,12 +142,13 @@ modal('bossintro','fifth_story or scene',240)
 reward(4)
 add('assert(run.collect and run.deploy,"abilities inherited")')
 add('fifth_fail()');add(tap(9));modal('bossretry','scene or fifth_story')
-add('assert(stage==5 and state=="play","fifth retry") printh("TOUR fifth retry PASS")')
+add('assert(stage==5 and state=="play","fifth retry") printh("TOUR fifth retry PASS deploy "..tostr(run.deploy).." scene "..tostr(scene and scene.step))')
+add('save_ready=true save_progress()')
 add('for battle=1,6000 do test_keys[9]=false test_keys[22]=false test_keys[26]=false player.immune=30000')
 add('if fifth_story or scene and scene.page then test_keys[9]=battle%8==0 end')
-add('if not scene and not fifth_story and not ending then if turret.energy==0 then if deployed then test_keys[22]=true else player.x=10 player.y=8 player.vx=0 player.vy=0 player.grounded=true if gravity>0 then test_keys[26]=true end charge=50 test_keys[9]=battle%2==0 end elseif not deployed then player.x=100 player.y=lab.platforms[4].y+4 player.vx=0 player.vy=0 player.grounded=true test_keys[22]=battle%2==0 else test_keys[9]=battle%32==0 end end')
+add('if not scene and not fifth_story and not ending then if turret.energy==0 then if deployed then test_keys[22]=true else player.x=10 player.y=8 player.vx=0 player.vy=0 player.grounded=true gravity=-1 charge=50 test_keys[9]=battle%2==0 end elseif not deployed then player.x=100 player.y=lab.platforms[4].y+4 player.vx=0 player.vy=0 player.grounded=true test_keys[22]=battle%2==0 else test_keys[9]=battle%32==0 end end')
 add(tick())
-add('if battle%120==0 then printh("BATTLE "..battle.." phase "..boss.phase.." hp "..boss.hp.." mem "..stat(0).." deploy "..tostr(run.deploy).." dep "..tostr(deployed!=nil).." energy "..turret.energy) end')
+add('if battle%120==0 then printh("BATTLE "..battle.." phase "..boss.phase.." hp "..boss.hp.." mem "..stat(0).." deploy "..tostr(run.deploy).." dep "..tostr(deployed!=nil).." energy "..turret.energy.." story "..tostr(fifth_story).." scene "..tostr(scene and scene.step).." state "..state.." charge "..charge.." g "..gravity.." xy "..player.x..","..player.y) end')
 add('if ending then assert(ending=="Terra","full route ending") printh("TOUR default HP boss PASS") break end end')
 add('assert(ending=="Terra","complete boss battle")')
 wait('letterclock',1565)
@@ -151,6 +156,10 @@ add(tap(9));add('assert(ending_card.mail==1,"letter opens")')
 add(tap(9));add('assert(ending_card.mail==2,"letter confirms")')
 add('menu_start(false,1) assert(stage==1 and run.capacity==25 and not run.done[5],"new round")')
 add('printh("PASS: full five-level handoff, renders, gifts, retries, default HP boss, ending letter and new round") extcmd("shutdown")')
+
+if '--boss-only' in sys.argv:
+    first=next(i for i,line in enumerate(lines) if line.startswith('for battle='))
+    lines=['test_keys={} cartdata("ants_audit_full_round") menu_start(true,5)']+lines[first:]
 
 if '--profile' in sys.argv:
     lines=[]
@@ -205,13 +214,21 @@ stat=encoded(program('if n==28 then return test_keys[k] or false end return nati
 runtime=replace_function(lua,'_init','function _init() '+symbols['execute']+'('+json.dumps(boot,ensure_ascii=False)+') end')
 runtime=replace_function(runtime,'_update','')
 runtime=replace_function(runtime,'_draw','')
+runtime+='\n'+translate('function audit_step() iteration_update() iteration_draw() audit_tick=(audit_tick or 0)+1 if audit_tick%4==0 then flip() end end')+'\n'
 runtime+='\nnative_stat=stat\nfunction stat(n,k) if n==28 then return test_keys[k] or false end if n==30 then return false end return native_stat(n,k) end\n'
 case='audit-routes' if '--routes' in sys.argv else 'audit-performance' if '--profile' in sys.argv else 'audit-full-round'
 path=TMP/(run_case+'.p8')
 path.write_text(cart.split('__lua__\n')[0]+'__lua__\n'+runtime+'__gfx__'+rest,encoding='utf-8')
 print('Full shipping function set; external test command bytes:',len(payload),flush=True)
-with (TMP/(run_case+'.raw.log')).open('wb') as output:
-    proc=subprocess.run([str(ROOT/'pico-8/pico8.exe'),'-x',str(path),'-root_path',str(TMP)],cwd=TMP,stdout=output,stderr=subprocess.STDOUT,timeout=900)
+raw_log=TMP/(run_case+'.raw.log')
+with raw_log.open('wb') as output:
+    proc=subprocess.Popen([str(ROOT/'pico-8/pico8.exe'),'-x',str(path),'-root_path',str(TMP)],cwd=TMP,stdout=output,stderr=subprocess.STDOUT,creationflags=0x08000000)
+    deadline=time.monotonic()+900
+    while proc.poll() is None:
+        current=raw_log.read_text(encoding='utf8',errors='replace').lower()
+        if time.monotonic()>deadline or any(error in current for error in ('runtime error','syntax error','out of memory','could not load','program too large')):
+            proc.kill();proc.wait();break
+        time.sleep(0.1)
 log=(TMP/(run_case+'.raw.log')).read_text(encoding='utf8',errors='replace')
 (TMP/(case+'.log')).write_text(log,encoding='utf-8')
 print(log[-5000:].encode('ascii','backslashreplace').decode())

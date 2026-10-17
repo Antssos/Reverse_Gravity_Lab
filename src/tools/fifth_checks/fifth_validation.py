@@ -10,8 +10,13 @@ import pack_cold
 from pack_calculations import PURE
 from pack_fields import ALIASES,GLOBAL_ALIASES
 from pack_level3_resources import compress
+SOURCE=Path('tmp/game-build.p8').read_text(encoding='utf-8')
+if len(SOURCE.split('__lua__\n',1)[1].split('\n__gfx__',1)[0])>65535:
+ raise SystemExit('Build candidate exceeds 65535 characters; finish a successful build before testing.')
 S=json.loads(Path('tmp/game-symbols.json').read_text())
 I=json.loads(Path('tmp/game-identifiers.json').read_text())
+if SOURCE!=Path('tmp/game-build.p8').read_text(encoding='utf-8'):
+ raise SystemExit('Build candidate changed while loading; finish the build before testing.')
 def name(k):
  field=ALIASES.get(k,GLOBAL_ALIASES.get(k,k))
  return S.get(k,I.get(field,field))
@@ -45,7 +50,7 @@ def compile(source):
  if b.p.peek():raise ValueError(b.p.peek())
  return compress('`'.join(':'.join(str(v) for v in row) for row in b.rows))
 def cart(case,init,step,limit=600,hooks='',speed=1,strip=()):
- source=Path('tmp/game-build.p8').read_text(encoding='utf-8')
+ source=SOURCE
  head,lua=source.split('__lua__\n',1);lua,art=lua.split('\n__gfx__',1)
  for helper in ('mini_world','mini_background','fourth_route','fourth_fog')+strip:
   lua=replace_function(lua,name(helper),'function '+name(helper)+'() end')

@@ -26,7 +26,10 @@ end
 '''
 if __name__=='__main__':
  import sys
- sol=len(sys.argv)>1 and sys.argv[1]=='sol'
+ mode=sys.argv[1] if len(sys.argv)>1 else ''
+ sol=mode in ('sol','default-sol')
+ multiplier=1 if mode.startswith('default') else 0.5
  setup=init.replace('run.bounce=true','run.bounce=false').replace('run.picked[i]=true','run.picked[i]=i!=2') if sol else init
- result=cart('combat-sol' if sol else 'combat','dset(30,0.5)\n'+setup,step,16000,speed=8)
+ case=('combat-sol' if sol else 'combat')+('-default' if multiplier==1 else '')
+ result=cart(case,'dset(30,'+str(multiplier)+')\n'+setup,step,16000,speed=8)
  assert 'PASS ENDING '+('Sol' if sol else 'Terra') in result
