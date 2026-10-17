@@ -49,11 +49,11 @@ end
 function ending_lines(text,y,c,width,center)
  local row="" local lines={}
  for word in all(split(text," ",false)) do
-  if #row+#word+1>(width or 30) then add(lines,row) row="" end
+  if #row+#word+1>width then add(lines,row) row="" end
   row..=(#row>0 and " " or "")..word
  end
  add(lines,row)
- for line in all(lines) do ui_text(line,(center or 64)-#line*2,y,c) y+=7 end
+ for line in all(lines) do ui_text(line,max(4,center-#line*2),y,c) y+=7 end
 end
 
 function ending_present_draw()
@@ -64,7 +64,7 @@ function ending_present_draw()
  if t>=0 then
   memcpy(0x6000,0x8000,0x2000) ending_title(12,13)
   if t<30 then ending_reveal(t) end
-  if t<900 then ending_lines(ending_words[ending][flr(t/300)+1],108,12)
+  if t<900 then ending_lines(ending_words[ending][flr(t/300)+1],108,12,30,64)
   elseif t<1200 then ui_text("by Ants",50,108,12) end
  end
  pal(7,12) pal(5,10) pal(11,14) pal(6,8)
