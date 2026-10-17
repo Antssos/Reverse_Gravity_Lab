@@ -174,8 +174,8 @@ function scene_bridge_depart()
  s.army={} s.cells={} s.sound=-4
 end
 function scene_sol_depart()
- local s=scene s.step="fly" s.page=nil s.age=0
- s.from_x=player.x s.from_y=player.y gravity=-1
+ local s=scene s.step="lock" s.page=nil s.age=0
+ s.actor={x=player.x+8,y=player.y+8} gravity=-1
 end
 function scene_blast_done()
  run.done[5]=true ending_enter(scene.ending)

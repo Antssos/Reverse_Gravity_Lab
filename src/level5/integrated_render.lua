@@ -89,7 +89,7 @@ function fifth_world(s)
  palt(0,false) palt(15,true)
  local pose=robot_pose() local id=fifth_poses[pose]
  if pose=="run" then id=2+flr(player.tread)%3*2 end
- if scene or player.immune==0 or frame%4<2 then
+ if not (scene and scene.kind=="finale" and scene.ending=="Sol" and scene.step!="speech") and (scene or player.immune==0 or frame%4<2) then
   local z=fifth_scale
   if scene and scene.rotation then robot_turn(player,scene.rotation,z,fifth_left)
   else sspr(id%16*8,flr(id/16)*8,16,16,fifth_left+player.x*z,player.y*z,16*z,16*z,facing_left,gravity<0) end
@@ -310,7 +310,7 @@ function scene_draw()
  end
  if s.actor then
   local a=s.actor local z=s.scale
-  fifth_portrait(64,fifth_left+(a.x-8)*z,(a.y-8)*z,16*z)
+  fifth_portrait(s.ending=="Sol" and 0 or 64,fifth_left+(a.x-8)*z,(a.y-8)*z,16*z)
  end
  if s.step=="blast" then
   if s.ending=="Terra" then pal(9,12) pal(10,7) pal(5,6) pal(1,12)
