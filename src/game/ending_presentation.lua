@@ -37,7 +37,8 @@ function ending_present_update()
  if e.mail>=2 and e.mail<32 then e.mail+=1 end
  if e.age<1200 then return true end
  if edge then
-  if e.mail==1 then
+  if e.mail>=32 then menu_begin()
+  elseif e.mail==1 then
    e.mail=2
    local id=ending=="Luna" and 1 or ending=="Terra" and 2 or 3
    storage_set(32,bor(dget(32),shl(1,id-1)))
@@ -78,6 +79,7 @@ function ending_present_draw()
  if e.mail>=16 and e.mail<32 then
   for dot=0,7 do pset(113+(e.mail-15)*(1+dot%3),2+dot+sin(e.mail+dot)*2,8) end
  end
+ if e.mail>=32 then key_hint("F","Menu",96,118) end
  if e.mail==1 then
   pal(7,12) pal(12,1) pal(1,15) pal(6,8) pal(9,6) pal(8,7)
   modal_popup(1,ending_words[ending][4],true) pal(0)

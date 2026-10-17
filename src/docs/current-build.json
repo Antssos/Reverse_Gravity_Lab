@@ -1,10 +1,10 @@
 {
-  "baseline_main": "04d217d",
+  "baseline_main": "f782b5e",
   "branch": "main",
   "capacity": {
     "tokens": 8136,
     "token_limit": 8192,
-    "characters": 65148,
+    "characters": 65223,
     "character_limit": 65535
   },
   "program_reference_audit": {
@@ -76,13 +76,13 @@
     }
   },
   "build_command": "python src/tools/build_game.py --skip-runtime-check",
-  "runtime_tests_run": true,
+  "runtime_tests_run": false,
   "gameplay_launched": false,
   "audio_auditioned": false,
-  "runtime_report": "tmp/directory-storage-check/results.json",
-  "practice_sha256": "a29fe0feaf58a8eb4a33c1e1a3a8528467931e750476f803b978203e191b4123",
+  "runtime_report": null,
+  "practice_sha256": "2b57f0fc6ed548dee8ad797adc33685cec5adbb3eba550eb6f25c6ade805107c",
   "practice_sha256_line_endings": "CRLF",
-  "practice_lf_sha256": "c8af14ec66c14516b96b526cac0530a031056252618c0c4ae436d39538be04d8",
+  "practice_lf_sha256": "53026e48c493d9d6f205b8c24521e738a1f6da6e9b18e97c985b4546b7da71bf",
   "prior_runtime_validation": {
     "baseline_main": "a4d898e",
     "report": null,
@@ -102,11 +102,12 @@
   "ui_and_lab_fix": "Preserve explicit popup line breaks, separate reward labels, block gifts during story scenes and synchronize F; native shared player collision with integer lab camera; Martis art title, UI-free workshop capture, Nine to Five caption and F return. M4.1 already correct in source.",
   "menu_response": "Dirty-frame menu cache in 0x8000 with existing menu RAM restore; 16 sprite scanlines per achievement icon instead of 256 interpreted pixels; real-time 150ms directional repeat. Removed D5.2, connected M5.1 directly to M5.2 and shifted subsequent nodes left 42px.",
   "copy_refactor": "文案1017对白、礼包全名和通讯；保留main菜单及演出，CHECK对白随阶段播放。",
-  "a_round_feedback": "Campaign progress and current gift masks/pending choice are committed together only after an M gameplay segment completes. In-segment progress and gifts remain in memory. Explicit reset/unlock/settings/achievement actions retain their own saves.",
+  "a_round_feedback": "Campaign and gift checkpoint commits remain at M completion. All Luna/Terra/Sol ending cards show bottom-right F Menu after the letter closes; F opens the menu. Any actual ending achievement bit in mask 7 makes subsequent normal boots open the menu.",
   "boot_syntax_fix": "Removed the whitespace pass that joined PICO-8 single-line if statements to following lines. Rebuilt all cartridges with line boundaries retained; runtime checks skipped.",
   "menu_literal_fix": "Restrict literal-ID remapping to opcode 6 at instruction boundaries in packed programs. Preserve route rows and ordinary numeric operands. Restored chapter-2 entry from corrupted chapter 3; all 34 shipped menu nodes match editable source exactly.",
   "ui_feedback": "Yellow-black WALLE recall frame; reverse hint at x=32,y=118 with 32-pixel range; gift title y=39. Double P uses a 0.3 second interval and excludes held-key repeat.",
   "directory_save": "Checkpoint boundaries follow M completion: nodes 4,6,10,16,18,23,28,29,30. Repeated frames at the same checkpoint return before snapshot construction. Gift state is captured with a new M completion checkpoint; explicit ants_directory.p8 snapshot writes once at frame end.",
   "script_dictionary": "Inline dictionary leaf entries when their definitions cost more than their stream savings; retain binary parent pairs and exact round-trip checks for every encoded stream.",
-  "runtime_test_scope": "Authorized isolated storage restart checks, including unfinished M rollback, unchanged checkpoint no-write, deferred gift writes and gift persistence at M completion. No full-game completion tests."
+  "runtime_test_scope": "No runtime tests for this ending UI/startup change; static resource and capacity checks only.",
+  "ending_menu": "Shared ending renderer uses F Menu at x=96,y=118 when mail>=32; update opens menu on F edge. Normal boot checks band(dget(31),7), excluding Nine to Five and the debug unlock override. Explicit preview parameters preserve their entry paths."
 }

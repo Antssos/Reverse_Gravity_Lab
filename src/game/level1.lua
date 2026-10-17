@@ -85,6 +85,7 @@ function _init()
   if dget(0)>=103 and dget(1)>=1 and dget(1)<=33 then
    flow_prepare() flow=dget(1) flow_enter(true)
   elseif dget(0)>=101 and dget(1)>=1 and dget(1)<=5 then menu_start(true) end
+  if band(dget(31),7)!=0 then save_ready=true menu_begin() end
  end
  save_ready=true save_progress() storage_flush()
 end
