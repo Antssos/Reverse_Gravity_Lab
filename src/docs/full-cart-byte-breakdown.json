@@ -1,0 +1,173 @@
+{
+  "full_cart": "src\\carts\\practice.p8",
+  "full_cart_sha256": "3834e81d33151578fddca1f1ab5b15592a2c5e88c70050409ca4aa839d3f15d9",
+  "pico8_code_bytes": 65343,
+  "utf8_p8_file_bytes": 168353,
+  "compressed_code_bytes": 51237,
+  "compressed_code_limit": 15616,
+  "compressed_over_limit": 35621,
+  "compressed_source_breakdown": [
+    {
+      "category": "forwarding_programs",
+      "source_bytes": 20143,
+      "compressed_attributed_bytes": 19389,
+      "compressed_share_percent": 37.84
+    },
+    {
+      "category": "shared_literal_pool",
+      "source_bytes": 12094,
+      "compressed_attributed_bytes": 11577,
+      "compressed_share_percent": 22.59
+    },
+    {
+      "category": "native_lua",
+      "source_bytes": 20081,
+      "compressed_attributed_bytes": 8637,
+      "compressed_share_percent": 16.86
+    },
+    {
+      "category": "script_dictionary",
+      "source_bytes": 5522,
+      "compressed_attributed_bytes": 5720,
+      "compressed_share_percent": 11.16
+    },
+    {
+      "category": "other_packed_programs",
+      "source_bytes": 5206,
+      "compressed_attributed_bytes": 4149,
+      "compressed_share_percent": 8.1
+    },
+    {
+      "category": "other_literals",
+      "source_bytes": 1465,
+      "compressed_attributed_bytes": 950,
+      "compressed_share_percent": 1.85
+    },
+    {
+      "category": "pixel_dictionary",
+      "source_bytes": 618,
+      "compressed_attributed_bytes": 582,
+      "compressed_share_percent": 1.14
+    },
+    {
+      "category": "inline_image_streams",
+      "source_bytes": 214,
+      "compressed_attributed_bytes": 224,
+      "compressed_share_percent": 0.44
+    },
+    {
+      "category": "header_and_alignment",
+      "source_bytes": 0,
+      "compressed_attributed_bytes": 9,
+      "compressed_share_percent": 0.02
+    }
+  ],
+  "attribution_method": "PXA emitted-bit cost allocated over the source positions covered by each literal or match; rounded category totals sum to the full stream. This is attribution, not independent deletion savings.",
+  "rom_allocated_bytes": 17152,
+  "rom_allocation": [
+    {
+      "category": "packed_image_map_resources",
+      "bytes": 12544,
+      "rom_share_percent": 73.13
+    },
+    {
+      "category": "sfx",
+      "bytes": 4352,
+      "rom_share_percent": 25.37
+    },
+    {
+      "category": "music_patterns",
+      "bytes": 256,
+      "rom_share_percent": 1.49
+    }
+  ],
+  "packed_resources_used_bytes": 12499,
+  "rom_streams": [
+    {
+      "offset": 0,
+      "stored_bytes": 3338,
+      "kind": "ending_cg",
+      "decoded_nibbles": 16384,
+      "decoded_sha256": "e2b38adcbfabe948a54fe0b6fdbb2b8405211b66d150e8adfd674bd46c9a1692"
+    },
+    {
+      "offset": 3338,
+      "stored_bytes": 2888,
+      "kind": "base_sprites",
+      "decoded_nibbles": 16384,
+      "decoded_sha256": "d8854a1019d0cc83d22d03a44a82c28373163bb77c11d81a4263321781f62ca1"
+    },
+    {
+      "offset": 6226,
+      "stored_bytes": 2828,
+      "kind": "level3_runtime_sprites",
+      "decoded_nibbles": 16384,
+      "decoded_sha256": "c07d729eefd1b3186e1bd6c18449e4524e9beb99a2b5a2c73f42539c41e890c3"
+    },
+    {
+      "offset": 9054,
+      "stored_bytes": 2000,
+      "kind": "title_frame_1",
+      "decoded_nibbles": 16384,
+      "decoded_sha256": "ccb42f1e555079cd501379408ab79278845c85f2a64c720281629a5f325ac2a8"
+    },
+    {
+      "offset": 11054,
+      "stored_bytes": 1223,
+      "kind": "base_map",
+      "decoded_nibbles": 8192,
+      "decoded_sha256": "ab8338f2a7f02fc4978731f015cd6966c0326bdad08ae3ce0efc8e8339bc76b5"
+    },
+    {
+      "offset": 12277,
+      "stored_bytes": 130,
+      "kind": "title_frame_2_delta",
+      "decoded_nibbles": 16384,
+      "decoded_sha256": "ddbb9dbb780805135ce692d76fb2ec88b9b1c0c57963177c883a10ffe3aebff1"
+    },
+    {
+      "offset": 12407,
+      "stored_bytes": 92,
+      "kind": "achievement_icon_2",
+      "decoded_nibbles": 256,
+      "decoded_sha256": "6457ccfb61f17ce79166fa9d40ccdd8cdd86fd3f9faf1159469fa7f966dc18d5"
+    }
+  ],
+  "cart_format_capacity": 32768,
+  "label_code_bytes": 0,
+  "profiles_vs_full": [
+    {
+      "profile": "full",
+      "tokens": 8087,
+      "characters": 65343,
+      "compressed_bytes": 51237,
+      "full_share_percent": 100.0,
+      "saved_vs_full": 0
+    },
+    {
+      "profile": "transition",
+      "tokens": 7490,
+      "characters": 62544,
+      "compressed_bytes": 49285,
+      "full_share_percent": 96.19,
+      "saved_vs_full": 1952
+    },
+    {
+      "profile": "transition-no-achievements",
+      "tokens": 7466,
+      "characters": 61097,
+      "compressed_bytes": 47726,
+      "full_share_percent": 93.15,
+      "saved_vs_full": 3511
+    },
+    {
+      "profile": "no-menu",
+      "tokens": 7406,
+      "characters": 55279,
+      "compressed_bytes": 42130,
+      "full_share_percent": 82.23,
+      "saved_vs_full": 9107
+    }
+  ],
+  "runtime_tests_run": false
+}
