@@ -46,6 +46,46 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 class Launcher {
+    [StructLayout(LayoutKind.Sequential)] struct Pad {
+        public ushort buttons; public byte leftTrigger, rightTrigger;
+        public short lx, ly, rx, ry;
+    }
+    [StructLayout(LayoutKind.Sequential)] struct PadState { public uint packet; public Pad pad; }
+    [DllImport("xinput1_4.dll", EntryPoint="XInputGetState")] static extern uint ReadPad(uint index, out PadState state);
+    [DllImport("xinput9_1_0.dll", EntryPoint="XInputGetState")] static extern uint ReadLegacyPad(uint index, out PadState state);
+    [DllImport("user32.dll")] static extern void keybd_event(byte key, byte scan, uint flags, UIntPtr extra);
+    static byte[] mappedKeys = { 0x41, 0x44, 0x57, 0x53, 0x20, 0x46, 0x50 };
+    static bool[] heldKeys = new bool[7];
+    static bool legacyPad;
+    static void ReleasePad() { SetPad(new bool[7]); }
+    static void SetPad(bool[] down) {
+        for (int i=0; i<down.Length; i++) if (down[i]!=heldKeys[i]) {
+            keybd_event(mappedKeys[i], 0, down[i] ? 0u : 2u, UIntPtr.Zero);
+            heldKeys[i]=down[i];
+        }
+    }
+    static void PollPad() {
+        uint foreground;
+        GetWindowThreadProcessId(GetForegroundWindow(), out foreground);
+        if (foreground!=gameId) { ReleasePad(); return; }
+        PadState state = new PadState();
+        bool connected=false;
+        for (uint i=0; i<4; i++) {
+            uint result;
+            try { result=legacyPad ? ReadLegacyPad(i, out state) : ReadPad(i, out state); }
+            catch (DllNotFoundException) { legacyPad=true; result=ReadLegacyPad(i, out state); }
+            if (result==0) { connected=true; break; }
+        }
+        if (!connected) { ReleasePad(); return; }
+        ushort b=state.pad.buttons;
+        SetPad(new bool[] {
+            (b&4)!=0 || state.pad.lx < -16000,
+            (b&8)!=0 || state.pad.lx > 16000,
+            (b&(1|0x2000))!=0 || state.pad.ly > 16000,
+            (b&(2|0x8000))!=0 || state.pad.ly < -16000,
+            (b&0x1000)!=0, (b&0x4000)!=0, (b&0x10)!=0
+        });
+    }
     delegate IntPtr KeyboardHook(int code, IntPtr message, IntPtr data);
     static KeyboardHook callback = FilterEscape;
     static IntPtr hook;
@@ -97,9 +137,9 @@ class Launcher {
                     throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error(), "Cannot disable Escape in the game window.");
                 }
                 try {
-                    while (!game.HasExited) { Application.DoEvents(); System.Threading.Thread.Sleep(10); }
+                    while (!game.HasExited) { Application.DoEvents(); PollPad(); System.Threading.Thread.Sleep(10); }
                     return game.ExitCode;
-                } finally { UnhookWindowsHookEx(hook); }
+                } finally { ReleasePad(); UnhookWindowsHookEx(hook); }
             }
         } catch (Exception error) {
             MessageBox.Show(error.Message, "Reverse Gravity Lab", MessageBoxButtons.OK, MessageBoxIcon.Error);
