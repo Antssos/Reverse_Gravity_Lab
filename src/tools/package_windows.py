@@ -81,9 +81,9 @@ class Launcher {
         SetPad(new bool[] {
             (b&4)!=0 || state.pad.lx < -16000,
             (b&8)!=0 || state.pad.lx > 16000,
-            (b&(1|0x2000))!=0 || state.pad.ly > 16000,
+            (b&(1|0x1000))!=0,
             (b&(2|0x8000))!=0 || state.pad.ly < -16000,
-            (b&0x1000)!=0, (b&0x4000)!=0, (b&0x10)!=0
+            state.pad.ly > 16000, (b&0x4000)!=0, (b&0x10)!=0
         });
     }
     delegate IntPtr KeyboardHook(int code, IntPtr message, IntPtr data);
