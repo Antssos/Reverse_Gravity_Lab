@@ -38,9 +38,11 @@ def main():
     if not source.is_file() or not build_report_path.is_file():
         raise SystemExit('Build the selected profile before using --no-build.')
     build_report = json.loads(build_report_path.read_text(encoding='utf-8'))
-    if args.profile=='png' and (build_report.get('edition')!='original-gameplay-preserved' or
+    if args.profile=='png' and (build_report.get('edition')!='original-core-pruned' or
                                not build_report.get('preservation',{}).get('protected_functions_exact')):
         raise SystemExit('PNG candidate rejected: original maps, mechanics and UI preservation report required.')
+    if args.profile=='png' and build_report.get('ordered_removals')!=['menu','save','achievements','level4_to_5_scene','martius','dialogue_story']:
+        raise SystemExit('PNG candidate rejected: the six requested removals must be applied in order.')
     digest = hashlib.sha256(source.read_bytes()).hexdigest()
     if build_report.get('source_sha256') != digest or build_report.get('release_profile') != args.profile:
         raise SystemExit('Candidate differs from its build report or selected profile.')
@@ -63,7 +65,7 @@ def main():
         'program_reference_audit': build_report['program_reference_audit'],
         'source_resource_round_trip': build_report['source_resource_round_trip'],
     }
-    for field in ('edition', 'retained_features', 'roof_resources', 'implementation_sha256', 'preservation', 'ending_cg_resolution'):
+    for field in ('edition', 'retained_features', 'roof_resources', 'implementation_sha256', 'preservation', 'ending_cg_resolution','ordered_removals','construction_checks','graphics_reduction'):
         if field in build_report: report[field] = build_report[field]
     report['source_tree_dirty'] = bool(subprocess.check_output(['git','status','--porcelain'],cwd=ROOT,text=True).strip())
     if required: report.update(required_ancestor=required, required_ancestor_verified=True)

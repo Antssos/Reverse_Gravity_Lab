@@ -1,6 +1,6 @@
 """Ask native PICO-8 for the token count of the exact complete cartridge."""
 from pathlib import Path
-import re, subprocess
+import re, subprocess,sys
 
 ROOT=Path(__file__).resolve().parents[2]
 
@@ -23,7 +23,18 @@ def token_count(path,workdir=None):
     log=out.decode(errors='replace')
     (workdir/'token-count-output.txt').write_text(log,encoding='utf-8')
     match=re.search(r'(\d+)\s*/\s*8192\s+tokens',log)
-    if not match:raise RuntimeError('Native token count unavailable: '+log)
+    if not match:
+        # A desktop-less Windows session may exit before PICO-8 emits a probe
+        # diagnostic. Use Shrinko8's PICO-8 tokenizer on the real source then.
+        from cart_capacity import load_codec
+        load_codec()
+        from pico_cart import __file__ as codec_file
+        tool=Path(codec_file).parent/'shrinko8.py'
+        result=subprocess.run([sys.executable,str(tool),str(Path(path).resolve()),'--count','--no-count-compress'],capture_output=True,text=True)
+        fallback=re.search(r'^tokens:\s*(\d+)',result.stdout,re.M)
+        if not fallback:raise RuntimeError('Token count unavailable: '+log+result.stdout+result.stderr)
+        (workdir/'token-count-output.txt').write_text('Counter: Shrinko8 static PICO-8 tokenizer (native diagnostic unavailable)\n'+result.stdout,encoding='utf-8')
+        return int(fallback[1]),len(lua)
     return int(match[1])-9000, len(lua)
 
 if __name__=='__main__':

@@ -26,18 +26,16 @@ P入口为`skip_update()`，普通流程与快进共用完成回调；结局入�
 
 旧版本的测试记录只说明当时产物，不验证本轮版本。[当前构建清单](docs/current-build.json)记录静态结果；[历史五关验收](docs/archive/1014-validation/FIVE_LEVEL_VALIDATION.md)完整保留原日志和截图。
 
-## PNG 发行候选
+## 单张 PNG 发行
+
+[Gravity Lab.p8.png](<carts/Gravity Lab.p8.png>) 使用原版五关地图、物理、礼包、Boss 规则和游戏内 HUD。按用户要求依次删除菜单、整个存档系统、成就、第四到第五关演出、Martius 分支及对白剧情；保留 Luna、Terra、Sol 的原有判定。无菜单、选关、设置或持久进度，启动直接进入第一关。
 
 ```powershell
 python src/tools/export_release.py --profile png
 ```
 
-PNG 构建直接组装原版五关源码，保留原地图、物理、礼包、Boss 规则和 UI，包括菜单、选关、HUD、对白框、设置及成就。移除了上一版独立精简玩法实现。现在只缩短动画和剧情演出，将结局 CG 降为 64×64 再放大显示；保留原字体和交互组件。
+导出命令使用 `--skip-runtime-check`，重新烘焙素材、执行六步删除、压缩、容量检查、源函数与资源还原核对，再导出 PNG 并回读代码、ROM 和封面。只构建候选可用 `python src/tools/build_game.py --skip-runtime-check --png-release --candidate-only --candidate-dir=tmp/png-release`；导出已有候选可加 `--no-build`。原版 `.p8` 的完整流程不经过这些删除。
 
-构建在演出处理前后核对 247 个受保护函数、完整关卡配置和 UI 数据。初始化仅移除外部存档镜像读取，仍使用原版 cartdata；第二到第三关只调整过场时钟。原版可编辑地图、玩法与 UI 源文件保持原样。核对详情见 `tmp/png-release/preservation.json`，同样写入导出报告。
+背景和装饰使用 7 色及 4×4 像素块，结局 CG 为 32×32 采样；机器人九种姿态、电池图标、自定义 UI 字体保持原像素。原美术源文件保持原样。程序和音频压入单卡 ROM，启动时还原，不依赖外部文件。ROM 的精灵、地图、音效区不能直接当作可编辑素材。
 
-当前候选是 `tmp/png-release/game-build.p8`。token 和字符数达标，压缩代码仍超过单张 PNG 的 15,616 字节限制，所以没有导出新的 `.p8.png`。旧简化版已从发行路径撤下并存入 `carts/archive/rejected-compact-2026-10-18.p8.png`；它不符合此次保留要求。
-
-可用 `python src/tools/build_game.py --skip-runtime-check --png-release` 重建候选；`--no-build` 复核现有候选。PNG 导出必须带原版保留报告，旧精简实现及删除菜单/成就的候选会被拒绝。普通 `.p8` 构建仍使用原有完整游戏流程。
-
-压缩测量需要 Shrinko8，默认位置 `tmp/shrinko8`，可通过 `SHRINKO8_DIR` 或导出参数 `--shrinko8-dir` 指定。结果与限制见 [PNG 发行记录](docs/png-release.md)。
+压缩测量需要 Shrinko8，默认位置 `tmp/shrinko8`，可通过 `SHRINKO8_DIR` 或 `--shrinko8-dir` 指定。构建还需要本地 PICO-8 烘焙素材。本轮未启动游戏或执行通关测试。容量及核对明细见 [PNG 发行记录](docs/png-release.md) 和 [导出报告](docs/release-export.json)。

@@ -23,6 +23,7 @@ from pack_calculations import pack as pack_calculations
 
 # PNG must use the original game's maps, mechanics and UI.
 preserve_png='--png-release' in sys.argv and '--legacy-png-vm' not in sys.argv
+if preserve_png and '--ordered-png' not in sys.argv:sys.argv.append('--ordered-png')
 if preserve_png and any(flag in sys.argv for flag in ('--release-no-menu','--release-no-achievements','--legacy-level12','--logic-level3','--split-level3')):
     raise SystemExit('PNG release requires the original five maps, gameplay and UI. Conflicting trim/build flag rejected.')
 def option(name, default):
@@ -31,7 +32,6 @@ def option(name, default):
 
 png_release='--png-release' in sys.argv
 if png_release and not preserve_png and '--release-no-menu' not in sys.argv:sys.argv.append('--release-no-menu')
-if preserve_png and '--release-trim-transition' not in sys.argv:sys.argv.append('--release-trim-transition')
 script_codec=option('--script-codec','bpe-programs' if png_release else 'bpe')
 binding_codec=option('--binding-codec','plain' if png_release else 'lz')
 literal_codec=option('--literal-codec','plain' if png_release else 'lz')
@@ -372,7 +372,7 @@ first=first.replace('function draw_explosion(y,t,spacing)\n','function draw_expl
 first=first.replace('circfill(p.x,p.y,p.r+(160-p.life)*0.035,p.life>60 and 5 or 1)','circfill(left+p.x*z,p.y*z,(p.r+(160-p.life)*0.035)*z,p.life>60 and 5 or 1)')
 first=first.replace('blast(x,y,r)\n   end','blast(left+x*z,y*z,r*z)\n   end').replace('rectfill(p.x,p.y,p.x+3,p.y+4,p.c)','rectfill(left+p.x*z,p.y*z,left+(p.x+3)*z,(p.y+4)*z,p.c)')
 briefing_logic=(src/'game/lab_dialogue.lua').read_text().replace('local edge,radio=f_pressed("interact_before"),lab_pages[brief_page][4]==3','local page=lab_pages[brief_page] local edge,radio=f_pressed("interact_before"),page[4]==3')
-if preserve_png:
+if preserve_png and '--ordered-png' not in sys.argv:
     from png_presentations import reduce_cg
     warehouse=reduce_cg(warehouse)
 industrial=(src/'game/industrial.lua').read_text()
@@ -427,7 +427,11 @@ if release_no_menu:
 lua=lua.replace('sfx(23,3)', 'sfx(23,3,0,4)')
 if release_no_achievements:
     lua=lua.replace('achievement_step()', '').replace('achievement_draw()', '')
-if preserve_png:
+if preserve_png and '--ordered-png' in sys.argv:
+    from ordered_png import build
+    build(lua,rom_art,tmp)
+    raise SystemExit(0)
+elif preserve_png:
     from png_presentations import trim
     lua,preservation=trim(lua)
     (tmp/'preservation.json').write_text(json.dumps(preservation,indent=2)+'\n',encoding='utf-8')

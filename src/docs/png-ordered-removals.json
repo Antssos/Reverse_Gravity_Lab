@@ -1,0 +1,93 @@
+{
+  "ordered_removals": [
+    "menu",
+    "save",
+    "achievements",
+    "level4_to_5_scene",
+    "martius",
+    "dialogue_story"
+  ],
+  "measurements": [
+    {
+      "step": 1,
+      "removed": "menu",
+      "characters": 68351,
+      "character_limit": 65535,
+      "compressed_bytes": 31084,
+      "compressed_limit": 15616,
+      "compressed_over_limit": 15468,
+      "compression": "Shrinko8 PXA",
+      "tokens": 21863,
+      "token_limit": 8192
+    },
+    {
+      "step": 2,
+      "removed": "save",
+      "characters": 66680,
+      "character_limit": 65535,
+      "compressed_bytes": 30372,
+      "compressed_limit": 15616,
+      "compressed_over_limit": 14756,
+      "compression": "Shrinko8 PXA",
+      "tokens": 21320,
+      "token_limit": 8192
+    },
+    {
+      "step": 3,
+      "removed": "achievements",
+      "characters": 65924,
+      "character_limit": 65535,
+      "compressed_bytes": 29806,
+      "compressed_limit": 15616,
+      "compressed_over_limit": 14190,
+      "compression": "Shrinko8 PXA",
+      "tokens": 21187,
+      "token_limit": 8192
+    },
+    {
+      "step": 4,
+      "removed": "level4_to_5_scene",
+      "characters": 61340,
+      "character_limit": 65535,
+      "compressed_bytes": 27937,
+      "compressed_limit": 15616,
+      "compressed_over_limit": 12321,
+      "compression": "Shrinko8 PXA",
+      "tokens": 19389,
+      "token_limit": 8192
+    },
+    {
+      "step": 5,
+      "removed": "martius",
+      "characters": 60359,
+      "character_limit": 65535,
+      "compressed_bytes": 27624,
+      "compressed_limit": 15616,
+      "compressed_over_limit": 12008,
+      "compression": "Shrinko8 PXA",
+      "tokens": 19140,
+      "token_limit": 8192
+    },
+    {
+      "step": 6,
+      "removed": "dialogue_story",
+      "characters": 44073,
+      "character_limit": 65535,
+      "compressed_bytes": 19407,
+      "compressed_limit": 15616,
+      "compressed_over_limit": 3791,
+      "compression": "Shrinko8 PXA",
+      "tokens": 15386,
+      "token_limit": 8192
+    }
+  ],
+  "final_capacity": {
+    "tokens": 8171,
+    "token_limit": 8192,
+    "characters": 28116,
+    "character_limit": 65535,
+    "compressed_bytes": 14398,
+    "compressed_limit": 15616
+  },
+  "runtime_tests_run": false
+}

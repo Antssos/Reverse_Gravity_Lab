@@ -2,7 +2,9 @@
 
 PICO-8 单卡五关游戏。源码与正式卡带在当前 main 分支维护。
 
-PNG 发行目标保留原版地图、玩法逻辑及 UI，只精简演出和素材。此前另写玩法的精简 PNG 已撤回；当前原版保留候选仍超过单张 PNG 容量，进度与限制见 [PNG 发行说明](src/docs/png-release.md)。
+已交付单张 [Gravity Lab.p8.png](<src/carts/Gravity Lab.p8.png>)，保留原版五关地图、物理、Boss 规则和游戏内 UI。按要求依次移除菜单、存档、成就、四五关演出、Martius 分支及对白剧情；背景、装饰和结局 CG 降画质，Luna、Terra、Sol 判定保留。加载 PNG 即从第一关开始，无外部资源。容量及核对范围见 [PNG 发行说明](src/docs/png-release.md)。
+
+以下按键、剧情与启动器说明对应完整 `.p8` 版；PNG 版没有 P 菜单、对白、信件或存档，F 保留交互、选择确认和失败重试，结局按 F 重新开始。
 
 双击 [完整游戏](src/launchers/run_game.cmd) 从第一关开始。PICO-8 位于本地 `pico-8/pico8.exe`，也可用 `PICO8_EXE` 指定。正式产物是 [Gravity Lab.p8](<src/carts/Gravity Lab.p8>)，运行时无需外部图片、音频或其他卡带。
 

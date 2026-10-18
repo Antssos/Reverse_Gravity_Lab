@@ -8,7 +8,7 @@ def decode_literal(match):
  return match[2].removeprefix('\n') if match[1] is not None else json.loads(match[0])
 
 
-def audit(path,identifiers_path=None,include_menu=True,extra_sources=None):
+def audit(path,identifiers_path=None,include_menu=True,extra_sources=None,extra_literals=()):
  cart=Path(path).read_text(encoding='utf-8')
  code=cart.split('__lua__\n')[1].split('\n__gfx__')[0]
  ids=json.loads(Path(identifiers_path or ROOT/'tmp/game-identifiers.json').read_text(encoding='utf-8'))
@@ -28,6 +28,7 @@ def audit(path,identifiers_path=None,include_menu=True,extra_sources=None):
  # P8 writers may omit all-zero sections and trailing zero rows.
  rom=bytes(int(gfx[i+1]+gfx[i],16) for i in range(0,len(gfx),2))+bytes.fromhex(''.join(part(cart,'map'))).ljust(4096,b'\0')+bytes.fromhex(''.join(part(cart,'gff'))).ljust(256,b'\0')
  values=[];text_values=[]
+ decoded=[]
  for m in LITERAL.finditer(code):
   try:v=decode_literal(m)
   except ValueError:continue
@@ -41,6 +42,8 @@ def audit(path,identifiers_path=None,include_menu=True,extra_sources=None):
      start=len(v)-(ord(piece[0])-35)*85-ord(piece[1])+35
      for j in range(ord(piece[2])-35):v+=v[start+j]
      v+=piece[3:]
+  decoded.append(v)
+ for v in [*decoded,*extra_literals]:
   for v in v.split("\t"):
    text_values.append(v)
    if re.fullmatch(r'ROM:\d+:\d+',v):
