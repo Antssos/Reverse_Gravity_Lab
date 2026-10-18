@@ -53,15 +53,31 @@ class Launcher {
     [StructLayout(LayoutKind.Sequential)] struct PadState { public uint packet; public Pad pad; }
     [DllImport("xinput1_4.dll", EntryPoint="XInputGetState")] static extern uint ReadPad(uint index, out PadState state);
     [DllImport("xinput9_1_0.dll", EntryPoint="XInputGetState")] static extern uint ReadLegacyPad(uint index, out PadState state);
-    [DllImport("user32.dll")] static extern void keybd_event(byte key, byte scan, uint flags, UIntPtr extra);
+    [StructLayout(LayoutKind.Sequential)] struct MouseInput {
+        public int x,y; public uint data,flags,time; public UIntPtr extra;
+    }
+    [StructLayout(LayoutKind.Sequential)] struct KeyInput {
+        public ushort key,scan; public uint flags,time; public UIntPtr extra;
+    }
+    [StructLayout(LayoutKind.Explicit)] struct InputUnion {
+        [FieldOffset(0)] public MouseInput mouse;
+        [FieldOffset(0)] public KeyInput keyboard;
+    }
+    [StructLayout(LayoutKind.Sequential)] struct Input { public uint type; public InputUnion data; }
+    [DllImport("user32.dll", SetLastError=true)] static extern uint SendInput(uint count, Input[] inputs, int size);
+    [DllImport("user32.dll")] static extern uint MapVirtualKey(uint code, uint type);
     static byte[] mappedKeys = { 0x41, 0x44, 0x57, 0x53, 0x20, 0x46, 0x50 };
     static bool[] heldKeys = new bool[7];
     static bool legacyPad;
     static void ReleasePad() { SetPad(new bool[7]); }
     static void SetPad(bool[] down) {
         for (int i=0; i<down.Length; i++) if (down[i]!=heldKeys[i]) {
-            keybd_event(mappedKeys[i], 0, down[i] ? 0u : 2u, UIntPtr.Zero);
-            heldKeys[i]=down[i];
+            var input = new Input();
+            input.type=1;
+            input.data.keyboard.scan=(ushort)MapVirtualKey(mappedKeys[i], 0);
+            input.data.keyboard.flags=8u | (down[i] ? 0u : 2u);
+            if (SendInput(1, new Input[] { input }, Marshal.SizeOf(typeof(Input)))==1)
+                heldKeys[i]=down[i];
         }
     }
     static void PollPad() {
