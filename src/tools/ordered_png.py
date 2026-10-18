@@ -410,6 +410,10 @@ def binary_candidate(code,art,work,resolution=64,block=2):
     from minify_names import pack as minify
     from pack_tables import pack as tables
     from binary_programs import compile,quote_bytes
+    # The shared assembler lowers these input helpers after its old PNG hook.
+    # Apply the same lowering here before compiling the original functions.
+    code=re.sub(r'\bf_pressed\(', 'key_pressed(9,',code)
+    code=re.sub(r'\bedge_key\(', 'key_pressed(',code)
     code,expected=reduced_images(prune(code),resolution,block)
     code=tables(inline_config(aliases(code)))
     code=compact(code,'decode_frame')

@@ -59,13 +59,14 @@ def main():
         'source_sha256': digest, 'baseline_cart_sha256': hashlib.sha256(baseline.read_bytes()).hexdigest(),
         'source': str(source.relative_to(ROOT)), 'release_profile': args.profile,
         'requested_format': 'single BBS p8.png', 'status': 'exporting' if fits else 'capacity_exceeded',
-        **capacity, 'runtime_tests_run': False, 'gameplay_launched': False,
+        **capacity, 'runtime_tests_run': build_report.get('runtime_tests_run',False),
+        'gameplay_launched': build_report.get('gameplay_launched',False),
         'persistent_save': build_report['persistent_save'],
         'removed_features': build_report['removed_features'], 'codecs': build_report['codecs'],
         'program_reference_audit': build_report['program_reference_audit'],
         'source_resource_round_trip': build_report['source_resource_round_trip'],
     }
-    for field in ('edition', 'retained_features', 'roof_resources', 'implementation_sha256', 'preservation', 'ending_cg_resolution','ordered_removals','construction_checks','graphics_reduction'):
+    for field in ('edition', 'retained_features', 'roof_resources', 'implementation_sha256', 'preservation', 'ending_cg_resolution','ordered_removals','construction_checks','graphics_reduction','startup_validation'):
         if field in build_report: report[field] = build_report[field]
     report['source_tree_dirty'] = bool(subprocess.check_output(['git','status','--porcelain'],cwd=ROOT,text=True).strip())
     if required: report.update(required_ancestor=required, required_ancestor_verified=True)

@@ -82,12 +82,13 @@
     }
   ],
   "final_capacity": {
-    "tokens": 8171,
+    "tokens": 7587,
     "token_limit": 8192,
-    "characters": 28116,
+    "characters": 27491,
     "character_limit": 65535,
-    "compressed_bytes": 14398,
+    "compressed_bytes": 14735,
     "compressed_limit": 15616
   },
-  "runtime_tests_run": false
+  "runtime_tests_run": true,
+  "startup_only": true
 }

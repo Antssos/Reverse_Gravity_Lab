@@ -1,21 +1,21 @@
 {
-  "source_commit": "d0a65bf127d72506ae81dbab4706be0bc4ce96c5",
-  "source_sha256": "7052222ca1bd55f19022a6ec6418ebe23e2cc651c3ebcbdfd24fda5a9eee0c95",
+  "source_commit": "a4b34450b9d1b9b95e030ca268399ddae004aeba",
+  "source_sha256": "a6b95bdcbd3fad7f083c64715c0ed19d38ad4a34d61d23a7bbe16c372dcc6743",
   "baseline_cart_sha256": "4f8961f11906237d7a5745b9d22f37a26f3abe962560bc730035ed1790cfb1a1",
   "source": "tmp\\png-release\\game-build.p8",
   "release_profile": "png",
   "requested_format": "single BBS p8.png",
   "status": "exported",
-  "characters": 28116,
+  "characters": 27491,
   "character_limit": 65535,
-  "compressed_bytes": 14398,
+  "compressed_bytes": 14735,
   "compressed_limit": 15616,
   "compressed_over_limit": 0,
   "compression": "Shrinko8 PXA",
-  "tokens": 8171,
+  "tokens": 7587,
   "token_limit": 8192,
-  "runtime_tests_run": false,
-  "gameplay_launched": false,
+  "runtime_tests_run": true,
+  "gameplay_launched": true,
   "persistent_save": false,
   "removed_features": [
     "menu",
@@ -33,7 +33,7 @@
   ],
   "program_reference_audit": {
     "binary_typed_instructions_and_targets_round_trip": true,
-    "compiled_functions": 140
+    "compiled_functions": 144
   },
   "source_resource_round_trip": {
     "base_sprite": {
@@ -93,8 +93,8 @@
     "original_robot_and_battery_sprites"
   ],
   "implementation_sha256": {
-    "src\\tools\\ordered_png.py": "3b76863e8a6ef3cb31936085948957867c488246117b69f36b907937a7db228c",
-    "src\\tools\\binary_programs.py": "238e0d857ea672e7982a0cf72844e0f918f8da93a56ede15e201cb7ae7b76e63"
+    "src\\tools\\ordered_png.py": "b8d1763fb652b75429900ff6ed7b9a8639bce524bcbac27608e83ff4fa2dd845",
+    "src\\tools\\binary_programs.py": "f12f146b20527a0e28173b8e7b0d73603158c449836a87b4310842abe3936de3"
   },
   "preservation": {
     "basis": "original assembled five-level game before compression",
@@ -337,10 +337,10 @@
     "binary_ast_exact_round_trip": true,
     "lua_format_inflate_exact_round_trip": true,
     "deflate_exact_round_trip": true,
-    "uncompressed_sha256": "503d42200f1fe0bb8b1666ed35ccc16b0f7efa0fbb91f929180288f487c4e184",
-    "functions": 140,
-    "binary_bytes": 12760,
-    "packed_bytes": 15159,
+    "uncompressed_sha256": "96f898f66b1460cd76f40cded9a65fc0708e3195ecc1910ca534b1dbbd6cb4d3",
+    "functions": 144,
+    "binary_bytes": 13718,
+    "packed_bytes": 15965,
     "base_audio_bytes": 4608,
     "final_cartridge_binary_payload_exact": true,
     "token_counter": "native PICO-8 forced-overflow diagnostic; gameplay never executes"
@@ -350,8 +350,19 @@
     "decorative_pixel_block": 4,
     "robot_and_battery_pixels_exact": true
   },
+  "startup_validation": {
+    "status": "passed",
+    "scope": "original initialization and three seconds of updates; added shutdown-only update wrapper",
+    "candidate_source_sha256": "a6b95bdcbd3fad7f083c64715c0ed19d38ad4a34d61d23a7bbe16c372dcc6743",
+    "log_sha256": "6c74c88ca4acd08be1160d0857fe13b7178060484c89eb4e607984a72e8c2aad",
+    "full_playthrough": false,
+    "exact_png_launch_seconds": 8,
+    "exact_png_runtime_errors": false,
+    "exact_png_sha256": "84acc3b6dd89d013d7793dc43fce2fa7761fc6f8eba0422efaa9e2eae3a306e5",
+    "exact_png_log_sha256": "6d1149e79c23a30cbe83ce00af9e8478ae0e4f3064e1dca8f04b5a2fc9dd85c8"
+  },
   "source_tree_dirty": true,
   "output": "src\\carts\\Gravity Lab.p8.png",
-  "output_sha256": "ef18d4971ae1aec8d777cec48b466993b10b412469d41644e1963e7b7ade3305",
+  "output_sha256": "84acc3b6dd89d013d7793dc43fce2fa7761fc6f8eba0422efaa9e2eae3a306e5",
   "exact_code_rom_label_round_trip": true
 }

@@ -38,4 +38,4 @@ python src/tools/export_release.py --profile png
 
 背景和装饰使用 7 色及 4×4 像素块，结局 CG 为 32×32 采样；机器人九种姿态、电池图标、自定义 UI 字体保持原像素。原美术源文件保持原样。程序和音频压入单卡 ROM，启动时还原，不依赖外部文件。ROM 的精灵、地图、音效区不能直接当作可编辑素材。
 
-压缩测量需要 Shrinko8，默认位置 `tmp/shrinko8`，可通过 `SHRINKO8_DIR` 或 `--shrinko8-dir` 指定。构建还需要本地 PICO-8 烘焙素材。本轮未启动游戏或执行通关测试。容量及核对明细见 [PNG 发行记录](docs/png-release.md) 和 [导出报告](docs/release-export.json)。
+压缩测量需要 Shrinko8，默认位置 `tmp/shrinko8`，可通过 `SHRINKO8_DIR` 或 `--shrinko8-dir` 指定。构建还需要本地 PICO-8 烘焙素材。修复启动错误后，已检查原初始化和三秒更新，并直接启动最终 PNG 八秒；未执行完整通关测试。容量及核对明细见 [PNG 发行记录](docs/png-release.md) 和 [导出报告](docs/release-export.json)。

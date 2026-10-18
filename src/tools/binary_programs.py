@@ -92,7 +92,7 @@ def scoped_function(text):
     if errors:raise ValueError('Local-scope parsing failed')
     aliases={};replacements={}
     def walk(node):
-        if isinstance(node,Node) and node.type==NodeType.var and node.var.kind==VarKind.local and not node.var.builtin:
+        if isinstance(node,Node) and node.type==NodeType.var and node.var.kind==VarKind.local and not node.var.builtin and node.var.name!='_ENV':
             if node.var not in aliases:aliases[node.var]='_q'+str(len(aliases))
             replacements[(node.idx,node.endidx)]=aliases[node.var]
         for child in node.children:walk(child)
