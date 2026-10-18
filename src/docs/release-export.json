@@ -1,14 +1,14 @@
 {
-  "source_commit": "947d48cfd715d12cd0357fe46fcb39f4cf3c6b35",
-  "source_sha256": "17b12d05026e8f3ab5becf3f5acdb8adb01480e292072b84dd4b356e28ad9cb2",
+  "source_commit": "586fccb7ee8200417f8f16f4c72894ff2aba3b32",
+  "source_sha256": "3332e2dd0c62ebc8c0c578f6191beb04dcd4379783f47ecf9569a3a5165de502",
   "baseline_cart_sha256": "4f8961f11906237d7a5745b9d22f37a26f3abe962560bc730035ed1790cfb1a1",
   "source": "tmp\\png-release\\game-build.p8",
   "release_profile": "png",
   "requested_format": "single BBS p8.png",
   "status": "exported",
-  "characters": 26515,
+  "characters": 27339,
   "character_limit": 65535,
-  "compressed_bytes": 14194,
+  "compressed_bytes": 15015,
   "compressed_limit": 15616,
   "compressed_over_limit": 0,
   "compression": "Shrinko8 PXA",
@@ -42,7 +42,7 @@
     "base_sprite": {
       "nibbles": 16384,
       "exact": true,
-      "sha256": "a3c5b98d5af69ce6af4073ccd1b056ca005c75af576fdfb39b4b647cf82a843c"
+      "sha256": "7317c9337981c2665c08816ab38698d04b3096892aaa30c8c9478327c55d4ee9"
     },
     "base_map": {
       "nibbles": 8192,
@@ -52,7 +52,7 @@
     "motif_atlas": {
       "nibbles": 16384,
       "exact": true,
-      "sha256": "a4a7099de9d79c235a19420264abe66e349bf21cd41e4a1e654637c6b7f19a0e"
+      "sha256": "087078d9714d29a33322b8737fe06639ae1e4a332f8a80631dc1b9ed3d8bdfc0"
     },
     "draw_portrait_atlas": {
       "nibbles": 4096,
@@ -62,7 +62,7 @@
     "third_sprite_delta": {
       "nibbles": 16384,
       "exact": true,
-      "sha256": "136a7dac31ca5d5725cb53724e8d1c4981dacdefcef76678e71fe7b8d2ede584"
+      "sha256": "5b82009403a6e0b72956e3b7ae77e010c617da202fa7c802c0988a2b28d9faa0"
     },
     "ui_font": {
       "nibbles": 4096,
@@ -91,7 +91,7 @@
     "original_robot_and_battery_sprites"
   ],
   "implementation_sha256": {
-    "src\\tools\\ordered_png.py": "df6b0d99d2218dafe30c75ed5e6d2a49e00ce31bc89ce1dbeecc9feb36200d80",
+    "src\\tools\\ordered_png.py": "96a95511b04b89dc0fce5e89d38892df1d2f04dd5d1c37b36b77d2a21753e406",
     "src\\tools\\binary_programs.py": "f12f146b20527a0e28173b8e7b0d73603158c449836a87b4310842abe3936de3"
   },
   "preservation": {
@@ -318,10 +318,10 @@
     "binary_ast_exact_round_trip": true,
     "lua_format_inflate_exact_round_trip": true,
     "deflate_exact_round_trip": true,
-    "uncompressed_sha256": "c82fd49dafc358c3b623729b9fd99c7a86915e7f449730793cba7a4bc58fb295",
+    "uncompressed_sha256": "2e79f5df9e79553621ce80503a0772d59a08ad62f59727193710a9bbc00f450f",
     "functions": 131,
     "binary_bytes": 12520,
-    "packed_bytes": 14708,
+    "packed_bytes": 14709,
     "base_audio_bytes": 4608,
     "final_cartridge_binary_payload_exact": true,
     "playable_map_configurations_exact": true,
@@ -330,11 +330,37 @@
   },
   "graphics_reduction": {
     "decorative_palette_colors": 7,
+    "environment_palette_colors": 16,
     "decorative_pixel_block": 2,
-    "robot_and_battery_pixels_exact": true
+    "robot_and_battery_pixels_exact": true,
+    "platform_pod_device_pixels_exact": true,
+    "gravity_instrument_pixels_exact": true,
+    "exact_sprite_regions": [
+      [
+        16,
+        16,
+        8,
+        8
+      ],
+      [
+        0,
+        96,
+        24,
+        32
+      ],
+      [
+        120,
+        48,
+        8,
+        16
+      ]
+    ],
+    "exact_motif_ids": [
+      20
+    ]
   },
   "source_tree_dirty": true,
   "output": "src\\carts\\Gravity Lab.p8.png",
-  "output_sha256": "a017e203a4be748cec81dd272fb03675a154c9bea9cf884e8a0d53f0202c004f",
+  "output_sha256": "ad2a9d96688a2b403ca7dd4e8672f028aa2bdad2ffd5561a48d96da50fbb35ec",
   "exact_code_rom_label_round_trip": true
 }

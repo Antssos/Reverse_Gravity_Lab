@@ -12,6 +12,6 @@
 
 从[启动目录](../launchers/)打开。正式游戏不切换卡带，不要求外部资源。
 
-`Gravity Lab.p8.png` 是本轮交付：无需外部资源，使用 PICO-8 加载即可。第一关跟随无人机、全部过场与对白已删除，结局仅显示结果；背景与装饰降画质；机器人、电池和 UI 字体保留原像素。礼包选择与 Luna、Terra、Sol 判定保留。容量和静态核对见 [发行说明](../docs/png-release.md)。此前改写地图、逻辑和 UI 的错误 PNG 仍保存在 `archive/rejected-compact-2026-10-18.p8.png`，不属于正式发行版。
+`Gravity Lab.p8.png` 是本轮交付：无需外部资源，使用 PICO-8 加载即可。第一关跟随无人机、全部过场与对白已删除，结局仅显示结果；平台、充电仓及重力仪恢复原像素，背景恢复原版 16 色（仍保留 2×2 像素块压缩）；机器人、电池和 UI 字体保留原像素。礼包选择与 Luna、Terra、Sol 判定保留。容量和静态核对见 [发行说明](../docs/png-release.md)。此前改写地图、逻辑和 UI 的错误 PNG 仍保存在 `archive/rejected-compact-2026-10-18.p8.png`，不属于正式发行版。
 
 `Gravity Lab.p8`中的精灵/地图ROM承载压缩数据，启动后恢复原美术；编辑素材请修改`src/data`或原CG，再重新构建。说明与静态结果见[源码说明](../README.md)和[当前构建清单](../docs/current-build.json)。

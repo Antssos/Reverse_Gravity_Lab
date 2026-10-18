@@ -36,6 +36,6 @@ python src/tools/export_release.py --profile png
 
 导出命令使用 `--skip-runtime-check`，重新烘焙素材、执行六步删除、压缩、容量检查、源函数与资源还原核对，再导出 PNG 并回读代码、ROM 和封面。只构建候选可用 `python src/tools/build_game.py --skip-runtime-check --png-release --candidate-only --candidate-dir=tmp/png-release`；导出已有候选可加 `--no-build`。原版 `.p8` 的完整流程不经过这些删除。
 
-背景和装饰使用 7 色及 2×2 像素块，结局只显示名称和重启按钮；机器人九种姿态、电池图标、自定义 UI 字体保持原像素。原美术源文件保持原样。程序和音频压入单卡 ROM，启动时还原，不依赖外部文件。ROM 的精灵、地图、音效区不能直接当作可编辑素材。
+平台、充电仓、重力仪圆盘和重力装置恢复原像素与颜色。背景恢复原版 16 色并保留 2×2 像素块压缩，其余装饰/头像仍为 7 色；结局只显示名称和重启按钮。机器人九种姿态、电池图标、自定义 UI 字体保持原像素。原美术源文件保持原样。程序和音频压入单卡 ROM，启动时还原，不依赖外部文件。ROM 的精灵、地图、音效区不能直接当作可编辑素材。
 
 压缩测量需要 Shrinko8，默认位置 `tmp/shrinko8`，可通过 `SHRINKO8_DIR` 或 `--shrinko8-dir` 指定。构建还需要本地 PICO-8 烘焙素材。上一版启动修复的运行记录仅对应当时版本；本轮按要求仅构建和静态核对，没有运行游戏测试。容量及核对明细见 [PNG 发行记录](docs/png-release.md) 和 [导出报告](docs/release-export.json)。

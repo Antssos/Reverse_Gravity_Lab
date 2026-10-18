@@ -97,10 +97,41 @@
   "final_capacity": {
     "tokens": 7256,
     "token_limit": 8192,
-    "characters": 26515,
+    "characters": 27339,
     "character_limit": 65535,
-    "compressed_bytes": 14194,
+    "compressed_bytes": 15015,
     "compressed_limit": 15616
   },
-  "runtime_tests_run": false
+  "runtime_tests_run": false,
+  "graphics_restoration": {
+    "decorative_palette_colors": 7,
+    "environment_palette_colors": 16,
+    "decorative_pixel_block": 2,
+    "robot_and_battery_pixels_exact": true,
+    "platform_pod_device_pixels_exact": true,
+    "gravity_instrument_pixels_exact": true,
+    "exact_sprite_regions": [
+      [
+        16,
+        16,
+        8,
+        8
+      ],
+      [
+        0,
+        96,
+        24,
+        32
+      ],
+      [
+        120,
+        48,
+        8,
+        16
+      ]
+    ],
+    "exact_motif_ids": [
+      20
+    ]
+  }
 }

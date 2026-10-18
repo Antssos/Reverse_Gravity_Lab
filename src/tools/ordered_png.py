@@ -420,15 +420,17 @@ def reduced_images(code,resolution,block=2):
         height=len(pixels)//128;out=list(pixels)
         for y in range(0,height,block):
             for x in range(0,128,block):
-                colors=[mapping[int(pixels[yy*128+xx],16)] for yy in range(y,min(y+block,height)) for xx in range(x,x+block)]
+                colors=[int(pixels[yy*128+xx],16) if actors else mapping[int(pixels[yy*128+xx],16)] for yy in range(y,min(y+block,height)) for xx in range(x,x+block)]
                 if any(c!=15 for c in colors):colors=[c for c in colors if c!=15]
                 c=collections.Counter(colors).most_common(1)[0][0]
                 for yy in range(y,min(y+block,height)):
                     for xx in range(x,x+block):out[yy*128+xx]=format(c,'x')
         if actors:
-            # Keep the nine original robot poses and readable battery icons.
-            for x,y,w,h in ((0,0,128,16),(0,16,16,16),(0,56,24,16)):
+            # Restore original pixels/colors for actors, slabs, pods and device.
+            for x,y,w,h in ((0,0,128,16),(0,16,16,16),(0,56,24,16),
+                            (16,16,8,8),(0,96,24,32),(120,48,8,16)):
                 for yy in range(y,y+h):out[yy*128+x:yy*128+x+w]=pixels[yy*128+x:yy*128+x+w]
+                assert all(''.join(out[yy*128+x:yy*128+x+w])==pixels[yy*128+x:yy*128+x+w] for yy in range(y,y+h))
         return ''.join(out)
     base_match=re.search(r'function restore_base\(\)\s+decode_frame\("([0-9a-f~]+)"',code)
     base=image_pixels(base_match[1]);base_reduced=quantize(base,True)
@@ -443,7 +445,17 @@ def reduced_images(code,resolution,block=2):
             pixels=''.join(format(int(a,16)^int(b,16),'x') for a,b in zip(reduced,base_reduced))
             expected['third_sprite_delta']=pixels
         elif name in ('motif','draw_portrait'):
-            pixels=quantize(pixels);expected[name+'_atlas']=pixels
+            original=pixels;pixels=quantize(pixels)
+            if name=='motif':
+                # The 47x47 gravity instrument is motif 20, at atlas origin.
+                frame=configuration(code,'motif_frames')
+                rows=json.loads(re.search(r'"[^"]*"',frame)[0]).split(';')
+                x,y,w,h=map(int,rows[19].split('|'))
+                restored=list(pixels)
+                for yy in range(y,y+h):restored[yy*128+x:yy*128+x+w]=original[yy*128+x:yy*128+x+w]
+                assert all(''.join(restored[yy*128+x:yy*128+x+w])==original[yy*128+x:yy*128+x+w] for yy in range(y,y+h))
+                pixels=''.join(restored)
+            expected[name+'_atlas']=pixels
         else:return match[0]
         return 'decode_frame('+json.dumps(rle(pixels))+','+args
     code=re.sub(r'decode_frame\("([0-9a-f~]+)",([^\n]+)',graphics,code)
@@ -628,7 +640,11 @@ def finalize(original,code,art,work,rows):
             'ordered_removals':[name for name,_ in STEPS],'removal_measurements':rows,
             'removed_features':['menu','save_system','achievements','level4_to_5_cinematic','Martius_branch','dialogue_story','all_cinematics','level1_companion_drone','ending_cg_and_music'],
             'retained_features':['original_five_maps','original_physics','original_boss_rules','in_game_HUD','gift_choices','Luna_Terra_Sol','original_robot_and_battery_sprites'],
-            'graphics_reduction':{'decorative_palette_colors':7,'decorative_pixel_block':2,'robot_and_battery_pixels_exact':True},
+            'graphics_reduction':{'decorative_palette_colors':7,'environment_palette_colors':16,'decorative_pixel_block':2,
+                                  'robot_and_battery_pixels_exact':True,
+                                  'platform_pod_device_pixels_exact':True,'gravity_instrument_pixels_exact':True,
+                                  'exact_sprite_regions':[[16,16,8,8],[0,96,24,32],[120,48,8,16]],
+                                  'exact_motif_ids':[20]},
             'ending_cg_resolution':None,'codecs':['ROM pixel dictionary','binary original function programs','raw DEFLATE','Shrinko8 PXA'],
             'program_reference_audit':{'binary_typed_instructions_and_targets_round_trip':True,'compiled_functions':meta['functions']},
             'source_resource_round_trip':resources,'preservation':preservation,'construction_checks':checks,
