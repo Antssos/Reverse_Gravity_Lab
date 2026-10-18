@@ -1,21 +1,21 @@
 {
-  "source_commit": "a4b34450b9d1b9b95e030ca268399ddae004aeba",
-  "source_sha256": "a6b95bdcbd3fad7f083c64715c0ed19d38ad4a34d61d23a7bbe16c372dcc6743",
+  "source_commit": "947d48cfd715d12cd0357fe46fcb39f4cf3c6b35",
+  "source_sha256": "17b12d05026e8f3ab5becf3f5acdb8adb01480e292072b84dd4b356e28ad9cb2",
   "baseline_cart_sha256": "4f8961f11906237d7a5745b9d22f37a26f3abe962560bc730035ed1790cfb1a1",
   "source": "tmp\\png-release\\game-build.p8",
   "release_profile": "png",
   "requested_format": "single BBS p8.png",
   "status": "exported",
-  "characters": 27491,
+  "characters": 26515,
   "character_limit": 65535,
-  "compressed_bytes": 14735,
+  "compressed_bytes": 14194,
   "compressed_limit": 15616,
   "compressed_over_limit": 0,
   "compression": "Shrinko8 PXA",
-  "tokens": 7587,
+  "tokens": 7256,
   "token_limit": 8192,
-  "runtime_tests_run": true,
-  "gameplay_launched": true,
+  "runtime_tests_run": false,
+  "gameplay_launched": false,
   "persistent_save": false,
   "removed_features": [
     "menu",
@@ -23,7 +23,10 @@
     "achievements",
     "level4_to_5_cinematic",
     "Martius_branch",
-    "dialogue_story"
+    "dialogue_story",
+    "all_cinematics",
+    "level1_companion_drone",
+    "ending_cg_and_music"
   ],
   "codecs": [
     "ROM pixel dictionary",
@@ -33,38 +36,33 @@
   ],
   "program_reference_audit": {
     "binary_typed_instructions_and_targets_round_trip": true,
-    "compiled_functions": 144
+    "compiled_functions": 131
   },
   "source_resource_round_trip": {
     "base_sprite": {
       "nibbles": 16384,
       "exact": true,
-      "sha256": "deebfbc4f0cf9d008af7e4bbe5a5f5a4af4ae0eacb8ea1fe5b3c3dbd2a0f5362"
+      "sha256": "a3c5b98d5af69ce6af4073ccd1b056ca005c75af576fdfb39b4b647cf82a843c"
     },
     "base_map": {
       "nibbles": 8192,
       "exact": true,
       "sha256": "ab8338f2a7f02fc4978731f015cd6966c0326bdad08ae3ce0efc8e8339bc76b5"
     },
-    "ending_cg": {
-      "nibbles": 16384,
-      "exact": true,
-      "sha256": "f1e3835055ce3cbd6b7e9253102c3794bbd46aa9fc59826bf766dc1071dda716"
-    },
     "motif_atlas": {
       "nibbles": 16384,
       "exact": true,
-      "sha256": "607849d0a395115b7d977c859ba1eaf924a4d431ba9b8265e5c5edf922a703d8"
+      "sha256": "a4a7099de9d79c235a19420264abe66e349bf21cd41e4a1e654637c6b7f19a0e"
     },
     "draw_portrait_atlas": {
       "nibbles": 4096,
       "exact": true,
-      "sha256": "3f92fe3607cff9ad5270b0f67fdffcb50724bd0b8c49208ebdbacea089db2946"
+      "sha256": "f93dcbb282805545f49a87dc0cd2dd2a9e09b27cf7b151df9681bb824203e561"
     },
     "third_sprite_delta": {
       "nibbles": 16384,
       "exact": true,
-      "sha256": "e104bd148ac2525374f8378718d7424a448029b1bc4350f100779227de481322"
+      "sha256": "136a7dac31ca5d5725cb53724e8d1c4981dacdefcef76678e71fe7b8d2ede584"
     },
     "ui_font": {
       "nibbles": 4096,
@@ -93,7 +91,7 @@
     "original_robot_and_battery_sprites"
   ],
   "implementation_sha256": {
-    "src\\tools\\ordered_png.py": "b8d1763fb652b75429900ff6ed7b9a8639bce524bcbac27608e83ff4fa2dd845",
+    "src\\tools\\ordered_png.py": "df6b0d99d2218dafe30c75ed5e6d2a49e00ce31bc89ce1dbeecc9feb36200d80",
     "src\\tools\\binary_programs.py": "f12f146b20527a0e28173b8e7b0d73603158c449836a87b4310842abe3936de3"
   },
   "preservation": {
@@ -127,8 +125,6 @@
       "burst": "cfa93f36ef0d4f2406de2193af5aac31411ae9475f811ddd6e15a95f2ce73853",
       "step_particles": "c8e7ccb19837fcb1e45648fe4c8ca7d12d980426979a142bfe1531e9693f0e19",
       "fill_box": "a48db510351d0a436709b7f8caed05c9365b3a1901e9838966265d33419f268e",
-      "begin_accident": "35730feb0249018944e53c0e9e645e9e9dd8464cd104fb38dc66d7470120462a",
-      "update_approach": "413f91f17a3c4292effdfb93b0a1b4c5f74434c52c5b68b35471940c3a357f0a",
       "integrate": "d10c2b374a5dfe086dc8332f5ad12ca075deeb2f05cbb9791f3af1318f642ff4",
       "integrate_y": "c41bb0c906ae0158b9597284b97252c3a5ca9034c7ddd7a3664be789a80c5cfb",
       "update_camera": "cf1791a85da4f3adb961f6e20f7e22012adf89ab01e3cb1685f68f449c04b7f6",
@@ -136,24 +132,19 @@
       "near_recycler": "f4b54d79f0d195483e7e2c6210159e18742155b8f89d8f268763369cd40e4bea",
       "deposit": "246a4f9e9b20c74c90329603ce1ac78bf417f0aa49de4cad19aa9c8b8cbeee18",
       "draw_recycler": "ab2730d9272f29aeb0f6c428cdd4e2bf5f8032f5cbbe69e6fb26bc589b4d8419",
-      "update_drone": "8fa19b8b4e5831b7e103faf093dfc6ae987e20ab56664b2d10ace7378278810d",
       "draw_drone": "863178df6a8b1a30ac1ea83e99d0594b2d5777b1a916c9d75ffed38c3a065ea8",
       "draw_portrait": "a9b4565615d7978ffb73ef0b4f5ab76e111c59dba3c36c9175146ec23158888c",
-      "blast": "8873d41f363a0976a2934baae4fd1150d985d56d03ac23f8ee4eb6d1134fff6d",
       "robot_pose": "79c967e69f78f715871109e4c7ef62d97aeea3a8da18d0ff33473333c79e0d27",
       "draw_crusher": "777c9c801a4f6dbd6059afba65f1de961c6b448ea8bc57aa306f0096bf241a80",
       "workshop": "4f21a2afba972f553bbad0054ca10cd3b8a4249a669f77f423d9a96eb828d2b1",
       "draw_charge": "f1d844050981132833cf411140a8e851e8f09aeff71b990836c99414f20a30fa",
       "menu_continue": "a761facebe812beeeaa19e22922abd1c677c7ce396410fb5389524295539c2b4",
       "draw_death": "126b0b45386b671fa2a71c988ecfdf027459f30a5e8b61e8b24e1c09fadbd91f",
-      "explosion_start": "fbc0ec648165b5cff14e6c2c8b66d7a4def8b2cd1ccbf92f9c5e3b59620f2c0f",
-      "draw_explosion": "cfdc7abef89426b6887825a1229b6989ddb4f36dee027852662077ea94e03deb",
       "ui_text": "564ba444c89d1523785dde815b03a44ecc542b9d37e923b0d33e26c9577a6ddb",
       "industrial_lamp": "a21597a0a1e6b5d3c75265da7446565748d0e11917039be29cada0cbf5ea465d",
       "industrial_scene": "959f034046aebb1d7d8b4391df80128a178271a878404e67b0acf805de5fdc42",
       "industrial_slab": "f595a00fefee7ad6d80738f6e1d6d10f58156d27e1aa5b49ae1b99495175bb71",
       "industrial_pod": "23f2fde1e630298d9c1c24eedeae97fd177ed2c074d05c56df2e8e5dc43a6569",
-      "dim_workshop": "0582e62b983f5fa69f53284641f4489c13bce6dfbb5abce4927284ae905f73e8",
       "decode_frame": "e2aa9d162c37d46fc1b54cecebec1f161b0c6fc590b77588ed59f550c2f0f396",
       "lab_layout": "76d64953f5ccde015407e784245b2b4c4f9ced502578b9b87d92d0709ca23c42",
       "lab_camera": "6005a64efbf1fe62df5dc89038631b86612ee930f14bc6e5410d3cfe9fd7eba9",
@@ -161,11 +152,7 @@
       "lab_transport": "ca819efc1450380a6c3a276a5b2293986c9004545a9d46920447b8217b27a320",
       "lab_fail": "dc3f5f60277399869b53b9f9f0a9e287c34a93a85d7200bcb35be15fc853ebda",
       "lab_move": "83ff234cb4172d7f34c98ea9f70970dd5fc80d737e35c22be39b9646e4884c79",
-      "lab_complete": "aeeeeffe24c6f0f5a477f58fd6f85f2e11ba642bdf8559f90a9cd70224f3e61b",
-      "lab_bridge_done": "cc04ba47d4d2e027bfa05beedf91ebd56cfed37b587f959e2d8cd9b83eef404e",
       "radio_begin": "204707b1bc46a8c84409835073d203acbf7b658f04aef2a7d381138e38d7dc99",
-      "warehouse_capture": "3857e94f516f8b3bcdfb66466da0eb1b366ab20093ac45d2afa9df6ed6c240c9",
-      "warehouse_scene": "0df2a592d0080963cdab9f5145ff32a21fb57254c90d002967eb32fea995dd28",
       "start_fourth": "466ee573e74bcc20dafc26557891994218d90c9dfcddd50e3a7fb39b98a53ac2",
       "fourth_quad": "fd8121403aeaa6c85e28512ceead65f43d1afcb3f73969b4d6bcc5480fab3c2f",
       "fourth_route": "b37678ca3d93fca6db6015fbb452d2531495206ee5412cb16c638e7655a263a4",
@@ -204,17 +191,13 @@
       "fifth_cache_gun": "8e9ed494a0155a4bc85dbacf290406045f755f9f1ed1b1feb8bd08be5ee92867",
       "fifth_backdrop": "7e49696cf894a6d67c52aa22b7ad159e40ac2a75b4b9d340566065f09053efd1",
       "fifth_cache": "f1931f8b537d5bbcc6f8f661c009ed49fecbc19c0d8820cf132f0a4b3edc3ae9",
-      "fifth_world": "30aa9fba8a4d5f9b015c2b265b0531f37c9549342fd36ad3a3b8a870d069ba7f",
       "fifth_hud": "cf58ad07293edca5a682b2d4ce4aa0a8a83aca3a8b572301772b567b23ae2b4e",
       "fifth_portrait": "9f3dade0971bfd3645c3d6062bf53d8dc39e38290c85423122e4798b7d573393",
       "fifth_items": "83a5cdf26c59533e15ed024b100dbe83cb1817a967979e38dde0c444f4a010a8",
       "fifth_sprite": "4ecb767b6060015e645714f297f3c9e41f54e9bbc80995ae42b5211ec698980c",
       "fifth_beam_draw": "e929bf685f20c6eee6a88f15be3e69138e3861ab2319de8f2e0a0eb77ca94a72",
       "fifth_gravity": "2a7dbba2e24e353fe98d215dc6801c22aad3563d47c89bf31b32bdca15785191",
-      "ending_image_load": "52503807e2664722455fbb5d43af7b5421f88a9049e15dcb61b1f88489bf83ad",
       "ending_lines": "4b2d5ff80ba1d3d116265cfdc2193b7fd9f696d64143ac9349bc58ddbfd3a33e",
-      "ending_title": "8e838fc661fabe40aab181b29238ebbbec0eca7446955d00927ac22d74ac3c9c",
-      "ending_theme": "5469a4ba8349258fd7545e3c3de1a786f7c568ffd2e0e227148cfccfd5b598db",
       "draw_cells": "77ea9f43720da7a509710c66d64e7a64d321403b6437c2632c44215bd78b4949",
       "draw_sparks": "3090a3688bb103ed5ac95efed7921283e0aedc993aec7d4b316a3b6a441884b1",
       "key_hint": "579c86289d2082358e380edfb37a8d9151c85af4ff6b7e04a371026a5ae326b8",
@@ -222,7 +205,6 @@
       "pair_hint": "d0252a75850017ef4318097b9edda833d6ff7187543c049c3226c5199069338d",
       "third_explosion": "81c8e9f65d3992db2bc65ed0796cad276f9d72875448d310c440652fb5688813",
       "third_aircraft": "41a245eddc4ec2f3107bc193542775eabaaf26c76a939de745ab31fadf14eec1",
-      "third_art_world": "5c57a87c4ea06f45f78ea45e69cc3c83d99fc006e1f865330df6e3b5877f270c",
       "load_third_resources": "c260e11f6a2672b0f4d8ebe84f781ae3ecf9e35145fd461ba2f4042b19259db1",
       "start_third": "1b16eb55c9ef5ac4c34958840d3ce320c196510494601347d05f3dc3dd4374fe",
       "quad_phase": "9ce83159eda40a4c0297edeec7517a687c92b76d2c95838323cacbce616c04d1",
@@ -257,17 +239,16 @@
       "start_round",
       "finish",
       "base_update",
-      "update_accident",
-      "draw_accident",
       "robot",
       "base_draw",
-      "init_reverse",
       "start_lab",
       "lab_unload",
+      "lab_complete",
       "update_lab",
       "draw_lab",
-      "draw_lab_bridge",
       "warehouse_talk",
+      "warehouse_capture",
+      "warehouse_scene",
       "warehouse_overlay",
       "setting_value",
       "reward_update",
@@ -282,11 +263,13 @@
       "start_fifth",
       "fifth_talk",
       "fifth_update",
+      "fifth_world",
       "fifth_draw",
       "scene_draw",
       "ending_present_begin",
       "ending_present_update",
       "ending_present_draw",
+      "third_art_world",
       "update_third",
       "_update",
       "_draw",
@@ -321,48 +304,37 @@
       "src\\level5\\shared.lua": "316a39ff370b498768575529faae5bd05accd5b1bda3922af4fb031eeef226d5"
     }
   },
-  "ending_cg_resolution": [
-    32,
-    32
-  ],
+  "ending_cg_resolution": null,
   "ordered_removals": [
     "menu",
     "save",
     "achievements",
     "level4_to_5_scene",
     "martius",
-    "dialogue_story"
+    "dialogue_story",
+    "all_presentations_and_level1_drone"
   ],
   "construction_checks": {
     "binary_ast_exact_round_trip": true,
     "lua_format_inflate_exact_round_trip": true,
     "deflate_exact_round_trip": true,
-    "uncompressed_sha256": "96f898f66b1460cd76f40cded9a65fc0708e3195ecc1910ca534b1dbbd6cb4d3",
-    "functions": 144,
-    "binary_bytes": 13718,
-    "packed_bytes": 15965,
+    "uncompressed_sha256": "c82fd49dafc358c3b623729b9fd99c7a86915e7f449730793cba7a4bc58fb295",
+    "functions": 131,
+    "binary_bytes": 12520,
+    "packed_bytes": 14708,
     "base_audio_bytes": 4608,
     "final_cartridge_binary_payload_exact": true,
+    "playable_map_configurations_exact": true,
+    "level1_drone_and_presentation_functions_absent": true,
     "token_counter": "native PICO-8 forced-overflow diagnostic; gameplay never executes"
   },
   "graphics_reduction": {
     "decorative_palette_colors": 7,
-    "decorative_pixel_block": 4,
+    "decorative_pixel_block": 2,
     "robot_and_battery_pixels_exact": true
-  },
-  "startup_validation": {
-    "status": "passed",
-    "scope": "original initialization and three seconds of updates; added shutdown-only update wrapper",
-    "candidate_source_sha256": "a6b95bdcbd3fad7f083c64715c0ed19d38ad4a34d61d23a7bbe16c372dcc6743",
-    "log_sha256": "6c74c88ca4acd08be1160d0857fe13b7178060484c89eb4e607984a72e8c2aad",
-    "full_playthrough": false,
-    "exact_png_launch_seconds": 8,
-    "exact_png_runtime_errors": false,
-    "exact_png_sha256": "84acc3b6dd89d013d7793dc43fce2fa7761fc6f8eba0422efaa9e2eae3a306e5",
-    "exact_png_log_sha256": "6d1149e79c23a30cbe83ce00af9e8478ae0e4f3064e1dca8f04b5a2fc9dd85c8"
   },
   "source_tree_dirty": true,
   "output": "src\\carts\\Gravity Lab.p8.png",
-  "output_sha256": "84acc3b6dd89d013d7793dc43fce2fa7761fc6f8eba0422efaa9e2eae3a306e5",
+  "output_sha256": "a017e203a4be748cec81dd272fb03675a154c9bea9cf884e8a0d53f0202c004f",
   "exact_code_rom_label_round_trip": true
 }

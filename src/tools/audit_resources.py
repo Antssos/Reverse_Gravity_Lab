@@ -8,7 +8,7 @@ def decode_literal(match):
  return match[2].removeprefix('\n') if match[1] is not None else json.loads(match[0])
 
 
-def audit(path,identifiers_path=None,include_menu=True,extra_sources=None,extra_literals=()):
+def audit(path,identifiers_path=None,include_menu=True,extra_sources=None,extra_literals=(),include_ending=True):
  cart=Path(path).read_text(encoding='utf-8')
  code=cart.split('__lua__\n')[1].split('\n__gfx__')[0]
  ids=json.loads(Path(identifiers_path or ROOT/'tmp/game-identifiers.json').read_text(encoding='utf-8'))
@@ -67,6 +67,7 @@ def audit(path,identifiers_path=None,include_menu=True,extra_sources=None,extra_
  sources={'base_sprite':''.join(part(base,'gfx')),
           'base_map':''.join(f'{b&15:x}{b>>4:x}' for b in tiles),
           'ending_cg':''.join(part((ROOT/'src/carts/walle_eva_creation.p8').read_text(encoding='utf-8'),'gfx')).replace('e','f')}
+ if not include_ending:sources.pop('ending_cg',None)
  sources.update(extra_sources or {})
  report={}
  for name,data in sources.items():

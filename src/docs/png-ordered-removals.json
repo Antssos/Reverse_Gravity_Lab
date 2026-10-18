@@ -5,7 +5,8 @@
     "achievements",
     "level4_to_5_scene",
     "martius",
-    "dialogue_story"
+    "dialogue_story",
+    "all_presentations_and_level1_drone"
   ],
   "measurements": [
     {
@@ -79,16 +80,27 @@
       "compression": "Shrinko8 PXA",
       "tokens": 15386,
       "token_limit": 8192
+    },
+    {
+      "step": 7,
+      "removed": "all_presentations_and_level1_drone",
+      "characters": 39879,
+      "character_limit": 65535,
+      "compressed_bytes": 16974,
+      "compressed_limit": 15616,
+      "compressed_over_limit": 1358,
+      "compression": "Shrinko8 PXA",
+      "tokens": 14216,
+      "token_limit": 8192
     }
   ],
   "final_capacity": {
-    "tokens": 7587,
+    "tokens": 7256,
     "token_limit": 8192,
-    "characters": 27491,
+    "characters": 26515,
     "character_limit": 65535,
-    "compressed_bytes": 14735,
+    "compressed_bytes": 14194,
     "compressed_limit": 15616
   },
-  "runtime_tests_run": true,
-  "startup_only": true
+  "runtime_tests_run": false
 }

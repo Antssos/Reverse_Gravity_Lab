@@ -280,8 +280,76 @@ def remove_title_transition(code):
     return code
 
 
+def no_presentations(code):
+    """Remove scene time while keeping the original playable geometry changes."""
+    old=function(code,'start_round').replace('drone={x=player.x+26,y=player.y-18}','drone=nil')
+    code=put(code,'start_round',old)
+    old=function(code,'base_update')
+    a=old.index(' if drone then');b=old.index(' if state!="play" then',a)
+    code=put(code,'base_update',old[:a]+old[b:])
+    old=function(code,'base_draw').replace(' draw_drone()\n','')
+    a=old.index(' local shake=');b=old.index(' workshop()',a)
+    old=old[:a]+' camera(flr(cam_x),flr(cam_y))\n'+old[b:]
+    code=put(code,'base_draw',old)
+    code=put(code,'finish','''function finish()
+ if state!="play" then return end
+ run.done[1]=true run.seen.gifts=true run.pending=1
+ charge=0 start_lab()
+end''')
+    code=put(code,'lab_complete','''function lab_complete()
+ run.done[2]=true run.seen.bridge=true
+ state="lab_clear" bridge_age=nil charge=0
+ load_third_resources() music(0,0,7) start_third()
+end''')
+    old=function(code,'update_lab')
+    a=old.index(' elseif state=="lab_clear" then');b=old.index(' player.immune=',a)
+    code=put(code,'update_lab',old[:a]+' end\n'+old[b:])
+    old=function(code,'draw_lab')
+    a=old.index(' elseif state=="lab_clear" then');b=old.index('\n end',a)
+    old=old[:a]+old[b:]
+    code=put(code,'draw_lab',old)
+    code=put(code,'warehouse_capture','''function warehouse_capture()
+ if stage!=3 or state!="play" then return end
+ run.done[3]=true
+ -- Apply the original post-capture world state immediately, without a scene.
+ eva=nil del(platforms,exit_floor) gate=nil rebuild_third_solids()
+ reload(0x3100,0x3100,0x1200) music(7,0,7)
+ flashes={{x=236,y=56,life=0,scar=true}}
+ state="choice" choice_ready=false choice=nil
+end''')
+    old=function(code,'warehouse_scene');a=old.index(' if state=="capture" then');b=old.index(' elseif state=="choice" then',a)
+    code=put(code,'warehouse_scene',old[:a]+' if state=="choice" then'+old[b+len(' elseif state=="choice" then'):])
+    old=function(code,'third_art_world')
+    old=old.replace('   if state=="capture" and not eva then draw_explosion(f.y,160-f.life,8)\n   else motif(9+min(3,flr((12-f.life)/3)),f.x-16,f.y-16) end',
+                    '   motif(9+min(3,flr((12-f.life)/3)),f.x-16,f.y-16)')
+    code=put(code,'third_art_world',old)
+    code=put(code,'update_third',function(code,'update_third').replace('state=="capture" or state=="choice"','state=="choice"'))
+    old=function(code,'fifth_world')
+    old=old.replace('if not (scene and scene.kind=="finale" and scene.ending=="Sol" and scene.step!="speech") and (scene or player.immune==0 or frame%4<2) then','if player.immune==0 or frame%4<2 then')
+    old=old.replace('  if scene and scene.rotation then robot_turn(player,scene.rotation,z,fifth_left)\n  else sspr','  sspr')
+    old=old.replace('16*z,16*z,facing_left,gravity<0) end','16*z,16*z,facing_left,gravity<0)')
+    code=put(code,'fifth_world',old)
+    code=put(code,'ending_present_begin','''function ending_present_begin(name)
+ scene=nil ending=name state="ending" deployed=nil reward_open=false dialog=nil fifth_story=nil
+ camera() pal() palt() fillp() poke(0x5f54,0) music(-1)
+end''')
+    code=put(code,'ending_present_draw','''function ending_present_draw()
+ if not ending then return false end
+ camera() pal() palt() fillp() cls(0)
+ ui_text("ENDING",52,44,12) ui_text(ending,64-#ending*2,60,7)
+ ui_text("by Ants",50,88,6) key_hint("F","Restart",44,108)
+ return true
+end''')
+    # These are presentation helpers, never gameplay drones or combat effects.
+    for name in ('update_drone','update_approach','begin_accident','update_accident','draw_accident','init_reverse','lab_bridge_done','draw_lab_bridge'):
+        code=drop(code,name)
+    code=code.replace(' init_reverse()\n','')
+    code=code.replace(' if state=="accident" then draw_accident() end\n','')
+    return code
+
+
 STEPS=[('menu',no_menu),('save',no_save),('achievements',no_achievements),
-       ('level4_to_5_scene',no_bridge),('martius',no_martius),('dialogue_story',no_story)]
+       ('level4_to_5_scene',no_bridge),('martius',no_martius),('dialogue_story',no_story),('all_presentations_and_level1_drone',no_presentations)]
 
 
 def prune(code):
@@ -384,7 +452,7 @@ def reduced_images(code,resolution,block=2):
         pixels=reduce(match[2],resolution);expected['ending_cg']=pixels
         return match[1]+json.dumps(rle(pixels))
     code,n=pattern.subn(ending,code)
-    if n!=1:raise ValueError('Missing ending CG')
+    if n!=1 and function(code,'ending_image_load'):raise ValueError('Missing ending CG')
     match=re.search(r'^title_frames=\{("(?:\\.|[^"\\])*")[^\n]*',code,re.M)
     if match:
         title=reduce(json.loads(match[1]),64);expected['title_frame']=title
@@ -416,6 +484,16 @@ def binary_candidate(code,art,work,resolution=64,block=2):
     code=re.sub(r'\bedge_key\(', 'key_pressed(',code)
     code,expected=reduced_images(prune(code),resolution,block)
     code=tables(inline_config(aliases(code)))
+    # Catch missing shared helpers before their names become binary operands.
+    from minify_names import RESERVED
+    masked=re.sub(r'"(?:\\.|[^"\\])*"|--[^\n]*',' ',code)
+    declared=set(re.findall(r'function (\w+)\(',masked))
+    for local_name,function_name in re.findall(r'\blocal (\w+)|\b(\w+)\s*=\s*function',masked):
+        declared.update((local_name,function_name))
+    declared.update(re.findall(r'\b(\w+)\s*=\s*[A-Za-z_]\w*',masked))
+    params={v.strip() for group in re.findall(r'function \w+\(([^)]*)\)',masked) for v in group.split(',')}
+    missing=set(re.findall(r'\b([A-Za-z_]\w*)\(',masked))-declared-params-RESERVED
+    if missing:raise ValueError('Unresolved original call targets: '+','.join(sorted(missing)))
     code=compact(code,'decode_frame')
     code,art,rom=pack(code,art)
     audio=with_ending_theme(with_scan((ROOT/'src/data/audio.p8data').read_text()))
@@ -473,7 +551,7 @@ def build(code,art,work):
     return finalize(baseline,prune(code),art,work,rows)
 
 
-PRESENTATION_CHANGES=set("_init start_round finish base_update update_accident draw_accident robot base_draw init_reverse start_lab lab_unload update_lab draw_lab draw_lab_bridge warehouse_talk warehouse_overlay setting_value reward_update modal_popup draw_reward choice_boxes iteration_update iteration_draw ending_enter scene_begin scene_update start_fifth fifth_talk fifth_update fifth_draw scene_draw ending_present_begin ending_present_update ending_present_draw update_third _update _draw restart_campaign".split())
+PRESENTATION_CHANGES=set("_init start_round finish base_update update_accident draw_accident robot base_draw init_reverse start_lab lab_unload update_lab draw_lab draw_lab_bridge warehouse_talk warehouse_overlay setting_value reward_update modal_popup draw_reward choice_boxes iteration_update iteration_draw ending_enter scene_begin scene_update start_fifth fifth_talk fifth_update fifth_draw scene_draw ending_present_begin ending_present_update ending_present_draw update_third _update _draw restart_campaign lab_complete warehouse_capture warehouse_scene fifth_world".split())
 
 
 def finalize(original,code,art,work,rows):
@@ -482,10 +560,11 @@ def finalize(original,code,art,work,rows):
     from binary_programs import inflate_check
     from pack_pixels import ALPHABET
     checked={};changed=[]
+    presentation_changes=PRESENTATION_CHANGES|{'third_art_world'}
     for name in re.findall(r'^function (\w+)\(',code,re.M):
         before,after=function(original,name),function(code,name)
         if before==after:checked[name]=hashlib.sha256(before.encode()).hexdigest()
-        elif name not in PRESENTATION_CHANGES:raise ValueError('Unapproved original function change: '+name)
+        elif name not in presentation_changes:raise ValueError('Unapproved original function change: '+name)
         else:changed.append(name)
     required='lab_layout new_player player_input player_animation integrate integrate_y move_player contact_hurt check_blades deposit lab_solids lab_move round_enter collect_cell cell_budget collector_step register_cell cell_step deploy_update deployed_move start_third start_fourth third_transport third_flip launch_bomb step_projectiles aircraft_update eva_step fourth_route fifth_reset fifth_projectiles fifth_phase_begin fifth_damage fifth_beam_box fifth_laser fifth_attacks fifth_turret fifth_feed fifth_distance fifth_pits draw_charge key_hint power_hint pair_hint popup_frame fifth_hud fifth_gravity'.split()
     for name in required:
@@ -494,7 +573,7 @@ def finalize(original,code,art,work,rows):
         if configuration(original,name)!=configuration(code,name):raise ValueError('Original map/configuration changed: '+name)
     forbidden=r'\b(?:cartdata|dget|dset|cstore|save_progress|storage_flush|storage_set|main_menu|menu_begin|menu_update|menu_cached_draw|flow_enter|achievement_\w+|lab_invite|lab_reject|invite_page|draw_speech|dialogue_page|draw_dialog|gift_intro_update|gift_intro_draw)\b|Marti(?:us|s)|ants_directory'
     if re.search(forbidden,code,re.I):raise ValueError('A removed system remains reachable')
-    path,meta=binary_candidate(code,art,work,32,4)
+    path,meta=binary_candidate(code,art,work,32,2)
     cap=meta['capacity']
     if cap['tokens']>8192 or cap['characters']>65535 or cap['compressed_over_limit']:
         raise ValueError('Original-gameplay PNG candidate exceeds capacity')
@@ -527,7 +606,7 @@ def finalize(original,code,art,work,rows):
     if raw[:0x1200]!=bytes(audio.rom[0x3100:0x4300]):raise ValueError('Base audio differs')
     ids_path=work/'game-identifiers.json'
     ids_path.write_text(json.dumps(meta['ids']),encoding='utf-8')
-    resources=audit(path,ids_path,include_menu=False,extra_sources=meta['expected_resources'],extra_literals=meta['literal_pool'])
+    resources=audit(path,ids_path,include_menu=False,extra_sources=meta['expected_resources'],extra_literals=meta['literal_pool'],include_ending='ending_cg' in meta['expected_resources'])
     resources['base_audio']={'bytes':0x1200,'exact':True,'sha256':hashlib.sha256(raw[:0x1200]).hexdigest()}
     preservation={'basis':'original assembled five-level game before compression',
                   'protected_functions_exact':True,'protected_functions':checked,
@@ -537,6 +616,9 @@ def finalize(original,code,art,work,rows):
                     for folder in ('src/game','src/level5') for p in sorted((ROOT/folder).glob('*.lua'))}}
     checks={k:meta[k] for k in ('binary_ast_exact_round_trip','lua_format_inflate_exact_round_trip','deflate_exact_round_trip','uncompressed_sha256','functions','binary_bytes','packed_bytes','base_audio_bytes')}
     checks['final_cartridge_binary_payload_exact']=True
+    checks['playable_map_configurations_exact']=True
+    checks['level1_drone_and_presentation_functions_absent']=all(function(code,n) is None for n in ('update_drone','update_approach','begin_accident','update_accident','draw_accident','draw_lab_bridge','ending_image_load'))
+    if not checks['level1_drone_and_presentation_functions_absent']:raise ValueError('Presentation remains reachable')
     counter_log=(work/'token-count-output.txt').read_text(encoding='utf-8')
     checks['token_counter']='Shrinko8 static PICO-8 tokenizer' if counter_log.startswith('Counter: Shrinko8') else 'native PICO-8 forced-overflow diagnostic; gameplay never executes'
     target=work/'game-build.p8';target.write_bytes(path.read_bytes())
@@ -544,10 +626,10 @@ def finalize(original,code,art,work,rows):
             'source_sha256':hashlib.sha256(target.read_bytes()).hexdigest(),**cap,
             'persistent_save':False,'runtime_tests_run':False,'gameplay_launched':False,
             'ordered_removals':[name for name,_ in STEPS],'removal_measurements':rows,
-            'removed_features':['menu','save_system','achievements','level4_to_5_cinematic','Martius_branch','dialogue_story'],
+            'removed_features':['menu','save_system','achievements','level4_to_5_cinematic','Martius_branch','dialogue_story','all_cinematics','level1_companion_drone','ending_cg_and_music'],
             'retained_features':['original_five_maps','original_physics','original_boss_rules','in_game_HUD','gift_choices','Luna_Terra_Sol','original_robot_and_battery_sprites'],
-            'graphics_reduction':{'decorative_palette_colors':7,'decorative_pixel_block':4,'robot_and_battery_pixels_exact':True},
-            'ending_cg_resolution':[32,32],'codecs':['ROM pixel dictionary','binary original function programs','raw DEFLATE','Shrinko8 PXA'],
+            'graphics_reduction':{'decorative_palette_colors':7,'decorative_pixel_block':2,'robot_and_battery_pixels_exact':True},
+            'ending_cg_resolution':None,'codecs':['ROM pixel dictionary','binary original function programs','raw DEFLATE','Shrinko8 PXA'],
             'program_reference_audit':{'binary_typed_instructions_and_targets_round_trip':True,'compiled_functions':meta['functions']},
             'source_resource_round_trip':resources,'preservation':preservation,'construction_checks':checks,
             'implementation_sha256':{str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in

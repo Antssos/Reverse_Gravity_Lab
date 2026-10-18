@@ -41,8 +41,8 @@ def main():
     if args.profile=='png' and (build_report.get('edition')!='original-core-pruned' or
                                not build_report.get('preservation',{}).get('protected_functions_exact')):
         raise SystemExit('PNG candidate rejected: original maps, mechanics and UI preservation report required.')
-    if args.profile=='png' and build_report.get('ordered_removals')!=['menu','save','achievements','level4_to_5_scene','martius','dialogue_story']:
-        raise SystemExit('PNG candidate rejected: the six requested removals must be applied in order.')
+    if args.profile=='png' and build_report.get('ordered_removals')!=['menu','save','achievements','level4_to_5_scene','martius','dialogue_story','all_presentations_and_level1_drone']:
+        raise SystemExit('PNG candidate rejected: the requested removals and complete cinematic removal must be applied in order.')
     digest = hashlib.sha256(source.read_bytes()).hexdigest()
     if build_report.get('source_sha256') != digest or build_report.get('release_profile') != args.profile:
         raise SystemExit('Candidate differs from its build report or selected profile.')
