@@ -51,4 +51,4 @@ python src/tools/build_game.py --skip-runtime-check
 
 指定现有卡带封装（不重建）：`python src/tools/package_windows.py --cart "卡带路径" --runtime "引擎目录" --output "输出.exe"`。启动器在游戏窗口位于前台时拦截 Esc，其他窗口不受影响。
 
-手柄版 EXE 支持 Windows XInput 手柄（Xbox 及兼容模式）。左摇杆／十字键左右对应 A/D；左摇杆向上跳跃；A 反重力；X 交互、确认或射击；Y 切换部署；Xbox Menu（≡）对应 P 打开菜单。菜单上下使用十字键，X 确认。仅游戏前台接收映射，断开手柄或切换窗口会释放按键。其他类型手柄需启用 XInput 兼容模式。
+手柄版 EXE 支持 Windows XInput 手柄（Xbox 及兼容模式）。左摇杆／十字键移动、菜单选择；A 跳跃；B 反重力；X 交互、确认或射击；Y 切换部署；Start（Xbox Menu ≡）对应 P 打开菜单，X 确认。仅游戏前台接收映射，断开手柄或切换窗口会释放按键。其他类型手柄需启用 XInput 兼容模式。
