@@ -8,7 +8,7 @@ HEADER='pico-8 cartridge // http://www.pico-8.com\nversion 43\n__lua__\n'
 
 def runtime():
     candidates=[Path(os.environ.get('PICO8_EXE','pico-8/pico8.exe')),
-                ROOT/'pico-8/pico8.exe',Path('C:/Users/Ants/Desktop/GameJam/pico-8/pico8.exe')]
+                ROOT/'pico-8/pico8.exe']
     return next(p.resolve() for p in candidates if p.is_file())
 
 def source():

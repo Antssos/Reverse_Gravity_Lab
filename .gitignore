@@ -1,12 +1,14 @@
-# Temporary files and test captures
+# Temporary files, logs, and test captures
 /tmp/
 /.tmp/
 __pycache__/
 *.pyc
+*.log
 
-# Local PICO-8 runtime
+# Local PICO-8 runtime & packaged executables
 /pico-8/
 /dist/
+*.exe
 
 # Large lecture recordings
 /teach/10.04

@@ -6,7 +6,7 @@ PICO-8 单卡五关游戏。源码与正式卡带在当前 main 分支维护。
 
 以下按键、剧情与启动器说明对应完整 `.p8` 版；PNG 版没有 P 菜单、对白、信件或存档，F 保留交互、选择确认和失败重试，结局按 F 重新开始。
 
-双击 [完整游戏](src/launchers/run_game.cmd) 从第一关开始。PICO-8 位于本地 `pico-8/pico8.exe`，也可用 `PICO8_EXE` 指定。正式产物是 [Gravity Lab.p8](<src/carts/Gravity Lab.p8>)，运行时无需外部图片、音频或其他卡带。
+双击 [完整游戏](src/launchers/run_game.cmd) 从第一关开始。本仓库不包含 PICO-8 商业运行时，请自行准备 PICO-8 并将路径放入 `PICO8_EXE` 环境变量或本地 `pico-8/pico8.exe`（已忽略，不入库），也可直接在 PICO-8 中加载 [Gravity Lab.p8](<src/carts/Gravity Lab.p8>) 或独立版 [Gravity Lab.p8.png](<src/carts/Gravity Lab.p8.png>)。正式产物运行时无需外部图片、音频或其他卡带。
 
 | 按键 | 行为 |
 |---|---|
@@ -31,9 +31,7 @@ PICO-8 单卡五关游戏。源码与正式卡带在当前 main 分支维护。
 
 ## 构建与维护
 
-本机单文件版：`dist/ReverseGravityLab.exe`。双击即可启动，内含完整五关卡带和本地 PICO-8 引擎，无需另外选择卡带。首次运行会释放到 `%LOCALAPPDATA%/ReverseGravityLab`，需要 Windows 的 .NET Framework 4.x。
-
-重新打包运行 `python src/tools/package_windows.py`，会先构建完整游戏并跳过运行测试。可通过 `PICO8_EXE` 指定引擎位置。此封装含完整开发引擎，仅供本机使用；依据 `pico-8/license.txt`，不得将其作为游戏发行版分发。对外发行应另用 PICO-8 原生导出。
+若需在本地打包 Windows 单文件版，可先设置 `PICO8_EXE`（或将 PICO-8 放在已忽略的 `pico-8/` 目录），再运行 `python src/tools/package_windows.py`（输出到已忽略的 `dist/`）。注意：此类封装包含本地 PICO-8 引擎，依据 PICO-8 许可协议仅供个人本机使用，不得作为公开游戏发行版分发；对外发行应使用 PICO-8 原生导出或直接分发 `.p8` / `.p8.png`。
 
 ```powershell
 python src/tools/build_game.py --skip-runtime-check
